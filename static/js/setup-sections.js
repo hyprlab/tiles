@@ -1,6 +1,7 @@
 /* The setup's second step: the sections, in their order, and what each holds. */
-import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
-import { data, onData, send, valuesOf } from "./setup-data.js";
+import { $, $$, h, randomHex, setChildren, setText, svg } from "./dom.js";
+import { drawCount, drawHolds, RULES } from "./setup-holds.js";
+import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
 const OTHER = "other";
@@ -10,14 +11,6 @@ const rows = new Map();     // section id -> element
 const opened = new Set();   // those showing what they hold
 let sections = [];          // as they are being changed
 let timer = null;
-
-// What a section can hold: [what the server calls it, what it is called here, the choices].
-const RULES = [
-  ["categories", "Kinds of app", () => data.categories.map((each) => [each.id, each.name])],
-  ["machines", "Machines", () => data.machines.map((each) => [each.id, each.name])],
-  ["groups", "Groups in your files", () => valuesOf((found) => found.static && found.static.group).map((each) => [each, each])],
-  ["stacks", "Compose stacks", () => valuesOf((found) => found.stack).map((each) => [each, each])],
-];
 
 const find = (id) => sections.find((each) => each.id === id);
 const blank = () => ({ categories: [], machines: [], groups: [], stacks: [], words: [] });
@@ -55,37 +48,12 @@ function summary(section) {
   return said.length ? said.join(". ") : "Only what you move here yourself";
 }
 
-const appsIn = (id) => data.apps.filter((found) => !found.hidden && !found.held && found.section === id);
-
-// What it holds now, by name, so the count beside it is never a mystery.
-function drawHeld(id, panel) {
-  const names = appsIn(id).map((found) => found.name);
-  setText($(".setup-held", panel), names.length ? `In it now: ${names.join(", ")}` : "Nothing is in it now.");
-}
-
-// The boxes are drawn again whenever what they say would differ, but not under
-// someone typing words in the field below them.
-function drawRules(id, panel) {
-  const section = find(id);
-  const choices = RULES.map(([rule, label, choose]) => [rule, label, choose()]);
-  const drawn = JSON.stringify([section.match, choices]);
-  const typing = panel.contains(document.activeElement) && document.activeElement.type === "text";
-  if (panel.dataset.drawn !== drawn && !typing) drawBoxes(id, panel, section, choices, drawn);
-  drawHeld(id, panel);
-}
-
-function drawBoxes(id, panel, section, choices, drawn) {
-  panel.dataset.drawn = drawn;
-  const boxes = choices.filter(([, , found]) => found.length)
-    .map(([rule, label, found]) => h("fieldset", { class: "setup-rule" }, h("legend", {}, label),
-      found.map(([value, text]) => h("label", { class: "check" },
-        h("input", { type: "checkbox", checked: section.match[rule].includes(value), onchange: (e) => setRule(id, rule, value, e.target.checked) }), text))));
-  const words = h("input", {
-    class: "input", value: section.match.words.join(", "), placeholder: "tube, camera",
-    oninput: (e) => change(() => { find(id).match.words = e.target.value.split(",").map((word) => word.trim()).filter(Boolean); }, true),
-  });
-  panel.replaceChildren(h("p", { class: "note setup-held" }), ...boxes, h("label", { class: "field" }, h("span", { class: "label" }, "Words in a name", h("span", { class: "note" }, "with commas between")), words));
-}
+// What each part of the panel does, for one section.
+const handlers = (id) => ({
+  app: (key, ticked) => send("/api/dynamic/apps", { body: ticked ? { key, section: id } : { key, leave: id } }),
+  rule: (rule, value, ticked) => setRule(id, rule, value, ticked),
+  words: (words) => change(() => { find(id).match.words = words; }, true),
+});
 
 function toggle(id) {
   if (!opened.delete(id)) opened.add(id);
@@ -111,16 +79,14 @@ function drawRow(section, i) {
   const row = rows.get(section.id) || makeRow(section.id);
   const [up, down, name] = $(".setup-section-top", row).children;
   const panel = $(".setup-rules", row);
-  const here = appsIn(section.id);
   up.disabled = i === 0;
   down.disabled = i === sections.length - 1;
   if (document.activeElement !== name) name.value = section.name;
-  setText($(".setup-count", row), plural(here.length, "app"));
-  $(".setup-count", row).title = here.map((found) => found.name).join(", ");
+  drawCount($(".setup-count", row), section.id);
   setText($(".setup-summary", row), summary(section));
   const holds = $(".setup-holds", row);
   if (holds) holds.setAttribute("aria-expanded", String(opened.has(section.id)));
-  if (opened.has(section.id)) drawRules(section.id, panel);
+  if (opened.has(section.id)) drawHolds(panel, section, handlers(section.id));
   panel.hidden = !opened.has(section.id);
   return row;
 }

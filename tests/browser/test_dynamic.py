@@ -131,11 +131,11 @@ def test_sections_are_laid_out_and_changed(site, lab):
     expect(names).to_have_count(5)
     page.keyboard.type("Workshop")
     added = page.locator(".setup-section", has=page.locator(".setup-rules:visible"))
-    added.locator(".setup-rules .input").fill("garage")
+    added.get_by_role("textbox", name="Words in a name").fill("garage")
     expect(added.locator(".setup-count")).to_have_text("1 app")
     expect(added.locator(".setup-summary")).to_have_text("Words: garage")
-    expect(added.locator(".setup-held")).to_have_text("In it now: Garage")
-    added.get_by_label("Downloads").check()
+    expect(added.get_by_role("group", name="In this section")).to_contain_text("Garage")
+    added.get_by_role("group", name="Kinds of app").get_by_label("Downloads").check()
     expect(added.locator(".setup-count")).to_have_text("1 app")
     added.get_by_role("button", name="Move up").click()
     added.get_by_role("button", name="Move up").click()
@@ -147,7 +147,7 @@ def test_sections_are_laid_out_and_changed(site, lab):
     assert shown(page) == [["Media", ["Films"]], ["Workshop", ["Garage", "Sonarr"]], ["Network", ["Printer"]]]
 
 
-def test_what_a_section_holds_and_its_count_always_agree(site, lab):
+def test_what_a_section_holds_is_ticked_and_can_be_changed_there(site, lab):
     lab.ready()
     page = dynamic(site)
     settings(page)
@@ -155,19 +155,27 @@ def test_what_a_section_holds_and_its_count_always_agree(site, lab):
     page.click("#setup-next")
     media = page.locator(".setup-section").first
     media.get_by_role("button", name="What it holds").click()
+    inside = media.get_by_role("group", name="In this section")
+    others = media.get_by_role("group", name="Other apps")
     kind = media.get_by_role("group", name="Kinds of app").get_by_label("Media", exact=True)
     expect(kind).to_be_checked()
     expect(media.locator(".setup-count")).to_have_text("1 app")
-    expect(media.locator(".setup-held")).to_have_text("In it now: Films")
-    kind.uncheck()
-    expect(media.locator(".setup-count")).to_have_text("0 apps")
-    expect(media.locator(".setup-held")).to_have_text("Nothing is in it now.")
-    # Moved here in the next step, it is in the list when the panel is seen again.
-    page.click("#setup-next")
-    page.locator(".setup-app", has_text="Garage").locator("select").select_option(label="Media")
-    page.click("#setup-back")
-    expect(media.locator(".setup-held")).to_have_text("In it now: Garage")
-    expect(kind).not_to_be_checked()
+    expect(inside.locator("input:checked")).to_have_count(1)
+    expect(inside).to_contain_text("Films")
+    expect(others.locator(".check", has_text="Garage")).to_contain_text("Other")
+    # Ticking an app puts it here; unticking takes it out, whatever brought it in.
+    others.get_by_role("searchbox").fill("gar")
+    expect(others.locator(".check:visible")).to_have_count(1)
+    others.locator(".check", has_text="Garage").locator("input").check()
+    expect(media.locator(".setup-count")).to_have_text("2 apps")
+    expect(inside.locator("input:checked")).to_have_count(2)
+    inside.locator(".check", has_text="Films").locator("input").uncheck()
+    expect(media.locator(".setup-count")).to_have_text("1 app")
+    expect(inside.locator(".check")).to_have_count(1)
+    expect(others.locator(".check", has_text="Films")).to_contain_text("Other")
+    expect(kind).to_be_checked()
+    page.click("#dynamic-setup [data-close]")
+    assert shown(page)[0] == ["Media", ["Garage"]]
 
 
 def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):

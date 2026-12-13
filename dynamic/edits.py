@@ -46,12 +46,24 @@ def save_sections(dyn, body: dict):
         dyn.kept.set(sections=found)
 
 
+def _elsewhere(app: dict, kept: list[dict], leaving: str) -> str:
+    """The section for an app taken out of one: where it goes by itself, or, if
+    that is the one it leaves, the next that fits after it ("" for by itself)."""
+    if app["auto"]["section"] != leaving:
+        return ""
+    return sections.place({**app, **app["auto"]}, [each for each in kept if each["id"] != leaving])
+
+
 def say(dyn, choice: dict):
-    """What someone says an app is. Raises ValueError."""
+    """What someone says an app is. leave: the id of a section to take it out of.
+    Raises ValueError."""
     with dyn.lock:
         key = str(choice.get("key") or "")
-        if key not in {app["key"] for app in dyn.model(everything=True)["apps"]}:
+        found = {app["key"]: app for app in dyn.model(everything=True)["apps"]}
+        if key not in found:
             raise ValueError("That app is no longer there. Reload the page.")
+        if choice.get("leave"):
+            choice = {**choice, "section": _elsewhere(found[key], dyn.sections(), str(choice["leave"]))}
         overrides = dyn.get("overrides", {})
         said = choices.override(choice, overrides.get(key, {}), dyn.sections())
         overrides = {**overrides, key: said} if said else {k: v for k, v in overrides.items() if k != key}

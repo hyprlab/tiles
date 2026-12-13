@@ -65,12 +65,20 @@
 /* Under the name, clear of the two arrows before it. */
 .setup-summary, .setup-rules { margin-left: 68px; }
 .setup-summary { margin-top: 4px; }
-.setup-held { overflow-wrap: anywhere; }
-.setup-rules { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; margin-bottom: 6px; }
+.setup-rules, .setup-holds-apps, .setup-holds-rules { display: flex; flex-direction: column; gap: 14px; }
+.setup-rules { margin-top: 12px; margin-bottom: 6px; }
 /* Columns of the same width, every box at the left of its own, so a long list can
    be read down as well as across. A name too long for its column wraps under itself. */
 .setup-rule { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .setup-rule legend { padding: 0 0 8px; font-size: 13px; font-weight: 600; }
+.setup-rule legend .note, .setup-also .note { margin-left: 8px; }
+/* Where an app is now, if not here, under its name. */
+.setup-rule .check > span { display: grid; }
+/* The other apps, under a field that finds one, in the same columns. */
+.setup-rule > .input[type="search"] { grid-column: 1 / -1; height: 34px; margin-bottom: 4px; }
+.setup-others { display: grid; grid-column: 1 / -1; grid-template-columns: inherit; gap: inherit; max-height: 330px; overflow-y: auto; overscroll-behavior: contain; }
+/* The apps are what it holds; what follows is what brings more in. */
+.setup-also { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 650; }
 .setup-rule .check { align-items: flex-start; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
 .setup-rule .check input { flex: none; margin-top: 1px; }
 

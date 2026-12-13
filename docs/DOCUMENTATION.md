@@ -291,10 +291,12 @@ you can leave at any step.
    command, with a token made for that machine, and then asks for its address.
 2. **Sections.** Start from one of three layouts: by what the apps do (Media,
    Downloads, Network and so on), by machine, or as Homepage has them. Then rename,
-   reorder, add and remove sections. **What it holds** says which apps a section
-   takes: kinds of app, machines, groups of your files, Compose stacks, or words in
-   a name. An app goes in the first section that fits, from the top, and the last
-   one takes whatever fits nowhere.
+   reorder, add and remove sections. **What it holds** shows the apps in a section,
+   ticked: untick one to take it out, or find another below and tick it to move it
+   in. Under them is what brings apps in by itself, now and as new ones are found:
+   kinds of app, machines, groups of your files, Compose stacks, or words in a name.
+   An app goes in the first section that fits, from the top, and the last one takes
+   whatever fits nowhere.
 3. **Apps.** Every app that was found, in the section it will be shown in. Move one
    with its list, hide it with its box, and use the pencil to say what it is called,
    where it is, what its icon is and what kind of app it is. What you say stays as

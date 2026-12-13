@@ -195,6 +195,24 @@ def test_what_is_said_of_an_app_wins_and_can_be_taken_back(lab, nas):
     assert "PostgreSQL" in lab.names()["Other"]
 
 
+def test_an_app_is_put_in_a_section_and_taken_out_again(lab, nas):
+    lab.post("/sections", {"preset": "purpose"})
+    ids = {each["name"]: each["id"] for each in lab.get()["sections"]}
+    films = next(app for app in nas["apps"] if app["name"] == "Films")
+    mine = next(app for app in nas["apps"] if app["name"] == "Mine")
+    # Taken out of where it would go by itself: the next section that fits, here none.
+    lab.post("/apps", {"key": films["key"], "leave": ids["Media"]})
+    assert lab.names() == {"Media": [], "Network": ["Printer"], "Other": ["Films", "Mine"]}
+    # Put back, and taken out of where it was only put: by itself again.
+    lab.post("/apps", {"key": mine["key"], "section": ids["Media"]})
+    lab.post("/apps", {"key": films["key"], "section": ids["Media"]})
+    assert lab.names()["Media"] == ["Films", "Mine"]
+    lab.post("/apps", {"key": mine["key"], "leave": ids["Media"]})
+    assert lab.names()["Other"] == ["Mine"]
+    found = lab.get("/setup")["apps"]
+    assert next(app for app in found if app["name"] == "Mine")["pinned"] == {}
+
+
 def test_what_goes_missing_waits_in_the_tank(lab, nas):
     lab.running = [each for each in lab.running if each["name"] != "mine"]
     lab.round()
