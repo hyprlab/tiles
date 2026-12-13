@@ -16,10 +16,10 @@ of these sections.
   address and an icon by itself: from its labels, from about 230 known apps, from the logo
   library, or from the app's own page and files. It has the dashboard's looks and
   customizations.
-- A setup for it, in three steps: the machines to ask, the sections and what each holds
-  (automatic ones by type or by machine, and manual ones you fill yourself or import from Homepage's groups), and where each app goes. What
-  you say about an app there, or with its pencil, is kept by Tiles and not written to your
-  files.
+- A setup for it, in four steps: the machines to ask; automatic sections, by type or by
+  machine, and what each takes; manual sections, filled by hand or imported from Homepage's
+  groups; and where each app goes. What you say about an app there, or with its pencil, is
+  kept by Tiles and not written to your files.
 - The connector, for machines Tiles isn't on: the same image, run with
   `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
   passes on nothing that can hold a secret, and answers only with the token the setup makes

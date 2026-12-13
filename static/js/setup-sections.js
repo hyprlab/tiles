@@ -1,6 +1,6 @@
-/* The setup's second step: the sections, in two kinds. Automatic ones take apps by
- * their rules; manual ones hold what was put in them, which leaves the automatic
- * ones. Each kind keeps its own order, and manual ones come first. */
+/* The setup's sections, in two kinds, each a step of its own. Automatic ones take
+ * apps by their rules; manual ones hold what was put in them, which leaves the
+ * automatic ones. Each kind keeps its own order, and manual ones come first. */
 import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
 import { drawCount, drawHolds, RULES } from "./setup-holds.js";
 import { data, onData, send } from "./setup-data.js";
@@ -169,26 +169,14 @@ function add(manual) {
   $(".setup-section-top .input", rows.get(id)).select();
 }
 
-// ————— The two kinds —————
-
-function showTab(tab) {
-  $$(".setup-tabs [data-tab]").forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.tab === tab));
-    button.setAttribute("aria-selected", String(button.dataset.tab === tab));
-  });
-  $$(".setup-tab").forEach((panel) => { panel.hidden = panel.dataset.tab !== tab; });
-}
-
 // What the server has is what is shown, unless something typed is still on its way.
 onData(() => {
   if (!timer) sections = structuredClone(data.kept);
   draw();
   drawTypes();
 });
-$$(".setup-tabs [data-tab]").forEach((button) => button.addEventListener("click", () => showTab(button.dataset.tab)));
 $$("#setup-ways [data-preset]").forEach((button) => button.addEventListener("click", () => layOut(button.dataset.preset)));
 $("#setup-add-section").addEventListener("click", () => add(false));
 $("#setup-add-manual").addEventListener("click", () => add(true));
 $("#setup-add-types").addEventListener("click", addTypes);
 $("#setup-import").addEventListener("click", importHomepage);
-showTab("auto");

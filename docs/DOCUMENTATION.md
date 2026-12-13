@@ -280,7 +280,7 @@ is, marked as down, until you say what to do about it under
 
 ### Setting it up
 
-The first time, the page offers to set it up. Later, the same three steps are at
+The first time, the page offers to set it up. Later, the same four steps are at
 Settings > Dynamic > **Open the setup**. Everything is kept as you change it, so
 you can leave at any step.
 
@@ -289,9 +289,7 @@ you can leave at any step.
    other computers, since Tiles can't tell that from inside its container. Every
    other machine runs [the connector](#the-connector): the setup gives you the
    command, with a token made for that machine, and then asks for its address.
-2. **Sections.** There are two kinds, each on a tab of its own.
-
-   **Automatic sections** take apps by rules, and so take every new app as it is
+2. **Automatic sections** take apps by rules, and so take every new app as it is
    found. Start from one of two layouts. **By type** puts apps in Media,
    Downloads, Network, Servers, On the web and so on, by what is known of the app,
    words in its name such as WiFi or Proxmox, and whether its address is on the
@@ -305,13 +303,13 @@ you can leave at any step.
    When apps with a known type are left in Other, **Add automatic sections** gives
    each type a section, or adds it to the automatic section of the same name.
 
-   **Manual sections** hold the apps you put in them, and come first on the
+3. **Manual sections** hold the apps you put in them, and come first on the
    dashboard. **Import from Homepage** makes one for each group in your files and
    moves each entry into its own, out of the automatic sections; **Undo** in the
    message takes the whole import back. In **What it holds**, untick an app to send
    it back to the automatic sections, one at a time, or find another and tick it to
    put it in.
-3. **Apps.** Every app that was found, in the section it will be shown in. Put one
+4. **Apps.** Every app that was found, in the section it will be shown in. Put one
    in a manual section with its list, hide it with its box, and use the pencil to
    say what it is called, where it is, what its icon is and what kind of app it is. What you say stays as
    you set it; put a field back to what was found and it follows the machine again.

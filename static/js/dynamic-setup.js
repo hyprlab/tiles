@@ -13,7 +13,7 @@ import { toastError } from "./toast.js";
 import { setSidebar } from "./views.js";
 
 const dialog = $("#dynamic-setup");
-const STEPS = ["machines", "sections", "apps"];
+const STEPS = ["machines", "sections", "manual", "apps"];
 let at = 0;
 
 function drawNote() {

@@ -16,7 +16,7 @@ def sections_step(site):
 
 
 def names_in(page):
-    names = page.locator(".setup-tab:visible .setup-section-top .input")
+    names = page.locator(".setup-step:visible .setup-section-top .input")
     return [names.nth(i).input_value() for i in range(names.count())]
 
 
@@ -73,7 +73,8 @@ def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
 def test_homepage_is_imported_into_manual_sections(site, lab):
     lab.ready()
     page = sections_step(site)
-    page.get_by_role("tab", name="Manual sections").click()
+    page.click("#setup-next")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Manual sections")
     expect(page.locator("#setup-manual-none")).to_be_visible()
     page.click("#setup-import")
     expect(page.get_by_role("status")).to_contain_text("Moved 3 entries from Homepage into manual sections")
@@ -102,7 +103,8 @@ def test_homepage_is_imported_into_manual_sections(site, lab):
 def test_a_manual_section_is_filled_by_hand(site, lab):
     lab.ready()
     page = sections_step(site)
-    page.get_by_role("tab", name="Manual sections").click()
+    page.click("#setup-next")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Manual sections")
     page.click("#setup-add-manual")
     page.keyboard.type("Favorites")
     mine = page.locator("#setup-manual .setup-section").first

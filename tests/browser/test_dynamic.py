@@ -34,7 +34,8 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
     assert [names.nth(i).input_value() for i in range(4)] == ["Media", "Downloads", "Network", "Other"]
     expect(page.locator(".setup-count").first).to_have_text("1 app")
     expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
-
+    page.click("#setup-next")
+    expect(page.locator("#setup-manual-none")).to_be_visible()
     page.click("#setup-next")
     expect(page.locator(".setup-app")).to_have_count(5)
     expect(page.locator(".setup-app", has_text="Films")).to_contain_text("nas, plex, under Media")
@@ -121,6 +122,7 @@ def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
     page.click("#dyn-set-open")
     page.click("#setup-next")
     page.click("#setup-next")
+    page.click("#setup-next")
     page.fill("#setup-find", "gar")
     expect(page.locator(".setup-app")).to_have_count(1)
     page.fill("#setup-find", "")
@@ -195,6 +197,7 @@ def test_it_fits_a_phone(site, lab):
     page.click("#dyn-set-open")
     box = page.locator("#dynamic-setup").bounding_box()
     assert (box["width"], box["height"]) == (PHONE["width"], PHONE["height"])
+    page.click("#setup-next")
     page.click("#setup-next")
     page.click("#setup-next")
     assert page.evaluate("document.querySelector('#setup-body').scrollWidth") <= PHONE["width"]

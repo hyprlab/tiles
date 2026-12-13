@@ -43,7 +43,7 @@
 .setup-step > .text { margin: 6px 0 18px; }
 .setup-step h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 650; }
 .setup-step > .btn { margin-top: 16px; }
-.setup-tab > .setup-adds { margin: 16px 0 0; }
+.setup-step > .setup-adds { margin: 16px 0 0; }
 #setup-types-hint { max-width: 62ch; margin-top: 8px; }
 .setup-step .rows { margin-top: 0; }
 .setup .window-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -57,8 +57,7 @@
 .setup-connector .hint { max-width: 62ch; margin-top: 10px; }
 .with-button .setup-port { flex: none; width: 92px; }
 .setup-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-.setup-tabs { display: flex; width: fit-content; margin-bottom: 18px; }
-.setup-tab > .hint:first-child { max-width: 62ch; margin: 0 0 14px; }
+.setup-step > .setup-lead { max-width: 62ch; margin: -8px 0 16px; }
 #setup-manual-none { margin-top: 4px; }
 
 .setup-section { padding: 10px 0; border-top: 1px solid var(--line); }
