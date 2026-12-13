@@ -49,6 +49,27 @@ def test_the_command_says_everything_the_other_machine_needs(site, lab):
     expect(command).to_contain_text("-e TILES_CONNECTOR_PORT=5599")
 
 
+def test_the_button_turns_while_a_machine_is_being_connected(site, lab):
+    page = dynamic(site)
+    page.click(".blank .btn")
+    page.click("#setup-another")
+    held = []
+    page.route("**/api/dynamic/machines", lambda route: held.append(route))
+    page.fill("#setup-url", "nas.test")
+    button = page.locator("#setup-connect")
+    button.click()
+    expect(button).to_have_text("Connecting")
+    expect(button).to_have_attribute("aria-busy", "true")
+    expect(button).to_be_disabled()
+    expect(button.locator("svg.spin")).to_be_visible()
+    held[0].continue_()
+    expect(page.locator("#setup-machines .row")).to_contain_text("nas")
+    page.click("#setup-another")
+    expect(button).to_have_text("Connect")
+    expect(button).to_be_enabled()
+    expect(button.locator("svg")).to_have_count(0)
+
+
 def test_the_token_stays_until_a_machine_has_connected_with_it(site, lab):
     page = dynamic(site)
     page.click(".blank .btn")

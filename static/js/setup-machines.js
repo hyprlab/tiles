@@ -1,5 +1,5 @@
 /* The setup's first step: the machines that are asked what they run. */
-import { $, $$, h, plural, randomHex, setChildren, setText } from "./dom.js";
+import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
 import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
@@ -81,10 +81,12 @@ function draw() {
   if (!typed.value) typed.value = location.hostname;
 }
 
-// The first look at a machine takes a moment: each of its apps is called on.
+// The first look at a machine takes a moment, since each of its apps is called
+// on: the button turns while it does, and can't be pressed twice.
 function busy(button, label, on = true) {
   button.disabled = on;
-  setText(button, label);
+  button.setAttribute("aria-busy", String(on));
+  button.replaceChildren(...(on ? [svg("refresh", "spin")] : []), label);
 }
 
 async function connect() {

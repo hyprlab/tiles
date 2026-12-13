@@ -54,6 +54,9 @@ code, pre { font-family: var(--mono); font-size: .92em; }
 .btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
 /* With nothing to do, the main button steps back instead of fading. */
 .btn--main:disabled { opacity: 1; background: var(--hover); border-color: transparent; color: var(--faint); }
+/* At work, it keeps its color: it can't be pressed because it was. */
+.btn[aria-busy="true"]:disabled { opacity: .85; }
+.btn--main[aria-busy="true"]:disabled { background: var(--accent); color: var(--accent-ink); }
 
 .iconbtn {
   display: inline-grid; place-items: center; flex: none;
