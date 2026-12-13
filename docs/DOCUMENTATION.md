@@ -289,8 +289,12 @@ you can leave at any step.
    other computers, since Tiles can't tell that from inside its container. Every
    other machine runs [the connector](#the-connector): the setup gives you the
    command, with a token made for that machine, and then asks for its address.
-2. **Sections.** Start from one of three layouts: by what the apps do (Media,
-   Downloads, Network and so on), by machine, or as Homepage has them. Then rename,
+2. **Sections.** Start from one of two layouts. **By type** puts apps in Media,
+   Downloads, Network, Servers, On the web and so on, by what is known of the app,
+   words in its name such as WiFi or Proxmox, and whether its address is on the
+   internet; what can't be told stays in its group from your files. **By machine**
+   has a section for each machine, and puts what is on none of them, such as a
+   website or a host with no connector, in the last. Then rename,
    reorder, add and remove sections. **What it holds** shows the apps in a section,
    ticked: untick one to take it out, or find another below and tick it to move it
    in. Under them is what brings apps in by itself, now and as new ones are found:
@@ -366,7 +370,8 @@ they are, and Tiles tells you when they differ.
 
 A service in `services.yaml` that is one of the containers is shown once, the way
 the file says, with the container's state. They are matched by the `container` the
-entry names, by its address, or by its name. A service with no container shows
+entry names, by its address, or by its name. An entry with no container whose
+address is one of your machines' counts as on that machine. A service with no container shows
 whether its address answers, if that address is on your own network or the entry
 has a `siteMonitor`.
 

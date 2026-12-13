@@ -171,49 +171,7 @@ def from_machine(machine: dict, containers: list[dict], seen: dict) -> tuple[lis
     return apps, now
 
 
-# ————— services.yaml and bookmarks.yaml —————
-
-
-def _entries(items, group: str):
-    """(name, settings, group) for every entry, those in a group inside a group too."""
-    for item in items or []:
-        config = item.get("config")
-        if isinstance(config, list):
-            inside = [
-                {"name": str(name), "config": value}
-                for each in config
-                if isinstance(each, dict)
-                for name, value in each.items()
-            ]
-            yield from _entries(inside, group)
-        else:
-            yield str(item.get("name") or ""), config if isinstance(config, dict) else {}, group
-
-
-def static_apps(kind: str, model: dict) -> list[dict]:
-    """A file's entries as apps. model: what yaml_model.parse() gives."""
-    found, taken = [], {}
-    for group in model.get("groups", []):
-        for name, config, where in _entries(group.get(kind), str(group.get("name") or "")):
-            taken[name] = taken.get(name, 0) + 1
-            entry = catalog.known([catalog.slug(name)])
-            found.append(
-                {
-                    "key": f"s:{kind}:{name}" + ("" if taken[name] == 1 else f"#{taken[name]}"),
-                    "source": kind,
-                    "group": where,
-                    "name": name,
-                    "href": str(config.get("href") or ""),
-                    "icon": str(config.get("icon") or ""),
-                    "description": str(config.get("description") or ""),
-                    "abbr": str(config.get("abbr") or ""),
-                    "container": str(config.get("container") or ""),
-                    "monitor": str(config.get("siteMonitor") or ""),
-                    "category": entry["category"] if entry else "",
-                    "slugs": [catalog.slug(name)],
-                }
-            )
-    return found
+# ————— One app, from a file and from a machine —————
 
 
 def _where(href: str) -> tuple[str, int | None]:
@@ -270,4 +228,12 @@ def merge(entries: list[dict], apps: list[dict], machines: dict) -> list[dict]:
                 found.append(_joined(entry, left.pop(app["key"]), machines))
                 waiting.remove(entry)
     alone = [entry for entry in entries if entry["source"] != "services" or entry in waiting]
-    return [*found, *left.values(), *alone]
+    return [*found, *left.values(), *(_on_a_machine(entry, machines) for entry in alone)]
+
+
+def _on_a_machine(entry: dict, machines: dict) -> dict:
+    """An entry with no container is on the machine its address points at, if
+    that is one Tiles asks; otherwise on none."""
+    host, _ = _where(entry["href"])
+    ident = next((ident for ident, machine in machines.items() if host and host in _hosts(machine)), "")
+    return {**entry, "machine": ident} if ident else entry

@@ -11,7 +11,7 @@ import threading
 import time
 
 from app_settings import Settings
-from dynamic import apps, catalog, choices, gather, links, notify, sections, view
+from dynamic import apps, catalog, choices, entries, gather, links, notify, sections, view
 from dynamic.icons import AppIcons
 from dynamic.tank import Tank
 
@@ -54,8 +54,8 @@ class Dynamic:
     def _static(self) -> list[dict]:
         files = self.read_files()
         return [
-            *apps.static_apps("services", files["services"]),
-            *apps.static_apps("bookmarks", files["bookmarks"]),
+            *entries.static_apps("services", files["services"]),
+            *entries.static_apps("bookmarks", files["bookmarks"]),
         ]
 
     def _merged(self, known: dict, by_id: dict) -> list[dict]:

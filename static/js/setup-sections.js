@@ -5,7 +5,7 @@ import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
 const OTHER = "other";
-const WAYS = { purpose: "by what they do", machine: "by machine", homepage: "as in Homepage" };
+const WAYS = { purpose: "by type", machine: "by machine" };
 const list = $("#setup-sections");
 const rows = new Map();     // section id -> element
 const opened = new Set();   // those showing what they hold

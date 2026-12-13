@@ -102,9 +102,11 @@ def _and_groups(sections: list[dict], names: list[str]) -> list[dict]:
 
 
 def presets(apps: list[dict], machines: list[dict]) -> dict:
-    """Three ways to lay the apps out, each a list of sections: by what they are
-    for, by the machine they run on, and as Homepage has them. apps: as the page
-    is given them (view.py)."""
+    """Two ways to lay the apps out, each a list of sections: by type, and by the
+    machine they are on. apps: as the page is given them (view.py). By type, what
+    has no known type stays in its group from services.yaml or bookmarks.yaml. By
+    machine, what is on none of them, such as a website or a host with no
+    connector, is in the last section, which takes whatever fits nowhere."""
     shown = [app for app in apps if not app.get("hidden")]
     used = {app.get("category") for app in shown}
     running = {app.get("machine") for app in shown}
@@ -119,6 +121,5 @@ def presets(apps: list[dict], machines: list[dict]) -> dict:
     hosts = [_section(each["name"], machines=[each["id"]]) for each in machines if each["id"] in running]
     return {
         "purpose": _and_groups(purposes(), _groups(shown, lambda app: not app.get("category"))),
-        "machine": _and_groups(hosts, _groups(shown, lambda app: not app.get("machine"))),
-        "homepage": _and_groups([_section(name, groups=[name]) for name in _groups(shown)], []),
+        "machine": [*hosts, other()],
     }

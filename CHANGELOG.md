@@ -17,7 +17,7 @@ of these sections.
   library, or from the app's own page and files. It has the dashboard's looks and
   customizations.
 - A setup for it, in three steps: the machines to ask, the sections and what each holds
-  (by what the apps do, by machine, or as Homepage has them), and where each app goes. What
+  (by type or by machine), and where each app goes. What
   you say about an app there, or with its pencil, is kept by Tiles and not written to your
   files.
 - The connector, for machines Tiles isn't on: the same image, run with

@@ -45,7 +45,7 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
     assert shown(page) == [
         ["Media", ["Films"]],
         ["Downloads", ["Sonarr"]],
-        ["Network", ["Printer"]],
+        ["Network", ["Router"]],
         ["Other", ["Garage"]],
     ]
     expect(page.locator(".dash-tile", has_text="Garage")).to_have_attribute("href", "http://nas.test:5000")
@@ -122,8 +122,8 @@ def test_sections_are_laid_out_and_changed(site, lab):
     page.click("#setup-next")
     page.click("[data-preset=machine]")
     names = page.locator(".setup-section-top .input")
-    expect(names).to_have_count(3)
-    assert [names.nth(i).input_value() for i in range(3)] == ["nas", "Network", "Other"]
+    expect(names).to_have_count(2)
+    assert [names.nth(i).input_value() for i in range(2)] == ["nas", "Other"]
     page.get_by_role("button", name="Undo").click()
     expect(names).to_have_count(4)
 
@@ -144,7 +144,7 @@ def test_sections_are_laid_out_and_changed(site, lab):
         ".setup-section", has=page.locator('input[aria-label="Section name"] >> nth=0')
     ).first.wait_for()
     page.click("#dynamic-setup [data-close]")
-    assert shown(page) == [["Media", ["Films"]], ["Workshop", ["Garage", "Sonarr"]], ["Network", ["Printer"]]]
+    assert shown(page) == [["Media", ["Films"]], ["Workshop", ["Garage", "Sonarr"]], ["Network", ["Router"]]]
 
 
 def test_what_a_section_holds_is_ticked_and_can_be_changed_there(site, lab):
@@ -192,7 +192,7 @@ def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
     garage.locator("select").select_option(label="Media")
     expect(page.locator("#setup-apps > *").nth(1)).to_contain_text("Films")
     expect(page.locator("#setup-apps > *").nth(2)).to_contain_text("Garage")
-    page.locator(".setup-app", has_text="Printer").locator("input").uncheck()
+    page.locator(".setup-app", has_text="Router").locator("input").uncheck()
     page.locator(".setup-app", has_text="PostgreSQL").locator("input").check()
     expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
     page.click("#dynamic-setup [data-close]")

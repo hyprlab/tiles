@@ -2,7 +2,7 @@
 
 import pytest
 
-from dynamic import apps, catalog, sections
+from dynamic import apps, catalog, entries, sections
 
 NAS = {"id": "m1", "name": "nas", "address": "10.0.0.5"}
 MACHINES = {"m1": NAS}
@@ -128,8 +128,71 @@ SERVICES = {
 }
 
 
+@pytest.mark.parametrize(
+    "name, icon, href, kind",
+    [
+        ("Portainer on Haswell", "", "https://10.0.0.4:9443", "system"),
+        ("Films", "plex.svg", "http://10.0.0.5", "media"),
+        ("Films", "sh-jellyfin-#aa00ff", "http://10.0.0.5", "media"),
+        ("ASUS AX3000 WiFi AP", "mdi-router", "http://10.0.0.2", "network"),
+        ("Front door PTZ", "", "http://10.0.0.9", "home"),
+        ("TrueNAS", "", "https://nas.lan", "servers"),
+        ("Red Hat Bugzilla", "mdi-redhat", "https://bugzilla.redhat.com/", "web"),
+        ("Router admin", "", "http://192.168.1.1", "network"),
+        ("Journal", "", "https://journal.example.lan", ""),
+        ("Journal", "", "http://10.0.0.7:8080", ""),
+    ],
+)
+def test_an_entry_is_given_a_type_by_its_name_icon_words_and_address(name, icon, href, kind):
+    model = {
+        "groups": [
+            {
+                "name": "G",
+                "type": "services",
+                "services": [{"name": name, "config": {"icon": icon, "href": href}}],
+            }
+        ]
+    }
+    assert entries.static_apps("services", model)[0]["category"] == kind
+
+
+def test_a_domain_of_ones_own_is_not_the_web():
+    listed = [
+        ("Plex", "https://plex.example.com"),
+        ("Journal", "https://journal.example.com"),
+        ("Docs", "https://docs.python.org"),
+    ]
+    model = {
+        "groups": [
+            {
+                "name": "G",
+                "type": "services",
+                "services": [{"name": n, "config": {"href": h}} for n, h in listed],
+            }
+        ]
+    }
+    assert [each["category"] for each in entries.static_apps("services", model)] == ["media", "", "web"]
+
+
+def test_an_entry_with_no_container_is_on_the_machine_its_address_names():
+    model = {
+        "groups": [
+            {
+                "name": "G",
+                "type": "services",
+                "services": [
+                    {"name": "Printer", "config": {"href": "http://10.0.0.5:631"}},
+                    {"name": "Router", "config": {"href": "http://10.0.0.1"}},
+                ],
+            }
+        ]
+    }
+    found = {app["name"]: app for app in apps.merge(entries.static_apps("services", model), [], MACHINES)}
+    assert found["Printer"]["machine"] == "m1" and "machine" not in found["Router"]
+
+
 def test_the_files_entries_are_apps_too():
-    found = apps.static_apps("services", SERVICES)
+    found = entries.static_apps("services", SERVICES)
     assert [each["key"] for each in found] == [
         "s:services:Films",
         "s:services:Sonarr",
@@ -150,7 +213,7 @@ def test_an_entry_and_its_container_are_one_app():
         app_of("radarr", "radarr", [(7878, 7878)]),
         app_of("portainer", "portainer/portainer-ce", [(9443, 9443)]),
     ]
-    found = apps.merge(apps.static_apps("services", SERVICES), running, MACHINES)
+    found = apps.merge(entries.static_apps("services", SERVICES), running, MACHINES)
     merged = {app["key"]: app for app in found}
     # The same name on another machine is another app.
     assert sorted(merged) == [
@@ -198,19 +261,21 @@ def test_sections_are_checked_before_they_are_kept():
             sections.cleaned(bad)
 
 
-def test_there_are_three_ways_to_start():
+def test_there_are_two_ways_to_start():
     found = [
         shown("Plex", category="media", machine="m1"),
         shown("Notes", category="", static={"group": "Work"}),
         shown("Films", category="", static={"group": "Media"}),
+        shown("Printer", category="home", machine="m1", static={"group": "Home"}),
+        shown("GitHub", category="web", static={"group": "Dev"}),
         shown("Redis", category="infrastructure", machine="m1", hidden=True),
     ]
     ways = sections.presets(found, [NAS])
     names = {way: [each["name"] for each in listed] for way, listed in ways.items()}
+    # By machine, what is on none of them goes in the last section, not its group.
     assert names == {
-        "purpose": ["Media", "Work", "Other"],
-        "machine": ["nas", "Work", "Media", "Other"],
-        "homepage": ["Work", "Media", "Other"],
+        "purpose": ["Media", "Smart home", "On the web", "Work", "Other"],
+        "machine": ["nas", "Other"],
     }
     assert ways["purpose"][0]["match"]["categories"] == ["media"] and ways["purpose"][0]["match"][
         "groups"

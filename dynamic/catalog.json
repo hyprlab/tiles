@@ -6,12 +6,14 @@
     ["files", "Files and backups"],
     ["productivity", "Productivity"],
     ["network", "Network"],
+    ["servers", "Servers"],
     ["monitoring", "Monitoring"],
     ["security", "Security"],
     ["development", "Development"],
     ["ai", "AI"],
     ["communication", "Communication"],
     ["games", "Games"],
+    ["web", "On the web"],
     ["system", "System"],
     ["infrastructure", "Behind the scenes"]
   ],
@@ -124,6 +126,11 @@
     "n8n": ["n8n", "productivity", 5678],
     "changedetection": ["changedetection.io", "productivity", 5000, "changedetection"],
     "lubelogger": ["LubeLogger", "productivity", 8080],
+    "baikal": ["Baïkal", "productivity", 80],
+    "focalboard": ["Focalboard", "productivity", 8000],
+    "karakeep": ["Karakeep", "productivity", 3000],
+    "hoarder": ["Hoarder", "productivity", 3000, "karakeep"],
+    "shinobi": ["Shinobi", "home", 8080],
     "homepage": ["Homepage", "system", 3000],
     "homarr": ["Homarr", "system", 7575],
     "dashy": ["Dashy", "system", 8080],
@@ -331,5 +338,10 @@
     "nodeexporter": "node-exporter",
     "calibreweb": "calibre-web",
     "calibre-web-automated": "calibre-web"
+  },
+  "words": {
+    "network": ["wifi", "wi-fi", "router", "access-point", "ap", "extender", "switch", "mesh", "pfsense", "opnsense", "openwrt", "mikrotik", "ubiquiti", "eero", "modem", "firewall", "ntopng", "airport"],
+    "servers": ["server", "servers", "vm", "nas", "proxmox", "truenas", "unraid", "esxi", "vmware", "idrac", "ilo", "ipmi", "synology", "qnap", "xcp-ng", "hypervisor", "ups"],
+    "home": ["camera", "cameras", "cam", "ptz", "nvr", "doorbell", "amcrest", "reolink", "hikvision", "dahua", "thermostat", "printer"]
   }
 }

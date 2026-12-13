@@ -164,10 +164,10 @@ def test_the_found_icon_is_served_as_a_picture_and_nothing_else(lab, nas, client
 
 
 def test_sections_start_from_a_way_of_laying_out(lab, nas):
-    assert list(nas["presets"]) == ["purpose", "machine", "homepage"]
+    assert list(nas["presets"]) == ["purpose", "machine"]
     found = lab.post("/sections", {"preset": "purpose"}).get_json()
-    assert [each["name"] for each in found["kept"]] == ["Media", "Network", "Other"]
-    assert lab.names() == {"Media": ["Films"], "Network": ["Printer"], "Other": ["Mine"]}
+    assert [each["name"] for each in found["kept"]] == ["Media", "Smart home", "Other"]
+    assert lab.names() == {"Media": ["Films"], "Smart home": ["Printer"], "Other": ["Mine"]}
     assert lab.post("/sections", {"preset": "nonsense"}).status_code == 400
     kept = [{"id": "x", "name": "Mine", "match": {"words": ["mine"]}}, *found["kept"]]
     assert lab.post("/sections", {"sections": kept}).status_code == 200
@@ -202,7 +202,7 @@ def test_an_app_is_put_in_a_section_and_taken_out_again(lab, nas):
     mine = next(app for app in nas["apps"] if app["name"] == "Mine")
     # Taken out of where it would go by itself: the next section that fits, here none.
     lab.post("/apps", {"key": films["key"], "leave": ids["Media"]})
-    assert lab.names() == {"Media": [], "Network": ["Printer"], "Other": ["Films", "Mine"]}
+    assert lab.names() == {"Media": [], "Smart home": ["Printer"], "Other": ["Films", "Mine"]}
     # Put back, and taken out of where it was only put: by itself again.
     lab.post("/apps", {"key": mine["key"], "section": ids["Media"]})
     lab.post("/apps", {"key": films["key"], "section": ids["Media"]})
@@ -284,7 +284,7 @@ def test_a_new_app_arrives_as_the_options_say(lab, nas):
 def test_removing_a_machine_removes_what_it_had(lab, nas):
     ident = nas["machines"][0]["id"]
     found = lab.post("/sections", {"preset": "machine"}).get_json()
-    assert [each["name"] for each in found["kept"]] == ["nas", "Network", "Other"]
+    assert [each["name"] for each in found["kept"]] == ["nas", "Other"]
     assert lab.post("/ready").get_json()["ready"] is True and found["docker"] is False
     removed = lab.delete(f"/machines/{ident}")
     assert removed["machines"] == [] and {app["name"] for app in removed["apps"]} == {"Films", "Printer"}

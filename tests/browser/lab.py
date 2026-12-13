@@ -16,8 +16,8 @@ SERVICES = """---
       icon: sonarr.svg
       href: http://nas.test:8989
 - Network:
-  - Printer:
-      href: http://printer.lan
+  - Router:
+      href: http://router.lan
 """
 
 
