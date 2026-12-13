@@ -75,6 +75,11 @@ class Lab:
         self.post("/sections", {"preset": way})
         self.post("/ready", {})
 
+    def manual(self, name="Favorites"):
+        """A manual section, first, beside the automatic ones."""
+        kept = self.http.get(self.url + "/setup").json()["kept"]
+        self.post("/sections", {"sections": [{"id": "fav", "name": name, "manual": True}, *kept]})
+
     def gone(self, name):
         """A container is no longer there, for longer than is waited."""
         self.has("nas.test", [each for each in NAS if each["name"] != name])

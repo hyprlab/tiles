@@ -18,9 +18,22 @@ function take(found) {
 
 export const loadSetup = () => api("/api/dynamic/setup").then(take);
 
-// Resolves to whether it was done; said: what to do with a refusal, if not the usual.
+// Resolves to the answer, or to false if it was refused; said: what to do with a
+// refusal, if not the usual.
 export function send(url, options, said = toastError) {
-  return api(url, options).then(take).then(() => true, (err) => { said(err); return false; });
+  return api(url, options).then(take, (err) => { said(err); return false; });
+}
+
+// Where an app can be put: by itself among the automatic sections, or in one of
+// the manual ones. sections: as the server listed them.
+export function placeChoices(found, sections) {
+  const name = (sections.find((each) => each.id === found.auto.section) || {}).name || "Other";
+  const manual = sections.filter((each) => each.manual);
+  return {
+    choices: [["", `Automatic: ${name}`], ...manual.map((each) => [each.id, each.name])],
+    value: manual.some((each) => each.id === found.pinned.section) ? found.pinned.section : "",
+    none: !manual.length,
+  };
 }
 
 // "services.yaml" beside an app that is in one of Homepage's files, and where.

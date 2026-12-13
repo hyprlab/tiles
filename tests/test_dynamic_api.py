@@ -1,93 +1,11 @@
 """The Dynamic Dashboard from the page's side: machines, sections, what is said
 of an app, and the tank, with the machines stood in for."""
 
-import pytest
-
-from dynamic import gather, machines, scan
+from dynamic import gather
+from tests.dynamic_lab import listed
 
 TOKEN = "t" * 32
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 80
-SERVICES = """---
-- Media:
-    - Films: {href: "http://10.0.0.5:32400", icon: plex.svg}
-- Network:
-    - Printer: {href: "http://printer.lan"}
-"""
-
-
-def listed(name, image, public=None, state="running"):
-    ports = [{"public": public, "private": public, "local": False}] if public else []
-    found = {"id": (name * 12)[:12], "name": name, "image": image, "state": state, "health": "", "status": ""}
-    return {**found, "network": "bridge", "ports": ports, "labels": {}}
-
-
-class Lab:
-    """A machine that says what it is told to, and the routes."""
-
-    def __init__(self, client, dyn):
-        self.client, self.dyn, self.now, self.down, self.looked = client, dyn, 1000.0, False, []
-        self.starting = set()  # the containers that don't answer yet
-        self.running = [
-            listed("plex", "plex", 32400),
-            listed("mine", "acme/mine", 8080),
-            listed("db", "postgres:16"),
-        ]
-
-    def post(self, path, body=None):
-        return self.client.post(f"/api/dynamic{path}", json=body or {})
-
-    def delete(self, path):
-        return self.client.delete(f"/api/dynamic{path}").get_json()
-
-    def get(self, path=""):
-        return self.client.get(f"/api/dynamic{path}").get_json()
-
-    def round(self, later=60.0):
-        self.now += later
-        return self.dyn.round()
-
-    def names(self):
-        return {each["name"]: [app["name"] for app in each["apps"]] for each in self.get()["sections"]}
-
-    def survey(self, machine, docker):
-        if self.down:
-            raise machines.Unreachable("Nothing answers.")
-        return {"version": scan.VERSION, "host": {"name": "nas"}, "containers": list(self.running)}
-
-    def look(self, machine, docker, ident, port):
-        self.looked.append(ident)
-        if ident in self.starting:
-            return {"web": None, "icon": None}
-        return {
-            "web": {"private": port, "scheme": "http"},
-            "icon": ("png", PNG) if ident.startswith("mine") else None,
-        }
-
-
-@pytest.fixture
-def lab(app, client, config, monkeypatch):
-    dyn = app.dynamic
-    for key in dyn.kept.all():
-        dyn.kept.set(**{key: None})
-    dyn.live, dyn.heard, dyn.answers, dyn.at, dyn.asked_at = {}, {}, {}, 0.0, 0.0
-    dyn.icons.tree = lambda: ({"svg": ["plex.svg", "sonarr.svg"]}, False)
-    dyn.icons._library = (0.0, set())
-    lab = Lab(client, dyn)
-    monkeypatch.setattr(machines, "scan", lab.survey)
-    monkeypatch.setattr(machines, "look", lab.look)
-    monkeypatch.setattr(dyn, "clock", lambda: lab.now)
-    monkeypatch.setattr("dynamic.links.on_this_network", lambda href: False)
-    (config / "services.yaml").write_text(SERVICES)
-    yield lab
-    # Nothing is left for the rounds that go on by themselves.
-    dyn.kept.set(machines=None)
-
-
-@pytest.fixture
-def nas(lab):
-    answer = lab.post("/machines", {"url": "10.0.0.5", "token": TOKEN})
-    assert answer.status_code == 200
-    return answer.get_json()
 
 
 def test_before_anything_is_set_up(lab):
@@ -161,56 +79,6 @@ def test_the_found_icon_is_served_as_a_picture_and_nothing_else(lab, nas, client
     assert answer.data == PNG and answer.mimetype == "image/png"
     assert "sandbox" in answer.headers["Content-Security-Policy"]
     assert client.get("/api/dynamic/icon/nothing.png").status_code == 404
-
-
-def test_sections_start_from_a_way_of_laying_out(lab, nas):
-    assert list(nas["presets"]) == ["purpose", "machine", "homepage"]
-    found = lab.post("/sections", {"preset": "purpose"}).get_json()
-    assert [each["name"] for each in found["kept"]] == ["Media", "Smart home", "Other"]
-    assert lab.names() == {"Media": ["Films"], "Smart home": ["Printer"], "Other": ["Mine"]}
-    assert lab.post("/sections", {"preset": "nonsense"}).status_code == 400
-    kept = [{"id": "x", "name": "Mine", "match": {"words": ["mine"]}}, *found["kept"]]
-    assert lab.post("/sections", {"sections": kept}).status_code == 200
-    assert lab.names()["Mine"] == ["Mine"]
-
-
-def test_what_is_said_of_an_app_wins_and_can_be_taken_back(lab, nas):
-    lab.post("/sections", {"preset": "purpose"})
-    mine = next(app for app in nas["apps"] if app["name"] == "Mine")
-    media = next(each["id"] for each in lab.get()["sections"] if each["name"] == "Media")
-    said = {"key": mine["key"], "name": "My app", "description": "Mine alone", "section": media}
-    found = lab.post("/apps", said).get_json()
-    now = next(app for app in found["apps"] if app["key"] == mine["key"])
-    assert (now["name"], now["description"], now["section"]) == ("My app", "Mine alone", media)
-    assert now["auto"]["name"] == "Mine" and now["pinned"]["name"] == "My app"
-    assert lab.names()["Media"] == ["Films", "My app"]
-    lab.post("/apps", {"key": mine["key"], "hidden": True})
-    assert "My app" not in str(lab.names())
-    lab.post("/apps", {"key": mine["key"], "name": "", "description": "", "section": "", "hidden": None})
-    assert lab.names()["Other"] == ["Mine"]
-    assert lab.post("/apps", {"key": mine["key"], "href": "javascript:alert(1)"}).status_code == 400
-    assert lab.post("/apps", {"key": "c:nothing"}).status_code == 400
-    database = next(app for app in nas["apps"] if app["name"] == "PostgreSQL")
-    lab.post("/apps", {"key": database["key"], "hidden": False})
-    assert "PostgreSQL" in lab.names()["Other"]
-
-
-def test_an_app_is_put_in_a_section_and_taken_out_again(lab, nas):
-    lab.post("/sections", {"preset": "purpose"})
-    ids = {each["name"]: each["id"] for each in lab.get()["sections"]}
-    films = next(app for app in nas["apps"] if app["name"] == "Films")
-    mine = next(app for app in nas["apps"] if app["name"] == "Mine")
-    # Taken out of where it would go by itself: the next section that fits, here none.
-    lab.post("/apps", {"key": films["key"], "leave": ids["Media"]})
-    assert lab.names() == {"Media": [], "Smart home": ["Printer"], "Other": ["Films", "Mine"]}
-    # Put back, and taken out of where it was only put: by itself again.
-    lab.post("/apps", {"key": mine["key"], "section": ids["Media"]})
-    lab.post("/apps", {"key": films["key"], "section": ids["Media"]})
-    assert lab.names()["Media"] == ["Films", "Mine"]
-    lab.post("/apps", {"key": mine["key"], "leave": ids["Media"]})
-    assert lab.names()["Other"] == ["Mine"]
-    found = lab.get("/setup")["apps"]
-    assert next(app for app in found if app["name"] == "Mine")["pinned"] == {}
 
 
 def test_what_goes_missing_waits_in_the_tank(lab, nas):

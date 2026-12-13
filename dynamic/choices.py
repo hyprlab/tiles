@@ -57,7 +57,12 @@ def override(choice: dict, before: dict, sections: list[dict]) -> dict:
     if "category" in choice:
         said["category"] = choice["category"] if catalog.category_name(str(choice["category"])) else ""
     if "section" in choice:
-        said["section"] = choice["section"] if choice["section"] in [each["id"] for each in sections] else ""
+        # Only into a manual section: the automatic ones take what their rules say.
+        said["section"] = (
+            choice["section"]
+            if choice["section"] in [each["id"] for each in sections if each.get("manual")]
+            else ""
+        )
     if "hidden" in choice:
         said["hidden"] = None if choice["hidden"] is None else bool(choice["hidden"])
     return {key: value for key, value in said.items() if value not in ("", None)}

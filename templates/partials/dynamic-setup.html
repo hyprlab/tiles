@@ -51,17 +51,34 @@
     <section class="setup-step" data-step="sections" hidden>
       <h3>Define sections</h3>
       <p class="text">Sort apps into sections automatically. This can be changed later.</p>
-      <div class="setup-ways" id="setup-ways">
-        <button type="button" class="btn" data-preset="purpose">By type</button>
-        <button type="button" class="btn" data-preset="machine">By machine</button>
-        <button type="button" class="btn" data-preset="homepage">As in Homepage</button>
+      <div class="seg setup-tabs" role="tablist" aria-label="Kinds of section">
+        <button type="button" role="tab" data-tab="auto">Automatic sections</button>
+        <button type="button" role="tab" data-tab="manual">Manual sections</button>
       </div>
-      <div class="setup-sections" id="setup-sections"></div>
-      <div class="setup-ways setup-adds">
-        <button type="button" class="btn" id="setup-add-section">{{ icon("plus") }}Add a section</button>
-        <button type="button" class="btn" id="setup-add-types" hidden>{{ icon("dynamic") }}Add automatic sections</button>
+      <div class="setup-tab" data-tab="auto" role="tabpanel">
+        <p class="hint">Apps are sorted into these by rules, and so is every new app that is found. Start from a layout, then
+          change what each one adds automatically.</p>
+        <div class="setup-ways" id="setup-ways">
+          <button type="button" class="btn" data-preset="purpose">By type</button>
+          <button type="button" class="btn" data-preset="machine">By machine</button>
+        </div>
+        <div class="setup-sections" id="setup-auto"></div>
+        <div class="setup-ways setup-adds">
+          <button type="button" class="btn" id="setup-add-section">{{ icon("plus") }}Add a section</button>
+          <button type="button" class="btn" id="setup-add-types" hidden>{{ icon("dynamic") }}Add automatic sections</button>
+        </div>
+        <p class="hint" id="setup-types-hint" hidden></p>
       </div>
-      <p class="hint" id="setup-types-hint" hidden></p>
+      <div class="setup-tab" data-tab="manual" role="tabpanel" hidden>
+        <p class="hint">Sections you fill yourself, shown first on the dashboard. An app you put in one leaves the automatic
+          sections, and unticking it sends it back.</p>
+        <div class="setup-ways">
+          <button type="button" class="btn" id="setup-import">{{ icon("homepage") }}Import from Homepage</button>
+          <button type="button" class="btn" id="setup-add-manual">{{ icon("plus") }}Add a manual section</button>
+        </div>
+        <div class="setup-sections" id="setup-manual"></div>
+        <p class="note" id="setup-manual-none">No manual sections yet. Import Homepage's groups, or add one and put apps in it.</p>
+      </div>
     </section>
 
     <section class="setup-step" data-step="apps" hidden>

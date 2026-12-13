@@ -34,6 +34,11 @@ def _for_the_page(bp: Blueprint, dyn):
         item = edits.decide(dyn, ident, str(_sent().get("action") or ""))
         return jsonify(item=item, **edits.tank_shown(dyn))
 
+    @bp.post("/api/dynamic/import")
+    def import_homepage():
+        undo = edits.import_homepage(dyn)
+        return jsonify(undo=undo, **edits.setup(dyn))
+
     @bp.get("/api/dynamic/icon/<name>")
     def icon(name):
         return dyn.icons.serve(name)

@@ -55,8 +55,8 @@ main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-fi
   icon worked out for each app.
 - **Any number of machines:** the one Tiles is on is asked directly. Each other one
   runs a small read-only connector, on Linux or TrueNAS SCALE.
-- **Sorted for you:** by type, by machine, or as Homepage has them, in sections
-  you define. Looks and customizations are the dashboard's own.
+- **Sorted for you:** by type or by machine, beside sections you fill yourself or
+  import from Homepage. Looks and customizations are the dashboard's own.
 - **Nothing goes without asking:** what is missing, stopped or no longer answering
   waits under Changes until you remove it or keep it.
 

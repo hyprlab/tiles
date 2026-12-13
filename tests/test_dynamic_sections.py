@@ -2,7 +2,7 @@
 
 import pytest
 
-from dynamic import sections
+from dynamic import layouts, sections
 
 NAS = {"id": "m1", "name": "nas", "address": "10.0.0.5"}
 
@@ -26,20 +26,23 @@ def test_an_app_goes_in_the_first_section_that_fits():
     )
     assert sections.place(shown("MeTube"), found) == "a" and place() == "other"
     assert place(category="media", hint="nas") == "b"
-    assert sections.place(shown("X", category="media"), found, "b") == "b"
+    # Only a manual section can be put in by hand: an automatic one takes what fits.
+    assert sections.place(shown("X", category="media"), found, "b") == "a"
     assert sections.place(shown("X", category="media"), found, "gone") == "a"
 
 
-def test_a_group_from_the_files_is_the_surest_rule():
+def test_a_manual_section_holds_what_is_put_in_it_and_comes_first():
     found = sections.cleaned(
         [
-            {"id": "net", "name": "Network", "match": {"categories": ["network"]}},
-            {"id": "infra", "name": "Infrastructure", "match": {"groups": ["Infrastructure"]}},
+            {"id": "a", "name": "Films", "match": {"categories": ["media"]}},
+            {"id": "m", "name": "Mine", "manual": True, "match": {"categories": ["media"]}},
+            {"id": "other", "name": "Other", "manual": True},
         ]
     )
-    router = shown("ASUS WiFi AP", category="network", static={"group": "Infrastructure"})
-    assert sections.place(router, found) == "infra"
-    assert sections.place(shown("pfSense", category="network"), found) == "net"
+    assert [(each["id"], each["manual"]) for each in found] == [("m", True), ("a", False), ("other", False)]
+    assert found[0]["match"]["categories"] == []
+    assert sections.place(shown("Plex", category="media"), found) == "a"
+    assert sections.place(shown("Plex", category="media"), found, "m") == "m"
 
 
 def test_automatic_sections_are_added_for_what_is_in_other():
@@ -57,7 +60,7 @@ def test_automatic_sections_are_added_for_what_is_in_other():
         shown("Redis", category="infrastructure", section="other", hidden=True),
         shown("Comfy", category="ai", section="ai", static={"group": "AI"}),
     ]
-    found = sections.by_type(kept, apps_now)
+    found = layouts.by_type(kept, apps_now)
     assert [(each["name"], each["match"]["categories"], each["match"]["groups"]) for each in found] == [
         ("AI", ["ai"], ["AI"]),
         ("Work", [], ["Work"]),
@@ -67,13 +70,52 @@ def test_automatic_sections_are_added_for_what_is_in_other():
     assert kept[0]["match"]["categories"] == []
 
 
+def test_homepages_groups_become_manual_sections():
+    kept = sections.cleaned([{"id": "media", "name": "Media", "match": {"categories": ["media"]}}])
+    apps_now = [
+        shown("Films", key="f", static={"group": "Media"}),
+        shown("Router", key="r", static={"group": "Network"}),
+        shown("Secret", key="s", static={"group": "Hidden"}, hidden=True),
+        shown("Garage", key="g"),
+    ]
+    found, put = layouts.from_homepage(kept, apps_now)
+    found = sections.cleaned(found)
+    assert [(each["name"], each["manual"]) for each in found] == [
+        ("Media", True),
+        ("Network", True),
+        ("Media", False),
+        ("Other", False),
+    ]
+    assert put == {"f": found[0]["id"], "r": found[1]["id"]}
+    # Again, the same manual sections are used.
+    again, _ = layouts.from_homepage(found, apps_now)
+    assert len(again) == 4
+
+
+def test_a_section_made_for_a_type_is_called_what_the_type_is():
+    found = sections.cleaned(
+        [
+            {"id": "a", "name": "Films", "type": "media"},
+            {"id": "b", "name": "Kept", "type": "nonsense"},
+            {"id": "c", "name": "Mine", "type": "media", "manual": True},
+        ]
+    )
+    assert [(each["name"], each["type"]) for each in found] == [
+        ("Mine", ""),
+        ("Media", "media"),
+        ("Kept", ""),
+        ("Other", ""),
+    ]
+    assert layouts.presets([shown("Plex", category="media")], [])["purpose"][0]["type"] == "media"
+
+
 def test_sections_are_checked_before_they_are_kept():
     for bad in ("x", [{"name": ""}], [{"id": "a", "name": "A"}, {"id": "a", "name": "B"}]):
         with pytest.raises(ValueError):
             sections.cleaned(bad)
 
 
-def test_there_are_three_ways_to_start():
+def test_there_are_two_ways_to_start():
     found = [
         shown("Plex", category="media", machine="m1"),
         shown("Notes", category="", static={"group": "Work"}),
@@ -82,13 +124,12 @@ def test_there_are_three_ways_to_start():
         shown("GitHub", category="web", static={"group": "Dev"}),
         shown("Redis", category="infrastructure", machine="m1", hidden=True),
     ]
-    ways = sections.presets(found, [NAS])
+    ways = layouts.presets(found, [NAS])
     names = {way: [each["name"] for each in listed] for way, listed in ways.items()}
     # By machine, what is on none of them goes in the last section, not its group.
     assert names == {
         "purpose": ["Media", "Smart home", "On the web", "Work", "Other"],
         "machine": ["nas", "Other"],
-        "homepage": ["Work", "Media", "Home", "Dev", "Other"],
     }
     assert ways["purpose"][0]["match"]["categories"] == ["media"] and ways["purpose"][0]["match"][
         "groups"

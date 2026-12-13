@@ -2,14 +2,13 @@
 import { $, h, setChildren, setText, svg } from "./dom.js";
 import { open } from "./dynamic.js";
 import { paint } from "./icon-render.js";
-import { data, fileChip, onData, send } from "./setup-data.js";
+import { data, fileChip, onData, placeChoices, send } from "./setup-data.js";
 
 const list = $("#setup-apps");
 const search = $("#setup-find");
 const rows = new Map();   // app key -> element
 
 const say = (key, what) => send("/api/dynamic/apps", { body: { key, ...what } });
-const nameOf = (id) => (data.kept.find((each) => each.id === id) || {}).name || "Other";
 
 // Where it was found; the file it is in has a chip of its own beside its name.
 function fromWhere(found) {
@@ -30,13 +29,15 @@ function makeRow(key) {
 
 // Only when they change: a list open under the pointer must not be made again.
 function drawChoices(select, found) {
-  const choices = [["", `By itself: ${nameOf(found.auto.section)}`], ...data.kept.map((each) => [each.id, each.name])];
+  const { choices, value, none } = placeChoices(found, data.kept);
+  select.disabled = none;
+  select.title = none ? "Add a manual section to put apps in by hand" : "";
   const drawn = JSON.stringify(choices);
   if (select.dataset.drawn !== drawn) {
     select.dataset.drawn = drawn;
     select.replaceChildren(...choices.map(([value, label]) => h("option", { value }, label)));
   }
-  select.value = found.pinned.section || "";
+  select.value = value;
 }
 
 function drawRow(found) {

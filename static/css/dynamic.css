@@ -43,7 +43,7 @@
 .setup-step > .text { margin: 6px 0 18px; }
 .setup-step h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 650; }
 .setup-step > .btn { margin-top: 16px; }
-.setup-step > .setup-adds { margin: 16px 0 0; }
+.setup-tab > .setup-adds { margin: 16px 0 0; }
 #setup-types-hint { max-width: 62ch; margin-top: 8px; }
 .setup-step .rows { margin-top: 0; }
 .setup .window-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -57,11 +57,16 @@
 .setup-connector .hint { max-width: 62ch; margin-top: 10px; }
 .with-button .setup-port { flex: none; width: 92px; }
 .setup-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.setup-tabs { display: flex; width: fit-content; margin-bottom: 18px; }
+.setup-tab > .hint:first-child { max-width: 62ch; margin: 0 0 14px; }
+#setup-manual-none { margin-top: 4px; }
 
 .setup-section { padding: 10px 0; border-top: 1px solid var(--line); }
 .setup-section:last-child { border-bottom: 1px solid var(--line); }
 .setup-section-top { display: flex; align-items: center; gap: 6px; }
 .setup-section-top .input { flex: 1; height: 34px; font-weight: 600; }
+/* Named for a type of app: its name is the type's, and reads as such. */
+.setup-section-top .input:read-only { border-color: transparent; background: none; box-shadow: none; padding-left: 0; cursor: default; }
 .setup-count { min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
 .setup-holds[aria-expanded="true"] { background: var(--pressed); }
 /* Under the name, clear of the two arrows before it. */
@@ -106,8 +111,8 @@
   font-size: 10.5px; font-weight: 650; line-height: 15px; letter-spacing: .01em; vertical-align: 1px; white-space: nowrap;
   color: var(--muted); background: var(--hover);
 }
-.setup-rule .check input:disabled + span { opacity: 1; }
-.setup-rule .check:has(input:disabled) { cursor: default; }
+/* An app an automatic section has by its rules: listed, not ticked. */
+.setup-member { display: grid; align-content: start; min-width: 0; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
 .setup-also-other { margin-top: 2px; }
 .setup-from { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; margin-top: 1px; }
 .setup-from .chip { margin-left: 0; }

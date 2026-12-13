@@ -79,7 +79,12 @@ def laid_out(apps: list[dict], sections: list[dict]) -> list[dict]:
         (app for app in apps if not app["hidden"] and not app["held"]), key=lambda app: app["name"].lower()
     )
     return [
-        {"id": each["id"], "name": each["name"], "apps": [app for app in on if app["section"] == each["id"]]}
+        {
+            "id": each["id"],
+            "name": each["name"],
+            "manual": bool(each.get("manual")),
+            "apps": [app for app in on if app["section"] == each["id"]],
+        }
         for each in sections
     ]
 

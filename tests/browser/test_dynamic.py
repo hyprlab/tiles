@@ -115,6 +115,7 @@ def test_it_wears_what_the_dashboard_wears(site, lab, server):
 
 def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
     lab.ready()
+    lab.manual()
     page = dynamic(site)
     settings(page)
     page.click("#dyn-set-open")
@@ -124,15 +125,17 @@ def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
     expect(page.locator(".setup-app")).to_have_count(1)
     page.fill("#setup-find", "")
     garage = page.locator(".setup-app", has_text="Garage")
-    garage.locator("select").select_option(label="Media")
-    expect(page.locator("#setup-apps > *").nth(1)).to_contain_text("Films")
-    expect(page.locator("#setup-apps > *").nth(2)).to_contain_text("Garage")
+    expect(garage.locator("select option")).to_have_text(["Automatic: Other", "Favorites"])
+    garage.locator("select").select_option(label="Favorites")
+    expect(page.locator("#setup-apps > *").nth(0)).to_have_text("Favorites")
+    expect(page.locator("#setup-apps > *").nth(1)).to_contain_text("Garage")
     page.locator(".setup-app", has_text="Router").locator("input").uncheck()
     page.locator(".setup-app", has_text="PostgreSQL").locator("input").check()
     expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
     page.click("#dynamic-setup [data-close]")
     assert shown(page) == [
-        ["Media", ["Films", "Garage"]],
+        ["Favorites", ["Garage"]],
+        ["Media", ["Films"]],
         ["Downloads", ["Sonarr"]],
         ["Other", ["PostgreSQL"]],
     ]
@@ -140,6 +143,7 @@ def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
 
 def test_the_pencil_says_what_an_app_is(site, lab):
     lab.ready()
+    lab.manual()
     page = dynamic(site)
     link = page.locator(".dash-tile", has_text="Garage")
     link.hover()
@@ -158,7 +162,7 @@ def test_the_pencil_says_what_an_app_is(site, lab):
     renamed.focus()
     page.keyboard.press("e")
     page.fill("#da-name", "Garage")
-    page.select_option("#da-section", label="Network")
+    page.select_option("#da-section", label="Favorites")
     page.uncheck("#da-shown")
     page.click("#da-save")
     expect(page.locator(".dash-tile", has_text="Garage")).to_have_count(0)
@@ -167,7 +171,7 @@ def test_the_pencil_says_what_an_app_is(site, lab):
     assert pinned == {
         "description": "Every oil change",
         "category": "media",
-        "section": pinned["section"],
+        "section": "fav",
         "hidden": True,
     }
 

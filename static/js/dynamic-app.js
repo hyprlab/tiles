@@ -6,7 +6,7 @@ import { $, h, setText } from "./dom.js";
 import { model, open } from "./dynamic.js";
 import { paint } from "./icon-render.js";
 import { isPlain } from "./kinds.js";
-import { send } from "./setup-data.js";
+import { placeChoices, send } from "./setup-data.js";
 import { app as page, editItem } from "./store.js";
 
 const dialog = $("#dynamic-app");
@@ -15,7 +15,6 @@ const field = (name) => $(`#da-${name}`);
 let shown = null;   // the app in the window
 
 const everyApp = () => model.sections.flatMap((section) => section.apps);
-const sectionName = (id) => (model.sections.find((section) => section.id === id) || {}).name || "Other";
 
 function sourceOf(found) {
   const file = found.static && `${found.static.kind}.yaml, in ${found.static.group}`;
@@ -37,8 +36,10 @@ function draw(found) {
   const kind = (model.categories.find((each) => each.id === found.auto.category) || {}).name;
   field("category").replaceChildren(option("", kind ? `As found: ${kind}` : "Not known"), ...model.categories.map((each) => option(each.id, each.name)));
   field("category").value = found.pinned.category || "";
-  field("section").replaceChildren(option("", `By itself: ${sectionName(found.auto.section)}`), ...model.sections.map((each) => option(each.id, each.name)));
-  field("section").value = found.pinned.section || "";
+  const place = placeChoices(found, model.sections);
+  field("section").replaceChildren(...place.choices.map(([value, label]) => option(value, label)));
+  field("section").value = place.value;
+  field("section").disabled = place.none;
   field("shown").checked = !found.hidden;
   const file = $("#da-file");
   file.hidden = !found.static;

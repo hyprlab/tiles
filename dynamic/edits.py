@@ -1,7 +1,7 @@
 """What can be changed about the Dynamic Dashboard from the page: its machines,
 its sections, what is said of an app, and what is decided in the tank."""
 
-from dynamic import choices, machines, sections
+from dynamic import choices, layouts, machines, sections
 from dynamic.tank import Tank
 from dynamic.tank_words import described
 
@@ -34,42 +34,57 @@ def remove_machine(dyn, ident: str):
 
 
 def save_sections(dyn, body: dict):
-    """The sections as the setup has them, or one of the ways to start. Raises ValueError."""
+    """The sections as the setup has them; or the automatic ones laid out a way
+    to start; or sections by type added for what is in Other. Raises ValueError."""
     with dyn.lock:
-        preset = body.get("preset")
+        preset, kept = body.get("preset"), dyn.sections()
         if body.get("add") == "types":
-            found = sections.by_type(dyn.sections(), dyn.model(everything=True)["apps"])
+            found = layouts.by_type(kept, dyn.model(everything=True)["apps"])
         elif preset:
-            found = sections.presets(dyn.model(everything=True)["apps"], dyn.get("machines", [])).get(preset)
-            if found is None:
+            automatic = layouts.presets(dyn.model(everything=True)["apps"], dyn.get("machines", [])).get(
+                preset
+            )
+            if automatic is None:
                 raise ValueError("That isn't one of the ways to lay it out.")
+            found = layouts.laid_out(kept, automatic)
         else:
             found = sections.cleaned(body.get("sections"))
-        dyn.kept.set(sections=found)
+        dyn.kept.set(sections=sections.cleaned(found))
 
 
-def _elsewhere(app: dict, kept: list[dict], leaving: str) -> str:
-    """The section for an app taken out of one: where it goes by itself, or, if
-    that is the one it leaves, the next that fits after it ("" for by itself)."""
-    if app["auto"]["section"] != leaving:
-        return ""
-    return sections.place({**app, **app["auto"]}, [each for each in kept if each["id"] != leaving])
+def _put(overrides: dict, key: str, said: dict) -> dict:
+    return {**overrides, key: said} if said else {k: v for k, v in overrides.items() if k != key}
 
 
 def say(dyn, choice: dict):
-    """What someone says an app is. leave: the id of a section to take it out of.
-    Raises ValueError."""
+    """What someone says an app is, or several: {"apps": [choice, ...]}. A section
+    of "" sends an app back to the automatic ones. Raises ValueError."""
     with dyn.lock:
-        key = str(choice.get("key") or "")
-        found = {app["key"]: app for app in dyn.model(everything=True)["apps"]}
-        if key not in found:
-            raise ValueError("That app is no longer there. Reload the page.")
-        if choice.get("leave"):
-            choice = {**choice, "section": _elsewhere(found[key], dyn.sections(), str(choice["leave"]))}
-        overrides = dyn.get("overrides", {})
-        said = choices.override(choice, overrides.get(key, {}), dyn.sections())
-        overrides = {**overrides, key: said} if said else {k: v for k, v in overrides.items() if k != key}
+        known = {app["key"] for app in dyn.model(everything=True)["apps"]}
+        overrides, kept = dyn.get("overrides", {}), dyn.sections()
+        for each in choice["apps"] if isinstance(choice.get("apps"), list) else [choice]:
+            key = str((each if isinstance(each, dict) else {}).get("key") or "")
+            if key not in known:
+                raise ValueError("That app is no longer there. Reload the page.")
+            overrides = _put(overrides, key, choices.override(each, overrides.get(key, {}), kept))
         dyn.kept.set(overrides=overrides)
+
+
+def import_homepage(dyn) -> dict:
+    """Homepage's groups as manual sections, each entry moved into its own. Returns
+    what puts it back as it was: {"sections", "apps": [{"key", "section"}]}."""
+    with dyn.lock:
+        kept, overrides = dyn.sections(), dyn.get("overrides", {})
+        found, put = layouts.from_homepage(kept, dyn.model(everything=True)["apps"])
+        before = [{"key": key, "section": overrides.get(key, {}).get("section", "")} for key in put]
+        found = sections.cleaned(found)
+        dyn.kept.set(sections=found)
+        for key, ident in put.items():
+            overrides = _put(
+                overrides, key, choices.override({"section": ident}, overrides.get(key, {}), found)
+            )
+        dyn.kept.set(overrides=overrides)
+        return {"sections": kept, "apps": before, "moved": len(put)}
 
 
 def decide(dyn, ident: str, action: str) -> dict:
@@ -117,6 +132,6 @@ def setup(dyn) -> dict:
         return {
             **found,
             "kept": dyn.sections(),
-            "presets": sections.presets(found["apps"], dyn.get("machines", [])),
+            "presets": layouts.presets(found["apps"], dyn.get("machines", [])),
             "docker": dyn.docker.available,
         }

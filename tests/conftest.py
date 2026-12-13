@@ -26,6 +26,8 @@ os.environ.update(
 )
 
 PASSWORD = "correct horse"
+# The Dynamic Dashboard's stand-in machine, for the tests of its routes.
+pytest_plugins = ["tests.dynamic_lab"]
 
 
 def pytest_unconfigure():

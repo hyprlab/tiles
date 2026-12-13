@@ -1,8 +1,7 @@
-/* What a section holds, in the setup: the apps in it, ticked, and what brings
- * apps in by itself. Ticking an app puts it there and unticking takes it out, so
- * what is ticked is always what is in it; ticking a kind of app, a machine, a
- * group or a stack brings in every app that is one, now and later. */
-import { $, h, setText } from "./dom.js";
+/* What a section holds, in the setup. A manual section's apps are ticked: untick
+ * one to send it back to the automatic sections, or tick another to move it in.
+ * An automatic section lists what its rules bring in, and the rules under it. */
+import { h, setText } from "./dom.js";
 import { data, fileChip, valuesOf } from "./setup-data.js";
 
 // What brings apps in: [what the server calls it, what it is called here, the choices].
@@ -13,13 +12,20 @@ export const RULES = [
   ["stacks", "Compose stacks", () => valuesOf((found) => found.stack).map((each) => [each, each])],
 ];
 
+const OTHER = "other";
 const shown = () => data.apps.filter((found) => !found.hidden && !found.held);
 export const appsIn = (id) => shown().filter((found) => found.section === id);
 const sectionName = (id) => (data.kept.find((each) => each.id === id) || {}).name || "Other";
 
-const OTHER = "other";
 const box = (checked, onchange, ...words) => h("label", { class: "check" }, h("input", { type: "checkbox", checked, onchange }), h("span", {}, ...words));
 const part = (title, hint, ...children) => h("fieldset", { class: "setup-rule" }, h("legend", {}, title, hint && h("span", { class: "note" }, hint)), ...children);
+// Under an app's name: the file it came from, and a word on where it is.
+const under = (found, words) => {
+  const said = [fileChip(found), words].filter(Boolean);
+  return said.length > 0 && h("span", { class: "note setup-from" }, ...said);
+};
+
+// ————— A manual section —————
 
 const finding = new Map();   // section id -> what was typed to find another app
 
@@ -29,45 +35,40 @@ function narrow(list, text) {
   [...list.children].forEach((each) => { each.hidden = !words.every((word) => each.textContent.toLowerCase().includes(word)); });
 }
 
-function drawOthers(section, rest, app) {
+function drawToAdd(section, rest, app) {
   const list = h("div", { class: "setup-others" }, rest.map((found) => app(found, false)));
   const find = h("input", {
-    class: "input", type: "search", value: finding.get(section.id) || "", placeholder: "Find an app to move here",
-    "aria-label": "Find an app to move here",
+    class: "input", type: "search", value: finding.get(section.id) || "", placeholder: "Find an app to put here",
+    "aria-label": "Find an app to put here",
     oninput: (e) => { finding.set(section.id, e.target.value); narrow(list, e.target.value); },
   });
   narrow(list, find.value);
-  return part("Other apps", "", find, list);
+  return part("Add apps", "", find, list);
 }
 
-// In Other, what fits no other section can't be taken out of it: there is
-// nowhere else for it to go. Ticking it in another section moves it there.
-function stuck(section, found) {
-  return section.id === OTHER && found.auto.section === OTHER;
-}
-
-function drawApps(section, on) {
+function drawManual(section, on) {
   const here = appsIn(section.id);
   const rest = shown().filter((found) => found.section !== section.id);
-  const app = (found, inIt) => {
-    // Under its name, the file it came from and the section it is in now.
-    const under = [fileChip(found), !inIt && sectionName(found.section)].filter(Boolean);
-    const el = box(inIt, (e) => on.app(found.key, e.target.checked), h("span", {}, found.name), under.length > 0 && h("span", { class: "note setup-from" }, ...under));
-    if (inIt && stuck(section, found)) {
-      $("input", el).disabled = true;
-      el.title = "It fits no other section. Tick it in another one to move it there.";
-    }
-    return el;
-  };
+  // Ticked, where it would go without this; not, where it is now.
+  const app = (found, inIt) => box(inIt, (e) => on.app(found.key, e.target.checked), h("span", {}, found.name),
+    under(found, inIt ? `otherwise in ${sectionName(found.auto.section)}` : sectionName(found.section)));
   return [
-    part("In this section", here.length ? "" : "Nothing yet", ...here.map((found) => app(found, true))),
-    rest.length > 0 && drawOthers(section, rest, app),
+    part("In this section", here.length ? "Untick one to send it back to the automatic sections" : "Nothing yet", ...here.map((found) => app(found, true))),
+    rest.length > 0 && drawToAdd(section, rest, app),
   ];
+}
+
+// ————— An automatic section —————
+
+function drawMembers(section) {
+  const here = appsIn(section.id);
+  const hint = here.length ? "To take one out, put it in a manual section" : "Nothing yet";
+  return [part("In this section now", hint, ...here.map((found) => h("div", { class: "setup-member" }, h("span", {}, found.name), under(found))))];
 }
 
 function drawRules(section, on) {
   if (section.id === OTHER) {
-    return [h("p", { class: "note setup-also-other" }, "And by itself, every app that fits no other section.")];
+    return [h("p", { class: "note setup-also-other" }, "Every app that fits no other section comes here by itself.")];
   }
   const rules = RULES.map(([rule, label, choose]) => [rule, label, choose()]).filter(([, , found]) => found.length)
     .map(([rule, label, found]) => part(label, "",
@@ -84,8 +85,8 @@ function drawRules(section, on) {
   ];
 }
 
-// Each part is drawn again whenever what it shows would differ; what brings apps
-// in, not while someone types words in it, though the apps above follow the words.
+// Each part is drawn again whenever what it shows would differ; the rules, not
+// while someone types words in them, though the apps above follow the words.
 function redraw(el, drawn, make) {
   if (el.dataset.drawn === drawn) return;
   el.dataset.drawn = drawn;
@@ -96,9 +97,10 @@ function redraw(el, drawn, make) {
 export function drawHolds(panel, section, on) {
   if (!panel.childElementCount) panel.append(h("div", { class: "setup-holds-apps" }), h("div", { class: "setup-holds-rules" }));
   const [apps, rules] = panel.children;
-  redraw(apps, JSON.stringify(shown().map((found) => [found.key, found.name, found.section])), () => drawApps(section, on));
+  const where = JSON.stringify([data.kept.map((each) => [each.id, each.name]), shown().map((found) => [found.key, found.name, found.section, found.auto.section])]);
+  redraw(apps, where, () => (section.manual ? drawManual(section, on) : drawMembers(section)));
   const typing = rules.contains(document.activeElement) && document.activeElement.type === "text";
-  if (!typing) redraw(rules, JSON.stringify([section.match, RULES.map(([, , choose]) => choose())]), () => drawRules(section, on));
+  if (!typing) redraw(rules, JSON.stringify([section.manual, section.match, RULES.map(([, , choose]) => choose())]), () => (section.manual ? [] : drawRules(section, on)));
 }
 
 // The count beside the name, with the names it is made of when pointed at.
