@@ -83,7 +83,7 @@
 .setup-rule .check > span { display: grid; }
 /* The other apps, under a field that finds one, in the same columns. */
 .setup-rule > .input[type="search"] { grid-column: 1 / -1; height: 34px; margin-bottom: 4px; }
-.setup-others { display: grid; grid-column: 1 / -1; grid-template-columns: inherit; gap: inherit; max-height: 330px; overflow-y: auto; overscroll-behavior: contain; }
+.setup-others { display: grid; grid-column: 1 / -1; grid-template-columns: inherit; gap: inherit; }
 /* The apps are what it holds; what follows is what brings more in. */
 .setup-also { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 650; }
 .setup-rule .check { align-items: flex-start; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
