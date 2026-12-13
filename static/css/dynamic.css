@@ -1,0 +1,84 @@
+/* The Dynamic Dashboard's own windows: what changed, its setup, and one app. The
+   dashboard itself is dashboard.css's, whichever of the two is shown. */
+
+/* ————— In the bar ————— */
+.tank-open { position: relative; }
+.tank-count {
+  position: absolute; top: 1px; right: -1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px;
+  font: 700 10.5px/16px var(--font); text-align: center; font-variant-numeric: tabular-nums;
+  color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* ————— What changed ————— */
+.tank { width: min(640px, calc(100vw - 32px)); }
+.tank[open] { display: flex; flex-direction: column; max-height: min(720px, calc(100dvh - 48px)); }
+.tank-body { padding: 6px 22px 24px; }
+.tank-body .quiet-title { margin: 16px 0 8px; }
+.tank-list { border-top: 1px solid var(--line); }
+.tank-item { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tank-words { flex: 1; min-width: 0; }
+.tank-words strong { display: block; font-weight: 650; text-wrap: balance; }
+.tank-words p { margin: 2px 0 3px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
+.tank-actions { display: flex; flex: none; gap: 6px; }
+#tank-done strong { font-weight: 550; }
+@media (max-width: 560px) {
+  .tank-item { flex-direction: column; align-items: stretch; gap: 10px; }
+}
+
+/* ————— One app ————— */
+.dynamic-app { width: min(480px, calc(100vw - 32px)); }
+.dynamic-app .window-head { padding-top: 18px; }
+.dynamic-app .window-head .plate { --size: 34px; }
+.window-fields { display: flex; flex-direction: column; gap: 14px; padding: 14px 22px 2px; }
+.window-fields > .note { overflow-wrap: anywhere; }
+
+/* ————— Setup ————— */
+@media (min-width: 701px) { .setup { width: min(820px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 48px)); } }
+.setup[open] { display: flex; flex-direction: column; }
+.setup-head { display: flex; align-items: flex-start; justify-content: space-between; flex: none; padding: 18px 14px 16px 26px; border-bottom: 1px solid var(--line); }
+.setup-head h2 { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+.setup-head .step-at { margin: 10px 0 0; }
+.setup-body { padding: 24px 26px 28px; }
+.setup-step h3 { font-size: 21px; font-weight: 760; letter-spacing: -.03em; text-wrap: balance; }
+.setup-step > .text { margin: 6px 0 18px; }
+.setup-step h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 650; }
+.setup-step > .btn { margin-top: 16px; }
+.setup-step .rows { margin-top: 0; }
+.setup .window-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
+.setup-local { margin-top: 16px; }
+.setup-connector { margin-top: 16px; padding: 2px 18px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.setup-connector .snippet { margin: 10px 0; white-space: pre; }
+.setup-connector .hint { max-width: 62ch; margin-top: 10px; }
+.setup-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+
+.setup-section { padding: 10px 0; border-top: 1px solid var(--line); }
+.setup-section:last-child { border-bottom: 1px solid var(--line); }
+.setup-section-top { display: flex; align-items: center; gap: 6px; }
+.setup-section-top .input { flex: 1; height: 34px; font-weight: 600; }
+.setup-count { min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+.setup-holds[aria-expanded="true"] { background: var(--pressed); }
+/* Under the name, clear of the two arrows before it. */
+.setup-summary, .setup-rules { margin-left: 68px; }
+.setup-summary { margin-top: 4px; }
+.setup-rules { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; margin-bottom: 6px; }
+.setup-rule { display: flex; flex-wrap: wrap; gap: 7px 18px; margin: 0; padding: 0; border: 0; }
+.setup-rule legend { padding: 0 0 7px; font-size: 13px; font-weight: 600; }
+
+.setup-apps { margin-top: 6px; }
+.setup-apps .quiet-title { margin: 20px 0 4px; }
+.setup-app { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(130px, 210px) auto auto; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.setup-app .plate { --size: 32px; }
+.setup-app-words { line-height: 1.35; }
+.setup-app-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setup-app-words strong { font-weight: 600; }
+.setup-app .input { height: 32px; font-size: 13px; }
+@media (max-width: 620px) {
+  .setup-body { padding: 20px 18px 26px; }
+  .setup-app { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .setup-app .input { grid-area: 2 / 2 / auto / -1; }
+  .setup-summary, .setup-rules { margin-left: 0; }
+}
+
+/* A number and what it counts, in Settings. */
+.with-unit { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--muted); }
+.with-unit .input { width: 80px; }

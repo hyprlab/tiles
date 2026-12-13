@@ -9,6 +9,7 @@ export const app = {
   docs: { services: new Doc("services"), bookmarks: new Doc("bookmarks") },
   kind: "services",
   dashboard: false,   // in front of both files; kind is the one last edited
+  dynamic: false,     // the dashboard that fills itself, drawn as the other is
   selected: null,
   filter: "",
   here: null,      // the group at the top of the window
@@ -30,6 +31,15 @@ export function edit(key, fn) {
   dropUndo();
   doc().change(key, fn);
   changed("edit");
+}
+
+// A change to one of the files from somewhere that shows both.
+export function editFile(kind, fn) {
+  if (kind !== app.kind) {
+    leave();
+    Object.assign(app, { kind, selected: null });
+  }
+  edit(null, fn);
 }
 
 export function undo() { travel("undo"); }
@@ -70,15 +80,17 @@ function leave() {
   }
 }
 
-// place: "dashboard", "services" or "bookmarks".
+export const DASHBOARDS = ["dashboard", "dynamic"];
+export const placeOf = () => (app.dynamic ? "dynamic" : app.dashboard ? "dashboard" : app.kind);
+
+// place: "dashboard", "dynamic", "services" or "bookmarks".
 export function show(place, { push = true } = {}) {
-  const dashboard = place === "dashboard";
-  const kind = dashboard ? app.kind : place;
-  if (kind === app.kind && dashboard === app.dashboard) return;
+  const dashboard = DASHBOARDS.includes(place);
+  if (place === placeOf()) return;
   const swaps = dashboard !== app.dashboard;
   leave();
   dropUndo();
-  Object.assign(app, { kind, dashboard, selected: null, filter: "", here: null });
+  Object.assign(app, { kind: dashboard ? app.kind : place, dashboard, dynamic: place === "dynamic", selected: null, filter: "", here: null });
   if (push) history.pushState({ place }, "", `/?view=${place}`);
   keep("hg-place", place);
   const draw = () => {

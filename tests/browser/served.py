@@ -1,9 +1,62 @@
 """The app as the browser suite runs it: it looks for services.yaml in the config
 folder alone. In real use every mount is searched, for up to six seconds; here that
-would be the whole of whichever machine the tests run on, GitHub's included."""
+would be the whole of whichever machine the tests run on, GitHub's included.
+
+The machines of the Dynamic Dashboard are stood in for by files beside the config
+folder: machines/<address>.json holds what the machine at that address is running,
+and one with no file doesn't answer. machines/clock holds how many seconds later
+it is than it really is, for what only happens after a while.
+"""
+
+import json
+import os
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import discovery
 
 discovery._real_mount_points = lambda: []
 
-from app import app  # noqa: E402, F401 - gunicorn serves it
+from app import app, dynamic  # noqa: E402 - gunicorn serves it
+from dynamic import links, machines, scan  # noqa: E402
+
+LAB = Path(os.environ["HOMEPAGE_CONFIG_DIR"]).parent / "machines"
+LOGOS = ["plex.svg", "sonarr.svg"]
+
+
+def _survey(machine, docker):
+    told = LAB / f"{urlsplit(machine['url']).hostname}.json"
+    if not told.exists():
+        raise machines.Unreachable(
+            f"Nothing answers at {machine['url']}. Check that the connector is running."
+        )
+    return {
+        "version": scan.VERSION,
+        "host": {"name": told.stem.split(".")[0]},
+        "containers": json.loads(told.read_text()),
+    }
+
+
+def _later() -> float:
+    try:
+        return float((LAB / "clock").read_text())
+    except (OSError, ValueError):
+        return 0.0
+
+
+machines.scan = _survey
+machines.look = lambda machine, docker, ident, port: {"web": None, "icon": None}
+links.on_this_network = lambda href: False
+dynamic.clock = lambda: time.time() + _later()
+dynamic.icons.tree = lambda: ({"svg": LOGOS}, False)
+
+
+@app.post("/test/dynamic/forget")
+def forget_dynamic():
+    """As it was before anything was set up."""
+    with dynamic.lock:
+        for key in dynamic.kept.all():
+            dynamic.kept.set(**{key: None})
+        dynamic.live, dynamic.heard, dynamic.answers, dynamic.at, dynamic.asked_at = {}, {}, {}, 0.0, 0.0
+    return {"ok": True}

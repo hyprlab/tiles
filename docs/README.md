@@ -5,7 +5,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | File | What is in it |
 | --- | --- |
-| [DOCUMENTATION.md](DOCUMENTATION.md) | Finding `services.yaml`, configuration, the sign-in, icons, backups, running from source |
+| [DOCUMENTATION.md](DOCUMENTATION.md) | Finding `services.yaml`, configuration, the sign-in, the dashboards, the connector, icons, backups, running from source |
 | [DESIGN.md](DESIGN.md) | The interface: its rules, colors, stylesheets and modules |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Commits, prose style, code, credit, issue replies |
 | [RELEASING.md](RELEASING.md) | SemVer, when releases happen, and the ship procedure |

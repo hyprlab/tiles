@@ -5,7 +5,7 @@
     <button class="iconbtn sidebar-close" id="sidebar-close" aria-label="Close the menu">{{ icon("close") }}</button>
   </div>
   <nav class="navlist" aria-label="Views">
-    {% for kind, label in (("dashboard", "Dashboard"), ("services", "Services"), ("bookmarks", "Bookmarks")) %}
+    {% for kind, label in (("dashboard", "Dashboard"), ("dynamic", "Dynamic"), ("services", "Services"), ("bookmarks", "Bookmarks")) %}
     <a class="navrow" data-kind="{{ kind }}" style="text-decoration: none"
        href="{{ url_for('index', view=kind) }}">
       {{ icon(kind) }}

@@ -5,6 +5,7 @@ import { config, onConfig, onStyle } from "./dashboard-config.js";
 import { wear } from "./dashboard-style.js";
 import { drawCell, forgetCells, markSelected, NAMES } from "./dash-tile.js";
 import { $, h, setChildren, setText } from "./dom.js";
+import { dynamicBlank, dynamicGroups } from "./dynamic.js";
 import { paint } from "./icon-render.js";
 import { isNested, isPlain } from "./kinds.js";
 import { keepLevel } from "./level.js";
@@ -80,7 +81,8 @@ function drawGroup(group) {
 function draw() {
   tiles = [];
   const { services, bookmarks } = app.docs;
-  const groups = inOrder([...services.groups, ...bookmarks.groups].filter((g) => g.type !== "raw" && g.items.length));
+  const filled = () => inOrder([...services.groups, ...bookmarks.groups].filter((g) => g.type !== "raw" && g.items.length));
+  const groups = app.dynamic ? dynamicGroups() : filled();
   setChildren(grid, groups.map(drawGroup));
   for (const id of sections.keys()) if (!groups.some((g) => g.id === id)) sections.delete(id);
   forgetCells(new Set(tiles.map(({ cell }) => cell)));
@@ -100,6 +102,7 @@ const webSearch = () => config.engine && window.open(config.engine.url + encodeU
 const firstLink = () => tiles.find(({ el }) => !el.hidden && el.href);
 
 function blank() {
+  if (app.dynamic && !app.filter) return dynamicBlank();
   if (!app.filter) {
     return h("div", { class: "blank" }, h("h2", {}, "Nothing on the dashboard yet"), h("p", {}, "Services and bookmarks show up here once you add some."),
       h("button", { class: "btn btn--main", onclick: () => show("services") }, "Add services"));
@@ -125,7 +128,9 @@ search.addEventListener("keydown", (e) => {
 
 // ————— Up or down —————
 
-const answersFor = (tile) => tile.checks.map(([kind, key]) => status[kind][key]).filter(Boolean);
+// What the Dynamic Dashboard found says for itself how it is.
+const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key]).filter(Boolean) : []);
+const answersFor = (tile) => (tile.item.state ? [tile.item.state] : asked(tile));
 
 // A name is worth more room than the reason, which is there to be pointed at.
 function wordFor({ up, text }) {
@@ -146,7 +151,7 @@ function drawState(tile) {
 
 // How many are checked and which are down, for the figure at the top.
 export function tally() {
-  const checked = status ? tiles.filter((t) => answersFor(t).some((a) => a.up !== null)) : [];
+  const checked = tiles.filter((t) => answersFor(t).some((a) => a.up !== null));
   return { checked: checked.length, down: checked.filter((t) => t.down).map((t) => t.item.name), alone: onlyDown };
 }
 
@@ -157,7 +162,7 @@ export function showDown(on) {
 }
 
 function drawStatus() {
-  if (!status) return;
+  if (!status && !app.dynamic) return;
   tiles.forEach(drawState);
   if (onlyDown) showDown(true);
 }
@@ -178,7 +183,7 @@ onStyle((style) => {
 onChange((why) => {
   if (why === "load") wear(config.style);
   if (!app.dashboard) return;
-  if (["load", "edit", "history", "saved", "held"].includes(why)) draw();
+  if (["load", "edit", "history", "saved", "held"].includes(why) || (why === "dynamic" && app.dynamic)) draw();
   if (why === "select") markSelected();
   if (why === "filter") drawFound();
 });

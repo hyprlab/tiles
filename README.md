@@ -28,7 +28,8 @@ files in the browser, on any device on your LAN, and writes back to the same
 files Homepage reads as you go, with the version before kept in a backup. Homepage
 reloads them by itself, so changes appear at once.
 
-Tiles also shows those files as a dashboard of its own. It doesn't have everything
+Tiles also shows those files as a dashboard of its own, and can keep a second one
+up to date by itself from what is running on your machines. It doesn't have everything
 Homepage has: live widgets on a single service, such as Plex's streams, are the
 main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-files)).
 
@@ -46,6 +47,20 @@ main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-fi
 - **Edit from where you are:** point at a service and click the pencil. Adding and
   arranging is done in the editor.
 - **Full screen,** with the sidebar out of the way.
+
+## The Dynamic Dashboard
+
+- **Fills itself:** every minute Tiles asks Docker on each of your machines what is
+  running, and shows it with what is in your files, with a name, an address and an
+  icon worked out for each app.
+- **Any number of machines:** the one Tiles is on is asked directly. Each other one
+  runs a small read-only connector, on Linux or TrueNAS SCALE.
+- **Sorted for you:** by what the apps do, by machine, or as Homepage has them, in
+  sections you define. Looks and customizations are the dashboard's own.
+- **Nothing goes without asking:** what is missing, stopped or no longer answering
+  waits under Changes until you remove it or keep it.
+
+[How it works, and the connector](docs/DOCUMENTATION.md#the-dynamic-dashboard).
 
 ## The editor
 

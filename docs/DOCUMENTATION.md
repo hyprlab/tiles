@@ -64,12 +64,13 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | `DOCKER_SOCK` | `/var/run/docker.sock` | Docker socket used for detection and the restart |
 | `SOURCE_URL` | this repository | Source link shown in the app, and where it looks for releases if it's on GitHub; set it to your fork if you modify it |
 | `PORT` | `5000` | Port inside the container (the host port is mapped in compose) |
-| `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.tiles` | Holds the account database, session key and `settings.json` |
+| `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.tiles` | Holds the account database, session key, `settings.json`, and the Dynamic Dashboard's `dynamic.json` and icons |
 | `SECRET_KEY` | generated in `DATA_DIR` | Session signing key |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty (off) | Cloudflare Turnstile on the sign-in; see [Turnstile](#cloudflare-turnstile) |
 | `DATABASE_URL` | `sqlite:///$DATA_DIR/tiles.db` | Account database location |
 | `ICON_CACHE_DIR` | `$DATA_DIR/icon-cache` | Disk cache for Iconify icons, search results and the dashboard-icons index |
 | `ICON_CACHE_MAX` | `20000` | Cached icon bodies kept before the oldest are pruned (about 400 bytes each) |
+| `CONNECTOR_IMAGE` | `hyprlab/tiles:latest` | The image named in the command for [the connector](#the-connector); set it if you run your own build |
 
 **`.env` (host side, used by compose)**
 
@@ -187,7 +188,7 @@ version to use. Yours is then behind Undo, or theirs in Backups.
 
 ## The dashboard
 
-Open it at the top of the sidebar, or with the first button of the three at the
+Open it at the top of the sidebar, or with the first button of the four at the
 top right. The address `/?view=dashboard` opens it directly, and the app
 opens on it again if it was the last thing you looked at.
 
@@ -260,6 +261,131 @@ your files untouched.
 **Without Homepage:** nothing here needs it. Leave `HOST_CONFIG_DIR` at its
 default, let the setup wizard start a new `services.yaml`, and add your services.
 The dashboard is behind the same sign-in as the editor.
+
+## The Dynamic Dashboard
+
+The second of the four buttons at the top right, or **Dynamic** in the sidebar
+(`/?view=dynamic`). It is the dashboard that fills itself: every minute Tiles asks
+Docker on each of your machines what is running, and shows that together with what is
+in `services.yaml` and `bookmarks.yaml`, sorted into sections. It looks the way the
+dashboard does: **Customize**, the title, the figures at the top, full screen and
+finding all work the same, and what you choose for one is what the other has.
+
+Nothing on it is removed by itself. An app whose container goes away stays where it
+is, marked as down, until you say what to do about it under
+[Changes](#changes-on-your-machines).
+
+### Setting it up
+
+The first time, the page offers to set it up. Later, the same three steps are at
+Settings > Dynamic > **Open the setup**. Everything is kept as you change it, so
+you can leave at any step.
+
+1. **Machines.** The machine Tiles is on is asked through the Docker socket that
+   `compose.yaml` already mounts. Give the address its apps are opened at from your
+   other computers, since Tiles can't tell that from inside its container. Every
+   other machine runs [the connector](#the-connector): the setup gives you the
+   command, with a token made for that machine, and then asks for its address.
+2. **Sections.** Start from one of three layouts: by what the apps do (Media,
+   Downloads, Network and so on), by machine, or as Homepage has them. Then rename,
+   reorder, add and remove sections. **What it holds** says which apps a section
+   takes: kinds of app, machines, groups of your files, Compose stacks, or words in
+   a name. An app goes in the first section that fits, from the top, and the last
+   one takes whatever fits nowhere.
+3. **Apps.** Every app that was found, in the section it will be shown in. Move one
+   with its list, hide it with its box, and use the pencil to say what it is called,
+   where it is, what its icon is and what kind of app it is. What you say stays as
+   you set it; put a field back to what was found and it follows the machine again.
+   None of this is written to `services.yaml`: it is kept in `DATA_DIR`.
+
+On the dashboard itself, the pencil on an app opens the same window. For an app
+that is in one of your files, **Edit in services.yaml** opens the entry in the panel.
+
+### The connector
+
+A small program for the machines Tiles isn't on. It runs from the same image as
+Tiles, on Linux with Docker or Podman's Docker-compatible socket, TrueNAS SCALE
+24.10 and later included:
+
+```sh
+docker run -d --name tiles-connector --restart unless-stopped \
+  --network host \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -e TILES_TOKEN=the-token-from-the-setup \
+  hyprlab/tiles:latest python -m dynamic.connector
+```
+
+The setup also gives this as Compose YAML. On TrueNAS SCALE, paste that at Apps >
+Discover Apps > **Install via YAML**.
+
+It answers three questions and takes no commands: whether it is there, what
+containers the machine has, and what one of them looks like (whether a port shows
+a page, and its icon). It only ever reads from Docker. Of each container it passes
+on the name, the image, the state, the published ports and a short list of labels;
+never the environment, the command line or any other label, since those can hold
+passwords. Nothing is answered without the token, which only Tiles has.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `TILES_TOKEN` | none | The token from the setup. The connector doesn't start without one |
+| `TILES_CONNECTOR_PORT` | `5599` | The port it listens on |
+| `DOCKER_SOCK` | `/var/run/docker.sock` | The Docker socket it reads |
+
+`--network host` lets it reach each app the way your browser does, to find its
+icon. Without it, publish the port (`-p 5599:5599`); apps published only to
+`127.0.0.1` then can't be looked at. Tiles asks it over plain HTTP, so keep it on
+your own network, or put it behind a proxy with a certificate and give the setup
+an `https://` address. Update it when you update Tiles: the two say which version
+they are, and Tiles tells you when they differ.
+
+### What is worked out for each app
+
+- **Its name:** the label `tiles.name` or `homepage.name`, else the name of a known
+  app (about 230 are recognized by their image), else the container's own name.
+- **Its address:** the label `tiles.href` or `homepage.href`, else the host in a
+  Traefik or Caddy label, else the machine's address and the published port that
+  shows a page.
+- **Its icon:** the label `tiles.icon` or `homepage.icon`, else the logo by its name
+  in Dashboard Icons, else the icon the app's own page names, else an icon file
+  found in the container. Icons taken from an app are kept in `DATA_DIR`.
+- **Its section:** where you put it, else the section named by the label
+  `tiles.section` or `homepage.group`, else the first section that fits.
+- **Whether it is shown:** apps with no page, and those that only serve the others
+  (databases, proxies, build tools), start out hidden. The label `tiles.hide` says
+  otherwise, either way, and so does the box in the setup.
+
+A service in `services.yaml` that is one of the containers is shown once, the way
+the file says, with the container's state. They are matched by the `container` the
+entry names, by its address, or by its name. A service with no container shows
+whether its address answers, if that address is on your own network or the entry
+has a `siteMonitor`.
+
+### Changes on your machines
+
+The tray button in the bar, which counts what is waiting. What only adds or
+corrects is done at once and listed under **Done**; you can have it ask first
+instead. What would remove something always waits for you:
+
+| What happened | What it does | What you can do |
+| --- | --- | --- |
+| A new app is found | Adds it | Nothing, or with **Ask first**: Add or Hide |
+| An app's name or address changed | Follows it | Nothing, or with **Ask first**: use the new one or keep the old |
+| A container is gone for 10 minutes | Marks the app down | Remove it or keep it |
+| A container has been stopped for 7 days | Leaves it as it is | Remove it or keep it |
+| A service with no container hasn't answered for 3 days | Leaves it as it is | Remove it or keep it |
+| An address in `services.yaml` no longer works, and the app answers elsewhere | Leaves the file alone | Update the file or leave it |
+| A machine stops answering | Shows its apps as they last were | Check its connector |
+
+Removing an app that is in `services.yaml` takes it out of the file, and updating
+an address changes it there. Both are edits like any other: saved by themselves,
+backed up, and undone with **Undo**. Something you keep isn't asked about again
+until it has come back and gone again. What sorts itself out, such as a container
+that comes back, is cleared without you.
+
+Settings > Dynamic has the times in that table, the two **Ask first** choices,
+whether services with no container are checked, and an address to post to when
+something begins to wait: as JSON for Discord, Slack, Gotify or a webhook of your
+own, or as text for ntfy.
 
 ## Custom icon uploads
 

@@ -28,8 +28,9 @@ function makeCell(key, item, kind) {
     h("span", { class: "dash-words" }, h("span", { class: `dash-label ${names.name}` }), h("span", { class: `dash-sub ${names.text}` }),
       h("span", { class: "dash-state service-tags" })),
     h("span", { class: "fresh", title: "Not saved yet", hidden: true }));
-  // What is in a group inside a group can only be edited in the file.
-  const pencil = item.id && h("button", { type: "button", class: "dash-edit", tabindex: -1, onclick: () => editItem(kind, item.id) }, svg("edit"));
+  // What is in a group inside a group can only be edited in the file. One the
+  // Dynamic Dashboard found is edited there (cell.edit), and not in a file.
+  const pencil = item.id && h("button", { type: "button", class: "dash-edit", tabindex: -1, onclick: () => (cell.edit ? cell.edit() : editItem(kind, item.id)) }, svg("edit"));
   if (item.id) link.dataset.iid = item.id;
   const cell = h("div", { class: "dash-cell" }, link, pencil);
   cells.set(key, cell);
@@ -64,6 +65,7 @@ export function drawCell(key, item, kind, fresh) {
   const cell = cells.get(key) || makeCell(key, item, kind);
   const [link, pencil] = cell.children;
   const name = item.name || `New ${KINDS[kind].item}`;
+  cell.edit = item.edit || null;
   drawLink(link, name, isPlain(item) ? item.config : {});
   $(".fresh", link).hidden = !fresh;
   if (pencil) setAttributes(pencil, { "aria-label": `Edit ${name}`, title: "Edit (E)" });

@@ -39,6 +39,10 @@ export function setChildren(parent, wanted) {
   });
 }
 
+// Random letters and figures. On a plain http:// address the browser has no
+// randomUUID, and this is asked for there as anywhere.
+export const randomHex = (bytes) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
 export const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 export function setText(el, text) {

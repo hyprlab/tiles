@@ -11,17 +11,21 @@ import "./keyboard.js";
 import "./dashboard.js";
 import "./live.js";
 import "./styler.js";
+import "./tank.js";
+import "./dynamic-app.js";
+import "./dynamic-setup.js";
 import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
-import { app, changed, doc, show } from "./store.js";
+import { app, changed, DASHBOARDS, doc, show } from "./store.js";
 
 // The address says, or it's the dashboard if that was the last thing open.
 function placeNow() {
   const asked = new URLSearchParams(location.search).get("view");
-  if (["dashboard", "services", "bookmarks"].includes(asked)) return asked;
-  return recall("hg-place") === "dashboard" ? "dashboard" : "services";
+  if ([...DASHBOARDS, "services", "bookmarks"].includes(asked)) return asked;
+  const last = recall("hg-place");
+  return DASHBOARDS.includes(last) ? last : "services";
 }
 
 function cantRead(err) {
@@ -35,7 +39,8 @@ function cantRead(err) {
 async function start() {
   const place = placeNow();
   history.replaceState({ place }, "");
-  app.dashboard = place === "dashboard";
+  app.dashboard = DASHBOARDS.includes(place);
+  app.dynamic = place === "dynamic";
   app.kind = place === "bookmarks" ? "bookmarks" : "services";
   const other = app.docs[app.kind === "services" ? "bookmarks" : "services"];
   try {

@@ -37,6 +37,10 @@ sidebar, one settings window) with this app's own two colors.
   short, and a heading that wraps leaves the columns level (`level.js`). How it
   looks is its owner's business: these rules are for how it starts out, and for
   everything around it.
+- **The Dynamic Dashboard is the dashboard.** It is drawn by the same code from
+  another list, so every look applies to both and there is one set to keep. It may
+  add and correct by itself. It never removes: what would take something away waits
+  under Changes for a decision, and says in words what that decision will do.
 - **Errors say what happened and what to do.** Success is mostly silent: the
   result is on the screen.
 - **Plain words.** Sentence case, no all-capitals labels, no jargon the
@@ -72,7 +76,9 @@ before it.
 | `dashboard` | The dashboard: its top, its links, every look it can have, and the bar over it |
 | `inspector`, `styler` | The panels: a service's, and Customize |
 | `overlays` | Windows, the review, menus, messages |
-| `chooser`, `settings`, `pages` | The icon chooser; settings and the file finder; sign-in and setup |
+| `chooser`, `settings` | The icon chooser; settings and the file finder |
+| `dynamic` | The Dynamic Dashboard's windows: Changes, its setup, and one app |
+| `pages` | Sign-in and setup |
 
 ## JavaScript
 
@@ -85,9 +91,11 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `doc`, `compare` | One file being edited: its history, and what has changed |
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
-| `views` | The dashboard or the editor, the sidebar as a drawer, full screen |
+| `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
 | `dashboard-config`, `dashboard`, `dash-tile`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it and each link on it, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
+| `dynamic`, `tank`, `dynamic-app`, `dynamic-settings` | The Dynamic Dashboard: what the server found as sections for `dashboard` to draw, what waits to be decided, one app, and its settings |
+| `dynamic-setup`, `setup-data`, `setup-machines`, `setup-sections`, `setup-apps` | Its setup: the window, what it is showing, and each of its three steps |
 | `panel` | Sliding either panel in and out |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |

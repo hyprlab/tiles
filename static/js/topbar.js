@@ -4,7 +4,7 @@ import { $, $$, recall, setText } from "./dom.js";
 import { draftsLeft } from "./drafts.js";
 import { openYaml } from "./review.js";
 import { hasWork, isHeld, resolve } from "./save.js";
-import { app, changed, doc, onChange, redo, show, undo } from "./store.js";
+import { app, changed, DASHBOARDS, doc, onChange, redo, show, undo } from "./store.js";
 import { setPreference } from "./preferences.js";
 import { toastError } from "./toast.js";
 
@@ -63,8 +63,9 @@ $("#show-yaml").addEventListener("click", () => openYaml().catch(toastError));
 $("#add-item").addEventListener("click", () => { if (app.filter) setFilter(""); addItem(); });
 $$(".topbar [data-layout]").forEach((b) => b.addEventListener("click", () => {
   const { layout } = b.dataset;
-  if (layout !== "dashboard") setPreference("layout", layout);
-  show(layout === "dashboard" ? layout : app.kind);
+  const dashboard = DASHBOARDS.includes(layout);
+  if (!dashboard) setPreference("layout", layout);
+  show(dashboard ? layout : app.kind);
 }));
 setPreference("layout", recall("hg-layout", "tiles"));
 

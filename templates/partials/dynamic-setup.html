@@ -1,0 +1,74 @@
+{# Setting up the Dynamic Dashboard: the machines to ask, the sections, and where
+   each app goes. Filled by dynamic-setup.js and the setup-*.js beside it. #}
+<dialog class="window window--fills setup" id="dynamic-setup" aria-labelledby="setup-title"
+        data-image="{{ connector_image }}">
+  <header class="setup-head">
+    <div>
+      <h2 id="setup-title">Dynamic Dashboard</h2>
+      <div class="step-at" id="setup-at" role="img"><i></i><i></i><i></i></div>
+    </div>
+    <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
+  </header>
+  <div class="setup-body scrolls" id="setup-body" tabindex="0">
+    <section class="setup-step" data-step="machines">
+      <h3>Which machines?</h3>
+      <p class="text">Tiles asks Docker on each one what is running, every minute. It asks the machine it is on directly.
+        Every other machine runs a small connector, which can only read: it has no way to start, stop or change anything.</p>
+      <div class="rows" id="setup-machines"></div>
+      <div class="setup-local" id="setup-local" hidden>
+        <label class="field">
+          <span class="label">This machine <span class="note">where its apps are opened from other computers</span></span>
+          <span class="with-button">
+            <input class="input" id="setup-local-address" autocomplete="off" spellcheck="false" placeholder="10.0.0.2 or its name">
+            <button type="button" class="btn btn--main" id="setup-local-add">Add this machine</button>
+          </span>
+        </label>
+      </div>
+      <p class="hint" id="setup-no-docker" hidden>To show what runs on the machine Tiles is on, mount <code>/var/run/docker.sock</code> into its container.</p>
+      <button type="button" class="btn" id="setup-another">{{ icon("plus") }}Add another machine</button>
+      <div class="setup-connector" id="setup-connector" hidden>
+        <h4>1. Run the connector on that machine</h4>
+        <div class="seg" role="radiogroup" aria-label="How to run it">
+          <label><input type="radio" name="setup-how" value="run" checked><span>docker run</span></label>
+          <label><input type="radio" name="setup-how" value="compose"><span>Compose, TrueNAS SCALE</span></label>
+        </div>
+        <pre class="snippet" id="setup-command" tabindex="0"></pre>
+        <button type="button" class="btn btn--small" id="setup-copy">{{ icon("copy") }}Copy</button>
+        <p class="hint">On TrueNAS SCALE 24.10 or later: Apps, Discover Apps, Install via YAML. The token in it is made for
+          this machine alone, and only someone who has it can ask the connector anything.</p>
+        <h4>2. Say where it is</h4>
+        <span class="with-button">
+          <input class="input" id="setup-url" autocomplete="off" spellcheck="false" aria-label="The machine's address" placeholder="10.0.0.5 or nas.lan">
+          <button type="button" class="btn btn--main" id="setup-connect">Connect</button>
+        </span>
+        <p class="error" id="setup-connect-error" role="alert"></p>
+      </div>
+    </section>
+
+    <section class="setup-step" data-step="sections" hidden>
+      <h3>Which sections?</h3>
+      <p class="text">Each section says what it holds, and an app goes in the first one that fits, from the top.
+        Start from one of these, then change whatever you like.</p>
+      <div class="setup-ways" id="setup-ways">
+        <button type="button" class="btn" data-preset="purpose">By what they do</button>
+        <button type="button" class="btn" data-preset="machine">By machine</button>
+        <button type="button" class="btn" data-preset="homepage">As in Homepage</button>
+      </div>
+      <div class="setup-sections" id="setup-sections"></div>
+      <button type="button" class="btn" id="setup-add-section">{{ icon("plus") }}Add a section</button>
+    </section>
+
+    <section class="setup-step" data-step="apps" hidden>
+      <h3>Is everything in the right place?</h3>
+      <p class="text">Every app that was found, where it will be shown. Move what is in the wrong section, hide what you
+        don't want, and use the pencil to say what an app is called, where it is and what it looks like.</p>
+      <input class="input" id="setup-find" type="search" autocomplete="off" aria-label="Find an app" placeholder="Find an app">
+      <div class="setup-apps" id="setup-apps"></div>
+    </section>
+  </div>
+  <footer class="window-foot">
+    <span class="note push" id="setup-note"></span>
+    <button type="button" class="btn" id="setup-back">Back</button>
+    <button type="button" class="btn btn--main" id="setup-next">Next</button>
+  </footer>
+</dialog>

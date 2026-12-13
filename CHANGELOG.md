@@ -9,6 +9,34 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- The Dynamic Dashboard, beside Dashboard, Tiles and List at the top right. Every minute it
+  asks Docker on each of your machines what is running, and shows that together with what is
+  in `services.yaml` and `bookmarks.yaml`, sorted into sections. Each app gets a name, an
+  address and an icon by itself: from its labels, from about 230 known apps, from the logo
+  library, or from the app's own page and files. It has the dashboard's looks and
+  customizations.
+- A setup for it, in three steps: the machines to ask, the sections and what each holds
+  (by what the apps do, by machine, or as Homepage has them), and where each app goes. What
+  you say about an app there, or with its pencil, is kept by Tiles and not written to your
+  files.
+- The connector, for machines Tiles isn't on: the same image, run with
+  `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
+  passes on nothing that can hold a secret, and answers only with the token the setup makes
+  for it.
+- Changes, in the bar: what was added or corrected by itself, and what waits for you. An app
+  whose container is gone or stopped for days, a service that no longer answers, and an
+  address in `services.yaml` that went out of date all wait there until you decide. Nothing is
+  removed without that. A decision that changes a file is saved, backed up and undone like
+  any other edit.
+- Settings > Dynamic: whether new apps and changed addresses are taken up at once or asked
+  about first, how long to wait before asking, and an address to post to when something
+  begins to wait (Discord, Slack, Gotify, ntfy or a webhook).
+
+### Fixed
+- Two parts of the page asking for the same icon in the same moment could leave one of them
+  without it until a reload.
+
 ## [2.5.0] - 2026-12-13
 
 ### Added

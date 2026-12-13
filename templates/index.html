@@ -9,7 +9,7 @@
         place = place || localStorage.getItem("hg-place");
         always = localStorage.getItem("hg-sidebar");
       } catch (e) { /* private mode */ }
-      var drawer = window.matchMedia("(max-width: 1000px)").matches || (place === "dashboard" && always !== "always");
+      var drawer = window.matchMedia("(max-width: 1000px)").matches || ((place === "dashboard" || place === "dynamic") && always !== "always");
       document.documentElement.classList.toggle("has-drawer", drawer);
     })();
   </script>
@@ -53,5 +53,8 @@
   {% include "partials/chooser.html" %}
   {% include "partials/settings.html" %}
   {% include "partials/windows.html" %}
+  {% include "partials/tank.html" %}
+  {% include "partials/dynamic-setup.html" %}
+  {% include "partials/dynamic-app.html" %}
   {% include "partials/ask.html" %}
 {% endblock %}

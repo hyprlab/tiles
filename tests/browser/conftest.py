@@ -201,11 +201,20 @@ def site(server, browser):
     }
     assert server["http"].post(server["url"] + "/api/dashboard", json={**plain, "style": {}}).ok
     assert server["http"].delete(server["url"] + "/api/homepage/waiting").ok
+    assert server["http"].post(server["url"] + "/test/dynamic/forget").ok
     site = Site(server, browser)
     yield site
     for context in browser.contexts:
         context.close()
     assert site.errors == []
+
+
+@pytest.fixture
+def lab(site, server):
+    """The Dynamic Dashboard's machines, one of which answers (lab.py)."""
+    from .lab import Lab
+
+    return Lab(site, server)
 
 
 @pytest.fixture

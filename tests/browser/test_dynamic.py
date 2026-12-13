@@ -1,0 +1,216 @@
+"""The Dynamic Dashboard: set up once, a step at a time, then shown like the
+dashboard and changed where it stands."""
+
+import re
+
+from playwright.sync_api import expect
+
+from .conftest import PHONE
+from .lab import dynamic, settings
+from .test_dashboard import shown
+
+
+def test_it_is_set_up_a_step_at_a_time(site, lab):
+    page = dynamic(site)
+    expect(page.locator(".blank h2")).to_have_text("A dashboard that keeps itself")
+    expect(page.locator("#tank-open")).to_be_hidden()
+    page.click(".blank .btn")
+    expect(page.locator("#setup-no-docker")).to_be_visible()
+    page.click("#setup-another")
+    command = page.locator("#setup-command")
+    expect(command).to_contain_text("docker run -d --name tiles-connector")
+    expect(command).to_contain_text("docker.sock:/var/run/docker.sock:ro")
+    token = re.search(r"TILES_TOKEN=([0-9a-f]{48})", command.inner_text()).group(1)
+    page.click("text=Compose, TrueNAS SCALE")
+    expect(command).to_contain_text(f"TILES_TOKEN: {token}")
+    expect(command).to_contain_text("network_mode: host")
+    page.fill("#setup-url", "nowhere.test")
+    page.click("#setup-connect")
+    expect(page.locator("#setup-connect-error")).to_contain_text(
+        "Nothing answers at http://nowhere.test:5599"
+    )
+    page.fill("#setup-url", "nas.test")
+    page.keyboard.press("Enter")
+    row = page.locator("#setup-machines .row")
+    expect(row).to_contain_text("nas")
+    expect(row).to_contain_text("4 containers, opened at nas.test")
+    expect(page.locator("#setup-connector")).to_be_hidden()
+    page.click("#setup-next")
+    names = page.locator(".setup-section-top .input")
+    expect(names).to_have_count(4)
+    assert [names.nth(i).input_value() for i in range(4)] == ["Media", "Downloads", "Network", "Other"]
+    expect(page.locator(".setup-count").first).to_have_text("1 app")
+    expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
+
+    page.click("#setup-next")
+    expect(page.locator(".setup-app")).to_have_count(5)
+    expect(page.locator(".setup-app", has_text="Films")).to_contain_text("nas, plex, also in services.yaml")
+    expect(page.locator(".setup-app", has_text="PostgreSQL").locator("input")).not_to_be_checked()
+    page.click("#setup-next")
+
+    expect(page.locator("#dynamic-setup")).to_be_hidden()
+    assert shown(page) == [
+        ["Media", ["Films"]],
+        ["Downloads", ["Sonarr"]],
+        ["Network", ["Printer"]],
+        ["Other", ["Garage"]],
+    ]
+    expect(page.locator(".dash-tile", has_text="Garage")).to_have_attribute("href", "http://nas.test:5000")
+    expect(page.locator(".dash-tile", has_text="Films")).to_have_class(re.compile("is-up"))
+    expect(page.locator("#tank-open")).to_be_visible()
+    expect(page.locator(".navlist [data-kind=dynamic] .navrow-count")).to_have_text("4")
+    assert page.url.endswith("/?view=dynamic")
+
+
+def test_the_setup_works_on_a_plain_http_address(site, lab):
+    """There the browser gives a page neither the clipboard nor randomUUID."""
+    page = dynamic(site)
+    page.evaluate(
+        """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
+                   Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""
+    )
+    page.click(".blank .btn")
+    page.click("#setup-another")
+    page.click("#setup-copy")
+    expect(page.get_by_role("status")).to_have_text("Selected. Press Ctrl+C to copy it.")
+    assert page.evaluate("getSelection().toString()").startswith("docker run -d --name tiles-connector")
+    page.click("#setup-next")
+    names = page.locator(".setup-section-top .input")
+    expect(names).to_have_count(4)
+    page.click("#setup-add-section")
+    expect(names).to_have_count(5)
+
+
+def test_it_wears_what_the_dashboard_wears(site, lab, server):
+    lab.ready()
+    server["http"].post(
+        server["url"] + "/api/dashboard", json={"title": "Lab", "style": {"items": "cards", "across": 2}}
+    )
+    page = dynamic(site)
+    expect(page.locator("#dashboard")).to_have_attribute("data-items", "cards")
+    expect(page.locator("#dash-title")).to_have_text("Lab")
+    expect(page.locator("#customize")).to_be_visible()
+    for part in ("#add-item", "#show-yaml", "#board"):
+        expect(page.locator(part)).to_be_hidden()
+    page.fill("#search", "gar")
+    assert shown(page) == [["Other", ["Garage"]]]
+    page.click(".topbar [data-layout=dashboard]")
+    assert [group for group, _ in shown(page)] == ["Media", "Network"]
+    page.go_back()
+    expect(page.locator(".dash-tile", has_text="Garage")).to_be_visible()
+
+
+def test_sections_are_laid_out_and_changed(site, lab):
+    lab.ready()
+    page = dynamic(site)
+    settings(page)
+    expect(page.locator("#dyn-set-summary")).to_have_text("1 machine asked every minute.")
+    page.click("#dyn-set-open")
+    page.click("#setup-next")
+    page.click("[data-preset=machine]")
+    names = page.locator(".setup-section-top .input")
+    expect(names).to_have_count(3)
+    assert [names.nth(i).input_value() for i in range(3)] == ["nas", "Network", "Other"]
+    page.get_by_role("button", name="Undo").click()
+    expect(names).to_have_count(4)
+
+    page.click("#setup-add-section")
+    expect(names).to_have_count(5)
+    page.keyboard.type("Workshop")
+    added = page.locator(".setup-section", has=page.locator(".setup-rules:visible"))
+    added.locator(".setup-rules .input").fill("garage")
+    expect(added.locator(".setup-count")).to_have_text("1 app")
+    expect(added.locator(".setup-summary")).to_have_text("Words: garage")
+    added.get_by_label("Downloads").check()
+    expect(added.locator(".setup-count")).to_have_text("1 app")
+    added.get_by_role("button", name="Move up").click()
+    added.get_by_role("button", name="Move up").click()
+    expect(added.locator(".setup-count")).to_have_text("2 apps")
+    page.locator(
+        ".setup-section", has=page.locator('input[aria-label="Section name"] >> nth=0')
+    ).first.wait_for()
+    page.click("#dynamic-setup [data-close]")
+    assert shown(page) == [["Media", ["Films"]], ["Workshop", ["Garage", "Sonarr"]], ["Network", ["Printer"]]]
+
+
+def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
+    lab.ready()
+    page = dynamic(site)
+    settings(page)
+    page.click("#dyn-set-open")
+    page.click("#setup-next")
+    page.click("#setup-next")
+    page.fill("#setup-find", "gar")
+    expect(page.locator(".setup-app")).to_have_count(1)
+    page.fill("#setup-find", "")
+    garage = page.locator(".setup-app", has_text="Garage")
+    garage.locator("select").select_option(label="Media")
+    expect(page.locator("#setup-apps > *").nth(1)).to_contain_text("Films")
+    expect(page.locator("#setup-apps > *").nth(2)).to_contain_text("Garage")
+    page.locator(".setup-app", has_text="Printer").locator("input").uncheck()
+    page.locator(".setup-app", has_text="PostgreSQL").locator("input").check()
+    expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
+    page.click("#dynamic-setup [data-close]")
+    assert shown(page) == [
+        ["Media", ["Films", "Garage"]],
+        ["Downloads", ["Sonarr"]],
+        ["Other", ["PostgreSQL"]],
+    ]
+
+
+def test_the_pencil_says_what_an_app_is(site, lab):
+    lab.ready()
+    page = dynamic(site)
+    link = page.locator(".dash-tile", has_text="Garage")
+    link.hover()
+    page.get_by_role("button", name="Edit Garage").click()
+    expect(page.locator("#da-source")).to_have_text("Found on nas as garage (acme/garage:dev)")
+    expect(page.locator("#da-name")).to_have_value("Garage")
+    expect(page.locator("#da-href")).to_have_value("http://nas.test:5000")
+    page.fill("#da-name", "Garage Logbook")
+    page.fill("#da-description", "Every oil change")
+    page.select_option("#da-category", label="Media")
+    page.click("#da-save")
+    renamed = page.locator(".dash-tile", has_text="Garage Logbook")
+    expect(renamed).to_contain_text("Every oil change")
+    assert shown(page)[0] == ["Media", ["Films", "Garage Logbook"]]
+
+    renamed.focus()
+    page.keyboard.press("e")
+    page.fill("#da-name", "Garage")
+    page.select_option("#da-section", label="Network")
+    page.uncheck("#da-shown")
+    page.click("#da-save")
+    expect(page.locator(".dash-tile", has_text="Garage")).to_have_count(0)
+    found = lab.http.get(lab.url + "/setup").json()["apps"]
+    pinned = next(app["pinned"] for app in found if app["name"] == "Garage")
+    assert pinned == {
+        "description": "Every oil change",
+        "category": "media",
+        "section": pinned["section"],
+        "hidden": True,
+    }
+
+    # One that is in the file is changed there, in the panel beside the page.
+    page.locator(".dash-tile", has_text="Films").hover()
+    page.get_by_role("button", name="Edit Films").click()
+    expect(page.locator("#da-source")).to_contain_text("also in services.yaml, in Media")
+    page.click("#da-file")
+    expect(page.locator("#dynamic-app")).to_be_hidden()
+    expect(page.locator("#f-name")).to_have_value("Films")
+
+
+def test_it_fits_a_phone(site, lab):
+    lab.ready()
+    page = site.open("/?view=dynamic", viewport=PHONE)
+    expect(page.locator(".dash-tile", has_text="Garage")).to_be_visible()
+    page.click("#tank-open")
+    expect(page.locator("#tank")).to_be_visible()
+    page.click("#tank [data-close]")
+    settings(page)
+    page.click("#dyn-set-open")
+    box = page.locator("#dynamic-setup").bounding_box()
+    assert (box["width"], box["height"]) == (PHONE["width"], PHONE["height"])
+    page.click("#setup-next")
+    page.click("#setup-next")
+    assert page.evaluate("document.querySelector('#setup-body').scrollWidth") <= PHONE["width"]
