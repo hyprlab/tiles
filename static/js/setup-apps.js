@@ -2,7 +2,7 @@
 import { $, h, setChildren, setText, svg } from "./dom.js";
 import { open } from "./dynamic.js";
 import { paint } from "./icon-render.js";
-import { data, onData, send } from "./setup-data.js";
+import { data, fileChip, onData, send } from "./setup-data.js";
 
 const list = $("#setup-apps");
 const search = $("#setup-find");
@@ -11,16 +11,16 @@ const rows = new Map();   // app key -> element
 const say = (key, what) => send("/api/dynamic/apps", { body: { key, ...what } });
 const nameOf = (id) => (data.kept.find((each) => each.id === id) || {}).name || "Other";
 
+// Where it was found; the file it is in has a chip of its own beside its name.
 function fromWhere(found) {
-  const file = found.static && `${found.static.kind}.yaml`;
-  if (!found.container) return `${file}, in ${found.static.group}`;
-  return [`${found.where}, ${found.container}`, file && `also in ${file}`].filter(Boolean).join(", ");
+  const group = found.static && `under ${found.static.group}`;
+  return found.container ? [`${found.where}, ${found.container}`, group].filter(Boolean).join(", ") : group;
 }
 
 function makeRow(key) {
   const row = h("div", { class: "setup-app", dataset: { key } },
     h("span", { class: "plate" }),
-    h("div", { class: "setup-app-words" }, h("strong", {}), h("span", { class: "note" })),
+    h("div", { class: "setup-app-words" }, h("span", {}, h("strong", {}), h("span", {})), h("span", { class: "note" })),
     h("select", { class: "input", "aria-label": "Section", onchange: (e) => say(key, { section: e.target.value }) }),
     h("label", { class: "check" }, h("input", { type: "checkbox", onchange: (e) => say(key, { hidden: !e.target.checked }) }), "Show"),
     h("button", { type: "button", class: "iconbtn iconbtn--small", onclick: () => open.app(key, data.apps) }, svg("edit")));
@@ -47,7 +47,9 @@ function drawRow(found) {
     plate.dataset.drawn = art;
     paint(plate, found.icon, found.abbr || found.name.slice(0, 1));
   }
-  setText(words.firstChild, found.name);
+  const [name, chip] = words.firstChild.children;
+  setText(name, found.name);
+  chip.replaceChildren(...[fileChip(found)].filter(Boolean));
   setText(words.lastChild, fromWhere(found));
   drawChoices(select, found);
   $("input", shown).checked = !found.hidden;

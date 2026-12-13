@@ -289,12 +289,14 @@ you can leave at any step.
    other computers, since Tiles can't tell that from inside its container. Every
    other machine runs [the connector](#the-connector): the setup gives you the
    command, with a token made for that machine, and then asks for its address.
-2. **Sections.** Start from one of two layouts. **By type** puts apps in Media,
+2. **Sections.** Start from one of three layouts. **By type** puts apps in Media,
    Downloads, Network, Servers, On the web and so on, by what is known of the app,
    words in its name such as WiFi or Proxmox, and whether its address is on the
    internet; what can't be told stays in its group from your files. **By machine**
    has a section for each machine, and puts what is on none of them, such as a
-   website or a host with no connector, in the last. Then rename,
+   website or a host with no connector, in the last. **As in Homepage** has the
+   groups of your files, in their order, and puts the apps found on your machines
+   that are in neither file in the last. Then rename,
    reorder, add and remove sections. **What it holds** shows the apps in a section,
    ticked: untick one to take it out, or find another below and tick it to move it
    in. Under them is what brings apps in by itself, now and as new ones are found:

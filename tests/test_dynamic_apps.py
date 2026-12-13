@@ -261,7 +261,7 @@ def test_sections_are_checked_before_they_are_kept():
             sections.cleaned(bad)
 
 
-def test_there_are_two_ways_to_start():
+def test_there_are_three_ways_to_start():
     found = [
         shown("Plex", category="media", machine="m1"),
         shown("Notes", category="", static={"group": "Work"}),
@@ -276,6 +276,7 @@ def test_there_are_two_ways_to_start():
     assert names == {
         "purpose": ["Media", "Smart home", "On the web", "Work", "Other"],
         "machine": ["nas", "Other"],
+        "homepage": ["Work", "Media", "Home", "Dev", "Other"],
     }
     assert ways["purpose"][0]["match"]["categories"] == ["media"] and ways["purpose"][0]["match"][
         "groups"

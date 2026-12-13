@@ -37,7 +37,7 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
 
     page.click("#setup-next")
     expect(page.locator(".setup-app")).to_have_count(5)
-    expect(page.locator(".setup-app", has_text="Films")).to_contain_text("nas, plex, also in services.yaml")
+    expect(page.locator(".setup-app", has_text="Films")).to_contain_text("nas, plex, under Media")
     expect(page.locator(".setup-app", has_text="PostgreSQL").locator("input")).not_to_be_checked()
     page.click("#setup-next")
 
@@ -120,10 +120,15 @@ def test_sections_are_laid_out_and_changed(site, lab):
     expect(page.locator("#dyn-set-summary")).to_have_text("1 machine asked every minute.")
     page.click("#dyn-set-open")
     page.click("#setup-next")
-    page.click("[data-preset=machine]")
+    page.click("#setup-ways [data-preset=machine]")
     names = page.locator(".setup-section-top .input")
     expect(names).to_have_count(2)
     assert [names.nth(i).input_value() for i in range(2)] == ["nas", "Other"]
+    page.get_by_role("button", name="Undo").click()
+    expect(names).to_have_count(4)
+    page.click("#setup-ways [data-preset=homepage]")
+    expect(names).to_have_count(3)
+    assert [names.nth(i).input_value() for i in range(3)] == ["Media", "Network", "Other"]
     page.get_by_role("button", name="Undo").click()
     expect(names).to_have_count(4)
 
@@ -176,6 +181,31 @@ def test_what_a_section_holds_is_ticked_and_can_be_changed_there(site, lab):
     expect(kind).to_be_checked()
     page.click("#dynamic-setup [data-close]")
     assert shown(page)[0] == ["Media", ["Garage"]]
+
+
+def test_other_shows_what_it_holds_and_where_each_came_from(site, lab):
+    lab.ready()
+    page = dynamic(site)
+    settings(page)
+    page.click("#dyn-set-open")
+    page.click("#setup-next")
+    other = page.locator(".setup-section").last
+    other.get_by_role("button", name="What it holds").click()
+    garage = other.get_by_role("group", name="In this section").locator(".check", has_text="Garage")
+    # It fits nowhere else, so it can only leave by being ticked somewhere else.
+    expect(garage.locator("input")).to_be_disabled()
+    expect(other).to_contain_text("every app that fits no other section")
+    films = other.get_by_role("group", name="Other apps").locator(".check", has_text="Films")
+    expect(films.locator(".chip")).to_have_text("services.yaml")
+    expect(garage.locator(".chip")).to_have_count(0)
+    films.locator("input").check()
+    films = other.get_by_role("group", name="In this section").locator(".check", has_text="Films")
+    expect(films.locator("input")).to_be_enabled()
+    films.locator("input").uncheck()
+    expect(other.get_by_role("group", name="In this section").locator(".check")).to_have_count(1)
+    page.click("#setup-next")
+    expect(page.locator(".setup-app", has_text="Films").locator(".chip")).to_have_text("services.yaml")
+    expect(page.locator(".setup-app", has_text="Films")).to_contain_text("nas, plex, under Media")
 
 
 def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):

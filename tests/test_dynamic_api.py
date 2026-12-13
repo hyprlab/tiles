@@ -164,7 +164,7 @@ def test_the_found_icon_is_served_as_a_picture_and_nothing_else(lab, nas, client
 
 
 def test_sections_start_from_a_way_of_laying_out(lab, nas):
-    assert list(nas["presets"]) == ["purpose", "machine"]
+    assert list(nas["presets"]) == ["purpose", "machine", "homepage"]
     found = lab.post("/sections", {"preset": "purpose"}).get_json()
     assert [each["name"] for each in found["kept"]] == ["Media", "Smart home", "Other"]
     assert lab.names() == {"Media": ["Films"], "Smart home": ["Printer"], "Other": ["Mine"]}

@@ -5,7 +5,7 @@ import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
 const OTHER = "other";
-const WAYS = { purpose: "by type", machine: "by machine" };
+const WAYS = { purpose: "by type", machine: "by machine", homepage: "as in Homepage" };
 const list = $("#setup-sections");
 const rows = new Map();     // section id -> element
 const opened = new Set();   // those showing what they hold
@@ -67,8 +67,10 @@ function makeRow(id) {
       button("Move up", "up", () => move(id, -1)), button("Move down", "down", () => move(id, 1)),
       h("input", { class: "input", "aria-label": "Section name", maxlength: 80, oninput: (e) => change(() => { find(id).name = e.target.value; }, true) }),
       h("span", { class: "note setup-count" }),
-      id !== OTHER && h("button", { type: "button", class: "btn btn--small setup-holds", onclick: () => toggle(id) }, "What it holds"),
-      id !== OTHER && button("Remove this section", "delete", () => change(() => sections.splice(sections.indexOf(find(id)), 1)), "iconbtn--danger")),
+      h("button", { type: "button", class: "btn btn--small setup-holds", onclick: () => toggle(id) }, "What it holds"),
+      // Other can't be removed; its place is kept, so the rows stay in line.
+      id !== OTHER ? button("Remove this section", "delete", () => change(() => sections.splice(sections.indexOf(find(id)), 1)), "iconbtn--danger")
+        : h("span", { class: "iconbtn iconbtn--small", "aria-hidden": "true" })),
     h("p", { class: "note setup-summary" }),
     h("div", { class: "setup-rules", hidden: true }));
   rows.set(id, row);

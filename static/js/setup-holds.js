@@ -2,8 +2,8 @@
  * apps in by itself. Ticking an app puts it there and unticking takes it out, so
  * what is ticked is always what is in it; ticking a kind of app, a machine, a
  * group or a stack brings in every app that is one, now and later. */
-import { h, setText } from "./dom.js";
-import { data, valuesOf } from "./setup-data.js";
+import { $, h, setText } from "./dom.js";
+import { data, fileChip, valuesOf } from "./setup-data.js";
 
 // What brings apps in: [what the server calls it, what it is called here, the choices].
 export const RULES = [
@@ -17,6 +17,7 @@ const shown = () => data.apps.filter((found) => !found.hidden && !found.held);
 export const appsIn = (id) => shown().filter((found) => found.section === id);
 const sectionName = (id) => (data.kept.find((each) => each.id === id) || {}).name || "Other";
 
+const OTHER = "other";
 const box = (checked, onchange, ...words) => h("label", { class: "check" }, h("input", { type: "checkbox", checked, onchange }), h("span", {}, ...words));
 const part = (title, hint, ...children) => h("fieldset", { class: "setup-rule" }, h("legend", {}, title, hint && h("span", { class: "note" }, hint)), ...children);
 
@@ -39,11 +40,25 @@ function drawOthers(section, rest, app) {
   return part("Other apps", "", find, list);
 }
 
+// In Other, what fits no other section can't be taken out of it: there is
+// nowhere else for it to go. Ticking it in another section moves it there.
+function stuck(section, found) {
+  return section.id === OTHER && found.auto.section === OTHER;
+}
+
 function drawApps(section, on) {
   const here = appsIn(section.id);
   const rest = shown().filter((found) => found.section !== section.id);
-  const app = (found, inIt) => box(inIt, (e) => on.app(found.key, e.target.checked),
-    found.name, !inIt && h("span", { class: "note" }, sectionName(found.section)));
+  const app = (found, inIt) => {
+    // Under its name, the file it came from and the section it is in now.
+    const under = [fileChip(found), !inIt && sectionName(found.section)].filter(Boolean);
+    const el = box(inIt, (e) => on.app(found.key, e.target.checked), h("span", {}, found.name), under.length > 0 && h("span", { class: "note setup-from" }, ...under));
+    if (inIt && stuck(section, found)) {
+      $("input", el).disabled = true;
+      el.title = "It fits no other section. Tick it in another one to move it there.";
+    }
+    return el;
+  };
   return [
     part("In this section", here.length ? "" : "Nothing yet", ...here.map((found) => app(found, true))),
     rest.length > 0 && drawOthers(section, rest, app),
@@ -51,6 +66,9 @@ function drawApps(section, on) {
 }
 
 function drawRules(section, on) {
+  if (section.id === OTHER) {
+    return [h("p", { class: "note setup-also-other" }, "And by itself, every app that fits no other section.")];
+  }
   const rules = RULES.map(([rule, label, choose]) => [rule, label, choose()]).filter(([, , found]) => found.length)
     .map(([rule, label, found]) => part(label, "",
       ...found.map(([value, text]) => box(section.match[rule].includes(value), (e) => on.rule(rule, value, e.target.checked), text))));
