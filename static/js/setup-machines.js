@@ -4,10 +4,36 @@ import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
 const LOCAL = "local";
+const PORT = 5599;   // the connector's, unless another is typed beside its address
 const dialog = $("#dynamic-setup");
 const form = $("#setup-connector");
 const address = $("#setup-url");
+const port = $("#setup-port");
+const KEPT = "hg-connector-token";
 let token = "";
+
+// The token in the command stays the same until a machine has connected with it:
+// the command may be running there already when this window is closed, or the
+// page loaded again. It is kept for as long as the tab is.
+function tokenNow() {
+  try {
+    token ||= sessionStorage.getItem(KEPT) || randomHex(24);
+    sessionStorage.setItem(KEPT, token);
+  } catch {
+    token ||= randomHex(24);   // a private window may refuse to keep it
+  }
+  return token;
+}
+function tokenUsed() {
+  token = "";
+  try { sessionStorage.removeItem(KEPT); } catch { /* nothing was kept */ }
+}
+
+// The port typed beside the address, which the command is written with too.
+function portNow() {
+  const typed = Number(port.value);
+  return Number.isInteger(typed) && typed > 0 && typed < 65536 ? typed : PORT;
+}
 
 // What to run on the other machine, with the token that is its alone. The image
 // is fetched even if the machine has one: an older one may have no connector in it.
@@ -15,10 +41,10 @@ function command(how) {
   const image = dialog.dataset.image;
   if (how === "run") {
     return ["docker run -d --name tiles-connector --restart unless-stopped \\", "  --pull always --network host \\",
-      "  -v /var/run/docker.sock:/var/run/docker.sock:ro \\", `  -e TILES_TOKEN=${token} \\`, `  ${image} python -m dynamic.connector`].join("\n");
+      "  -v /var/run/docker.sock:/var/run/docker.sock:ro \\", `  -e TILES_TOKEN=${token} \\`, `  -e TILES_CONNECTOR_PORT=${portNow()} \\`, `  ${image} python -m dynamic.connector`].join("\n");
   }
   return ["services:", "  tiles-connector:", `    image: ${image}`, "    pull_policy: always", "    container_name: tiles-connector", "    command: python -m dynamic.connector",
-    "    network_mode: host", "    restart: unless-stopped", "    environment:", `      TILES_TOKEN: ${token}`, "    volumes:",
+    "    network_mode: host", "    restart: unless-stopped", "    environment:", `      TILES_TOKEN: ${token}`, `      TILES_CONNECTOR_PORT: "${portNow()}"`, "    volumes:",
     "      - /var/run/docker.sock:/var/run/docker.sock:ro"].join("\n");
 }
 
@@ -28,8 +54,9 @@ function showForm(on) {
   form.hidden = !on;
   $("#setup-another").hidden = on;
   if (!on) return;
-  token = randomHex(24);
+  tokenNow();
   address.value = "";
+  port.value = PORT;
   setText($("#setup-connect-error"), "");
   drawCommand();
 }
@@ -65,9 +92,10 @@ async function connect() {
   const error = $("#setup-connect-error");
   setText(error, "");
   busy(button, "Connecting");
-  const done = await send("/api/dynamic/machines", { body: { url: address.value, token } }, (err) => setText(error, err.message));
+  const done = await send("/api/dynamic/machines", { body: { url: address.value, port: portNow(), token } }, (err) => setText(error, err.message));
   busy(button, "Connect", false);
   if (!done) return;
+  tokenUsed();
   showForm(false);
   toast("Connected. Its apps are on the dashboard.");
 }
@@ -82,7 +110,8 @@ onData(draw);
 $("#setup-another").addEventListener("click", () => showForm(true));
 $("#setup-connect").addEventListener("click", connect);
 $("#setup-local-add").addEventListener("click", addLocal);
-address.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); connect(); } });
+[address, port].forEach((field) => field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); connect(); } }));
+port.addEventListener("input", drawCommand);
 $$('input[name="setup-how"]').forEach((radio) => radio.addEventListener("change", drawCommand));
 // A page on a plain http:// address isn't given the clipboard. There the older
 // way still copies: what is selected, as if Ctrl+C had been pressed.

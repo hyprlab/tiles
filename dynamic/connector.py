@@ -5,7 +5,7 @@ image as Tiles:
 
     docker run -d --name tiles-connector --restart unless-stopped --pull always --network host \\
       -v /var/run/docker.sock:/var/run/docker.sock:ro \\
-      -e TILES_TOKEN=... hyprlab/tiles python -m dynamic.connector
+      -e TILES_TOKEN=... -e TILES_CONNECTOR_PORT=5599 hyprlab/tiles python -m dynamic.connector
 
 It answers three questions, to whoever has the token: is it there, what is running
 (scan.py), and what does one app look like (look.py). It never changes anything:

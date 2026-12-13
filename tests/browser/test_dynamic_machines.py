@@ -1,0 +1,94 @@
+"""The setup's first step: the command for another machine's connector, and the
+token in it."""
+
+import re
+
+from playwright.sync_api import expect
+
+from .lab import dynamic
+
+
+def token_shown(page) -> str:
+    return re.search(r"TILES_TOKEN=([0-9a-f]{48})", page.locator("#setup-command").inner_text()).group(1)
+
+
+def test_the_command_says_everything_the_other_machine_needs(site, lab):
+    page = dynamic(site)
+    page.click(".blank .btn")
+    page.click("#setup-another")
+    command = page.locator("#setup-command")
+    token = token_shown(page)
+    lines = command.inner_text().splitlines()
+    assert lines[0] == "docker run -d --name tiles-connector --restart unless-stopped \\"
+    assert [line.strip(" \\") for line in lines[1:]] == [
+        "--pull always --network host",
+        "-v /var/run/docker.sock:/var/run/docker.sock:ro",
+        f"-e TILES_TOKEN={token}",
+        "-e TILES_CONNECTOR_PORT=5599",
+        "hyprlab/tiles:latest python -m dynamic.connector",
+    ]
+    page.click("text=Compose, TrueNAS SCALE")
+    for line in (
+        f"TILES_TOKEN: {token}",
+        'TILES_CONNECTOR_PORT: "5599"',
+        "pull_policy: always",
+        "network_mode: host",
+    ):
+        expect(command).to_contain_text(line)
+    # Another port, typed beside the address, is in the command and is where it is asked.
+    page.fill("#setup-port", "5600")
+    expect(command).to_contain_text('TILES_CONNECTOR_PORT: "5600"')
+    page.click("text=docker run")
+    expect(command).to_contain_text("-e TILES_CONNECTOR_PORT=5600")
+    page.fill("#setup-url", "nowhere.test")
+    page.keyboard.press("Enter")
+    expect(page.locator("#setup-connect-error")).to_contain_text(
+        "Nothing answers at http://nowhere.test:5600"
+    )
+    page.fill("#setup-port", "")
+    expect(command).to_contain_text("-e TILES_CONNECTOR_PORT=5599")
+
+
+def test_the_token_stays_until_a_machine_has_connected_with_it(site, lab):
+    page = dynamic(site)
+    page.click(".blank .btn")
+    page.click("#setup-another")
+    first = token_shown(page)
+    # The window is closed and the page loaded again, with the command already pasted somewhere.
+    page.click("#dynamic-setup [data-close]")
+    page.reload()
+    page.click(".blank .btn")
+    page.click("#setup-another")
+    assert token_shown(page) == first
+    page.fill("#setup-url", "nas.test")
+    page.click("#setup-connect")
+    expect(page.locator("#setup-machines .row")).to_contain_text("nas")
+    page.click("#setup-another")
+    assert token_shown(page) != first
+
+
+def test_the_setup_works_on_a_plain_http_address(site, lab):
+    """There the browser gives a page neither the clipboard nor randomUUID."""
+    page = dynamic(site)
+    expect(page.locator(".blank p")).to_contain_text("always asks you before removing anything")
+    page.click(".blank .btn")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Add machines")
+    expect(page.locator(".setup-step:visible > .text")).to_contain_text("This machine is asked directly.")
+    page.evaluate(
+        """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
+                   Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""
+    )
+    page.click("#setup-another")
+    # The button is in the corner of the command it copies.
+    box, copy = page.locator("#setup-command").bounding_box(), page.locator("#setup-copy").bounding_box()
+    assert copy["x"] + copy["width"] <= box["x"] + box["width"] and box["y"] <= copy["y"] < box["y"] + 20
+    page.evaluate("document.addEventListener('copy', () => { window.copied = getSelection().toString(); })")
+    page.get_by_role("button", name="Copy").click()
+    expect(page.get_by_role("status")).to_have_text("Copied")
+    assert page.evaluate("window.copied").startswith("docker run -d --name tiles-connector")
+    assert page.evaluate("getSelection().toString()") == ""
+    page.click("#setup-next")
+    names = page.locator(".setup-section-top .input")
+    expect(names).to_have_count(4)
+    page.click("#setup-add-section")
+    expect(names).to_have_count(5)

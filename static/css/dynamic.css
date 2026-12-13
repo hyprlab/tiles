@@ -53,6 +53,7 @@
 .setup-command .iconbtn { position: absolute; top: 7px; right: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
 .setup-command .iconbtn:hover { color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
 .setup-connector .hint { max-width: 62ch; margin-top: 10px; }
+.with-button .setup-port { flex: none; width: 92px; }
 .setup-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 
 .setup-section { padding: 10px 0; border-top: 1px solid var(--line); }

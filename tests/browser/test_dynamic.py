@@ -17,13 +17,6 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
     page.click(".blank .btn")
     expect(page.locator("#setup-no-docker")).to_be_visible()
     page.click("#setup-another")
-    command = page.locator("#setup-command")
-    expect(command).to_contain_text("--pull always --network host")
-    expect(command).to_contain_text("docker.sock:/var/run/docker.sock:ro")
-    token = re.search(r"TILES_TOKEN=([0-9a-f]{48})", command.inner_text()).group(1)
-    page.click("text=Compose, TrueNAS SCALE")
-    expect(command).to_contain_text(f"TILES_TOKEN: {token}")
-    expect(command).to_contain_text("pull_policy: always")
     page.fill("#setup-url", "nowhere.test")
     page.click("#setup-connect")
     expect(page.locator("#setup-connect-error")).to_contain_text(
@@ -99,33 +92,6 @@ def test_it_comes_first_and_can_be_what_the_app_opens_on(site, lab):
     page.goto(site.url + "/")
     expect(page.locator("#board")).to_have_attribute("data-layout", "list")
     expect(page.locator(".tile", has_text="Sonarr")).to_be_visible()
-
-
-def test_the_setup_works_on_a_plain_http_address(site, lab):
-    """There the browser gives a page neither the clipboard nor randomUUID."""
-    page = dynamic(site)
-    expect(page.locator(".blank p")).to_contain_text("always asks you before removing anything")
-    page.click(".blank .btn")
-    expect(page.locator(".setup-step:visible h3")).to_have_text("Add machines")
-    expect(page.locator(".setup-step:visible > .text")).to_contain_text("This machine is asked directly.")
-    page.evaluate(
-        """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
-                   Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""
-    )
-    page.click("#setup-another")
-    # The button is in the corner of the command it copies.
-    box, copy = page.locator("#setup-command").bounding_box(), page.locator("#setup-copy").bounding_box()
-    assert copy["x"] + copy["width"] <= box["x"] + box["width"] and box["y"] <= copy["y"] < box["y"] + 20
-    page.evaluate("document.addEventListener('copy', () => { window.copied = getSelection().toString(); })")
-    page.get_by_role("button", name="Copy").click()
-    expect(page.get_by_role("status")).to_have_text("Copied")
-    assert page.evaluate("window.copied").startswith("docker run -d --name tiles-connector")
-    assert page.evaluate("getSelection().toString()") == ""
-    page.click("#setup-next")
-    names = page.locator(".setup-section-top .input")
-    expect(names).to_have_count(4)
-    page.click("#setup-add-section")
-    expect(names).to_have_count(5)
 
 
 def test_it_wears_what_the_dashboard_wears(site, lab, server):

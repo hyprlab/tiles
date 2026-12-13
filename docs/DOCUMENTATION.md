@@ -315,6 +315,7 @@ docker run -d --name tiles-connector --restart unless-stopped \
   --pull always --network host \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   -e TILES_TOKEN=the-token-from-the-setup \
+  -e TILES_CONNECTOR_PORT=5599 \
   hyprlab/tiles:latest python -m dynamic.connector
 ```
 
@@ -333,7 +334,7 @@ passwords. Nothing is answered without the token, which only Tiles has.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `TILES_TOKEN` | none | The token from the setup. The connector doesn't start without one |
-| `TILES_CONNECTOR_PORT` | `5599` | The port it listens on |
+| `TILES_CONNECTOR_PORT` | `5599` | The port it listens on. If something on the machine has that port, type another beside the address in the setup, and the command there is written with it |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | The Docker socket it reads |
 
 `--network host` lets it reach each app the way your browser does, to find its

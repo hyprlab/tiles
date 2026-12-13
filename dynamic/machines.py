@@ -30,7 +30,18 @@ def address_of(url: str) -> str:
     return urlsplit(url).hostname or ""
 
 
-def _url(typed: str) -> str:
+def _port(given) -> int:
+    """The connector's port as it was typed beside the address. Raises ValueError."""
+    try:
+        port = PORT if given in (None, "") else int(given)
+    except (TypeError, ValueError) as err:
+        raise ValueError("The port is a number, such as 5599.") from err
+    if not 0 < port < 65536:
+        raise ValueError("The port is a number from 1 to 65535.")
+    return port
+
+
+def _url(typed: str, port: int = PORT) -> str:
     """ "nas.lan" -> "http://nas.lan:5599"."""
     typed = typed.strip().rstrip("/")
     if not typed:
@@ -39,7 +50,7 @@ def _url(typed: str) -> str:
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ValueError("That isn't an address this can call. Use one like 10.0.0.5 or https://nas.lan.")
     try:
-        port = parts.port or (443 if parts.scheme == "https" else PORT)
+        port = parts.port or (443 if parts.scheme == "https" else port)
     except ValueError as err:
         raise ValueError("The port in that address isn't a number.") from err
     host = f"[{parts.hostname}]" if ":" in parts.hostname else parts.hostname
@@ -56,7 +67,7 @@ def cleaned(choice: dict, before: dict | None = None) -> dict:
         raise ValueError("The address apps are opened at is a name or a number, such as 10.0.0.5.")
     if local:
         return {"id": LOCAL, "name": name or "This machine", "address": address}
-    url = _url(str(choice.get("url") or before.get("url") or ""))
+    url = _url(str(choice.get("url") or before.get("url") or ""), _port(choice.get("port")))
     token = str(choice.get("token") or before.get("token") or "").strip()
     if len(token) < 24:
         raise ValueError("The token is missing. Copy the command again and run it on the machine.")

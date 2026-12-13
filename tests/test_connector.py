@@ -73,6 +73,15 @@ def test_tiles_asks_with_the_token_and_says_what_went_wrong(monkeypatch):
     nas = machines.cleaned({"url": "nas.lan", "token": TOKEN})
     assert nas["url"] == "http://nas.lan:5599" and nas["address"] == "nas.lan"
     assert machines.cleaned({"url": "https://nas.lan/", "token": TOKEN})["url"] == "https://nas.lan:443"
+    # A port typed beside the address, unless the address has one of its own.
+    assert machines.cleaned({"url": "nas.lan", "port": 5600, "token": TOKEN})["url"] == "http://nas.lan:5600"
+    assert (
+        machines.cleaned({"url": "nas.lan:7000", "port": "5600", "token": TOKEN})["url"]
+        == "http://nas.lan:7000"
+    )
+    for bad in ("many", 0, 70000):
+        with pytest.raises(ValueError, match="The port is a number"):
+            machines.cleaned({"url": "nas.lan", "port": bad, "token": TOKEN})
     asked = []
 
     def get(url, headers, timeout):

@@ -41,8 +41,11 @@
         <h4>2. Say where it is</h4>
         <span class="with-button">
           <input class="input" id="setup-url" autocomplete="off" spellcheck="false" aria-label="The machine's address" placeholder="10.0.0.5 or nas.lan">
+          <input class="input setup-port" id="setup-port" type="number" min="1" max="65535" value="5599" aria-label="Port" title="The connector's port">
           <button type="button" class="btn btn--main" id="setup-connect">Connect</button>
         </span>
+        <p class="hint">The port is 5599 unless that machine already uses it. Change it here, and the command above
+          changes with it.</p>
         <p class="error" id="setup-connect-error" role="alert"></p>
       </div>
     </section>
