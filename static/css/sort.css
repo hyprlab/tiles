@@ -76,11 +76,14 @@
 .setup-section:hover .setup-grip { opacity: 1; }
 .setup-chevron .i { transition: rotate .28s var(--ease); }
 .setup-section.is-open .setup-chevron .i { rotate: 90deg; }
-/* Its apps, under the name; with none, where they would go. */
-.chips--section { min-height: 34px; margin: 6px 0 4px 34px; }
+/* Its apps, under the name, in columns of the same width, in order down each one;
+   a name too long for its column ends in an ellipsis. With none, where they
+   would go. */
+.chips--section { display: block; columns: 190px; column-gap: 6px; min-height: 34px; margin: 6px 0 -2px 34px; }
+.chips--section .app-chip { display: flex; width: 100%; margin-bottom: 6px; break-inside: avoid; }
 .chips--section:empty::before {
-  content: "Drop apps here"; flex: 1; padding: 7px 12px; border: 1.5px dashed var(--line-strong); border-radius: var(--r-sm);
-  color: var(--faint); font-size: 13px;
+  content: "Drop apps here"; display: block; margin-bottom: 6px; padding: 7px 12px; border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-sm); color: var(--faint); font-size: 13px;
 }
 /* What it takes unfolds to its own height, and folds away again. */
 .setup-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }

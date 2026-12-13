@@ -32,7 +32,8 @@ export function chip(found) {
     paint(plate, found.icon, found.abbr || found.name.slice(0, 1));
   }
   setText(name, found.name);
-  el.title = whereFrom(found) || "";
+  // The whole name, which a narrow column may cut short, and where it is from.
+  el.title = [found.name, whereFrom(found)].filter(Boolean).join("\n");
   el.setAttribute("aria-label", `${found.name}. Drag it into a section, or click to change it.`);
   return el;
 }
