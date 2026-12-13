@@ -46,7 +46,7 @@ def cleaned(sections) -> list[dict]:
         result.append(
             {
                 "id": ident[:40],
-                "name": UNASSIGNED if ident == OTHER else catalog.category_name(kind) or name,
+                "name": UNASSIGNED if ident == OTHER else name,
                 "manual": manual,
                 "type": kind,
                 "match": {rule: _texts(match.get(rule)) for rule in RULES},

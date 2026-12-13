@@ -294,14 +294,13 @@ you can leave at any step.
    Downloads, Network, Servers, On the web and so on, by what is known of the app,
    words in its name such as WiFi or Proxmox, and whether its address is on the
    internet; what can't be told goes in Unassigned. A section made
-   for a type is called what the type is called. **By machine** has a section for
+   for a type is named after it, and can be renamed. **By machine** has a section for
    each machine, and puts what is on none of them, such as a website or a host with
-   no connector, in Unassigned. Each section is a card: drag one by its header to
-   move it, and open one with its chevron to see its apps and, under them, **Add
-   automatically**: kinds of app,
-   machines, Docker Compose stacks of two apps or more, or words in a name. An app goes
-   in the first that fits, from the top, and Unassigned, always open at the end,
-   lists whatever fits nowhere.
+   no connector, in Unassigned. Each section is a card: drag it to move it, click
+   its name to rename it, and click the rest of it to see its apps and, under them,
+   **Add automatically**: the types included, machines, Docker Compose stacks of two
+   apps or more, or words in a name. An app goes in the first that fits, from the
+   top, and Unassigned, always open at the end, lists whatever fits nowhere.
    When apps with a known type are left in Unassigned, **Add smart sections** gives
    each type a section, or adds it to the smart section of the same name.
 

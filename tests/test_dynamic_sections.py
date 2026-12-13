@@ -92,7 +92,7 @@ def test_homepages_groups_become_manual_sections():
     assert len(again) == 4
 
 
-def test_a_section_made_for_a_type_is_called_what_the_type_is():
+def test_a_section_made_for_a_type_keeps_the_name_it_is_given():
     found = sections.cleaned(
         [
             {"id": "a", "name": "Films", "type": "media"},
@@ -102,11 +102,12 @@ def test_a_section_made_for_a_type_is_called_what_the_type_is():
     )
     assert [(each["name"], each["type"]) for each in found] == [
         ("Mine", ""),
-        ("Media", "media"),
+        ("Films", "media"),
         ("Kept", ""),
         ("Unassigned", ""),
     ]
-    assert layouts.presets([shown("Plex", category="media")], [])["purpose"][0]["type"] == "media"
+    first = layouts.presets([shown("Plex", category="media")], [])["purpose"][0]
+    assert (first["name"], first["type"]) == ("Media", "media")
 
 
 def test_sections_are_checked_before_they_are_kept():

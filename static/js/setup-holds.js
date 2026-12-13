@@ -7,7 +7,7 @@ import { data, fileChip, sharedStacks } from "./setup-data.js";
 // What brings apps in: [what the server calls it, what it is called here, the
 // choices for this section].
 export const RULES = [
-  ["categories", "Kinds of app", () => data.categories.map((each) => [each.id, each.name])],
+  ["categories", "Types included", () => data.categories.map((each) => [each.id, each.name])],
   ["machines", "Machines", () => data.machines.map((each) => [each.id, each.name])],
   ["stacks", "Docker Compose stacks", (section) => sharedStacks(section.match.stacks).map((each) => [each, each])],
 ];

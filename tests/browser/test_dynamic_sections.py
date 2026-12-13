@@ -40,15 +40,17 @@ def test_automatic_sections_are_laid_out_and_changed(site, lab):
     expect(page.locator(".setup-step:visible h3")).to_have_text("Smart sections")
     names = page.locator(".setup-step:visible .setup-section-top .input")
     expect(names).to_have_count(4)
-    # Named for their type, which can't be changed.
+    # Named for their type at first, and renamed like any other.
     assert names_in(page) == ["Media", "Downloads", "Network", "Unassigned"]
-    expect(names.first).to_have_attribute("readonly", "")
+    expect(names.first).not_to_have_attribute("readonly", "")
+    names.first.fill("Films and TV")
+    expect(page.locator("#setup-auto .setup-rules:visible")).to_have_count(0)
     page.click("#setup-ways [data-preset=machine]")
     expect(names).to_have_count(2)
     assert names_in(page) == ["nas", "Unassigned"]
-    expect(names.first).not_to_have_attribute("readonly", "")
     page.get_by_role("button", name="Undo").click()
     expect(names).to_have_count(4)
+    assert names_in(page)[0] == "Films and TV"
 
     page.click("#setup-add-section")
     expect(names).to_have_count(5)
@@ -56,15 +58,18 @@ def test_automatic_sections_are_laid_out_and_changed(site, lab):
     added = page.locator(".setup-section:not([data-id=other])", has=page.locator(".setup-rules:visible"))
     added.get_by_role("textbox", name="Words in a name").fill("garage")
     expect(added.locator(".setup-count")).to_have_text("1 app")
-    expect(added.locator(".setup-summary")).to_have_text("Words: garage")
     expect(added.get_by_role("group", name="In this section now")).to_contain_text("Garage")
-    added.get_by_role("group", name="Kinds of app").get_by_label("Downloads").check()
+    added.get_by_role("group", name="Types included").get_by_label("Downloads").check()
     # Dragged by its header onto the second card, it takes that one's place.
     carry(page, added, page.locator("#setup-auto .setup-section").nth(1))
-    assert names_in(page) == ["Media", "Workshop", "Downloads", "Network", "Unassigned"]
+    assert names_in(page) == ["Films and TV", "Workshop", "Downloads", "Network", "Unassigned"]
     expect(added.locator(".setup-count")).to_have_text("2 apps")
     page.click("#dynamic-setup [data-close]")
-    assert shown(page) == [["Media", ["Films"]], ["Workshop", ["Garage", "Sonarr"]], ["Network", ["Router"]]]
+    assert shown(page) == [
+        ["Films and TV", ["Films"]],
+        ["Workshop", ["Garage", "Sonarr"]],
+        ["Network", ["Router"]],
+    ]
 
 
 def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
@@ -72,16 +77,25 @@ def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
     page = sections_step(site)
     media = page.locator("#setup-auto .setup-section").first
     expect(media.locator(".setup-rules")).to_be_hidden()
-    media.get_by_role("button", name="Show what it holds").click()
+    # A click anywhere on the card but its name opens it; the chevron is at its right.
+    media.locator(".setup-count").click()
+    expect(media.locator(".setup-chevron")).to_have_attribute("aria-expanded", "true")
+    top, chevron = (
+        media.locator(".setup-section-top").bounding_box(),
+        media.locator(".setup-chevron").bounding_box(),
+    )
+    assert chevron["x"] + chevron["width"] >= top["x"] + top["width"] - 1
     inside = media.get_by_role("group", name="In this section now")
     expect(inside.locator(".setup-member")).to_have_count(1)
     expect(inside).to_contain_text("Films")
     expect(inside.locator(".chip")).to_have_text("services.yaml")
     expect(inside.locator("input")).to_have_count(0)
-    media.get_by_role("group", name="Kinds of app").get_by_label("Media", exact=True).uncheck()
+    media.get_by_role("group", name="Types included").get_by_label("Media", exact=True).uncheck()
     expect(media.locator(".setup-count")).to_have_text("0 apps")
     expect(inside).to_contain_text("Nothing yet")
-    media.get_by_role("button", name="Hide what it holds").click()
+    media.locator(".setup-section-top").click(position={"x": 300, "y": 10})
+    expect(media.locator(".setup-rules")).to_be_hidden()
+    media.locator(".setup-section-top .input").click()
     expect(media.locator(".setup-rules")).to_be_hidden()
     # Unassigned is always open, with what still needs a section, and keeps its name.
     unassigned = page.locator("#setup-unassigned .setup-section")
@@ -92,7 +106,7 @@ def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
         ["Films"]
     )
     expect(unassigned.locator("legend")).to_have_count(0)
-    expect(unassigned.get_by_role("group", name="Kinds of app")).to_have_count(0)
+    expect(unassigned.get_by_role("group", name="Types included")).to_have_count(0)
 
 
 def test_homepage_is_imported_into_manual_sections(site, lab):
@@ -133,7 +147,6 @@ def test_a_manual_section_is_filled_by_hand(site, lab):
     page.click("#setup-add-manual")
     page.keyboard.type("Favorites")
     mine = page.locator("#setup-manual .setup-section").first
-    expect(mine.locator(".setup-summary")).to_be_hidden()
     add = mine.get_by_role("group", name="Add apps")
     # The apps to add scroll with the rest of the setup, not in a box of their own.
     expect(add.locator(".setup-others")).to_have_css("overflow-y", "visible")

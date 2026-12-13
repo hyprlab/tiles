@@ -4,7 +4,7 @@
  * ones come first, and Unassigned, which can't be moved, last. */
 import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
 import { sortable } from "./drag.js";
-import { drawCount, drawHolds, RULES } from "./setup-holds.js";
+import { drawCount, drawHolds } from "./setup-holds.js";
 import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
@@ -26,9 +26,13 @@ const blank = () => ({ categories: [], machines: [], stacks: [], words: [] });
 function keep(soon = false) {
   clearTimeout(timer);
   const run = () => { timer = null; return send("/api/dynamic/sections", { body: { sections } }); };
-  if (soon) timer = setTimeout(run, 400); else run();
+  if (!soon) return run();
+  timer = setTimeout(run, 400);
+  return null;
 }
-$("#dynamic-setup").addEventListener("close", () => { if (timer) keep(); });
+// Typing still on its way goes first, or it would undo what follows it.
+const flush = () => (timer ? keep() : Promise.resolve());
+$("#dynamic-setup").addEventListener("close", flush);
 
 function change(fn, soon = false) {
   fn();
@@ -47,17 +51,6 @@ function setRule(id, rule, value, on) {
   change(() => { find(id).match[rule] = on ? [...held, value] : held.filter((each) => each !== value); });
 }
 
-function summary(section) {
-  if (section.manual) return "";
-  if (section.id === OTHER) return "";
-  const held = RULES.map(([rule, label, choices]) => {
-    const known = new Map(choices(section));
-    return [label, section.match[rule].map((each) => known.get(each) || each)];
-  });
-  const said = [...held, ["Words", section.match.words]].filter(([, found]) => found.length).map(([label, found]) => `${label}: ${found.join(", ")}`);
-  return said.length ? said.join(". ") : "Adds nothing automatically yet";
-}
-
 // What each part of the panel does, for one section. Unticked, an app goes back
 // to the automatic sections.
 const handlers = (id) => ({
@@ -71,20 +64,30 @@ function toggle(id) {
   draw();
 }
 
-// A card: its header is what it is dragged by, and its chevron opens what it holds.
-// Unassigned is always open, and stays where it is.
+// As wide as the name in it, so the rest of the header can be clicked; where the
+// browser can't size a field to its text, near enough.
+function fit(name) {
+  name.size = Math.max(4, name.value.length + 1);
+}
+
+// A card: a click on its header opens or closes what it holds, and the header is
+// what it is dragged by. The name in it is typed over in place. Unassigned is
+// always open, and stays where it is.
 function makeRow(id) {
   const fixed = id === OTHER;
   const remove = () => change(() => sections.splice(sections.indexOf(find(id)), 1));
+  const rename = (e) => { fit(e.target); change(() => { find(id).name = e.target.value; }, true); };
+  const clicked = (e) => { if (!fixed && !e.target.closest("input, button")) toggle(id); };
   const row = h("div", { class: "setup-section", dataset: { id } },
-    h("div", { class: "setup-section-top", title: fixed ? "" : "Drag to move" },
-      h("span", { class: "setup-grip", "aria-hidden": "true" }, !fixed && svg("grip")),
-      h("button", { type: "button", class: "iconbtn iconbtn--small setup-chevron", hidden: fixed, onclick: () => toggle(id) }, svg("chevron")),
-      h("input", { class: "input", "aria-label": "Section name", maxlength: 80, oninput: (e) => change(() => { find(id).name = e.target.value; }, true) }),
+    h("div", { class: "setup-section-top", onclick: clicked },
+      h("span", { class: "setup-grip", "aria-hidden": "true", title: "Drag to move" }, !fixed && svg("grip")),
+      h("input", { class: "input", "aria-label": "Section name", maxlength: 80, readOnly: fixed, oninput: rename }),
       h("span", { class: "note setup-count" }),
-      h("button", { type: "button", class: "iconbtn iconbtn--small iconbtn--danger", hidden: fixed, "aria-label": "Remove this section", title: "Remove this section", onclick: remove }, svg("delete"))),
-    h("p", { class: "note setup-summary" }),
+      h("button", { type: "button", class: "iconbtn iconbtn--small iconbtn--danger", "aria-label": "Remove this section", title: "Remove this section", onclick: remove }, svg("delete")),
+      h("button", { type: "button", class: "iconbtn iconbtn--small setup-chevron", onclick: () => toggle(id) }, svg("chevron"))),
     h("div", { class: "setup-fold" }, h("div", { class: "setup-rules" }, h("div", { class: "setup-rules-in" }))));
+  // Unassigned has neither, but keeps their room, so its count is in line.
+  if (fixed) $$(".iconbtn", row).forEach((button) => { button.style.visibility = "hidden"; });
   rows.set(id, row);
   return row;
 }
@@ -92,17 +95,15 @@ function makeRow(id) {
 function drawRow(section) {
   const row = rows.get(section.id) || makeRow(section.id);
   const name = $(".setup-section-top .input", row);
-  if (document.activeElement !== name) name.value = section.name;
-  name.readOnly = !!section.type || section.id === OTHER;
-  name.title = section.type ? "Named for the type of app it is made for" : "";
+  if (document.activeElement !== name) {
+    name.value = section.name;
+    fit(name);
+  }
   const open = opened.has(section.id) || section.id === OTHER;
   const chevron = $(".setup-chevron", row);
   chevron.setAttribute("aria-expanded", String(open));
   chevron.setAttribute("aria-label", open ? "Hide what it holds" : "Show what it holds");
   drawCount($(".setup-count", row), section.id);
-  const said = summary(section);
-  setText($(".setup-summary", row), said);
-  $(".setup-summary", row).hidden = !said;
   if (open) drawHolds($(".setup-rules-in", row), section, handlers(section.id));
   // What it holds stays drawn while it folds away, but can't be reached.
   row.classList.toggle("is-open", open);
@@ -126,6 +127,7 @@ const undoTo = (before, apps = []) => () => send("/api/dynamic/sections", { body
   .then((done) => done && apps.length && send("/api/dynamic/apps", { body: { apps } }));
 
 async function layOut(way) {
+  await flush();
   const before = structuredClone(sections);
   if (!await send("/api/dynamic/sections", { body: { preset: way } })) return;
   opened.clear();
@@ -133,6 +135,7 @@ async function layOut(way) {
 }
 
 async function importHomepage() {
+  await flush();
   const found = await send("/api/dynamic/import", { body: {} });
   if (!found) return;
   const { moved, sections: before, apps } = found.undo;
@@ -145,6 +148,7 @@ const typedInOther = () => data.apps.filter((found) => found.section === OTHER &
 const kinds = (list) => Object.fromEntries(list.map((each) => [each.id, each.match.categories.length]));
 
 async function addTypes() {
+  await flush();
   const before = structuredClone(sections);
   if (!await send("/api/dynamic/sections", { body: { add: "types" } })) return;
   const was = kinds(before);
