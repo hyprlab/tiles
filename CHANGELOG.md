@@ -23,6 +23,8 @@ of these sections.
   sections into their order. What no section takes waits in Unassigned, off the dashboard,
   and new apps that land there are counted in the bar. What you say about an app there, or
   with its pencil, is kept by Tiles and not written to your files.
+- Resting the pointer on an app in the sorter shows everything known about it, for when
+  its name alone is not enough.
 - The connector, for machines Tiles isn't on: the same image, run with
   `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
   passes on nothing that can hold a secret, and answers only with the token the setup makes

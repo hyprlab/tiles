@@ -6,6 +6,7 @@ import { $, $$, setText } from "./dom.js";
 import { open, setModel } from "./dynamic.js";
 import { data, loadSetup } from "./setup-data.js";
 import "./setup-machines.js";
+import { peeks } from "./setup-peek.js";
 import { flush, showView, view } from "./setup-sort.js";
 import { show } from "./store.js";
 import { toastError } from "./toast.js";
@@ -14,6 +15,7 @@ import { setSidebar } from "./views.js";
 const dialog = $("#dynamic-setup");
 const STEPS = ["machines", "sort"];
 let at = 0;
+peeks(dialog);
 
 function showStep(step) {
   at = step;

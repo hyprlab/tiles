@@ -108,6 +108,27 @@ def test_an_app_in_the_sorter_opens_the_pencil(site, lab):
     expect(card(page, 0).locator(".app-chip-name")).to_have_text(["Films", "Garage"])
 
 
+def test_resting_on_an_app_shows_all_that_is_known_of_it(site, lab):
+    lab.ready()
+    page = sorter(site)
+    peek = page.locator("#app-peek")
+    chip(page, "Router").hover()
+    expect(peek).to_be_visible()
+    expect(peek.locator("strong")).to_have_text("Router")
+    expect(peek.locator("dt")).to_contain_text(["Address", "Type", "Machine"])
+    expect(peek.locator("dd").nth(1)).to_have_text("Network")
+    # It sits by the chip, on screen, and is gone when the pointer leaves or picks it up.
+    box, at = peek.bounding_box(), chip(page, "Router").bounding_box()
+    assert abs(box["y"] - (at["y"] + at["height"])) < 12 or box["y"] + box["height"] < at["y"]
+    page.mouse.move(2, 2)
+    expect(peek).to_be_hidden()
+    chip(page, "Garage").hover()
+    expect(peek.locator("strong")).to_have_text("Garage")
+    page.mouse.down()
+    expect(peek).to_be_hidden()
+    page.mouse.up()
+
+
 def test_new_apps_with_no_section_wait_to_be_sorted(site, lab):
     lab.ready()
     page = dynamic(site)

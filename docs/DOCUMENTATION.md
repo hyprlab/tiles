@@ -304,7 +304,8 @@ you can leave at any step.
    another, or back to Unassigned to leave it off. Where you put an app in one view
    says nothing of the other. **Hidden**, under Unassigned, has the databases and
    other services that only serve the rest, and what you hid; drag one onto a
-   section to show it. Click an app to say what it is called, where it is, what its
+   section to show it. Rest the pointer on an app to see everything known about it:
+   its address, type, machine, container, image and file. Click an app to say what it is called, where it is, what its
    icon is and what type it is.
 
    Each section is a card: drag it by its header to move it, click its name to
