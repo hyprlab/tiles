@@ -71,7 +71,8 @@
    be read down as well as across. A name too long for its column wraps under itself. */
 .setup-rule { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .setup-rule legend { padding: 0 0 8px; font-size: 13px; font-weight: 600; }
-.setup-rule legend .note, .setup-also .note { margin-left: 8px; }
+.setup-rule legend .note { margin-left: 8px; }
+.setup-also .note { display: block; margin-top: 2px; font-size: 13px; }
 /* Where an app is now, if not here, under its name. */
 .setup-rule .check > span { display: grid; }
 /* The other apps, under a field that finds one, in the same columns. */

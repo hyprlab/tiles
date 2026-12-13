@@ -77,7 +77,8 @@ function drawRules(section, on) {
     oninput: (e) => on.words(e.target.value.split(",").map((word) => word.trim()).filter(Boolean)),
   });
   return [
-    h("h5", { class: "setup-also" }, "Also brings in by itself", h("span", { class: "note" }, "every app that is one of these, and every new one")),
+    h("h5", { class: "setup-also" }, "Add automatically",
+      h("span", { class: "note" }, "Any app that matches something ticked here goes in this section, including new apps found later.")),
     ...rules,
     h("label", { class: "field" }, h("span", { class: "label" }, "Words in a name", h("span", { class: "note" }, "with commas between")), words),
   ];

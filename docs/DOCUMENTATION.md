@@ -299,7 +299,8 @@ you can leave at any step.
    that are in neither file in the last. Then rename,
    reorder, add and remove sections. **What it holds** shows the apps in a section,
    ticked: untick one to take it out, or find another below and tick it to move it
-   in. Under them is what brings apps in by itself, now and as new ones are found:
+   in. Under them, **Add automatically** puts in every app that matches what is
+   ticked, now and as new ones are found:
    kinds of app, machines, groups of your files, Compose stacks, or words in a name.
    An app goes in the first section that fits, from the top, and the last one takes
    whatever fits nowhere.
