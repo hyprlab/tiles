@@ -311,6 +311,7 @@ Tiles, on Linux with Docker or Podman's Docker-compatible socket, TrueNAS SCALE
 24.10 and later included:
 
 ```sh
+docker rm -f tiles-connector 2>/dev/null
 docker run -d --name tiles-connector --restart unless-stopped \
   --pull always --network host \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
@@ -319,7 +320,8 @@ docker run -d --name tiles-connector --restart unless-stopped \
   hyprlab/tiles:latest python -m dynamic.connector
 ```
 
-`--pull always` fetches the image even when the machine has an older one, which may
+The first line takes away a connector that is there already, so the command can be
+run again, with a new token, on a machine that has one. `--pull always` fetches the image even when the machine has an older one, which may
 be from before the connector existed and would not start. The setup also gives this
 as Compose YAML. On TrueNAS SCALE, paste that at Apps >
 Discover Apps > **Install via YAML**.

@@ -37,10 +37,12 @@ function portNow() {
 
 // What to run on the other machine, with the token that is its alone. The image
 // is fetched even if the machine has one: an older one may have no connector in it.
+// A connector there already, stopped or not, is taken away first, so the same
+// command can be run again with a new token.
 function command(how) {
   const image = dialog.dataset.image;
   if (how === "run") {
-    return ["docker run -d --name tiles-connector --restart unless-stopped \\", "  --pull always --network host \\",
+    return ["docker rm -f tiles-connector 2>/dev/null", "docker run -d --name tiles-connector --restart unless-stopped \\", "  --pull always --network host \\",
       "  -v /var/run/docker.sock:/var/run/docker.sock:ro \\", `  -e TILES_TOKEN=${token} \\`, `  -e TILES_CONNECTOR_PORT=${portNow()} \\`, `  ${image} python -m dynamic.connector`].join("\n");
   }
   return ["services:", "  tiles-connector:", `    image: ${image}`, "    pull_policy: always", "    container_name: tiles-connector", "    command: python -m dynamic.connector",

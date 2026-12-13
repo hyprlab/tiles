@@ -19,8 +19,11 @@ def test_the_command_says_everything_the_other_machine_needs(site, lab):
     command = page.locator("#setup-command")
     token = token_shown(page)
     lines = command.inner_text().splitlines()
-    assert lines[0] == "docker run -d --name tiles-connector --restart unless-stopped \\"
-    assert [line.strip(" \\") for line in lines[1:]] == [
+    assert lines[:2] == [
+        "docker rm -f tiles-connector 2>/dev/null",
+        "docker run -d --name tiles-connector --restart unless-stopped \\",
+    ]
+    assert [line.strip(" \\") for line in lines[2:]] == [
         "--pull always --network host",
         "-v /var/run/docker.sock:/var/run/docker.sock:ro",
         f"-e TILES_TOKEN={token}",
@@ -106,7 +109,7 @@ def test_the_setup_works_on_a_plain_http_address(site, lab):
     page.evaluate("document.addEventListener('copy', () => { window.copied = getSelection().toString(); })")
     page.get_by_role("button", name="Copy").click()
     expect(page.get_by_role("status")).to_have_text("Copied")
-    assert page.evaluate("window.copied").startswith("docker run -d --name tiles-connector")
+    assert page.evaluate("window.copied").startswith("docker rm -f tiles-connector")
     assert page.evaluate("getSelection().toString()") == ""
     page.click("#setup-next")
     names = page.locator(".setup-section-top .input")
