@@ -15,6 +15,20 @@ def sections_step(site):
     return page
 
 
+def carry(page, card, onto):
+    """Pick a card up by its header and let go over the top of another. Lifted, it
+    folds to its header, so where it goes is found once it is in the air."""
+    a = card.locator(".setup-section-top").bounding_box()
+    page.mouse.move(a["x"] + 12, a["y"] + a["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(a["x"] + 16, a["y"] + a["height"] / 2 + 8, steps=4)
+    b = onto.bounding_box()
+    page.mouse.move(b["x"] + 40, b["y"] + b["height"] * 0.3, steps=16)
+    page.wait_for_timeout(250)
+    page.mouse.up()
+    page.wait_for_timeout(60)
+
+
 def names_in(page):
     names = page.locator(".setup-step:visible .setup-section-top .input")
     return [names.nth(i).input_value() for i in range(names.count())]
@@ -24,7 +38,7 @@ def test_automatic_sections_are_laid_out_and_changed(site, lab):
     lab.ready()
     page = sections_step(site)
     expect(page.locator(".setup-step:visible h3")).to_have_text("Smart sections")
-    names = page.locator("#setup-auto .setup-section-top .input")
+    names = page.locator(".setup-step:visible .setup-section-top .input")
     expect(names).to_have_count(4)
     # Named for their type, which can't be changed.
     assert names_in(page) == ["Media", "Downloads", "Network", "Unassigned"]
@@ -45,8 +59,9 @@ def test_automatic_sections_are_laid_out_and_changed(site, lab):
     expect(added.locator(".setup-summary")).to_have_text("Words: garage")
     expect(added.get_by_role("group", name="In this section now")).to_contain_text("Garage")
     added.get_by_role("group", name="Kinds of app").get_by_label("Downloads").check()
-    added.get_by_role("button", name="Move up").click()
-    added.get_by_role("button", name="Move up").click()
+    # Dragged by its header onto the second card, it takes that one's place.
+    carry(page, added, page.locator("#setup-auto .setup-section").nth(1))
+    assert names_in(page) == ["Media", "Workshop", "Downloads", "Network", "Unassigned"]
     expect(added.locator(".setup-count")).to_have_text("2 apps")
     page.click("#dynamic-setup [data-close]")
     assert shown(page) == [["Media", ["Films"]], ["Workshop", ["Garage", "Sonarr"]], ["Network", ["Router"]]]
@@ -56,7 +71,8 @@ def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
     lab.ready()
     page = sections_step(site)
     media = page.locator("#setup-auto .setup-section").first
-    media.get_by_role("button", name="What it holds").click()
+    expect(media.locator(".setup-rules")).to_be_hidden()
+    media.get_by_role("button", name="Show what it holds").click()
     inside = media.get_by_role("group", name="In this section now")
     expect(inside.locator(".setup-member")).to_have_count(1)
     expect(inside).to_contain_text("Films")
@@ -65,9 +81,12 @@ def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
     media.get_by_role("group", name="Kinds of app").get_by_label("Media", exact=True).uncheck()
     expect(media.locator(".setup-count")).to_have_text("0 apps")
     expect(inside).to_contain_text("Nothing yet")
+    media.get_by_role("button", name="Hide what it holds").click()
+    expect(media.locator(".setup-rules")).to_be_hidden()
     # Unassigned is always open, with what still needs a section, and keeps its name.
-    unassigned = page.locator("#setup-auto .setup-section").last
-    expect(unassigned.get_by_role("button", name="What it holds")).to_be_hidden()
+    unassigned = page.locator("#setup-unassigned .setup-section")
+    expect(unassigned.locator(".setup-chevron")).to_be_hidden()
+    expect(unassigned.locator(".setup-grip .i")).to_have_count(0)
     expect(unassigned.locator(".setup-section-top .input")).to_have_attribute("readonly", "")
     expect(unassigned.get_by_role("group", name="Unassigned apps").locator(".setup-member")).to_contain_text(
         ["Films"]
@@ -91,7 +110,7 @@ def test_homepage_is_imported_into_manual_sections(site, lab):
     page.click("#setup-import")
     media = page.locator("#setup-manual .setup-section").first
     expect(media.locator(".setup-count")).to_have_text("2 apps")
-    media.get_by_role("button", name="What it holds").click()
+    media.get_by_role("button", name="Show what it holds").click()
     sonarr = media.get_by_role("group", name="In this section").locator(".check", has_text="Sonarr")
     expect(sonarr).to_contain_text("otherwise in Downloads")
     # One by one, back to the automatic sections.
@@ -149,7 +168,7 @@ def test_only_stacks_of_two_apps_or_more_can_be_ticked(site, lab):
     lab.ready()
     page = sections_step(site)
     media = page.locator("#setup-auto .setup-section").first
-    media.get_by_role("button", name="What it holds").click()
+    media.get_by_role("button", name="Show what it holds").click()
     stacks = media.get_by_role("group", name="Docker Compose stacks")
     expect(stacks.locator("label")).to_have_text(["media"])
     expect(media.get_by_role("group", name="Groups in your files")).to_have_count(0)

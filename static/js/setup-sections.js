@@ -1,14 +1,17 @@
-/* The setup's sections, in two kinds, each a step of its own. Automatic ones take
+/* The setup's sections, in two kinds, each a step of its own. Smart ones take
  * apps by their rules; manual ones hold what was put in them, which leaves the
- * automatic ones. Each kind keeps its own order, and manual ones come first. */
+ * smart ones. Each is a card, dragged to its place among its own kind; manual
+ * ones come first, and Unassigned, which can't be moved, last. */
 import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
+import { sortable } from "./drag.js";
 import { drawCount, drawHolds, RULES } from "./setup-holds.js";
 import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
 const OTHER = "other";
 const WAYS = { purpose: "by type", machine: "by machine" };
-const lists = { auto: $("#setup-auto"), manual: $("#setup-manual") };
+// In the order they are kept: manual ones first.
+const lists = { manual: $("#setup-manual"), auto: $("#setup-auto") };
 const rows = new Map();     // section id -> element
 const opened = new Set();   // those showing what they hold
 let sections = [];          // as they are being changed
@@ -33,16 +36,10 @@ function change(fn, soon = false) {
   keep(soon);
 }
 
-// Past the next of its own kind.
-function move(id, by) {
-  const section = find(id);
-  const same = sections.filter((each) => kindOf(each) === kindOf(section));
-  const other = same[same.indexOf(section) + by];
-  if (!other) return;
-  change(() => {
-    const [a, b] = [sections.indexOf(section), sections.indexOf(other)];
-    [sections[a], sections[b]] = [sections[b], sections[a]];
-  });
+// Kept in the order the cards are now in, once one has been dropped.
+function reorder() {
+  const ids = Object.values(lists).flatMap((list) => $$(".setup-section", list).map((row) => row.dataset.id));
+  change(() => { sections = [...ids.map(find).filter(Boolean), ...sections.filter((each) => !ids.includes(each.id))]; });
 }
 
 function setRule(id, rule, value, on) {
@@ -74,50 +71,51 @@ function toggle(id) {
   draw();
 }
 
+// A card: its header is what it is dragged by, and its chevron opens what it holds.
+// Unassigned is always open, and stays where it is.
 function makeRow(id) {
-  const button = (label, icon, run, look = "") => h("button", { type: "button", class: `iconbtn iconbtn--small ${look}`, "aria-label": label, title: label, onclick: run }, svg(icon));
+  const fixed = id === OTHER;
+  const remove = () => change(() => sections.splice(sections.indexOf(find(id)), 1));
   const row = h("div", { class: "setup-section", dataset: { id } },
-    h("div", { class: "setup-section-top" },
-      button("Move up", "up", () => move(id, -1)), button("Move down", "down", () => move(id, 1)),
+    h("div", { class: "setup-section-top", title: fixed ? "" : "Drag to move" },
+      h("span", { class: "setup-grip", "aria-hidden": "true" }, !fixed && svg("grip")),
+      h("button", { type: "button", class: "iconbtn iconbtn--small setup-chevron", hidden: fixed, onclick: () => toggle(id) }, svg("chevron")),
       h("input", { class: "input", "aria-label": "Section name", maxlength: 80, oninput: (e) => change(() => { find(id).name = e.target.value; }, true) }),
       h("span", { class: "note setup-count" }),
-      h("button", { type: "button", class: "btn btn--small setup-holds", onclick: () => toggle(id) }, "What it holds"),
-      // Other can't be removed; its place is kept, so the rows stay in line.
-      id !== OTHER ? button("Remove this section", "delete", () => change(() => sections.splice(sections.indexOf(find(id)), 1)), "iconbtn--danger")
-        : h("span", { class: "iconbtn iconbtn--small", "aria-hidden": "true" })),
+      h("button", { type: "button", class: "iconbtn iconbtn--small iconbtn--danger", hidden: fixed, "aria-label": "Remove this section", title: "Remove this section", onclick: remove }, svg("delete"))),
     h("p", { class: "note setup-summary" }),
-    h("div", { class: "setup-rules", hidden: true }));
+    h("div", { class: "setup-fold" }, h("div", { class: "setup-rules" }, h("div", { class: "setup-rules-in" }))));
   rows.set(id, row);
   return row;
 }
 
-function drawRow(section, i, same) {
+function drawRow(section) {
   const row = rows.get(section.id) || makeRow(section.id);
-  const [up, down, name] = $(".setup-section-top", row).children;
-  const panel = $(".setup-rules", row);
-  up.disabled = i === 0;
-  down.disabled = i === same.length - 1;
+  const name = $(".setup-section-top .input", row);
   if (document.activeElement !== name) name.value = section.name;
   name.readOnly = !!section.type || section.id === OTHER;
   name.title = section.type ? "Named for the type of app it is made for" : "";
-  // Unassigned is always open: what is in it still needs a section.
   const open = opened.has(section.id) || section.id === OTHER;
-  $(".setup-holds", row).hidden = section.id === OTHER;
+  const chevron = $(".setup-chevron", row);
+  chevron.setAttribute("aria-expanded", String(open));
+  chevron.setAttribute("aria-label", open ? "Hide what it holds" : "Show what it holds");
   drawCount($(".setup-count", row), section.id);
   const said = summary(section);
   setText($(".setup-summary", row), said);
   $(".setup-summary", row).hidden = !said;
-  $(".setup-holds", row).setAttribute("aria-expanded", String(open));
-  if (open) drawHolds(panel, section, handlers(section.id));
-  panel.hidden = !open;
+  if (open) drawHolds($(".setup-rules-in", row), section, handlers(section.id));
+  // What it holds stays drawn while it folds away, but can't be reached.
+  row.classList.toggle("is-open", open);
+  $(".setup-fold", row).inert = !open;
   return row;
 }
 
 function draw() {
   Object.entries(lists).forEach(([kind, list]) => {
-    const same = sections.filter((each) => kindOf(each) === kind);
-    setChildren(list, same.map((section, i) => drawRow(section, i, same)));
+    const same = sections.filter((each) => kindOf(each) === kind && each.id !== OTHER);
+    setChildren(list, same.map(drawRow));
   });
+  setChildren($("#setup-unassigned"), sections.filter((each) => each.id === OTHER).map(drawRow));
   $("#setup-manual-none").hidden = sections.some((each) => each.manual);
   for (const id of rows.keys()) if (!find(id)) rows.delete(id);
 }
@@ -180,6 +178,13 @@ onData(() => {
   draw();
   drawTypes();
 });
+// Each kind is dragged among its own. A name that can be typed in is not a handle.
+Object.values(lists).forEach((list) => sortable(list, {
+  draggable: ".setup-section", handle: ".setup-section-top", filter: "input:not([readonly]), button", preventOnFilter: false,
+  fallbackOnBody: false, ghostClass: "is-drop-here", animation: 200, easing: "cubic-bezier(.2, .8, .3, 1)",
+  onEnd: reorder,
+}));
+
 $$("#setup-ways [data-preset]").forEach((button) => button.addEventListener("click", () => layOut(button.dataset.preset)));
 $("#setup-add-section").addEventListener("click", () => add(false));
 $("#setup-add-manual").addEventListener("click", () => add(true));

@@ -296,8 +296,9 @@ you can leave at any step.
    internet; what can't be told goes in Unassigned. A section made
    for a type is called what the type is called. **By machine** has a section for
    each machine, and puts what is on none of them, such as a website or a host with
-   no connector, in Unassigned. Then reorder, add and remove sections. **What it holds**
-   lists a section's apps, and under them **Add automatically**: kinds of app,
+   no connector, in Unassigned. Each section is a card: drag one by its header to
+   move it, and open one with its chevron to see its apps and, under them, **Add
+   automatically**: kinds of app,
    machines, Docker Compose stacks of two apps or more, or words in a name. An app goes
    in the first that fits, from the top, and Unassigned, always open at the end,
    lists whatever fits nowhere.
@@ -307,7 +308,7 @@ you can leave at any step.
 3. **Manual sections** hold the apps you put in them, and come first on the
    dashboard. **Import from Homepage** makes one for each group in your files and
    moves each entry into its own, out of the smart sections; **Undo** in the
-   message takes the whole import back. In **What it holds**, untick an app to send
+   message takes the whole import back. Open one, and untick an app to send
    it back to the smart sections, one at a time, or find another and tick it to
    put it in.
 4. **Apps.** Every app that was found, in the section it will be shown in. Put one
