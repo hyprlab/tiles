@@ -11,9 +11,9 @@
   </header>
   <div class="setup-body scrolls" id="setup-body" tabindex="0">
     <section class="setup-step" data-step="machines">
-      <h3>Which machines?</h3>
-      <p class="text">Tiles asks Docker on each one what is running, every minute. It asks the machine it is on directly.
-        Every other machine runs a small connector, which can only read: it has no way to start, stop or change anything.</p>
+      <h3>Add machines</h3>
+      <p class="text">Tiles asks Docker on each machine what is running every minute. This machine is asked directly.
+        Every other machine runs a small connector which can only read: it has no way to start, stop or change anything.</p>
       <div class="rows" id="setup-machines"></div>
       <div class="setup-local" id="setup-local" hidden>
         <label class="field">
@@ -32,8 +32,10 @@
           <label><input type="radio" name="setup-how" value="run" checked><span>docker run</span></label>
           <label><input type="radio" name="setup-how" value="compose"><span>Compose, TrueNAS SCALE</span></label>
         </div>
-        <pre class="snippet" id="setup-command" tabindex="0"></pre>
-        <button type="button" class="btn btn--small" id="setup-copy">{{ icon("copy") }}Copy</button>
+        <div class="setup-command">
+          <pre class="snippet" id="setup-command" tabindex="0"></pre>
+          <button type="button" class="iconbtn iconbtn--small" id="setup-copy" aria-label="Copy" title="Copy">{{ icon("copy") }}</button>
+        </div>
         <p class="hint">On TrueNAS SCALE 24.10 or later: Apps, Discover Apps, Install via YAML. The token in it is made for
           this machine alone, and only someone who has it can ask the connector anything.</p>
         <h4>2. Say where it is</h4>

@@ -34,10 +34,11 @@ function showForm(on) {
 }
 
 function row(machine) {
-  const where = machine.id === LOCAL ? "The machine Tiles is on" : machine.url;
+  // Where it is asked, for one that is asked over the network.
+  const facts = [machine.id !== LOCAL && machine.url, plural(machine.count, "container"), machine.address && `opened at ${machine.address}`];
   const said = machine.ok === false
     ? h("span", { class: "error" }, machine.error)
-    : h("span", { class: "note" }, `${where}, ${plural(machine.count, "container")}${machine.address ? `, opened at ${machine.address}` : ""}`);
+    : h("span", { class: "note" }, facts.filter(Boolean).join(", "));
   return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", {}, h("strong", {}, machine.name), said),
     h("button", { type: "button", class: "btn btn--small", onclick: () => send(`/api/dynamic/machines/${machine.id}`, { method: "DELETE" }) }, "Remove"));
 }
@@ -82,15 +83,21 @@ $("#setup-connect").addEventListener("click", connect);
 $("#setup-local-add").addEventListener("click", addLocal);
 address.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); connect(); } });
 $$('input[name="setup-how"]').forEach((radio) => radio.addEventListener("change", drawCommand));
-// A page on a plain http:// address isn't given the clipboard: then the text is
-// selected, ready to be copied by hand.
-function copy() {
+// A page on a plain http:// address isn't given the clipboard. There the older
+// way still copies: what is selected, as if Ctrl+C had been pressed.
+function copySelected(el) {
+  const selection = getSelection();
+  selection.selectAllChildren(el);
+  let done = false;
+  try { done = document.execCommand("copy"); } catch { /* the browser won't */ }
+  if (done) selection.removeAllRanges();
+  return done;
+}
+
+async function copy() {
   const command = $("#setup-command");
-  const byHand = () => {
-    getSelection().selectAllChildren(command);
-    toast("Selected. Press Ctrl+C to copy it.");
-  };
-  if (!navigator.clipboard) byHand();
-  else navigator.clipboard.writeText(command.textContent).then(() => toast("Copied"), byHand);
+  const asked = navigator.clipboard && await navigator.clipboard.writeText(command.textContent).then(() => true, () => false);
+  if (asked || copySelected(command)) toast("Copied");
+  else toast("This browser won't copy it. It is selected: press Ctrl+C.", { error: true });
 }
 $("#setup-copy").addEventListener("click", copy);

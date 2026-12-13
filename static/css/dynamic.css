@@ -47,7 +47,11 @@
 .setup .window-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
 .setup-local { margin-top: 16px; }
 .setup-connector { margin-top: 16px; padding: 2px 18px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
-.setup-connector .snippet { margin: 10px 0; white-space: pre; }
+/* The command, with the button that copies it in its corner, clear of the text. */
+.setup-command { position: relative; margin: 10px 0; }
+.setup-command .snippet { margin: 0; padding-right: 48px; white-space: pre; }
+.setup-command .iconbtn { position: absolute; top: 7px; right: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.setup-command .iconbtn:hover { color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
 .setup-connector .hint { max-width: 62ch; margin-top: 10px; }
 .setup-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 

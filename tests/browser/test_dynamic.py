@@ -105,15 +105,22 @@ def test_the_setup_works_on_a_plain_http_address(site, lab):
     """There the browser gives a page neither the clipboard nor randomUUID."""
     page = dynamic(site)
     expect(page.locator(".blank p")).to_contain_text("always asks you before removing anything")
+    page.click(".blank .btn")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Add machines")
+    expect(page.locator(".setup-step:visible > .text")).to_contain_text("This machine is asked directly.")
     page.evaluate(
         """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
                    Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""
     )
-    page.click(".blank .btn")
     page.click("#setup-another")
-    page.click("#setup-copy")
-    expect(page.get_by_role("status")).to_have_text("Selected. Press Ctrl+C to copy it.")
-    assert page.evaluate("getSelection().toString()").startswith("docker run -d --name tiles-connector")
+    # The button is in the corner of the command it copies.
+    box, copy = page.locator("#setup-command").bounding_box(), page.locator("#setup-copy").bounding_box()
+    assert copy["x"] + copy["width"] <= box["x"] + box["width"] and box["y"] <= copy["y"] < box["y"] + 20
+    page.evaluate("document.addEventListener('copy', () => { window.copied = getSelection().toString(); })")
+    page.get_by_role("button", name="Copy").click()
+    expect(page.get_by_role("status")).to_have_text("Copied")
+    assert page.evaluate("window.copied").startswith("docker run -d --name tiles-connector")
+    assert page.evaluate("getSelection().toString()") == ""
     page.click("#setup-next")
     names = page.locator(".setup-section-top .input")
     expect(names).to_have_count(4)
