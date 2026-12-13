@@ -30,14 +30,12 @@
         <h4>1. Run the connector on that machine</h4>
         <div class="seg" role="radiogroup" aria-label="How to run it">
           <label><input type="radio" name="setup-how" value="run" checked><span>docker run</span></label>
-          <label><input type="radio" name="setup-how" value="compose"><span>Compose, TrueNAS SCALE</span></label>
+          <label><input type="radio" name="setup-how" value="compose"><span>Compose</span></label>
         </div>
         <div class="setup-command">
           <pre class="snippet" id="setup-command" tabindex="0"></pre>
           <button type="button" class="iconbtn iconbtn--small" id="setup-copy" aria-label="Copy" title="Copy">{{ icon("copy") }}</button>
         </div>
-        <p class="hint">On TrueNAS SCALE 24.10 or later: Apps, Discover Apps, Install via YAML. The token in it is made for
-          this machine alone, and only someone who has it can ask the connector anything.</p>
         <h4>2. Say where it is</h4>
         <span class="with-button">
           <input class="input" id="setup-url" autocomplete="off" spellcheck="false" aria-label="The machine's address" placeholder="10.0.0.5 or nas.lan">

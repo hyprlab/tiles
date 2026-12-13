@@ -27,7 +27,7 @@ def test_the_command_says_everything_the_other_machine_needs(site, lab):
         "-e TILES_CONNECTOR_PORT=5599",
         "hyprlab/tiles:latest python -m dynamic.connector",
     ]
-    page.click("text=Compose, TrueNAS SCALE")
+    page.get_by_text("Compose", exact=True).click()
     for line in (
         f"TILES_TOKEN: {token}",
         'TILES_CONNECTOR_PORT: "5599"',
