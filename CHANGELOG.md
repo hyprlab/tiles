@@ -10,7 +10,7 @@ of these sections.
 ## Unreleased
 
 ### Added
-- The Dynamic Dashboard, beside Dashboard, Tiles and List at the top right. Every minute it
+- The Dynamic Dashboard, the first of the views at the top right, before Dashboard, Tiles and List. Every minute it
   asks Docker on each of your machines what is running, and shows that together with what is
   in `services.yaml` and `bookmarks.yaml`, sorted into sections. Each app gets a name, an
   address and an icon by itself: from its labels, from about 230 known apps, from the logo
@@ -32,6 +32,9 @@ of these sections.
 - Settings > Dynamic: whether new apps and changed addresses are taken up at once or asked
   about first, how long to wait before asking, and an address to post to when something
   begins to wait (Discord, Slack, Gotify, ntfy or a webhook).
+- Settings > Appearance > Opens on: the view the app shows after signing in, on every device.
+  It is the Dynamic Dashboard, the dashboard, the editor as tiles or as a list, or, as before,
+  wherever each browser left off.
 
 ### Fixed
 - Two parts of the page asking for the same icon in the same moment could leave one of them

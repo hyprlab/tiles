@@ -5,8 +5,10 @@
     // this up to date afterwards.
     (function () {
       var place = new URLSearchParams(location.search).get("view"), always = null;
+      // What Settings > Appearance says it opens on, or "last" (opening.js).
+      var opens = document.documentElement.dataset.opens = {{ opens_on|tojson }};
       try {
-        place = place || localStorage.getItem("hg-place");
+        place = place || (opens === "last" ? localStorage.getItem("hg-place") : opens);
         always = localStorage.getItem("hg-sidebar");
       } catch (e) { /* private mode */ }
       var drawer = window.matchMedia("(max-width: 1000px)").matches || ((place === "dashboard" || place === "dynamic") && always !== "always");

@@ -25,6 +25,7 @@ import app_settings
 import auth
 import dashboard_style
 import discovery
+import opening
 import setup_wizard
 import updates
 from backup_purge import keep_purging
@@ -301,6 +302,7 @@ def inject_globals():
         "vendor_url": VENDOR_URL,
         "vendor_name": VENDOR_NAME,
         "connector_image": CONNECTOR_IMAGE,
+        "opens_on": opening.chosen(settings),
         # Evaluated per render, so a container that runs into January doesn't
         # keep claiming last year.
         "current_year": datetime.now(UTC).year,
@@ -326,6 +328,7 @@ services_api = FileApi("services", get_store, serialize, KEEP_BACKUP_DAYS)
 bookmarks_api = FileApi("bookmarks", get_bookmarks_store, serialize_bookmarks, KEEP_BACKUP_DAYS)
 app.config.update(APP_VERSION=APP_VERSION, SOURCE_URL=SOURCE_URL)
 app.register_blueprint(updates.bp)
+app.register_blueprint(opening.blueprint(settings))
 dashboard = Dashboard(services_path, settings)
 app.register_blueprint(dashboard.blueprint())
 homepage_restart = HomepageRestart(docker, homepage_container, settings, ICONS_DIR)

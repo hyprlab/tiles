@@ -202,6 +202,7 @@ def site(server, browser):
     assert server["http"].post(server["url"] + "/api/dashboard", json={**plain, "style": {}}).ok
     assert server["http"].delete(server["url"] + "/api/homepage/waiting").ok
     assert server["http"].post(server["url"] + "/test/dynamic/forget").ok
+    assert server["http"].post(server["url"] + "/api/opening", json={"view": "last"}).ok
     site = Site(server, browser)
     yield site
     for context in browser.contexts:

@@ -14,7 +14,9 @@ sidebar, one settings window) with this app's own two colors.
 - **Two colors, two meanings.** Both come from the app's mark. Blue is what is
   selected, and the one main action. Yellow is what couldn't be saved,
   shown on the very tile, section and file it belongs to. Nothing else is
-  colored, except red for what destroys and what is down.
+  colored, except red for what destroys and what is down, and the frame of the
+  Dynamic Dashboard's icon: it carries the whole spectrum, so the one view that
+  fills itself is told from the rest at a glance (`icons.py`).
 - **An edit is an edit.** Every keystroke in the panel is already the change,
   shown on the page at once, and the panel's Save writes it (`drafts.js`).
   Arranging, deleting and undoing need no Save: `save.js` writes them a moment
@@ -101,7 +103,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `review`, `diff` | Finding, saving, seeing the file and comparing versions of it |
 | `restart` | Restarting Homepage, and the tile that says when to |
-| `settings`, `homepage`, `backups`, `updates`, `finder` | The settings window |
+| `settings`, `homepage`, `backups`, `updates`, `finder`, `opening` | The settings window |
 | `api`, `dom`, `toast`, `menu`, `windows`, `keyboard`, `preferences` | Shared parts |
 
 Elements are made with `h()` from `dom.js`, never from strings, so what a person

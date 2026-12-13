@@ -12,7 +12,7 @@ from .test_dashboard import shown
 
 def test_it_is_set_up_a_step_at_a_time(site, lab):
     page = dynamic(site)
-    expect(page.locator(".blank h2")).to_have_text("A dashboard that keeps itself")
+    expect(page.locator(".blank h2")).to_have_text("Dynamic Dashboard")
     expect(page.locator("#tank-open")).to_be_hidden()
     page.click(".blank .btn")
     expect(page.locator("#setup-no-docker")).to_be_visible()
@@ -62,9 +62,49 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
     assert page.url.endswith("/?view=dynamic")
 
 
+def test_it_comes_first_and_can_be_what_the_app_opens_on(site, lab):
+    lab.ready()
+    page = site.open("/")
+    views = page.locator(".topbar [data-layout]")
+    assert [views.nth(i).get_attribute("data-layout") for i in range(4)] == [
+        "dynamic",
+        "dashboard",
+        "tiles",
+        "list",
+    ]
+    expect(views.first).to_have_attribute("title", "Dynamic Dashboard")
+    expect(page.locator(".navlist .navrow").first).to_have_attribute("data-kind", "dynamic")
+    # Its frame is drawn in colors of its own, from a sprite that is out of sight.
+    frame = "document.querySelector('.topbar [data-layout=dynamic] svg').getBoundingClientRect().width"
+    assert page.evaluate(frame) > 0 and page.evaluate("document.querySelector('#spectrum-0') !== null")
+    expect(page.locator(".topbar [data-layout=tiles]")).to_have_attribute("aria-pressed", "true")
+
+    page.click("[data-settings]")
+    page.click("#tab-appearance")
+    expect(page.locator("#opens-on")).to_have_value("last")
+    with page.expect_response("**/api/opening"):
+        page.select_option("#opens-on", label="Dynamic Dashboard")
+    page.goto(site.url + "/")
+    expect(page.locator(".dash-tile", has_text="Garage")).to_be_visible()
+    expect(views.first).to_have_attribute("aria-pressed", "true")
+    assert page.evaluate("document.documentElement.classList.contains('has-drawer')")
+    # An address that names a view still opens that one, and List is the editor as a list.
+    page.goto(site.url + "/?view=bookmarks")
+    expect(page.locator("#board")).to_be_visible()
+    page.click("[data-settings]")
+    page.click("#tab-appearance")
+    expect(page.locator("#opens-on")).to_have_value("dynamic")
+    with page.expect_response("**/api/opening"):
+        page.select_option("#opens-on", label="List")
+    page.goto(site.url + "/")
+    expect(page.locator("#board")).to_have_attribute("data-layout", "list")
+    expect(page.locator(".tile", has_text="Sonarr")).to_be_visible()
+
+
 def test_the_setup_works_on_a_plain_http_address(site, lab):
     """There the browser gives a page neither the clipboard nor randomUUID."""
     page = dynamic(site)
+    expect(page.locator(".blank p")).to_contain_text("always asks you before removing anything")
     page.evaluate(
         """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
                    Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""

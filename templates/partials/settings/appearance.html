@@ -4,6 +4,19 @@
   {{ choice("theme", (("system", "Match the system"), ("light", "Light"), ("dark", "Dark"))) }}
 </div>
 <div class="setting">
+  <label class="field">
+    <span class="label">Opens on</span>
+    <select class="input" id="opens-on">
+      <option value="last">Where you left off</option>
+      <option value="dynamic">Dynamic Dashboard</option>
+      <option value="dashboard">Dashboard</option>
+      <option value="tiles">Tiles</option>
+      <option value="list">List</option>
+    </select>
+    <span class="hint">What is shown after signing in, on every device. A link to one view still opens that view.</span>
+  </label>
+</div>
+<div class="setting">
   <h4>Layout</h4>
   <p class="text">How services and bookmarks are shown while you edit them. The dashboard doesn't change.</p>
   {{ choice("layout", (("tiles", "Tiles"), ("list", "List"))) }}

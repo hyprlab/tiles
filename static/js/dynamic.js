@@ -45,8 +45,8 @@ export function dynamicBlank() {
     return h("div", { class: "blank" }, h("h2", {}, "Nothing to show yet"),
       h("p", {}, "No app was found on your machines, and services.yaml and bookmarks.yaml are empty."), button("Open the setup"));
   }
-  return h("div", { class: "blank" }, h("h2", {}, "A dashboard that keeps itself"),
-    h("p", {}, "Tiles can ask Docker on each of your machines what is running, and show it here with what is in your files, sorted into sections. Nothing is removed without asking you."),
+  return h("div", { class: "blank" }, h("h2", {}, "Dynamic Dashboard"),
+    h("p", {}, "Tiles can automatically scan your machines for Docker container changes to keep everything up to date. This is non-destructive and always asks you before removing anything."),
     button("Set it up"));
 }
 

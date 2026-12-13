@@ -16,16 +16,22 @@ import "./dynamic-app.js";
 import "./dynamic-setup.js";
 import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";
+import { opensOn } from "./opening.js";
+import { setPreference } from "./preferences.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
 import { app, changed, DASHBOARDS, doc, show } from "./store.js";
 
-// The address says, or it's the dashboard if that was the last thing open.
+const LAYOUTS = ["tiles", "list"];
+const askedFor = () => new URLSearchParams(location.search).get("view");
+
+// The address says; else what Settings > Appearance says; else a dashboard, if
+// that was the last thing open in this browser.
 function placeNow() {
-  const asked = new URLSearchParams(location.search).get("view");
+  const asked = askedFor();
   if ([...DASHBOARDS, "services", "bookmarks"].includes(asked)) return asked;
-  const last = recall("hg-place");
-  return DASHBOARDS.includes(last) ? last : "services";
+  const wanted = opensOn() === "last" ? recall("hg-place") : opensOn();
+  return DASHBOARDS.includes(wanted) ? wanted : "services";
 }
 
 function cantRead(err) {
@@ -38,6 +44,7 @@ function cantRead(err) {
 
 async function start() {
   const place = placeNow();
+  if (!askedFor() && LAYOUTS.includes(opensOn())) setPreference("layout", opensOn());
   history.replaceState({ place }, "");
   app.dashboard = DASHBOARDS.includes(place);
   app.dynamic = place === "dynamic";

@@ -188,9 +188,12 @@ version to use. Yours is then behind Undo, or theirs in Backups.
 
 ## The dashboard
 
-Open it at the top of the sidebar, or with the first button of the four at the
+Open it in the sidebar, or with the second button of the four at the
 top right. The address `/?view=dashboard` opens it directly, and the app
-opens on it again if it was the last thing you looked at.
+opens on it again if it was the last thing you looked at. To have the app
+always open on one view, on every device, choose it at Settings > Appearance >
+**Opens on**: the Dynamic Dashboard, the dashboard, or the editor as tiles or as a
+list. A link that names a view still opens that view.
 
 - **Find:** press `/` and type. `Enter` opens the first match. With a search
   engine chosen in Settings > Dashboard, `Enter` searches the web when nothing
@@ -264,8 +267,8 @@ The dashboard is behind the same sign-in as the editor.
 
 ## The Dynamic Dashboard
 
-The second of the four buttons at the top right, or **Dynamic** in the sidebar
-(`/?view=dynamic`). It is the dashboard that fills itself: every minute Tiles asks
+The first of the four buttons at the top right, the one with the colored frame, or
+**Dynamic** at the top of the sidebar (`/?view=dynamic`). It is the dashboard that fills itself: every minute Tiles asks
 Docker on each of your machines what is running, and shows that together with what is
 in `services.yaml` and `bookmarks.yaml`, sorted into sections. It looks the way the
 dashboard does: **Customize**, the title, the figures at the top, full screen and
