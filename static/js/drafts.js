@@ -17,7 +17,7 @@ function savedPlace(d, id) {
   return null;
 }
 
-const docOf = (id) => Object.values(app.docs).find((d) => d.find(id));
+export const docOf = (id) => Object.values(app.docs).find((d) => d.find(id));
 
 // Whether it is a draft now: changed in the panel, and different from what is
 // saved or never saved. One put back stays known until Save, so undoing Discard
@@ -30,6 +30,9 @@ export function isDraft(id) {
 }
 
 export const draftIds = () => [...drafts].filter(isDraft);
+
+// Whether any is waiting outside the panel, where its own Save can't be reached.
+export const draftsLeft = () => draftIds().some((id) => id !== app.selected);
 
 function forget(id) {
   drafts.delete(id);

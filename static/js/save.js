@@ -5,7 +5,7 @@ import { api } from "./api.js";
 import { tileOf } from "./board.js";
 import { compare } from "./compare.js";
 import { $ } from "./dom.js";
-import { commitDraft, draftIds, forWrite, isDraft } from "./drafts.js";
+import { commitDraft, docOf, draftIds, forWrite, isDraft } from "./drafts.js";
 import { problemWith, showProblem } from "./inspector.js";
 import { app, changed, doc, editItem, onChange, selected, show } from "./store.js";
 import { toast, toastError } from "./toast.js";
@@ -45,11 +45,11 @@ function problemIn(d) {
 // “Not saved” in the bar was pressed: to what is in the way, or try again.
 export function resolve() {
   if (!held) return;
-  const { d, id, gid, text } = held;
-  if (!d) {
-    save();
-    return;
-  }
+  if (held.d) goTo(held); else save();
+}
+
+// To what is in the way, with the panel open on it.
+function goTo({ d, id, gid, text }) {
   if (!app.dashboard || !id) show(d.kind);
   if (id) {
     editItem(d.kind, id);
@@ -182,6 +182,22 @@ export function keepDraft() {
   save();
 }
 $("#draft-save").addEventListener("click", keepDraft);
+
+// Save all in the bar, or Ctrl+Shift+S: every draft, open or not. What
+// Homepage would refuse stays a draft, and the first is opened.
+export function keepAll() {
+  const refused = [];
+  for (const id of draftIds()) {
+    const d = docOf(id);
+    const problem = problemWith(d.find(id).item, d.cfg);
+    if (problem) refused.push({ d, id, text: problem.text });
+    else commitDraft(id);
+  }
+  changed("kept");
+  save();
+  if (refused.length) goTo(refused[0]);
+}
+$("#save-all").addEventListener("click", keepAll);
 
 function soon() {
   clearTimeout(timer);

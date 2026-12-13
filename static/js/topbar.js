@@ -1,6 +1,7 @@
 /* The bar over the board: find, undo, and whether everything is saved. */
 import { addItem } from "./actions.js";
 import { $, $$, recall, setText } from "./dom.js";
+import { draftsLeft } from "./drafts.js";
 import { openYaml } from "./review.js";
 import { hasWork, isHeld, resolve } from "./save.js";
 import { app, changed, doc, onChange, redo, show, undo } from "./store.js";
@@ -38,6 +39,7 @@ function draw(why) {
   }
   drawSaving(pending);
   $("#shell").classList.toggle("is-editing", pending || isHeld() || !!app.selected);
+  $("#save-all").hidden = !draftsLeft();
   $("#undo").disabled = !d.past.length;
   $("#redo").disabled = !d.future.length;
   if (!app.dashboard) search.placeholder = `Find a ${d.cfg.item}`;

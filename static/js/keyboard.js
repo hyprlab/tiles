@@ -3,7 +3,7 @@ import { addItem, deleteItem, duplicateItem, nudgeItem } from "./actions.js";
 import { tileOf } from "./board.js";
 import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
-import { keepDraft } from "./save.js";
+import { keepAll, keepDraft } from "./save.js";
 import { app, redo, select, undo, unsaved } from "./store.js";
 import { closeStyler } from "./styler.js";
 import { setFilter } from "./topbar.js";
@@ -51,7 +51,7 @@ function tileKey(e, tile) {
 
 function commandKey(e) {
   const key = e.key.toLowerCase();
-  if (key === "s") { keepDraft(); return true; }
+  if (key === "s") { (e.shiftKey ? keepAll : keepDraft)(); return true; }
   // Over a field the browser's own undo would only know that field.
   if (key === "z") { (e.shiftKey ? redo : undo)(); return true; }
   if (key === "y") { redo(); return true; }
