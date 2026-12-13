@@ -1,0 +1,91 @@
+"""What a round asks of the network: each machine what it has, and each app not
+yet looked at what it looks like. It takes as long as the slowest machine, so
+nothing that is kept is held while it goes on; service.py settles what it brings
+back."""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+
+from dynamic import apps, machines
+
+LOOKS_A_ROUND = 12
+# An app that has just started may not answer yet: it is looked at this often
+# before what was found is taken as all there is.
+TRIES = 6
+
+
+@dataclass
+class Gathered:
+    machines: dict  # id -> machine, as they were when asked
+    records: dict  # id -> what it has, for those that answered
+    heard: dict  # id -> how each answered
+    looked: dict  # key -> what was found looking at the app
+    first: set  # the machines heard from for the first time
+    answers: dict | None = None  # key -> whether a service answered, if they were asked
+
+
+def survey(wanted: list[dict], docker, before: dict) -> tuple[dict, dict]:
+    """({id: what the machine has} for those that answered, {id: how each answered})."""
+
+    def one(machine):
+        try:
+            found = machines.scan(machine, docker)
+            return found, {"ok": True, "error": "", "count": len(found["containers"])}
+        except machines.Unreachable as err:
+            return None, {
+                "ok": False,
+                "error": str(err),
+                "count": before.get(machine["id"], {}).get("count", 0),
+            }
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        answers = list(pool.map(one, wanted))
+    heard = {machine["id"]: said for machine, (_, said) in zip(wanted, answers, strict=True)}
+    return {machine["id"]: found for machine, (found, _) in zip(wanted, answers, strict=True) if found}, heard
+
+
+def signature(app: dict) -> str:
+    """What an app was when it was looked at: it is looked at again when this changes."""
+    return f"{app['image']}|{app['ports']}"
+
+
+def _due(app: dict, before: dict | None) -> bool:
+    if not before or before.get("sig") != signature(app):
+        return True
+    return not before.get("web") and before.get("tries", TRIES) < TRIES
+
+
+def look(by_id: dict, records: dict, looked: dict, docker, icons, everything: bool) -> dict:
+    """Look at each running app that hasn't been looked at as it is now. looked is
+    brought up to date and returned."""
+
+    def one(app, ident):
+        before = looked.get(app["key"], {})
+        try:
+            found = machines.look(by_id[app["machine"]], docker, ident, app["port"])
+        except machines.Unreachable:
+            return None
+        icon = icons.keep(app["key"], *found["icon"]) if found["icon"] else ""
+        if before.get("icon") and before["icon"] != icon:
+            icons.forget(before["icon"])
+        same = before.get("sig") == signature(app)
+        return {
+            "sig": signature(app),
+            "web": found["web"],
+            "icon": icon,
+            "tries": before.get("tries", 0) + 1 if same else 1,
+        }
+
+    wanted = []
+    for ident, record in records.items():
+        found, now = apps.from_machine(by_id[ident], record["containers"], {})
+        running = [
+            (app, now[app["key"]]["id"]) for app in found if now[app["key"]]["running"] and app["ports"]
+        ]
+        wanted += [(app, ident) for app, ident in running if _due(app, looked.get(app["key"]))]
+    wanted = wanted if everything else wanted[:LOOKS_A_ROUND]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for (app, _), found in zip(wanted, pool.map(lambda each: one(*each), wanted), strict=True):
+            if found:
+                looked[app["key"]] = found
+    return looked

@@ -5,6 +5,7 @@ import secrets
 import time
 from datetime import UTC, datetime
 
+import yaml
 from flask import (
     Flask,
     abort,
@@ -28,6 +29,8 @@ import setup_wizard
 import updates
 from backup_purge import keep_purging
 from dashboard import Dashboard
+from dynamic import api as dynamic_api
+from dynamic.service import Dynamic
 from files_api import FileApi
 from former_name import kept
 from homepage_restart import HomepageRestart
@@ -60,6 +63,8 @@ SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/hyprlab/tiles")
 UPSTREAM_URL = os.environ.get("UPSTREAM_URL", "https://gethomepage.dev")
 VENDOR_URL = os.environ.get("VENDOR_URL", "https://hyprlab.co")
 VENDOR_NAME = os.environ.get("VENDOR_NAME", "Hyprlab")
+# What the Dynamic Dashboard's setup says to run on another machine: this image.
+CONNECTOR_IMAGE = os.environ.get("CONNECTOR_IMAGE", "hyprlab/tiles:latest")
 
 # Custom icons: written here, mounted into Homepage at /app/public/icons and
 # referenced in services.yaml as /icons/<file>.
@@ -295,6 +300,7 @@ def inject_globals():
         "upstream_url": UPSTREAM_URL,
         "vendor_url": VENDOR_URL,
         "vendor_name": VENDOR_NAME,
+        "connector_image": CONNECTOR_IMAGE,
         # Evaluated per render, so a container that runs into January doesn't
         # keep claiming last year.
         "current_year": datetime.now(UTC).year,
@@ -327,6 +333,23 @@ app.register_blueprint(homepage_restart.blueprint())
 app.register_blueprint(dashboard_style.blueprint(dashboard.folder, DATA_DIR))
 app.register_blueprint(services_api.blueprint("/api/config", "/api"))
 app.register_blueprint(bookmarks_api.blueprint("/api/bookmarks", "/api/bookmarks"))
+
+
+def both_files():
+    """Each file's groups, for what shows them without editing them; a file that
+    is missing or can't be read has none."""
+    found = {}
+    for kind, get in (("services", get_store), ("bookmarks", get_bookmarks_store)):
+        try:
+            found[kind] = get().read()
+        except (OSError, ValueError, yaml.YAMLError):
+            found[kind] = {"groups": []}
+    return found
+
+
+dynamic = Dynamic(DATA_DIR, docker, both_files, icons_cache.dashboard_tree)
+app.register_blueprint(dynamic_api.blueprint(dynamic))
+dynamic.start()
 
 
 # ---------------------------------------------------------------------------

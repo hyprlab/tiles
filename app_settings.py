@@ -22,8 +22,8 @@ _lock = threading.Lock()
 class Settings:
     """A tiny JSON-backed dict. Reads are cached; writes are atomic."""
 
-    def __init__(self, data_dir):
-        self.path = os.path.join(data_dir, FILENAME)
+    def __init__(self, data_dir, filename=FILENAME):
+        self.path = os.path.join(data_dir, filename)
         self._cache = None
 
     def all(self) -> dict:

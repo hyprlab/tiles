@@ -63,6 +63,10 @@ class YamlStore:
         found = self.contents()
         return {**self._parse(found["text"]), **found}
 
+    def read(self):
+        """The file's groups and nothing else done, for what only looks at it."""
+        return self._parse(self.contents()["text"])
+
     def contents(self):
         """The file as it is now: its path, its text, and when it was written."""
         # The time first: a write in between then shows up as a change, where
