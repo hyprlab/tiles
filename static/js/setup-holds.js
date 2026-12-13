@@ -15,7 +15,7 @@ export const RULES = [
 const OTHER = "other";
 const shown = () => data.apps.filter((found) => !found.hidden && !found.held);
 export const appsIn = (id) => shown().filter((found) => found.section === id);
-const sectionName = (id) => (data.kept.find((each) => each.id === id) || {}).name || "Other";
+const sectionName = (id) => (data.kept.find((each) => each.id === id) || {}).name || "Unassigned";
 
 const box = (checked, onchange, ...words) => h("label", { class: "check" }, h("input", { type: "checkbox", checked, onchange }), h("span", {}, ...words));
 const part = (title, hint, ...children) => h("fieldset", { class: "setup-rule" }, h("legend", {}, title, hint && h("span", { class: "note" }, hint)), ...children);
@@ -60,16 +60,17 @@ function drawManual(section, on) {
 
 // ————— An automatic section —————
 
+// Unassigned says what still needs a section; the others, what they hold.
 function drawMembers(section) {
   const here = appsIn(section.id);
-  const hint = here.length ? "To take one out, put it in a manual section" : "Nothing yet";
-  return [part("In this section now", hint, ...here.map((found) => h("div", { class: "setup-member" }, h("span", {}, found.name), under(found))))];
+  const [title, hint, none] = section.id === OTHER
+    ? ["Needs a section", "Tick something above that takes it, or put it in a manual section on the next step", "Nothing: every app has a section"]
+    : ["In this section now", "To take one out, put it in a manual section", "Nothing yet"];
+  return [part(title, here.length ? hint : none, ...here.map((found) => h("div", { class: "setup-member" }, h("span", {}, found.name), under(found))))];
 }
 
 function drawRules(section, on) {
-  if (section.id === OTHER) {
-    return [h("p", { class: "note setup-also-other" }, "Every app that fits no other section comes here by itself.")];
-  }
+  if (section.id === OTHER) return [];
   const rules = RULES.map(([rule, label, choose]) => [rule, label, choose(section)]).filter(([, , found]) => found.length)
     .map(([rule, label, found]) => part(label, "",
       ...found.map(([value, text]) => box(section.match[rule].includes(value), (e) => on.rule(rule, value, e.target.checked), text))));

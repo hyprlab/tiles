@@ -50,7 +50,7 @@ def test_removing_what_is_in_the_file_takes_it_out_of_the_file(site, lab):
     assert "Films" not in site.text() and "Sonarr" in site.text()
     page.click("#tank [data-close]")
     expect(page.locator(".dash-tile", has_text="Films")).to_have_count(0)
-    assert [group for group, _ in shown(page)] == ["Downloads", "Network", "Other"]
+    assert [group for group, _ in shown(page)] == ["Downloads", "Network", "Unassigned"]
 
 
 def test_an_address_that_moved_is_put_right_in_the_file(site, lab):

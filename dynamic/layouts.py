@@ -15,7 +15,7 @@ def presets(apps: list[dict], machines: list[dict], kept: list[dict] = ()) -> di
     """Two ways to lay the automatic sections out: by type, and by the machine the
     apps are on. apps: as the page is given them (view.py). Either way, what fits
     none of them, such as an entry of no known type, or a website or a host with no
-    connector by machine, is in Other, which takes whatever fits nowhere. What was
+    connector by machine, is in Unassigned, which takes whatever fits nowhere. What was
     put in one of the manual sections of kept makes no section here."""
     manual = manual_ids(kept)
     shown = [app for app in apps if not app.get("hidden") and app.get("section") not in manual]

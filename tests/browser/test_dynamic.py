@@ -31,7 +31,7 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
     page.click("#setup-next")
     names = page.locator(".setup-section-top .input")
     expect(names).to_have_count(4)
-    assert [names.nth(i).input_value() for i in range(4)] == ["Media", "Downloads", "Network", "Other"]
+    assert [names.nth(i).input_value() for i in range(4)] == ["Media", "Downloads", "Network", "Unassigned"]
     expect(page.locator(".setup-count").first).to_have_text("1 app")
     expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
     page.click("#setup-next")
@@ -47,7 +47,7 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
         ["Media", ["Films"]],
         ["Downloads", ["Sonarr"]],
         ["Network", ["Router"]],
-        ["Other", ["Garage"]],
+        ["Unassigned", ["Garage"]],
     ]
     expect(page.locator(".dash-tile", has_text="Garage")).to_have_attribute("href", "http://nas.test:5000")
     expect(page.locator(".dash-tile", has_text="Films")).to_have_class(re.compile("is-up"))
@@ -107,7 +107,7 @@ def test_it_wears_what_the_dashboard_wears(site, lab, server):
     for part in ("#add-item", "#show-yaml", "#board"):
         expect(page.locator(part)).to_be_hidden()
     page.fill("#search", "gar")
-    assert shown(page) == [["Other", ["Garage"]]]
+    assert shown(page) == [["Unassigned", ["Garage"]]]
     page.click(".topbar [data-layout=dashboard]")
     assert [group for group, _ in shown(page)] == ["Media", "Network"]
     page.go_back()
@@ -127,7 +127,7 @@ def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
     expect(page.locator(".setup-app")).to_have_count(1)
     page.fill("#setup-find", "")
     garage = page.locator(".setup-app", has_text="Garage")
-    expect(garage.locator("select option")).to_have_text(["Automatic: Other", "Favorites"])
+    expect(garage.locator("select option")).to_have_text(["Automatic: Unassigned", "Favorites"])
     garage.locator("select").select_option(label="Favorites")
     expect(page.locator("#setup-apps > *").nth(0)).to_have_text("Favorites")
     expect(page.locator("#setup-apps > *").nth(1)).to_contain_text("Garage")
@@ -139,7 +139,7 @@ def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
         ["Favorites", ["Garage"]],
         ["Media", ["Films"]],
         ["Downloads", ["Sonarr"]],
-        ["Other", ["PostgreSQL"]],
+        ["Unassigned", ["PostgreSQL"]],
     ]
 
 

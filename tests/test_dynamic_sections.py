@@ -36,7 +36,7 @@ def test_a_manual_section_holds_what_is_put_in_it_and_comes_first():
         [
             {"id": "a", "name": "Films", "match": {"categories": ["media"]}},
             {"id": "m", "name": "Mine", "manual": True, "match": {"categories": ["media"]}},
-            {"id": "other", "name": "Other", "manual": True},
+            {"id": "other", "name": "Unassigned", "manual": True},
         ]
     )
     assert [(each["id"], each["manual"]) for each in found] == [("m", True), ("a", False), ("other", False)]
@@ -65,7 +65,7 @@ def test_automatic_sections_are_added_for_what_is_in_other():
         ("AI", ["ai"]),
         ("Work", []),
         ("Media", ["media"]),
-        ("Other", []),
+        ("Unassigned", []),
     ]
     assert kept[0]["match"]["categories"] == []
 
@@ -84,7 +84,7 @@ def test_homepages_groups_become_manual_sections():
         ("Media", True),
         ("Network", True),
         ("Media", False),
-        ("Other", False),
+        ("Unassigned", False),
     ]
     assert put == {"f": found[0]["id"], "r": found[1]["id"]}
     # Again, the same manual sections are used.
@@ -104,7 +104,7 @@ def test_a_section_made_for_a_type_is_called_what_the_type_is():
         ("Mine", ""),
         ("Media", "media"),
         ("Kept", ""),
-        ("Other", ""),
+        ("Unassigned", ""),
     ]
     assert layouts.presets([shown("Plex", category="media")], [])["purpose"][0]["type"] == "media"
 
@@ -128,12 +128,12 @@ def test_there_are_two_ways_to_start():
     names = {way: [each["name"] for each in listed] for way, listed in ways.items()}
     # Either way, what fits none of them goes in the last section, not its group.
     assert names == {
-        "purpose": ["Media", "Smart home", "On the web", "Other"],
-        "machine": ["nas", "Other"],
+        "purpose": ["Media", "Smart home", "On the web", "Unassigned"],
+        "machine": ["nas", "Unassigned"],
     }
     assert ways["purpose"][0]["match"] == {"categories": ["media"], "machines": [], "stacks": [], "words": []}
     # What was put in a manual section makes no automatic section of its own.
     kept = sections.cleaned([{"id": "fav", "name": "Favorites", "manual": True}])
     found[0]["section"] = "fav"
     ways = layouts.presets(found, [NAS], kept)
-    assert [each["name"] for each in ways["purpose"]] == ["Smart home", "On the web", "Other"]
+    assert [each["name"] for each in ways["purpose"]] == ["Smart home", "On the web", "Unassigned"]

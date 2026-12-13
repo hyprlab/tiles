@@ -289,18 +289,19 @@ you can leave at any step.
    other computers, since Tiles can't tell that from inside its container. Every
    other machine runs [the connector](#the-connector): the setup gives you the
    command, with a token made for that machine, and then asks for its address.
-2. **Automatic sections** take apps by rules, and so take every new app as it is
+2. **Smart sections** take apps by rules, and so take every new app as it is
    found. Start from one of two layouts. **By type** puts apps in Media,
    Downloads, Network, Servers, On the web and so on, by what is known of the app,
    words in its name such as WiFi or Proxmox, and whether its address is on the
-   internet; what can't be told goes in Other. A section made
+   internet; what can't be told goes in Unassigned. A section made
    for a type is called what the type is called. **By machine** has a section for
    each machine, and puts what is on none of them, such as a website or a host with
-   no connector, in Other. Then reorder, add and remove sections. **What it holds**
+   no connector, in Unassigned. Then reorder, add and remove sections. **What it holds**
    lists a section's apps, and under them **Add automatically**: kinds of app,
    machines, Docker Compose stacks of two apps or more, or words in a name. An app goes
-   in the first that fits, from the top, and Other takes whatever fits nowhere.
-   When apps with a known type are left in Other, **Add automatic sections** gives
+   in the first that fits, from the top, and Unassigned, always open at the end,
+   lists whatever fits nowhere and so still needs a section.
+   When apps with a known type are left in Unassigned, **Add automatic sections** gives
    each type a section, or adds it to the automatic section of the same name.
 
 3. **Manual sections** hold the apps you put in them, and come first on the

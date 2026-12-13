@@ -52,7 +52,7 @@ function setRule(id, rule, value, on) {
 
 function summary(section) {
   if (section.manual) return "";
-  if (section.id === OTHER) return "Whatever fits nowhere else";
+  if (section.id === OTHER) return "";
   const held = RULES.map(([rule, label, choices]) => {
     const known = new Map(choices(section));
     return [label, section.match[rule].map((each) => known.get(each) || each)];
@@ -98,15 +98,18 @@ function drawRow(section, i, same) {
   up.disabled = i === 0;
   down.disabled = i === same.length - 1;
   if (document.activeElement !== name) name.value = section.name;
-  name.readOnly = !!section.type;
+  name.readOnly = !!section.type || section.id === OTHER;
   name.title = section.type ? "Named for the type of app it is made for" : "";
+  // Unassigned is always open: what is in it still needs a section.
+  const open = opened.has(section.id) || section.id === OTHER;
+  $(".setup-holds", row).hidden = section.id === OTHER;
   drawCount($(".setup-count", row), section.id);
   const said = summary(section);
   setText($(".setup-summary", row), said);
   $(".setup-summary", row).hidden = !said;
-  $(".setup-holds", row).setAttribute("aria-expanded", String(opened.has(section.id)));
-  if (opened.has(section.id)) drawHolds(panel, section, handlers(section.id));
-  panel.hidden = !opened.has(section.id);
+  $(".setup-holds", row).setAttribute("aria-expanded", String(open));
+  if (open) drawHolds(panel, section, handlers(section.id));
+  panel.hidden = !open;
   return row;
 }
 
@@ -158,7 +161,7 @@ function drawTypes() {
   $("#setup-add-types").hidden = !waiting.length;
   const hint = $("#setup-types-hint");
   hint.hidden = !waiting.length;
-  setText(hint, `${plural(waiting.length, "app")} in Other ${waiting.length === 1 ? "has" : "have"} a type. Add automatic sections puts each type in a section of its own, or adds it to the automatic section of the same name.`);
+  setText(hint, `${plural(waiting.length, "app")} in Unassigned ${waiting.length === 1 ? "has" : "have"} a type. Add automatic sections puts each type in a section of its own, or adds it to the automatic section of the same name.`);
 }
 
 function add(manual) {

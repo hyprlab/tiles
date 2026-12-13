@@ -2,7 +2,7 @@
 
 There are two kinds. An automatic section says what it holds: kinds of app,
 machines, Compose stacks, or words in a name; an app goes in the first that fits, from the top, and one that fits
-none goes in the last, Other. A manual section holds only the apps someone put in
+none goes in the last, Unassigned. A manual section holds only the apps someone put in
 it, and putting one there takes it out of the automatic ones. Manual sections come
 first. The ways to start, and Homepage's groups as manual sections, are layouts.py.
 """
@@ -12,6 +12,7 @@ import secrets
 from dynamic import catalog
 
 OTHER = "other"
+UNASSIGNED = "Unassigned"  # what the last section, OTHER, is called
 RULES = ("categories", "machines", "stacks", "words")
 MAX_SECTIONS = 40
 
@@ -45,7 +46,7 @@ def cleaned(sections) -> list[dict]:
         result.append(
             {
                 "id": ident[:40],
-                "name": catalog.category_name(kind) or name,
+                "name": UNASSIGNED if ident == OTHER else catalog.category_name(kind) or name,
                 "manual": manual,
                 "type": kind,
                 "match": {rule: _texts(match.get(rule)) for rule in RULES},
@@ -61,7 +62,13 @@ def manual_ids(sections: list[dict]) -> set[str]:
 
 
 def other() -> dict:
-    return {"id": OTHER, "name": "Other", "manual": False, "type": "", "match": {rule: [] for rule in RULES}}
+    return {
+        "id": OTHER,
+        "name": UNASSIGNED,
+        "manual": False,
+        "type": "",
+        "match": {rule: [] for rule in RULES},
+    }
 
 
 def fits(app: dict, match: dict) -> bool:

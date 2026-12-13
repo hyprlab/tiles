@@ -5,8 +5,8 @@ what is said of an app, and Homepage's groups as manual sections."""
 def test_sections_start_from_a_way_of_laying_out(lab, nas):
     assert list(nas["presets"]) == ["purpose", "machine"]
     found = lab.post("/sections", {"preset": "purpose"}).get_json()
-    assert [each["name"] for each in found["kept"]] == ["Media", "Smart home", "Other"]
-    assert lab.names() == {"Media": ["Films"], "Smart home": ["Printer"], "Other": ["Mine"]}
+    assert [each["name"] for each in found["kept"]] == ["Media", "Smart home", "Unassigned"]
+    assert lab.names() == {"Media": ["Films"], "Smart home": ["Printer"], "Unassigned": ["Mine"]}
     assert lab.post("/sections", {"preset": "nonsense"}).status_code == 400
     kept = [{"id": "x", "name": "Mine", "match": {"words": ["mine"]}}, *found["kept"]]
     assert lab.post("/sections", {"sections": kept}).status_code == 200
@@ -35,12 +35,12 @@ def test_what_is_said_of_an_app_wins_and_can_be_taken_back(lab, nas):
     lab.post("/apps", {"key": mine["key"], "hidden": True})
     assert "My app" not in str(lab.names())
     lab.post("/apps", {"key": mine["key"], "name": "", "description": "", "section": "", "hidden": None})
-    assert lab.names()["Other"] == ["Mine"]
+    assert lab.names()["Unassigned"] == ["Mine"]
     assert lab.post("/apps", {"key": mine["key"], "href": "javascript:alert(1)"}).status_code == 400
     assert lab.post("/apps", {"key": "c:nothing"}).status_code == 400
     database = next(app for app in nas["apps"] if app["name"] == "PostgreSQL")
     lab.post("/apps", {"key": database["key"], "hidden": False})
-    assert "PostgreSQL" in lab.names()["Other"]
+    assert "PostgreSQL" in lab.names()["Unassigned"]
 
 
 def test_homepage_is_imported_into_manual_sections_and_can_be_undone(lab, nas, client):

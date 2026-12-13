@@ -23,14 +23,15 @@ def names_in(page):
 def test_automatic_sections_are_laid_out_and_changed(site, lab):
     lab.ready()
     page = sections_step(site)
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Smart sections")
     names = page.locator("#setup-auto .setup-section-top .input")
     expect(names).to_have_count(4)
     # Named for their type, which can't be changed.
-    assert names_in(page) == ["Media", "Downloads", "Network", "Other"]
+    assert names_in(page) == ["Media", "Downloads", "Network", "Unassigned"]
     expect(names.first).to_have_attribute("readonly", "")
     page.click("#setup-ways [data-preset=machine]")
     expect(names).to_have_count(2)
-    assert names_in(page) == ["nas", "Other"]
+    assert names_in(page) == ["nas", "Unassigned"]
     expect(names.first).not_to_have_attribute("readonly", "")
     page.get_by_role("button", name="Undo").click()
     expect(names).to_have_count(4)
@@ -38,7 +39,7 @@ def test_automatic_sections_are_laid_out_and_changed(site, lab):
     page.click("#setup-add-section")
     expect(names).to_have_count(5)
     page.keyboard.type("Workshop")
-    added = page.locator(".setup-section", has=page.locator(".setup-rules:visible"))
+    added = page.locator(".setup-section:not([data-id=other])", has=page.locator(".setup-rules:visible"))
     added.get_by_role("textbox", name="Words in a name").fill("garage")
     expect(added.locator(".setup-count")).to_have_text("1 app")
     expect(added.locator(".setup-summary")).to_have_text("Words: garage")
@@ -64,10 +65,14 @@ def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
     media.get_by_role("group", name="Kinds of app").get_by_label("Media", exact=True).uncheck()
     expect(media.locator(".setup-count")).to_have_text("0 apps")
     expect(inside).to_contain_text("Nothing yet")
-    other = page.locator("#setup-auto .setup-section").last
-    other.get_by_role("button", name="What it holds").click()
-    expect(other).to_contain_text("Every app that fits no other section comes here by itself.")
-    expect(other.get_by_role("group", name="In this section now")).to_contain_text("Films")
+    # Unassigned is always open, with what still needs a section, and keeps its name.
+    unassigned = page.locator("#setup-auto .setup-section").last
+    expect(unassigned.get_by_role("button", name="What it holds")).to_be_hidden()
+    expect(unassigned.locator(".setup-section-top .input")).to_have_attribute("readonly", "")
+    expect(unassigned.get_by_role("group", name="Needs a section").locator(".setup-member")).to_contain_text(
+        ["Films"]
+    )
+    expect(unassigned.get_by_role("group", name="Kinds of app")).to_have_count(0)
 
 
 def test_homepage_is_imported_into_manual_sections(site, lab):
@@ -96,7 +101,7 @@ def test_homepage_is_imported_into_manual_sections(site, lab):
         ["Media", ["Films"]],
         ["Network", ["Router"]],
         ["Downloads", ["Sonarr"]],
-        ["Other", ["Garage"]],
+        ["Unassigned", ["Garage"]],
     ]
 
 
@@ -111,11 +116,11 @@ def test_a_manual_section_is_filled_by_hand(site, lab):
     expect(mine.locator(".setup-summary")).to_be_hidden()
     add = mine.get_by_role("group", name="Add apps")
     # The apps to add scroll with the rest of the setup, not in a box of their own.
-    assert add.locator(".setup-others").evaluate("e => getComputedStyle(e).overflowY") == "visible"
+    expect(add.locator(".setup-others")).to_have_css("overflow-y", "visible")
     add.get_by_role("searchbox").fill("gar")
     expect(add.locator(".check:visible")).to_have_count(1)
     add.locator(".check", has_text="Garage").locator("input").check()
-    expect(mine.get_by_role("group", name="In this section")).to_contain_text("otherwise in Other")
+    expect(mine.get_by_role("group", name="In this section")).to_contain_text("otherwise in Unassigned")
     expect(mine.locator(".setup-section-top .input")).to_have_value("Favorites")
     # Closed straight after typing, the name is kept all the same.
     page.click("#dynamic-setup [data-close]")
@@ -129,11 +134,11 @@ def test_whats_left_in_other_can_have_sections_by_type(site, lab):
     downloads = page.locator("#setup-auto .setup-section").nth(1)
     expect(downloads.locator(".setup-section-top .input")).to_have_value("Downloads")
     downloads.get_by_role("button", name="Remove this section").click()
-    expect(page.locator("#setup-types-hint")).to_contain_text("1 app in Other has a type")
+    expect(page.locator("#setup-types-hint")).to_contain_text("1 app in Unassigned has a type")
     page.click("#setup-add-types")
     expect(page.get_by_role("status")).to_contain_text("Added 1 section by type")
     expect(page.locator("#setup-add-types")).to_be_hidden()
-    assert names_in(page) == ["Media", "Network", "Downloads", "Other"]
+    assert names_in(page) == ["Media", "Network", "Downloads", "Unassigned"]
 
 
 def test_only_stacks_of_two_apps_or_more_can_be_ticked(site, lab):

@@ -113,7 +113,7 @@ def test_the_setup_works_on_a_plain_http_address(site, lab):
     assert page.evaluate("getSelection().toString()") == ""
     page.click("#setup-next")
     names = page.locator(".setup-section-top .input")
-    # Films has no type until its container is found: Other, not its group's section.
+    # Films has no type until its container is found: Unassigned, not its group's section.
     expect(names).to_have_count(3)
     page.click("#setup-add-section")
     expect(names).to_have_count(4)

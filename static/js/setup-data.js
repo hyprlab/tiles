@@ -27,7 +27,7 @@ export function send(url, options, said = toastError) {
 // Where an app can be put: by itself among the automatic sections, or in one of
 // the manual ones. sections: as the server listed them.
 export function placeChoices(found, sections) {
-  const name = (sections.find((each) => each.id === found.auto.section) || {}).name || "Other";
+  const name = (sections.find((each) => each.id === found.auto.section) || {}).name || "Unassigned";
   const manual = sections.filter((each) => each.manual);
   return {
     choices: [["", `Automatic: ${name}`], ...manual.map((each) => [each.id, each.name])],

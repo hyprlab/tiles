@@ -11,8 +11,8 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 80
 def test_before_anything_is_set_up(lab):
     found = lab.get()
     assert found["ready"] is False and found["machines"] == [] and found["waiting"] == 0
-    assert [each["name"] for each in found["sections"]] == ["Other"]
-    assert lab.names() == {"Other": ["Films", "Printer"]}
+    assert [each["name"] for each in found["sections"]] == ["Unassigned"]
+    assert lab.names() == {"Unassigned": ["Films", "Printer"]}
 
 
 def test_a_machine_is_added_once_it_answers(lab, nas):
@@ -152,7 +152,7 @@ def test_a_new_app_arrives_as_the_options_say(lab, nas):
 def test_removing_a_machine_removes_what_it_had(lab, nas):
     ident = nas["machines"][0]["id"]
     found = lab.post("/sections", {"preset": "machine"}).get_json()
-    assert [each["name"] for each in found["kept"]] == ["nas", "Other"]
+    assert [each["name"] for each in found["kept"]] == ["nas", "Unassigned"]
     assert lab.post("/ready").get_json()["ready"] is True and found["docker"] is False
     removed = lab.delete(f"/machines/{ident}")
     assert removed["machines"] == [] and {app["name"] for app in removed["apps"]} == {"Films", "Printer"}
