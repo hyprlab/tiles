@@ -201,7 +201,8 @@ class RateLimited(Exception):
 
 def _atomic_write(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = "%s.%s.tmp" % (path, os.getpid())
+    # Two requests may want the same icon in the same moment: each writes its own.
+    tmp = "%s.%s.%s.tmp" % (path, os.getpid(), threading.get_ident())
     with open(tmp, "w", encoding="utf-8") as fh:
         fh.write(data)
     os.replace(tmp, path)
