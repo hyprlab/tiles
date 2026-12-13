@@ -65,9 +65,14 @@
 /* Under the name, clear of the two arrows before it. */
 .setup-summary, .setup-rules { margin-left: 68px; }
 .setup-summary { margin-top: 4px; }
+.setup-held { overflow-wrap: anywhere; }
 .setup-rules { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; margin-bottom: 6px; }
-.setup-rule { display: flex; flex-wrap: wrap; gap: 7px 18px; margin: 0; padding: 0; border: 0; }
-.setup-rule legend { padding: 0 0 7px; font-size: 13px; font-weight: 600; }
+/* Columns of the same width, every box at the left of its own, so a long list can
+   be read down as well as across. A name too long for its column wraps under itself. */
+.setup-rule { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.setup-rule legend { padding: 0 0 8px; font-size: 13px; font-weight: 600; }
+.setup-rule .check { align-items: flex-start; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.setup-rule .check input { flex: none; margin-top: 1px; }
 
 .setup-apps { margin-top: 6px; }
 .setup-apps .quiet-title { margin: 20px 0 4px; }

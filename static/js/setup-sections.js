@@ -55,9 +55,28 @@ function summary(section) {
   return said.length ? said.join(". ") : "Only what you move here yourself";
 }
 
+const appsIn = (id) => data.apps.filter((found) => !found.hidden && !found.held && found.section === id);
+
+// What it holds now, by name, so the count beside it is never a mystery.
+function drawHeld(id, panel) {
+  const names = appsIn(id).map((found) => found.name);
+  setText($(".setup-held", panel), names.length ? `In it now: ${names.join(", ")}` : "Nothing is in it now.");
+}
+
+// The boxes are drawn again whenever what they say would differ, but not under
+// someone typing words in the field below them.
 function drawRules(id, panel) {
   const section = find(id);
-  const boxes = RULES.map(([rule, label, choices]) => [rule, label, choices()]).filter(([, , found]) => found.length)
+  const choices = RULES.map(([rule, label, choose]) => [rule, label, choose()]);
+  const drawn = JSON.stringify([section.match, choices]);
+  const typing = panel.contains(document.activeElement) && document.activeElement.type === "text";
+  if (panel.dataset.drawn !== drawn && !typing) drawBoxes(id, panel, section, choices, drawn);
+  drawHeld(id, panel);
+}
+
+function drawBoxes(id, panel, section, choices, drawn) {
+  panel.dataset.drawn = drawn;
+  const boxes = choices.filter(([, , found]) => found.length)
     .map(([rule, label, found]) => h("fieldset", { class: "setup-rule" }, h("legend", {}, label),
       found.map(([value, text]) => h("label", { class: "check" },
         h("input", { type: "checkbox", checked: section.match[rule].includes(value), onchange: (e) => setRule(id, rule, value, e.target.checked) }), text))));
@@ -65,7 +84,7 @@ function drawRules(id, panel) {
     class: "input", value: section.match.words.join(", "), placeholder: "tube, camera",
     oninput: (e) => change(() => { find(id).match.words = e.target.value.split(",").map((word) => word.trim()).filter(Boolean); }, true),
   });
-  panel.replaceChildren(...boxes, h("label", { class: "field" }, h("span", { class: "label" }, "Words in a name", h("span", { class: "note" }, "with commas between")), words));
+  panel.replaceChildren(h("p", { class: "note setup-held" }), ...boxes, h("label", { class: "field" }, h("span", { class: "label" }, "Words in a name", h("span", { class: "note" }, "with commas between")), words));
 }
 
 function toggle(id) {
@@ -92,15 +111,16 @@ function drawRow(section, i) {
   const row = rows.get(section.id) || makeRow(section.id);
   const [up, down, name] = $(".setup-section-top", row).children;
   const panel = $(".setup-rules", row);
-  const here = data.apps.filter((found) => !found.hidden && !found.held && found.section === section.id).length;
+  const here = appsIn(section.id);
   up.disabled = i === 0;
   down.disabled = i === sections.length - 1;
   if (document.activeElement !== name) name.value = section.name;
-  setText($(".setup-count", row), plural(here, "app"));
+  setText($(".setup-count", row), plural(here.length, "app"));
+  $(".setup-count", row).title = here.map((found) => found.name).join(", ");
   setText($(".setup-summary", row), summary(section));
   const holds = $(".setup-holds", row);
   if (holds) holds.setAttribute("aria-expanded", String(opened.has(section.id)));
-  if (opened.has(section.id) && panel.hidden) drawRules(section.id, panel);
+  if (opened.has(section.id)) drawRules(section.id, panel);
   panel.hidden = !opened.has(section.id);
   return row;
 }
