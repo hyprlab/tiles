@@ -41,9 +41,8 @@ def save_sections(dyn, body: dict):
         if body.get("add") == "types":
             found = layouts.by_type(kept, dyn.model(everything=True)["apps"])
         elif preset:
-            automatic = layouts.presets(dyn.model(everything=True)["apps"], dyn.get("machines", [])).get(
-                preset
-            )
+            ways = layouts.presets(dyn.model(everything=True)["apps"], dyn.get("machines", []), kept)
+            automatic = ways.get(preset)
             if automatic is None:
                 raise ValueError("That isn't one of the ways to lay it out.")
             found = layouts.laid_out(kept, automatic)
@@ -132,6 +131,6 @@ def setup(dyn) -> dict:
         return {
             **found,
             "kept": dyn.sections(),
-            "presets": layouts.presets(found["apps"], dyn.get("machines", [])),
+            "presets": layouts.presets(found["apps"], dyn.get("machines", []), dyn.sections()),
             "docker": dyn.docker.available,
         }

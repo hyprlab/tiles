@@ -132,3 +132,8 @@ def test_there_are_two_ways_to_start():
         "machine": ["nas", "Other"],
     }
     assert ways["purpose"][0]["match"] == {"categories": ["media"], "machines": [], "stacks": [], "words": []}
+    # What was put in a manual section makes no automatic section of its own.
+    kept = sections.cleaned([{"id": "fav", "name": "Favorites", "manual": True}])
+    found[0]["section"] = "fav"
+    ways = layouts.presets(found, [NAS], kept)
+    assert [each["name"] for each in ways["purpose"]] == ["Smart home", "On the web", "Other"]
