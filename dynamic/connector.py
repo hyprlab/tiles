@@ -3,7 +3,7 @@
 It runs on each machine whose containers the Dynamic Dashboard shows, from the same
 image as Tiles:
 
-    docker run -d --name tiles-connector --restart unless-stopped --network host \\
+    docker run -d --name tiles-connector --restart unless-stopped --pull always --network host \\
       -v /var/run/docker.sock:/var/run/docker.sock:ro \\
       -e TILES_TOKEN=... hyprlab/tiles python -m dynamic.connector
 

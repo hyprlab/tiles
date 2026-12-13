@@ -9,14 +9,15 @@ const form = $("#setup-connector");
 const address = $("#setup-url");
 let token = "";
 
-// What to run on the other machine, with the token that is its alone.
+// What to run on the other machine, with the token that is its alone. The image
+// is fetched even if the machine has one: an older one may have no connector in it.
 function command(how) {
   const image = dialog.dataset.image;
   if (how === "run") {
-    return ["docker run -d --name tiles-connector --restart unless-stopped \\", "  --network host \\",
+    return ["docker run -d --name tiles-connector --restart unless-stopped \\", "  --pull always --network host \\",
       "  -v /var/run/docker.sock:/var/run/docker.sock:ro \\", `  -e TILES_TOKEN=${token} \\`, `  ${image} python -m dynamic.connector`].join("\n");
   }
-  return ["services:", "  tiles-connector:", `    image: ${image}`, "    container_name: tiles-connector", "    command: python -m dynamic.connector",
+  return ["services:", "  tiles-connector:", `    image: ${image}`, "    pull_policy: always", "    container_name: tiles-connector", "    command: python -m dynamic.connector",
     "    network_mode: host", "    restart: unless-stopped", "    environment:", `      TILES_TOKEN: ${token}`, "    volumes:",
     "      - /var/run/docker.sock:/var/run/docker.sock:ro"].join("\n");
 }
