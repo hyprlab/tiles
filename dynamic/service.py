@@ -159,11 +159,12 @@ class Dynamic:
         merged = self._merged(known, by_id)
         views = self.views(merged)
         told = view.Told(known, self.get("overrides", {}), self.get("looked", {}), views, by_id)
-        told.live, told.heard, told.answers, told.library = (
+        told.live, told.heard, told.answers, told.library, told.homepage_sorted = (
             self.live,
             self.heard,
             self.answers,
             self.icons.from_library,
+            bool(self.get("homepage_sorted", True)),
         )
         return [view.shown(app, told) for app in merged], views
 
@@ -186,6 +187,8 @@ class Dynamic:
             if everything:
                 result["apps"] = sorted(found, key=lambda app: app["name"].lower())
                 result["kept"] = views
+                result["homepage_sorted"] = bool(self.get("homepage_sorted", True))
+                result["seen"] = self.get("seen", [])
             return result
 
     def seen(self):

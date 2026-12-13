@@ -87,3 +87,22 @@ def test_a_machine_added_later_gets_a_section_in_a_changed_view(lab, nas):
     lab.post("/machines", {"url": "10.0.0.6", "token": "t" * 32})
     names = [each["name"] for each in lab.get("/setup")["kept"]["machine"]]
     assert names[-1] == "Elsewhere" and len(names) == 3
+
+
+def test_what_is_only_in_homepage_can_wait_to_be_put_somewhere(lab, nas):
+    def where(name):
+        return next(app for app in lab.get("/setup")["apps"] if app["name"] == name)["place"]
+
+    assert nas["homepage_sorted"] is True and where("Printer")["machine"] != "bin"
+    off = lab.post("/homepage", {"sorted": False}).get_json()
+    assert off["homepage_sorted"] is False
+    assert where("Printer") == {"type": "bin", "machine": "bin"}
+    # What is on a machine goes on by itself all the same.
+    assert lab.names()["Media"] == ["Films"]
+    # Put somewhere by hand, it stays there, whichever way it is.
+    media = nas["kept"]["type"][0]["id"]
+    printer = next(app for app in off["apps"] if app["name"] == "Printer")
+    lab.post("/apps", {"key": printer["key"], "place": {"type": media}})
+    assert where("Printer") == {"type": media, "machine": "bin"}
+    lab.post("/homepage", {"sorted": True})
+    assert where("Printer")["type"] == media and where("Printer")["machine"] != "bin"

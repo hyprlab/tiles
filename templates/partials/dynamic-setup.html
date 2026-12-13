@@ -1,11 +1,12 @@
 {# Setting up the Dynamic Dashboard: the machines to ask, then each view's sections
-   and the apps in them. Filled by dynamic-setup.js and the setup-*.js beside it. #}
+   and the apps found on them, then what is only in Homepage's files, in the same
+   sorter. Filled by dynamic-setup.js and the setup-*.js beside it. #}
 <dialog class="window window--fills setup" id="dynamic-setup" aria-labelledby="setup-title"
         data-image="{{ connector_image }}">
   <header class="setup-head">
     <div>
       <h2 id="setup-title">Dynamic Dashboard</h2>
-      <div class="step-at" id="setup-at" role="img"><i></i><i></i></div>
+      <div class="step-at" id="setup-at" role="img"><i></i><i></i><i></i></div>
     </div>
     <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
   </header>
@@ -51,9 +52,15 @@
     <section class="setup-step sort" data-step="sort" hidden>
       <div class="sort-top">
         <div>
-          <h3>Sort your apps</h3>
-          <p class="text">The dashboard has two views, and each has its own sections. Drag an app from Unassigned into a
-            section to put it there. What stays in Unassigned is left off the dashboard.</p>
+          <h3 id="sort-title">Sort your apps</h3>
+          <p class="text" id="sort-text"></p>
+          <div id="sort-homepage-box" hidden>
+            <label class="switch">
+              <input type="checkbox" role="switch" id="sort-homepage">
+              <span>Sort them automatically</span>
+            </label>
+            <p class="hint" id="sort-homepage-hint"></p>
+          </div>
         </div>
         <div class="seg" role="radiogroup" aria-label="View">
           <label><input type="radio" name="sort-view" value="type" checked><span>Type</span></label>

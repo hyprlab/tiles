@@ -67,6 +67,7 @@ def _for_the_setup(bp: Blueprint, dyn):
         ),
         ("POST", "/api/dynamic/sections", "save_sections", lambda: edits.save_sections(dyn, _sent())),
         ("POST", "/api/dynamic/apps", "say", lambda: edits.say(dyn, _sent())),
+        ("POST", "/api/dynamic/homepage", "sort_homepage", lambda: edits.sort_homepage(dyn, _sent())),
     )
     for method, rule, name, change in routes:
         bp.add_url_rule(rule, name, then_show(change), methods=[method])

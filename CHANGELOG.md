@@ -18,9 +18,10 @@ of these sections.
   customizations.
 - Two views of it, by type and by machine, switched at the top of the dashboard. Every app
   has a place in each.
-- A setup for it, in two steps: the machines to ask, then a sorter that takes the whole
+- A setup for it, in three steps: the machines to ask, then a sorter that takes the whole
   screen, where apps are dragged from Unassigned into each view's sections and the
-  sections into their order. What no section takes waits in Unassigned, off the dashboard,
+  sections into their order, then the same for what is only in Homepage's files, which
+  can sort itself or wait to be placed by hand. What no section takes waits in Unassigned, off the dashboard,
   and new apps that land there are counted in the bar. What you say about an app there, or
   with its pencil, is kept by Tiles and not written to your files.
 - Resting the pointer on an app in the sorter shows everything known about it, for when

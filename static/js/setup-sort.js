@@ -1,7 +1,10 @@
-/* The setup's second step: the dashboard's two views, each with its sections on
- * the right and, on the left, Unassigned: what none of them takes, which stays
- * off the dashboard. Apps are dragged from one to another, and the sections into
- * their order. A view no one has changed follows what is found. */
+/* The setup's second and third steps: the dashboard's two views, each with its
+ * sections on the right and, on the left, Unassigned: what none of them takes,
+ * which stays off the dashboard. Apps are dragged from one to another, and the
+ * sections into their order. A view no one has changed follows what is found.
+ * The second step has the apps found on the machines; the third what is only in
+ * Homepage's files, which may wait in Unassigned instead of going anywhere by
+ * itself. */
 import { $, $$, plural, randomHex, setChildren, setText } from "./dom.js";
 import { sortable } from "./drag.js";
 import { allCards, card, dropsOn, forgetCards, openCard } from "./setup-cards.js";
@@ -10,12 +13,14 @@ import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
 
 export let view = "type";
+let only = "found";  // or "homepage"
 let sections = [];   // the view's, as they are being changed
 let timer = null;
 
 const NAMES = { type: "Type", machine: "Machine" };
 const find = (id) => sections.find((each) => each.id === id);
-const listed = () => data.apps.filter((found) => !found.held);
+const fromMachine = (found) => found.source === "container";
+const listed = () => data.apps.filter((found) => !found.held && fromMachine(found) === (only === "found"));
 const placed = (id) => listed().filter((found) => !found.hidden && found.place[view] === id);
 
 // ————— Keeping what is changed —————
@@ -99,9 +104,19 @@ function draw() {
   drawNote();
 }
 
+// Whether what is only in Homepage's files goes to a section by itself.
+function drawSwitch() {
+  const sorted = data.homepage_sorted;
+  $("#sort-homepage").checked = sorted;
+  setText($("#sort-homepage-hint"), sorted
+    ? "Each goes to a section by its type, and by the machine its address is on. Drag any that land in the wrong place."
+    : "Each waits in Unassigned until you drag it into a section.");
+}
+
 // What the server has is what is shown, unless something typed is still on its way.
 onData(() => {
   if (!timer) sections = structuredClone(data.kept[view]);
+  drawSwitch();
   forgetChips();
   draw();
 });
@@ -113,6 +128,20 @@ export async function showView(which) {
   view = which;
   $$('input[name="sort-view"]').forEach((radio) => { radio.checked = radio.value === which; });
   sections = structuredClone(data.kept[view]);
+  draw();
+}
+
+const SAID = {
+  found: ["Sort your apps", "The apps found on your machines. The dashboard has two views, and each has its own sections. Drag an app from Unassigned into a section to put it there. What stays in Unassigned is left off the dashboard."],
+  homepage: ["Add from Homepage", "The services and bookmarks in your Homepage files that aren't on one of your machines. They go in the same sections."],
+};
+
+// which: "found", the apps on the machines, or "homepage", the rest.
+export function showOnly(which) {
+  only = which;
+  setText($("#sort-title"), SAID[which][0]);
+  setText($("#sort-text"), SAID[which][1]);
+  $("#sort-homepage-box").hidden = which !== "homepage";
   draw();
 }
 
@@ -164,3 +193,7 @@ $("#bin-find").addEventListener("input", drawBin);
 $("#bin-types").addEventListener("click", addTypes);
 $("#sort-add").addEventListener("click", add);
 $("#sort-reset").addEventListener("click", startOver);
+$("#sort-homepage").addEventListener("change", async (e) => {
+  await flush();
+  if (!await send("/api/dynamic/homepage", { body: { sorted: e.target.checked } })) drawSwitch();
+});

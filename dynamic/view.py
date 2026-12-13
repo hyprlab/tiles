@@ -23,6 +23,9 @@ class Told:
     heard: dict = field(default_factory=dict)
     answers: dict = field(default_factory=dict)
     library: object = lambda slugs: ""
+    # Whether what is only in Homepage's files goes to a section by itself, or
+    # waits to be put in one.
+    homepage_sorted: bool = True
 
 
 def _state(app: dict, entry: dict, told: Told) -> dict:
@@ -49,7 +52,10 @@ def shown(app: dict, told: Told) -> dict:
     auto = {**{each: app.get(each, "") for each in SAID}, "icon": found}
     said = {**auto, **{each: pinned[each] for each in SAID if pinned.get(each)}}
     put = pinned.get("place", {})
-    auto["place"] = {view: placing.place({**app, **said}, view, told.views[view]) for view in VIEWS}
+    by_itself = told.homepage_sorted or app["source"] == "container"
+    auto["place"] = {
+        view: placing.place({**app, **said}, view, told.views[view], "", by_itself) for view in VIEWS
+    }
     auto["hidden"] = bool(app.get("background", False))
     static = app.get("static") or (
         None if key.startswith("c:") else {"kind": app["source"], "group": app["group"], "name": app["name"]}
@@ -64,7 +70,8 @@ def shown(app: dict, told: Told) -> dict:
         "container": app.get("container", "") if key.startswith("c:") else "",
         "image": app.get("image", ""),
         "place": {
-            view: placing.place({**app, **said}, view, told.views[view], put.get(view, "")) for view in VIEWS
+            view: placing.place({**app, **said}, view, told.views[view], put.get(view, ""), by_itself)
+            for view in VIEWS
         },
         "hidden": bool(pinned.get("hidden", auto["hidden"])),
         "held": bool(entry.get("held")),

@@ -35,7 +35,12 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
     # Garage is of no known type: it waits in Unassigned, off the dashboard.
     expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Garage"])
     expect(page.locator("#bin-hidden-count")).to_have_text("1")
-    expect(page.locator("#setup-note")).to_have_text("3 apps on the dashboard, 1 unassigned")
+    expect(page.locator("#setup-note")).to_have_text("2 apps on the dashboard, 1 unassigned")
+    # Then what is only in Homepage's files, in the same sections, sorted by itself.
+    page.click("#setup-next")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Add from Homepage")
+    expect(page.locator("#sort-homepage")).to_be_checked()
+    expect(page.locator("#sort-sections .app-chip-name")).to_have_text(["Router"])
     page.click("#setup-next")
 
     expect(page.locator("#dynamic-setup")).to_be_hidden()

@@ -1,5 +1,6 @@
 """The sorter: each view's sections, the apps dragged between them and
-Unassigned, and the sections themselves moved, renamed, added and removed."""
+Unassigned, the sections themselves moved, renamed, added and removed, and what
+is only in Homepage's files, sorted by itself or by hand."""
 
 from playwright.sync_api import expect
 
@@ -26,21 +27,22 @@ def test_apps_are_dragged_between_unassigned_and_the_sections(site, lab):
     network = card(page, 2)
     # Into a section: out of Unassigned, and onto the dashboard.
     carry(page, chip(page, "Garage"), network)
-    expect(network.locator(".app-chip-name")).to_have_text(["Garage", "Router"])
+    # Only the apps on the machines: Router, only in services.yaml, has a step of its own.
+    expect(network.locator(".app-chip-name")).to_have_text(["Garage"])
     expect(page.locator("#bin-empty")).to_be_visible()
-    expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 0 unassigned")
+    expect(page.locator("#setup-note")).to_have_text("3 apps on the dashboard, 0 unassigned")
     # Back to Unassigned: off the dashboard, in this view only.
-    carry(page, chip(page, "Router"), page.locator(".sort-bin"))
-    expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Router"])
+    carry(page, chip(page, "Sonarr"), page.locator(".sort-bin"))
+    expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Sonarr"])
     page.locator(".sort-top label", has_text="Machine").click()
     expect(page.locator("#bin-apps .app-chip")).to_have_count(0)
-    expect(card(page, 1).locator(".app-chip-name")).to_have_text(["Router"])
+    expect(card(page, 1).locator(".app-chip")).to_have_count(0)
     # Out of Hidden, it is shown again.
     page.locator("#bin-hidden-box summary").click()
     carry(page, chip(page, "PostgreSQL"), card(page, 0))
     expect(card(page, 0).locator(".app-chip-name")).to_have_text(["Films", "Garage", "PostgreSQL", "Sonarr"])
     page.click("#dynamic-setup [data-close]")
-    assert shown(page) == [["Media", ["Films"]], ["Downloads", ["Sonarr"]], ["Network", ["Garage"]]]
+    assert shown(page) == [["Media", ["Films"]], ["Network", ["Garage", "Router"]]]
     page.locator("#dash-views label", has_text="Machine").click()
     assert shown(page)[0] == ["nas", ["Films", "Garage", "PostgreSQL", "Sonarr"]]
 
@@ -73,7 +75,7 @@ def test_sections_are_renamed_moved_added_and_removed(site, lab):
     card(page, 0).get_by_role("group", name="Types included").get_by_label("Downloads").check()
     expect(card(page, 0).locator(".app-chip-name")).to_have_text(["Sonarr"])
     card(page, 3).get_by_role("button", name="Remove this section").click()
-    expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Garage", "Router"])
+    expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Garage"])
     page.click("#dynamic-setup [data-close]")
     assert shown(page) == [["Workshop", ["Sonarr"]], ["Films and TV", ["Films"]]]
 
@@ -112,13 +114,13 @@ def test_resting_on_an_app_shows_all_that_is_known_of_it(site, lab):
     lab.ready()
     page = sorter(site)
     peek = page.locator("#app-peek")
-    chip(page, "Router").hover()
+    chip(page, "Sonarr").hover()
     expect(peek).to_be_visible()
-    expect(peek.locator("strong")).to_have_text("Router")
-    expect(peek.locator("dt")).to_contain_text(["Address", "Type", "Machine"])
-    expect(peek.locator("dd").nth(1)).to_have_text("Network")
+    expect(peek.locator("strong")).to_have_text("Sonarr")
+    expect(peek.locator("dt")).to_contain_text(["Address", "Type", "Machine", "Container"])
+    expect(peek.locator("dd").nth(1)).to_have_text("Downloads")
     # It sits by the chip, on screen, and is gone when the pointer leaves or picks it up.
-    box, at = peek.bounding_box(), chip(page, "Router").bounding_box()
+    box, at = peek.bounding_box(), chip(page, "Sonarr").bounding_box()
     assert abs(box["y"] - (at["y"] + at["height"])) < 12 or box["y"] + box["height"] < at["y"]
     page.mouse.move(2, 2)
     expect(peek).to_be_hidden()
@@ -127,6 +129,28 @@ def test_resting_on_an_app_shows_all_that_is_known_of_it(site, lab):
     page.mouse.down()
     expect(peek).to_be_hidden()
     page.mouse.up()
+
+
+def test_what_is_only_in_homepage_is_sorted_by_itself_or_by_hand(site, lab):
+    lab.ready()
+    page = sorter(site)
+    page.click("#setup-next")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Add from Homepage")
+    network = card(page, 2)
+    expect(network.locator(".app-chip-name")).to_have_text(["Router"])
+    # Off, it waits in Unassigned in both views, for its place to be said.
+    page.get_by_role("switch", name="Sort them automatically").uncheck()
+    expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Router"])
+    expect(page.locator("#sort-homepage-hint")).to_contain_text("Each waits in Unassigned")
+    carry(page, chip(page, "Router"), card(page, 0))
+    expect(card(page, 0).locator(".app-chip-name")).to_have_text(["Router"])
+    page.locator(".sort-top label", has_text="Machine").click()
+    expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Router"])
+    # On again, where it was put stays, and in the other view it goes where it would.
+    page.get_by_role("switch", name="Sort them automatically").check()
+    expect(card(page, 1).locator(".app-chip-name")).to_have_text(["Router"])
+    page.click("#setup-next")
+    assert shown(page) == [["Media", ["Films", "Router"]], ["Downloads", ["Sonarr"]]]
 
 
 def test_new_apps_with_no_section_wait_to_be_sorted(site, lab):

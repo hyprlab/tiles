@@ -283,7 +283,7 @@ is, marked as down, until you say what to do about it under
 
 ### Setting it up
 
-The first time, the page offers to set it up. Later, the same two steps are at
+The first time, the page offers to set it up. Later, the same three steps are at
 Settings > Dynamic > **Open the setup**. Everything is kept as you change it, so
 you can leave at any step.
 
@@ -292,8 +292,9 @@ you can leave at any step.
    other computers, since Tiles can't tell that from inside its container. Every
    other machine runs [the connector](#the-connector): the setup gives you the
    command, with a token made for that machine, and then asks for its address.
-2. **Sort your apps.** The setup takes the whole screen: **Unassigned** on the
-   left, and the sections of the view chosen at the top on the right. The Type view
+2. **Sort your apps.** The apps found on your machines. The setup takes the whole
+   screen: **Unassigned** on the left, and the sections of the view chosen at the
+   top on the right. The Type view
    starts with a section for each type your apps have, and the Machine view with one
    for each machine and **Elsewhere** for what is on none of them, such as a
    website. A section takes the types, or the machines, ticked in it, and new apps
@@ -305,8 +306,8 @@ you can leave at any step.
    says nothing of the other. **Hidden**, under Unassigned, has the databases and
    other services that only serve the rest, and what you hid; drag one onto a
    section to show it. Rest the pointer on an app to see everything known about it:
-   its address, type, machine, container, image and file. Click an app to say what it is called, where it is, what its
-   icon is and what type it is.
+   its address, type, machine, container, image and file. Click an app to say what
+   it is called, where it is, what its icon is and what type it is.
 
    Each section is a card: drag it by its header to move it, click its name to
    rename it, and click the rest of the header to see the types or machines it
@@ -314,6 +315,12 @@ you can leave at any step.
    each type in Unassigned a section, or adds it to the section of the same name.
    **Start this view over** goes back to the sections it started with, and forgets
    where you put apps in it.
+3. **Add from Homepage.** The services and bookmarks in `services.yaml` and
+   `bookmarks.yaml` that aren't one of the apps on your machines, in the same
+   sorter and the same sections. With **Sort them automatically** on, each goes to
+   a section by its type, and by the machine its address points at, and you drag
+   any that land in the wrong place. Turned off, they all wait in Unassigned for you
+   to drag where you want them. Either way, one you put somewhere stays there.
 
 What you say about an app stays as you set it; put a field back to what was found
 and it follows the machine again. None of this is written to `services.yaml`: it is

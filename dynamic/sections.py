@@ -51,11 +51,14 @@ def taken_by(app: dict, view: str) -> str:
     return app.get("machine") or ELSEWHERE
 
 
-def place(app: dict, view: str, sections: list[dict], said: str = "") -> str:
+def place(app: dict, view: str, sections: list[dict], said: str = "", by_itself: bool = True) -> str:
     """The id of the section an app is in, in one view, or BIN: where it was put;
-    the section its label names; else the first that takes it."""
+    the section its label names; else the first that takes it. Not by_itself, it
+    is only ever where it was put."""
     if said == BIN or said in {each["id"] for each in sections}:
         return said
+    if not by_itself:
+        return BIN
     hint = str(app.get("hint") or "").lower()
     named = next((each["id"] for each in sections if hint and each["name"].lower() == hint), None)
     value = taken_by(app, view)

@@ -64,6 +64,13 @@ def save_sections(dyn, body: dict):
         dyn.kept.set(views={**kept, which: sections.cleaned(found)})
 
 
+def sort_homepage(dyn, body: dict):
+    """Whether what is only in Homepage's files goes to a section by itself. What
+    was put somewhere by hand stays there either way."""
+    with dyn.lock:
+        dyn.kept.set(homepage_sorted=bool(body.get("sorted")))
+
+
 def _unplaced(said: dict, which: str) -> dict:
     place = {view: ident for view, ident in said.get("place", {}).items() if view != which}
     return {
