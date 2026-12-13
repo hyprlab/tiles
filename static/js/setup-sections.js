@@ -16,7 +16,7 @@ let timer = null;
 
 const find = (id) => sections.find((each) => each.id === id);
 const kindOf = (section) => (section.manual ? "manual" : "auto");
-const blank = () => ({ categories: [], machines: [], groups: [], stacks: [], words: [] });
+const blank = () => ({ categories: [], machines: [], stacks: [], words: [] });
 
 // Typing is kept a moment after the last letter, or when the window closes; the
 // rest at once.
@@ -54,7 +54,7 @@ function summary(section) {
   if (section.manual) return "Holds what you put in it";
   if (section.id === OTHER) return "Whatever fits nowhere else";
   const held = RULES.map(([rule, label, choices]) => {
-    const known = new Map(choices());
+    const known = new Map(choices(section));
     return [label, section.match[rule].map((each) => known.get(each) || each)];
   });
   const said = [...held, ["Words", section.match.words]].filter(([, found]) => found.length).map(([label, found]) => `${label}: ${found.join(", ")}`);

@@ -3,7 +3,7 @@ manual ones filled by hand or from Homepage's groups."""
 
 from playwright.sync_api import expect
 
-from .lab import dynamic, settings
+from .lab import NAS, dynamic, settings
 from .test_dashboard import shown
 
 
@@ -132,3 +132,16 @@ def test_whats_left_in_other_can_have_sections_by_type(site, lab):
     expect(page.get_by_role("status")).to_contain_text("Added 1 section by type")
     expect(page.locator("#setup-add-types")).to_be_hidden()
     assert names_in(page) == ["Media", "Network", "Downloads", "Other"]
+
+
+def test_only_stacks_of_two_apps_or_more_can_be_ticked(site, lab):
+    stack = lambda found, name: {**found, "labels": {"com.docker.compose.project": name}}  # noqa: E731
+    plex, sonarr, garage, db = NAS
+    lab.has("nas.test", [stack(plex, "media"), stack(sonarr, "media"), stack(garage, "garage"), db])
+    lab.ready()
+    page = sections_step(site)
+    media = page.locator("#setup-auto .setup-section").first
+    media.get_by_role("button", name="What it holds").click()
+    stacks = media.get_by_role("group", name="Docker Compose stacks")
+    expect(stacks.locator("label")).to_have_text(["media"])
+    expect(media.get_by_role("group", name="Groups in your files")).to_have_count(0)

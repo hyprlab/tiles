@@ -2,14 +2,14 @@
  * one to send it back to the automatic sections, or tick another to move it in.
  * An automatic section lists what its rules bring in, and the rules under it. */
 import { h, setText } from "./dom.js";
-import { data, fileChip, valuesOf } from "./setup-data.js";
+import { data, fileChip, sharedStacks } from "./setup-data.js";
 
-// What brings apps in: [what the server calls it, what it is called here, the choices].
+// What brings apps in: [what the server calls it, what it is called here, the
+// choices for this section].
 export const RULES = [
   ["categories", "Kinds of app", () => data.categories.map((each) => [each.id, each.name])],
   ["machines", "Machines", () => data.machines.map((each) => [each.id, each.name])],
-  ["groups", "Groups in your files", () => valuesOf((found) => found.static && found.static.group).map((each) => [each, each])],
-  ["stacks", "Compose stacks", () => valuesOf((found) => found.stack).map((each) => [each, each])],
+  ["stacks", "Docker Compose stacks", (section) => sharedStacks(section.match.stacks).map((each) => [each, each])],
 ];
 
 const OTHER = "other";
@@ -70,7 +70,7 @@ function drawRules(section, on) {
   if (section.id === OTHER) {
     return [h("p", { class: "note setup-also-other" }, "Every app that fits no other section comes here by itself.")];
   }
-  const rules = RULES.map(([rule, label, choose]) => [rule, label, choose()]).filter(([, , found]) => found.length)
+  const rules = RULES.map(([rule, label, choose]) => [rule, label, choose(section)]).filter(([, , found]) => found.length)
     .map(([rule, label, found]) => part(label, "",
       ...found.map(([value, text]) => box(section.match[rule].includes(value), (e) => on.rule(rule, value, e.target.checked), text))));
   const words = h("input", {
@@ -100,7 +100,7 @@ export function drawHolds(panel, section, on) {
   const where = JSON.stringify([data.kept.map((each) => [each.id, each.name]), shown().map((found) => [found.key, found.name, found.section, found.auto.section])]);
   redraw(apps, where, () => (section.manual ? drawManual(section, on) : drawMembers(section)));
   const typing = rules.contains(document.activeElement) && document.activeElement.type === "text";
-  if (!typing) redraw(rules, JSON.stringify([section.manual, section.match, RULES.map(([, , choose]) => choose())]), () => (section.manual ? [] : drawRules(section, on)));
+  if (!typing) redraw(rules, JSON.stringify([section.manual, section.match, RULES.map(([, , choose]) => choose(section))]), () => (section.manual ? [] : drawRules(section, on)));
 }
 
 // The count beside the name, with the names it is made of when pointed at.

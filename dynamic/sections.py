@@ -1,8 +1,7 @@
 """Which section each app goes in.
 
 There are two kinds. An automatic section says what it holds: kinds of app,
-machines, the groups of services.yaml and bookmarks.yaml, Compose stacks, or words
-in a name; an app goes in the first that fits, from the top, and one that fits
+machines, Compose stacks, or words in a name; an app goes in the first that fits, from the top, and one that fits
 none goes in the last, Other. A manual section holds only the apps someone put in
 it, and putting one there takes it out of the automatic ones. Manual sections come
 first. The ways to start, and Homepage's groups as manual sections, are layouts.py.
@@ -13,7 +12,7 @@ import secrets
 from dynamic import catalog
 
 OTHER = "other"
-RULES = ("categories", "machines", "groups", "stacks", "words")
+RULES = ("categories", "machines", "stacks", "words")
 MAX_SECTIONS = 40
 
 
@@ -65,17 +64,11 @@ def other() -> dict:
     return {"id": OTHER, "name": "Other", "manual": False, "type": "", "match": {rule: [] for rule in RULES}}
 
 
-def _in_group(app: dict, match: dict) -> bool:
-    group = (app.get("static") or app).get("group", "")
-    return bool(group) and group.lower() in (each.lower() for each in match["groups"])
-
-
 def fits(app: dict, match: dict) -> bool:
     words = f"{app['name']} {app.get('container', '')} {app.get('image', '')}".lower()
     return (
         app.get("category", "") in match["categories"]
         or app.get("machine") in match["machines"]
-        or _in_group(app, match)
         or (bool(app.get("stack")) and app["stack"] in match["stacks"])
         or any(word.lower() in words for word in match["words"])
     )

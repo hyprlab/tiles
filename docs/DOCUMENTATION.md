@@ -293,12 +293,12 @@ you can leave at any step.
    found. Start from one of two layouts. **By type** puts apps in Media,
    Downloads, Network, Servers, On the web and so on, by what is known of the app,
    words in its name such as WiFi or Proxmox, and whether its address is on the
-   internet; what can't be told stays in its group from your files. A section made
+   internet; what can't be told goes in Other. A section made
    for a type is called what the type is called. **By machine** has a section for
    each machine, and puts what is on none of them, such as a website or a host with
    no connector, in Other. Then reorder, add and remove sections. **What it holds**
    lists a section's apps, and under them **Add automatically**: kinds of app,
-   machines, groups of your files, Compose stacks, or words in a name. An app goes
+   machines, Docker Compose stacks of two apps or more, or words in a name. An app goes
    in the first that fits, from the top, and Other takes whatever fits nowhere.
    When apps with a known type are left in Other, **Add automatic sections** gives
    each type a section, or adds it to the automatic section of the same name.

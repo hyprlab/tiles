@@ -45,3 +45,10 @@ export function fileChip(found) {
 
 // The values the apps have for one thing, each once, in order.
 export const valuesOf = (pick) => [...new Set(data.apps.map(pick).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+// The Compose stacks of two apps or more, and those already ticked: a stack of
+// one app is no different from the app.
+export function sharedStacks(ticked) {
+  const stacks = data.apps.filter((found) => !found.hidden).map((found) => found.stack).filter(Boolean);
+  return valuesOf((found) => found.stack).filter((stack) => ticked.includes(stack) || stacks.filter((each) => each === stack).length > 1);
+}

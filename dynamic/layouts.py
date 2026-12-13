@@ -5,29 +5,17 @@ from dynamic import catalog
 from dynamic.sections import OTHER, other, section
 
 
-def _groups(apps: list[dict], wanted=lambda app: True) -> list[str]:
+def _groups(apps: list[dict]) -> list[str]:
     """The files' groups, in their order, that hold one of these apps."""
-    found = ((app.get("static") or {}).get("group") for app in apps if wanted(app))
+    found = ((app.get("static") or {}).get("group") for app in apps)
     return list(dict.fromkeys(group for group in found if group))
-
-
-def _and_groups(sections: list[dict], names: list[str]) -> list[dict]:
-    """With a section for each of the files' groups, or the one already of that name."""
-    for name in names:
-        same = next((each for each in sections if each["name"].lower() == name.lower()), None)
-        if same:
-            same["match"]["groups"].append(name)
-        else:
-            sections.append(section(name, groups=[name]))
-    return [*sections, other()]
 
 
 def presets(apps: list[dict], machines: list[dict]) -> dict:
     """Two ways to lay the automatic sections out: by type, and by the machine the
-    apps are on. apps: as the page is given them (view.py). By type, what has no
-    known type stays in its group from services.yaml or bookmarks.yaml. By machine,
-    what is on none of them, such as a website or a host with no connector, is in
-    Other, which takes whatever fits nowhere."""
+    apps are on. apps: as the page is given them (view.py). Either way, what fits
+    none of them, such as an entry of no known type, or a website or a host with no
+    connector by machine, is in Other, which takes whatever fits nowhere."""
     shown = [app for app in apps if not app.get("hidden")]
     used = {app.get("category") for app in shown}
     running = {app.get("machine") for app in shown}
@@ -38,7 +26,7 @@ def presets(apps: list[dict], machines: list[dict]) -> dict:
     ]
     hosts = [section(each["name"], machines=[each["id"]]) for each in machines if each["id"] in running]
     return {
-        "purpose": _and_groups(types, _groups(shown, lambda app: not app.get("category"))),
+        "purpose": [*types, other()],
         "machine": [*hosts, other()],
     }
 

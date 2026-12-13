@@ -15,15 +15,15 @@ def test_an_app_goes_in_the_first_section_that_fits():
     found = sections.cleaned(
         [
             {"id": "a", "name": "Films", "match": {"categories": ["media"], "words": ["tube"]}},
-            {"id": "b", "name": "NAS", "match": {"machines": ["m1"], "groups": ["media"], "stacks": ["arr"]}},
+            {"id": "b", "name": "NAS", "match": {"machines": ["m1"], "stacks": ["arr"]}},
         ]
     )
     assert [each["id"] for each in found] == ["a", "b", "other"]
     place = lambda **app: sections.place(shown("X", **app), found, app.pop("pinned", ""))  # noqa: E731
     assert place(category="media", machine="m1") == "a"
-    assert (
-        place(machine="m1") == "b" and place(stack="arr") == "b" and place(static={"group": "Media"}) == "b"
-    )
+    assert place(machine="m1") == "b" and place(stack="arr") == "b"
+    # A group in services.yaml is no rule: Import from Homepage makes manual sections of them.
+    assert place(static={"group": "Media"}) == "other"
     assert sections.place(shown("MeTube"), found) == "a" and place() == "other"
     assert place(category="media", hint="nas") == "b"
     # Only a manual section can be put in by hand: an automatic one takes what fits.
@@ -48,8 +48,8 @@ def test_a_manual_section_holds_what_is_put_in_it_and_comes_first():
 def test_automatic_sections_are_added_for_what_is_in_other():
     kept = sections.cleaned(
         [
-            {"id": "ai", "name": "AI", "match": {"groups": ["AI"]}},
-            {"id": "work", "name": "Work", "match": {"groups": ["Work"]}},
+            {"id": "ai", "name": "AI", "match": {"words": ["comfy"]}},
+            {"id": "work", "name": "Work", "match": {"words": ["notes"]}},
         ]
     )
     apps_now = [
@@ -61,11 +61,11 @@ def test_automatic_sections_are_added_for_what_is_in_other():
         shown("Comfy", category="ai", section="ai", static={"group": "AI"}),
     ]
     found = layouts.by_type(kept, apps_now)
-    assert [(each["name"], each["match"]["categories"], each["match"]["groups"]) for each in found] == [
-        ("AI", ["ai"], ["AI"]),
-        ("Work", [], ["Work"]),
-        ("Media", ["media"], []),
-        ("Other", [], []),
+    assert [(each["name"], each["match"]["categories"]) for each in found] == [
+        ("AI", ["ai"]),
+        ("Work", []),
+        ("Media", ["media"]),
+        ("Other", []),
     ]
     assert kept[0]["match"]["categories"] == []
 
@@ -126,11 +126,9 @@ def test_there_are_two_ways_to_start():
     ]
     ways = layouts.presets(found, [NAS])
     names = {way: [each["name"] for each in listed] for way, listed in ways.items()}
-    # By machine, what is on none of them goes in the last section, not its group.
+    # Either way, what fits none of them goes in the last section, not its group.
     assert names == {
-        "purpose": ["Media", "Smart home", "On the web", "Work", "Other"],
+        "purpose": ["Media", "Smart home", "On the web", "Other"],
         "machine": ["nas", "Other"],
     }
-    assert ways["purpose"][0]["match"]["categories"] == ["media"] and ways["purpose"][0]["match"][
-        "groups"
-    ] == ["Media"]
+    assert ways["purpose"][0]["match"] == {"categories": ["media"], "machines": [], "stacks": [], "words": []}
