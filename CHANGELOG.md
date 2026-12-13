@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.5.0] - 2026-12-13
+
 ### Added
 - Save all, beside Undo, saves every service and bookmark whose changes are waiting for Save,
   without opening each one again (Ctrl+Shift+S). It shows while one is waiting outside the
