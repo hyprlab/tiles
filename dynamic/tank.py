@@ -262,8 +262,10 @@ class Tank:
         self.known.pop(item["key"], None)
         return "forget"
 
-    def _fix(self, _item, _entry):
-        return None
+    def _fix(self, item, entry):
+        # The page changes the file, and saves it a moment later. A round in
+        # between still finds the old address there: it was asked about already.
+        entry["declined_fix"] = item["now"]
 
     def _dismiss(self, item, entry):
         entry["kept"] = [*entry.get("kept", []), item["kind"]]

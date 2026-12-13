@@ -207,6 +207,11 @@ def test_an_address_in_the_file_that_went_out_of_date():
     world.decide("fix", "keep")
     tank.addresses([wrong])
     assert world.waiting() == []
+    # Put right in the file, which is written a moment later: not asked again meanwhile.
+    tank.addresses([{**wrong, "fix": "http://10.0.0.5:82"}])
+    world.decide("fix", "fix")
+    tank.addresses([{**wrong, "fix": "http://10.0.0.5:82"}])
+    assert world.waiting() == []
     tank.addresses([{**wrong, "fix": "http://10.0.0.5:81"}])
     tank.addresses([{**wrong, "fix": ""}])
     assert world.waiting() == []
