@@ -5,7 +5,7 @@ import { config, onConfig, onStyle } from "./dashboard-config.js";
 import { wear } from "./dashboard-style.js";
 import { drawCell, forgetCells, markSelected, NAMES } from "./dash-tile.js";
 import { $, h, setChildren, setText } from "./dom.js";
-import { dynamicBlank, dynamicGroups } from "./dynamic.js";
+import { dynamicBlank, dynamicGroups, model as dynamicModel } from "./dynamic.js";
 import { paint } from "./icon-render.js";
 import { isNested, isPlain } from "./kinds.js";
 import { keepLevel } from "./level.js";
@@ -90,6 +90,7 @@ function draw() {
   keepLevel();
   setText($("#dash-title"), config.title || "Dashboard");
   $("#dash-title").hidden = !config.heading;
+  $("#dash-views").hidden = !(app.dynamic && dynamicModel.ready);
   document.title = config.title || "Dashboard, Tiles";
   search.placeholder = config.engine ? `Find, or search ${config.engine.name}` : "Find";
   drawFound();

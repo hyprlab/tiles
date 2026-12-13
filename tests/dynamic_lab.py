@@ -46,8 +46,13 @@ class Lab:
         self.now += later
         return self.dyn.round()
 
-    def names(self):
-        return {each["name"]: [app["name"] for app in each["apps"]] for each in self.get()["sections"]}
+    def names(self, view="type"):
+        """Each section of a view, with the apps on the dashboard in it."""
+        return {each["name"]: [app["name"] for app in each["apps"]] for each in self.get()["views"][view]}
+
+    def binned(self, view="type"):
+        found = self.get("/setup")["apps"]
+        return [app["name"] for app in found if app["place"][view] == "bin" and not app["hidden"]]
 
     def survey(self, machine, docker):
         if self.down:

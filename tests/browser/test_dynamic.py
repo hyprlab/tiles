@@ -29,31 +29,27 @@ def test_it_is_set_up_a_step_at_a_time(site, lab):
     expect(row).to_contain_text("4 containers, opened at nas.test")
     expect(page.locator("#setup-connector")).to_be_hidden()
     page.click("#setup-next")
-    names = page.locator(".setup-section-top .input")
-    expect(names).to_have_count(4)
-    assert [names.nth(i).input_value() for i in range(4)] == ["Media", "Downloads", "Network", "Unassigned"]
-    expect(page.locator(".setup-count").first).to_have_text("1 app")
-    expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
-    page.click("#setup-next")
-    expect(page.locator("#setup-manual-none")).to_be_visible()
-    page.click("#setup-next")
-    expect(page.locator(".setup-app")).to_have_count(5)
-    expect(page.locator(".setup-app", has_text="Films")).to_contain_text("nas, plex, under Media")
-    expect(page.locator(".setup-app", has_text="PostgreSQL").locator("input")).not_to_be_checked()
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Sort your apps")
+    cards = page.locator("#sort-sections .setup-section-top .input")
+    assert [cards.nth(i).input_value() for i in range(cards.count())] == ["Media", "Downloads", "Network"]
+    # Garage is of no known type: it waits in Unassigned, off the dashboard.
+    expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Garage"])
+    expect(page.locator("#bin-hidden-count")).to_have_text("1")
+    expect(page.locator("#setup-note")).to_have_text("3 apps on the dashboard, 1 unassigned")
     page.click("#setup-next")
 
     expect(page.locator("#dynamic-setup")).to_be_hidden()
-    assert shown(page) == [
-        ["Media", ["Films"]],
-        ["Downloads", ["Sonarr"]],
-        ["Network", ["Router"]],
-        ["Unassigned", ["Garage"]],
-    ]
-    expect(page.locator(".dash-tile", has_text="Garage")).to_have_attribute("href", "http://nas.test:5000")
+    assert shown(page) == [["Media", ["Films"]], ["Downloads", ["Sonarr"]], ["Network", ["Router"]]]
     expect(page.locator(".dash-tile", has_text="Films")).to_have_class(re.compile("is-up"))
     expect(page.locator("#tank-open")).to_be_visible()
-    expect(page.locator(".navlist [data-kind=dynamic] .navrow-count")).to_have_text("4")
+    expect(page.locator(".navlist [data-kind=dynamic] .navrow-count")).to_have_text("3")
     assert page.url.endswith("/?view=dynamic")
+    # By machine, every app on one has its place, and the switch is kept.
+    page.locator("#dash-views label", has_text="Machine").click()
+    assert shown(page) == [["nas", ["Films", "Garage", "Sonarr"]], ["Elsewhere", ["Router"]]]
+    expect(page.locator(".dash-tile", has_text="Garage")).to_have_attribute("href", "http://nas.test:5000")
+    page.reload()
+    expect(page.locator("#dash-views input[value=machine]")).to_be_checked()
 
 
 def test_it_comes_first_and_can_be_what_the_app_opens_on(site, lab):
@@ -79,7 +75,7 @@ def test_it_comes_first_and_can_be_what_the_app_opens_on(site, lab):
     with page.expect_response("**/api/opening"):
         page.select_option("#opens-on", label="Dynamic Dashboard")
     page.goto(site.url + "/")
-    expect(page.locator(".dash-tile", has_text="Garage")).to_be_visible()
+    expect(page.locator(".dash-tile", has_text="Films")).to_be_visible()
     expect(views.first).to_have_attribute("aria-pressed", "true")
     assert page.evaluate("document.documentElement.classList.contains('has-drawer')")
     # An address that names a view still opens that one, and List is the editor as a list.
@@ -106,47 +102,18 @@ def test_it_wears_what_the_dashboard_wears(site, lab, server):
     expect(page.locator("#customize")).to_be_visible()
     for part in ("#add-item", "#show-yaml", "#board"):
         expect(page.locator(part)).to_be_hidden()
-    page.fill("#search", "gar")
-    assert shown(page) == [["Unassigned", ["Garage"]]]
+    page.fill("#search", "son")
+    assert shown(page) == [["Downloads", ["Sonarr"]]]
     page.click(".topbar [data-layout=dashboard]")
     assert [group for group, _ in shown(page)] == ["Media", "Network"]
     page.go_back()
-    expect(page.locator(".dash-tile", has_text="Garage")).to_be_visible()
-
-
-def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
-    lab.ready()
-    lab.manual()
-    page = dynamic(site)
-    settings(page)
-    page.click("#dyn-set-open")
-    page.click("#setup-next")
-    page.click("#setup-next")
-    page.click("#setup-next")
-    page.fill("#setup-find", "gar")
-    expect(page.locator(".setup-app")).to_have_count(1)
-    page.fill("#setup-find", "")
-    garage = page.locator(".setup-app", has_text="Garage")
-    expect(garage.locator("select option")).to_have_text(["Smart: Unassigned", "Favorites"])
-    garage.locator("select").select_option(label="Favorites")
-    expect(page.locator("#setup-apps > *").nth(0)).to_have_text("Favorites")
-    expect(page.locator("#setup-apps > *").nth(1)).to_contain_text("Garage")
-    page.locator(".setup-app", has_text="Router").locator("input").uncheck()
-    page.locator(".setup-app", has_text="PostgreSQL").locator("input").check()
-    expect(page.locator("#setup-note")).to_have_text("4 apps on the dashboard, 1 not shown")
-    page.click("#dynamic-setup [data-close]")
-    assert shown(page) == [
-        ["Favorites", ["Garage"]],
-        ["Media", ["Films"]],
-        ["Downloads", ["Sonarr"]],
-        ["Unassigned", ["PostgreSQL"]],
-    ]
+    expect(page.locator(".dash-tile", has_text="Sonarr")).to_be_visible()
 
 
 def test_the_pencil_says_what_an_app_is(site, lab):
     lab.ready()
-    lab.manual()
     page = dynamic(site)
+    page.locator("#dash-views label", has_text="Machine").click()
     link = page.locator(".dash-tile", has_text="Garage")
     link.hover()
     page.get_by_role("button", name="Edit Garage").click()
@@ -159,12 +126,14 @@ def test_the_pencil_says_what_an_app_is(site, lab):
     page.click("#da-save")
     renamed = page.locator(".dash-tile", has_text="Garage Logbook")
     expect(renamed).to_contain_text("Every oil change")
+    page.locator("#dash-views label", has_text="Type").click()
     assert shown(page)[0] == ["Media", ["Films", "Garage Logbook"]]
 
     renamed.focus()
     page.keyboard.press("e")
     page.fill("#da-name", "Garage")
-    page.select_option("#da-section", label="Favorites")
+    expect(page.locator("#da-type option").first).to_have_text("By itself: Media")
+    page.select_option("#da-type", label="Downloads")
     page.uncheck("#da-shown")
     page.click("#da-save")
     expect(page.locator(".dash-tile", has_text="Garage")).to_have_count(0)
@@ -173,7 +142,7 @@ def test_the_pencil_says_what_an_app_is(site, lab):
     assert pinned == {
         "description": "Every oil change",
         "category": "media",
-        "section": "fav",
+        "place": {"type": "type-downloads"},
         "hidden": True,
     }
 
@@ -189,7 +158,7 @@ def test_the_pencil_says_what_an_app_is(site, lab):
 def test_it_fits_a_phone(site, lab):
     lab.ready()
     page = site.open("/?view=dynamic", viewport=PHONE)
-    expect(page.locator(".dash-tile", has_text="Garage")).to_be_visible()
+    expect(page.locator(".dash-tile", has_text="Films")).to_be_visible()
     page.click("#tank-open")
     expect(page.locator("#tank")).to_be_visible()
     page.click("#tank [data-close]")
@@ -198,6 +167,7 @@ def test_it_fits_a_phone(site, lab):
     box = page.locator("#dynamic-setup").bounding_box()
     assert (box["width"], box["height"]) == (PHONE["width"], PHONE["height"])
     page.click("#setup-next")
-    page.click("#setup-next")
-    page.click("#setup-next")
+    # Unassigned above the sections, each in reach.
+    bin_box, main = page.locator(".sort-bin").bounding_box(), page.locator(".sort-main").bounding_box()
+    assert bin_box["y"] + bin_box["height"] <= main["y"] and main["height"] > 100
     assert page.evaluate("document.querySelector('#setup-body').scrollWidth") <= PHONE["width"]

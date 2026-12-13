@@ -3,7 +3,7 @@ much it does by itself, and what someone says an app is."""
 
 import re
 
-from dynamic import catalog
+from dynamic import catalog, sections
 
 # Option: what it may be, the first being what it is until someone says.
 CHOICES = {"additions": ("auto", "ask"), "changes": ("auto", "ask"), "notify_format": ("json", "text")}
@@ -45,9 +45,22 @@ def options(choice) -> dict:
         raise ValueError("One of those can't be read.") from err
 
 
-def override(choice: dict, before: dict, sections: list[dict]) -> dict:
+def _placed(asked, before: dict, views: dict) -> dict:
+    """Where an app was put, in each view: a section of that view, or the bin."""
+    if not isinstance(asked, dict):
+        raise ValueError("Where an app goes is said view by view.")
+    result = dict(before)
+    for view, ident in asked.items():
+        ids = [each["id"] for each in views.get(view, [])]
+        if view not in views or (ident and ident != sections.BIN and ident not in ids):
+            raise ValueError("That section is no longer there. Reload the page.")
+        result[view] = ident
+    return {view: ident for view, ident in result.items() if ident}
+
+
+def override(choice: dict, before: dict, views: dict) -> dict:
     """What someone says an app is, over what was found. A value of "" or None
-    takes back what was said. Raises ValueError."""
+    takes back what was said. views: each view's sections. Raises ValueError."""
     said = dict(before)
     for key, limit in TEXTS.items():
         if key in choice:
@@ -56,13 +69,8 @@ def override(choice: dict, before: dict, sections: list[dict]) -> dict:
         raise ValueError("An address starts with http:// or https://.")
     if "category" in choice:
         said["category"] = choice["category"] if catalog.category_name(str(choice["category"])) else ""
-    if "section" in choice:
-        # Only into a manual section: the automatic ones take what their rules say.
-        said["section"] = (
-            choice["section"]
-            if choice["section"] in [each["id"] for each in sections if each.get("manual")]
-            else ""
-        )
+    if "place" in choice:
+        said["place"] = _placed(choice["place"], before.get("place", {}), views)
     if "hidden" in choice:
         said["hidden"] = None if choice["hidden"] is None else bool(choice["hidden"])
-    return {key: value for key, value in said.items() if value not in ("", None)}
+    return {key: value for key, value in said.items() if value not in ("", None, {})}

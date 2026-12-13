@@ -1,9 +1,10 @@
 """The Dynamic Dashboard as the page is given it: every app with what is shown
-for it, where that came from, and the section it is in."""
+for it, where that came from, and the section it is in in each view."""
 
 from dataclasses import dataclass, field
 
 from dynamic import sections as placing
+from dynamic.sections import BIN, VIEWS
 
 SAID = ("name", "href", "icon", "description", "category")
 NO_WORD = {"up": None, "text": ""}
@@ -16,7 +17,7 @@ class Told:
     known: dict
     overrides: dict
     looked: dict
-    sections: list
+    views: dict  # view -> its sections
     machines: dict  # id -> machine
     live: dict = field(default_factory=dict)
     heard: dict = field(default_factory=dict)
@@ -47,7 +48,8 @@ def shown(app: dict, told: Told) -> dict:
     found = app["icon"] or told.library(app.get("slugs", [])) or told.looked.get(key, {}).get("icon", "")
     auto = {**{each: app.get(each, "") for each in SAID}, "icon": found}
     said = {**auto, **{each: pinned[each] for each in SAID if pinned.get(each)}}
-    auto["section"] = placing.place({**app, **said}, told.sections)
+    put = pinned.get("place", {})
+    auto["place"] = {view: placing.place({**app, **said}, view, told.views[view]) for view in VIEWS}
     auto["hidden"] = bool(app.get("background", False))
     static = app.get("static") or (
         None if key.startswith("c:") else {"kind": app["source"], "group": app["group"], "name": app["name"]}
@@ -61,8 +63,9 @@ def shown(app: dict, told: Told) -> dict:
         "where": told.machines.get(app.get("machine"), {}).get("name", ""),
         "container": app.get("container", "") if key.startswith("c:") else "",
         "image": app.get("image", ""),
-        "stack": app.get("stack", ""),
-        "section": placing.place({**app, **said}, told.sections, pinned.get("section", "")),
+        "place": {
+            view: placing.place({**app, **said}, view, told.views[view], put.get(view, "")) for view in VIEWS
+        },
         "hidden": bool(pinned.get("hidden", auto["hidden"])),
         "held": bool(entry.get("held")),
         "missing": "gone" in entry,
@@ -73,20 +76,27 @@ def shown(app: dict, told: Told) -> dict:
     }
 
 
-def laid_out(apps: list[dict], sections: list[dict]) -> list[dict]:
-    """The sections in their order, each with the apps that are on the dashboard."""
-    on = sorted(
-        (app for app in apps if not app["hidden"] and not app["held"]), key=lambda app: app["name"].lower()
-    )
+def on(app: dict) -> bool:
+    """Whether it can be on the dashboard: not hidden, and not waiting to be added."""
+    return not app["hidden"] and not app["held"]
+
+
+def laid_out(apps: list[dict], sections: list[dict], view: str) -> list[dict]:
+    """A view's sections in their order, each with its apps on the dashboard."""
+    shown_now = sorted((app for app in apps if on(app)), key=lambda app: app["name"].lower())
     return [
         {
             "id": each["id"],
             "name": each["name"],
-            "manual": bool(each.get("manual")),
-            "apps": [app for app in on if app["section"] == each["id"]],
+            "apps": [app for app in shown_now if app["place"][view] == each["id"]],
         }
         for each in sections
     ]
+
+
+def binned(apps: list[dict]) -> set[str]:
+    """The apps that could be on the dashboard but are in the bin of a view."""
+    return {app["key"] for app in apps if on(app) and BIN in app["place"].values()}
 
 
 def machines_shown(machines: list[dict], heard: dict) -> list[dict]:

@@ -18,6 +18,7 @@ def _for_the_page(bp: Blueprint, dyn):
     @bp.post("/api/dynamic/ready")
     def ready():
         dyn.kept.set(ready=bool(_sent().get("ready", True)))
+        dyn.seen()
         return jsonify(dyn.model())
 
     @bp.post("/api/dynamic/options")
@@ -34,10 +35,10 @@ def _for_the_page(bp: Blueprint, dyn):
         item = edits.decide(dyn, ident, str(_sent().get("action") or ""))
         return jsonify(item=item, **edits.tank_shown(dyn))
 
-    @bp.post("/api/dynamic/import")
-    def import_homepage():
-        undo = edits.import_homepage(dyn)
-        return jsonify(undo=undo, **edits.setup(dyn))
+    @bp.post("/api/dynamic/seen")
+    def seen():
+        dyn.seen()
+        return jsonify(dyn.model())
 
     @bp.get("/api/dynamic/icon/<name>")
     def icon(name):

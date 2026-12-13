@@ -96,8 +96,8 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
 | `dashboard-config`, `dashboard`, `dash-tile`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it and each link on it, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
-| `dynamic`, `tank`, `dynamic-app`, `dynamic-settings` | The Dynamic Dashboard: what the server found as sections for `dashboard` to draw, what waits to be decided, one app, and its settings |
-| `dynamic-setup`, `setup-data`, `setup-machines`, `setup-sections`, `setup-apps` | Its setup: the window, what it is showing, and each of its three steps |
+| `dynamic`, `tank`, `dynamic-app`, `dynamic-settings` | The Dynamic Dashboard: what the server found as the sections of the view shown, for `dashboard` to draw, what waits to be decided, one app, and its settings |
+| `dynamic-setup`, `setup-data`, `setup-machines`, `setup-sort`, `setup-cards`, `setup-chips` | Its setup: the window, what it is showing, the machines, and the sorter with its section cards and app chips |
 | `panel` | Sliding either panel in and out |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |

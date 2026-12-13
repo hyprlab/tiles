@@ -1,19 +1,18 @@
-"""Which section each app goes in.
+"""Which section each app goes in, in each of the dashboard's two views.
 
-There are two kinds. An automatic section says what it holds: kinds of app,
-machines, Compose stacks, or words in a name; an app goes in the first that fits, from the top, and one that fits
-none goes in the last, Unassigned. A manual section holds only the apps someone put in
-it, and putting one there takes it out of the automatic ones. Manual sections come
-first. The ways to start, and Homepage's groups as manual sections, are layouts.py.
+The Type view has sections for kinds of app, and the Machine view one for each
+machine. A section takes the types, or the machines, ticked in it, and any app
+someone put in it; an app goes in the first that takes it, from the top. One that
+none takes waits in the bin, off the dashboard, until it is put somewhere. Each
+view has its own sections, and where an app was put in one says nothing of the
+other. How a view starts, and what is added to it later, is layouts.py.
 """
 
 import secrets
 
-from dynamic import catalog
-
-OTHER = "other"
-UNASSIGNED = "Unassigned"  # what the last section, OTHER, is called
-RULES = ("categories", "machines", "stacks", "words")
+VIEWS = ("type", "machine")
+BIN = "bin"
+ELSEWHERE = "none"  # what the Machine view takes for an app on no machine
 MAX_SECTIONS = 40
 
 
@@ -24,80 +23,40 @@ def _texts(found, limit=60) -> list[str]:
 
 
 def cleaned(sections) -> list[dict]:
-    """What the setup may keep, checked, the manual sections first and Other last.
-    Raises ValueError."""
+    """A view's sections as the setup may keep them, checked. Raises ValueError."""
     if not isinstance(sections, list) or len(sections) > MAX_SECTIONS:
         raise ValueError("That is not a list of sections this can keep.")
     result, taken = [], set()
     for each in sections:
         each = each if isinstance(each, dict) else {}
         name = str(each.get("name") or "").strip()[:80]
-        ident = str(each.get("id") or "") or secrets.token_hex(4)
+        ident = str(each.get("id") or "")[:40] or secrets.token_hex(4)
         if not name:
             raise ValueError("Every section needs a name.")
-        if ident in taken:
+        if ident in taken or ident == BIN:
             raise ValueError("Two sections can't be the same one.")
         taken.add(ident)
-        manual = bool(each.get("manual")) and ident != OTHER
-        match = each.get("match") if isinstance(each.get("match"), dict) and not manual else {}
-        # One made for a type of app is called what the type is called.
-        kind = str(each.get("type") or "") if not manual else ""
-        kind = kind if catalog.category_name(kind) else ""
-        result.append(
-            {
-                "id": ident[:40],
-                "name": UNASSIGNED if ident == OTHER else name,
-                "manual": manual,
-                "type": kind,
-                "match": {rule: _texts(match.get(rule)) for rule in RULES},
-            }
-        )
-    if OTHER not in taken:
-        result.append(other())
-    return sorted(result, key=lambda each: (not each["manual"], each["id"] == OTHER))
+        result.append({"id": ident, "name": name, "takes": _texts(each.get("takes"))})
+    return result
 
 
-def manual_ids(sections: list[dict]) -> set[str]:
-    return {each["id"] for each in sections if each.get("manual")}
+def section(name: str, takes: list[str], ident: str = "") -> dict:
+    return {"id": ident or secrets.token_hex(4), "name": name, "takes": list(takes)}
 
 
-def other() -> dict:
-    return {
-        "id": OTHER,
-        "name": UNASSIGNED,
-        "manual": False,
-        "type": "",
-        "match": {rule: [] for rule in RULES},
-    }
+def taken_by(app: dict, view: str) -> str:
+    """What of an app the sections of a view go by: its type, or its machine."""
+    if view == "type":
+        return app.get("category") or ""
+    return app.get("machine") or ELSEWHERE
 
 
-def fits(app: dict, match: dict) -> bool:
-    words = f"{app['name']} {app.get('container', '')} {app.get('image', '')}".lower()
-    return (
-        app.get("category", "") in match["categories"]
-        or app.get("machine") in match["machines"]
-        or (bool(app.get("stack")) and app["stack"] in match["stacks"])
-        or any(word.lower() in words for word in match["words"])
-    )
-
-
-def place(app: dict, sections: list[dict], pinned: str = "") -> str:
-    """The id of the section an app is shown in: the manual section it was put in;
-    the section its label names; else the first automatic one that fits."""
-    if pinned in manual_ids(sections):
-        return pinned
+def place(app: dict, view: str, sections: list[dict], said: str = "") -> str:
+    """The id of the section an app is in, in one view, or BIN: where it was put;
+    the section its label names; else the first that takes it."""
+    if said == BIN or said in {each["id"] for each in sections}:
+        return said
     hint = str(app.get("hint") or "").lower()
-    named = next((section["id"] for section in sections if hint and section["name"].lower() == hint), None)
-    rules = [section for section in sections if not section.get("manual")]
-    return named or next((section["id"] for section in rules if fits(app, section["match"])), OTHER)
-
-
-def section(name: str, manual: bool = False, kind: str = "", **match) -> dict:
-    """A new section, with what it holds. kind: the type of app it is made for."""
-    return {
-        "id": secrets.token_hex(4),
-        "name": name,
-        "manual": manual,
-        "type": kind,
-        "match": {rule: match.get(rule, []) for rule in RULES},
-    }
+    named = next((each["id"] for each in sections if hint and each["name"].lower() == hint), None)
+    value = taken_by(app, view)
+    return named or next((each["id"] for each in sections if value and value in each["takes"]), BIN)

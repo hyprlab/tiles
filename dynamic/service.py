@@ -1,7 +1,8 @@
 """The Dynamic Dashboard's rounds: every minute each machine is asked what it has,
 that is compared with what was known (tank.py), and what the page is given
 (view.py) follows from the two. What is kept is one file in DATA_DIR, dynamic.json:
-the machines, the sections, what was said of each app, what is known, the tank.
+the machines, each view's sections, what was said of each app, what is known,
+the tank.
 """
 
 import json
@@ -11,7 +12,7 @@ import threading
 import time
 
 from app_settings import Settings
-from dynamic import apps, catalog, choices, entries, gather, links, notify, sections, view
+from dynamic import apps, catalog, choices, entries, gather, layouts, links, notify, sections, view
 from dynamic.icons import AppIcons
 from dynamic.tank import Tank
 
@@ -43,9 +44,22 @@ class Dynamic:
     def options(self) -> dict:
         return {**choices.DEFAULTS, **self.get("options", {})}
 
-    def sections(self) -> list[dict]:
-        # Cleaned as they are read too, so what was kept before takes today's names.
-        return sections.cleaned(self.get("sections", None) or [])
+    def views(self, merged: list[dict] | None = None) -> dict:
+        """Each view's sections: as kept, or as it starts while it is unchanged."""
+        kept = self.get("views", {})
+        if merged is None:
+            merged = self._merged(self.get("known", {}), self._by_id())
+        said = self.get("overrides", {})
+        typed = [
+            {**app, "category": said.get(app["key"], {}).get("category") or app.get("category", "")}
+            for app in merged
+            if not app.get("background")
+        ]
+        machines = self.get("machines", [])
+        return {
+            each: sections.cleaned(kept[each]) if each in kept else layouts.defaults(each, typed, machines)
+            for each in sections.VIEWS
+        }
 
     def _by_id(self) -> dict:
         return {machine["id"]: machine for machine in self.get("machines", [])}
@@ -139,34 +153,45 @@ class Dynamic:
 
     # ————— What the page is given —————
 
-    def _apps(self) -> list[dict]:
+    def _apps(self) -> tuple[list[dict], dict]:
         by_id = self._by_id()
         known = self.get("known", {})
-        told = view.Told(known, self.get("overrides", {}), self.get("looked", {}), self.sections(), by_id)
+        merged = self._merged(known, by_id)
+        views = self.views(merged)
+        told = view.Told(known, self.get("overrides", {}), self.get("looked", {}), views, by_id)
         told.live, told.heard, told.answers, told.library = (
             self.live,
             self.heard,
             self.answers,
             self.icons.from_library,
         )
-        return [view.shown(app, told) for app in self._merged(known, by_id)]
+        return [view.shown(app, told) for app in merged], views
 
     def model(self, everything: bool = False) -> dict:
         """everything: with the apps that aren't on the dashboard, for the setup."""
         with self.lock:
-            found = self._apps()
+            found, views = self._apps()
             listed = self.get("machines", [])
+            ready = bool(self.get("ready", False))
             result = {
-                "ready": bool(self.get("ready", False)),
-                "sections": view.laid_out(found, self.sections()),
+                "ready": ready,
+                "views": {each: view.laid_out(found, views[each], each) for each in sections.VIEWS},
                 "waiting": sum(1 for item in self.get("tank", []) if item["status"] == "waiting"),
+                # New in a bin since the sections were last looked at.
+                "unsorted": len(view.binned(found) - set(self.get("seen", []))) if ready else 0,
                 "machines": view.machines_shown(listed, self.heard),
                 "options": self.options(),
                 "categories": catalog.categories(),
             }
             if everything:
                 result["apps"] = sorted(found, key=lambda app: app["name"].lower())
+                result["kept"] = views
             return result
+
+    def seen(self):
+        """What is in the bins now has been looked at."""
+        with self.lock:
+            self.kept.set(seen=sorted(view.binned(self._apps()[0])))
 
 
 def _alone(merged: list[dict]) -> dict:

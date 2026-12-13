@@ -13,6 +13,8 @@ from .test_dashboard import shown
 def test_what_goes_missing_waits_to_be_decided(site, lab):
     lab.ready()
     page = dynamic(site)
+    # Garage has no type: by machine, it is on the dashboard.
+    page.locator("#dash-views label", has_text="Machine").click()
     expect(page.locator("#tank-count")).to_be_hidden()
     page.click("#tank-open")
     expect(page.locator("#tank-body")).to_contain_text("Nothing is waiting")
@@ -50,7 +52,7 @@ def test_removing_what_is_in_the_file_takes_it_out_of_the_file(site, lab):
     assert "Films" not in site.text() and "Sonarr" in site.text()
     page.click("#tank [data-close]")
     expect(page.locator(".dash-tile", has_text="Films")).to_have_count(0)
-    assert [group for group, _ in shown(page)] == ["Downloads", "Network", "Unassigned"]
+    assert [group for group, _ in shown(page)] == ["Downloads", "Network"]
 
 
 def test_an_address_that_moved_is_put_right_in_the_file(site, lab):

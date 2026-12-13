@@ -1,29 +1,25 @@
-/* Setting up the Dynamic Dashboard, a step at a time: the machines, the sections,
- * and where each app goes. Everything is kept as it is changed, so it can be left
- * at any step and come back to. */
+/* Setting up the Dynamic Dashboard: the machines to ask, then the sorter, where
+ * each view's sections and the apps in them are arranged. Everything is kept as
+ * it is changed, so it can be left at any step and come back to. */
 import { api } from "./api.js";
-import { $, $$, plural, setText } from "./dom.js";
+import { $, $$, setText } from "./dom.js";
 import { open, setModel } from "./dynamic.js";
-import "./setup-apps.js";
-import { data, loadSetup, onData, send } from "./setup-data.js";
+import { data, loadSetup } from "./setup-data.js";
 import "./setup-machines.js";
-import "./setup-sections.js";
+import { flush, showView, view } from "./setup-sort.js";
 import { show } from "./store.js";
 import { toastError } from "./toast.js";
 import { setSidebar } from "./views.js";
 
 const dialog = $("#dynamic-setup");
-const STEPS = ["machines", "sections", "manual", "apps"];
+const STEPS = ["machines", "sort"];
 let at = 0;
-
-function drawNote() {
-  const on = data.apps.filter((found) => !found.hidden && !found.held).length;
-  setText($("#setup-note"), `${plural(on, "app")} on the dashboard, ${data.apps.length - on} not shown`);
-}
 
 function showStep(step) {
   at = step;
   $$(".setup-step", dialog).forEach((el) => { el.hidden = el.dataset.step !== STEPS[step]; });
+  // The sorter has the whole screen: Unassigned and the sections side by side.
+  dialog.classList.toggle("is-sorting", STEPS[step] === "sort");
   $$("#setup-at i").forEach((dot, i) => dot.classList.toggle("is-done", i <= step));
   $("#setup-at").setAttribute("aria-label", `Step ${step + 1} of ${STEPS.length}`);
   $("#setup-back").hidden = step === 0;
@@ -32,13 +28,12 @@ function showStep(step) {
 }
 
 async function next() {
-  // The first time, somewhere to start from.
-  if (at === 0 && !data.ready && data.kept.length < 2) await send("/api/dynamic/sections", { body: { preset: "purpose" } });
   if (at < STEPS.length - 1) {
     showStep(at + 1);
     return;
   }
   try {
+    await flush();
     setModel(await api("/api/dynamic/ready", { body: { ready: true } }));
     dialog.close();
     show("dynamic");
@@ -47,7 +42,8 @@ async function next() {
   }
 }
 
-open.setup = async () => {
+// step: "sort" to go straight to the sorter.
+open.setup = async (step = "machines") => {
   setSidebar(false);
   try {
     await loadSetup();
@@ -55,10 +51,14 @@ open.setup = async () => {
     toastError(err);
     return;
   }
-  showStep(0);
+  if (step === "sort") await showView(view);
+  showStep(Math.max(0, STEPS.indexOf(step)));
   if (!dialog.open) dialog.showModal();
 };
 
-onData(drawNote);
+// Whatever is in Unassigned when the window closes has been seen.
+dialog.addEventListener("close", () => {
+  flush().then(() => data && data.ready && api("/api/dynamic/seen", { body: {} }).then(setModel)).catch(toastError);
+});
 $("#setup-next").addEventListener("click", next);
 $("#setup-back").addEventListener("click", () => showStep(at - 1));

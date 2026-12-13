@@ -1,8 +1,9 @@
 /* The Dynamic Dashboard: what the server found on the machines, as the sections
- * and links the dashboard draws. It asks again while it is on the screen, and now
- * and then otherwise, so the bar can say when something waits. */
+ * and links the dashboard draws, by type or by machine. It asks again while it is
+ * on the screen, and now and then otherwise, so the bar can say when something
+ * waits. */
 import { api } from "./api.js";
-import { $, h, plural, setText } from "./dom.js";
+import { $, $$, h, keep, plural, recall, setText } from "./dom.js";
 import { hostOf } from "./kinds.js";
 import { app, changed, onChange } from "./store.js";
 import { toast } from "./toast.js";
@@ -12,7 +13,9 @@ const ON_IT = 30 * SECOND;
 const ELSEWHERE = 120 * SECOND;
 
 // Until the server has answered.
-export let model = { ready: false, sections: [], waiting: 0, machines: [], options: {} };
+export let model = { ready: false, views: { type: [], machine: [] }, waiting: 0, unsorted: 0, machines: [], options: {} };
+// Which view the dashboard shows, kept in this browser.
+export let shownView = recall("hg-dynamic-view", "type") === "machine" ? "machine" : "type";
 let asked = 0;
 let heard = false;
 
@@ -32,10 +35,10 @@ const toItem = (found) => ({
   edit: () => open.app(found.key),
 });
 
-// The sections with something in them, as the dashboard draws groups.
+// The sections of the view shown with something in them, as the dashboard draws groups.
 export function dynamicGroups() {
   if (!model.ready) return [];
-  return model.sections.filter((section) => section.apps.length)
+  return model.views[shownView].filter((section) => section.apps.length)
     .map((section) => ({ id: `dynamic:${section.id}`, name: section.name, items: section.apps.map(toItem) }));
 }
 
@@ -50,22 +53,37 @@ export function dynamicBlank() {
     button("Set it up"));
 }
 
+// What waits: changes to decide, and new apps that no section took.
+const waitingNow = (found) => found.waiting + found.unsorted;
+
+function waitingWords(found) {
+  const said = [found.waiting && `${plural(found.waiting, "change")} on your machines`, found.unsorted && `${plural(found.unsorted, "new app")} with no section`];
+  return `${said.filter(Boolean).join(" and ")} waiting for you`;
+}
+
 function drawBar() {
   const count = $("#tank-count");
   $("#tank-open").hidden = !model.ready;
-  count.hidden = !model.waiting;
-  setText(count, String(model.waiting));
-  $("#tank-open").title = model.waiting ? `${plural(model.waiting, "change")} on your machines waiting for you` : "Changes on your machines";
+  count.hidden = !waitingNow(model);
+  setText(count, String(waitingNow(model)));
+  $("#tank-open").title = waitingNow(model) ? waitingWords(model) : "Changes on your machines";
 }
 
-// The newest answer wins. told: something began to wait since the last one.
+// The newest answer wins. More waiting than before is said once.
 export function setModel(found) {
-  const more = heard && found.waiting > model.waiting;
+  const more = heard && waitingNow(found) > waitingNow(model);
   model = found;
   heard = true;
   drawBar();
   changed("dynamic");
-  if (more && !$("#tank[open]")) toast(`${plural(found.waiting, "change")} on your machines waiting for you`, { action: "See", run: () => open.tank() });
+  if (more && !$("#tank[open], #dynamic-setup[open]")) toast(waitingWords(found), { action: "See", run: () => open.tank() });
+}
+
+export function showDynamicView(which) {
+  shownView = which;
+  keep("hg-dynamic-view", which);
+  $$('input[name="dash-view"]').forEach((radio) => { radio.checked = radio.value === which; });
+  changed("dynamic");
 }
 
 export async function loadDynamic() {
@@ -90,5 +108,7 @@ onChange((why) => {
   if (now) { last = 0; tick(); }
 });
 $("#tank-open").addEventListener("click", () => open.tank());
+$$('input[name="dash-view"]').forEach((radio) => radio.addEventListener("change", () => showDynamicView(radio.value)));
+showDynamicView(shownView);
 last = Date.now();
 loadDynamic().catch(() => { /* the next round asks again */ });

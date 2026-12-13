@@ -1,7 +1,7 @@
 """What can be changed about the Dynamic Dashboard from the page: its machines,
-its sections, what is said of an app, and what is decided in the tank."""
+each view's sections, what is said of an app, and what is decided in the tank."""
 
-from dynamic import choices, layouts, machines, sections
+from dynamic import choices, layouts, machines, sections, view
 from dynamic.tank import Tank
 from dynamic.tank_words import described
 
@@ -24,6 +24,10 @@ def save_machine(dyn, choice: dict):
         listed = dyn.get("machines", [])
         at = next((i for i, each in enumerate(listed) if each["id"] == machine["id"]), len(listed))
         dyn.kept.set(machines=[*listed[:at], machine, *listed[at + 1 :]])
+        # A Machine view that was changed gets a section for it all the same.
+        views = dyn.get("views", {})
+        if "machine" in views:
+            dyn.kept.set(views={**views, "machine": layouts.with_machine(views["machine"], machine)})
     dyn.round()
 
 
@@ -33,57 +37,70 @@ def remove_machine(dyn, ident: str):
     dyn.round()
 
 
+def _view(body: dict) -> str:
+    if body.get("view") not in sections.VIEWS:
+        raise ValueError("That isn't one of the views.")
+    return body["view"]
+
+
 def save_sections(dyn, body: dict):
-    """The sections as the setup has them; or the automatic ones laid out a way
-    to start; or sections by type added for what is in Other. Raises ValueError."""
+    """One view's sections as the setup has them; or that view as it starts, with
+    nothing put anywhere in it; or with a section for each type in its bin.
+    Raises ValueError."""
+    which = _view(body)
     with dyn.lock:
-        preset, kept = body.get("preset"), dyn.sections()
+        kept = dyn.get("views", {})
+        if body.get("reset"):
+            kept.pop(which, None)
+            overrides = {key: _unplaced(said, which) for key, said in dyn.get("overrides", {}).items()}
+            dyn.kept.set(views=kept, overrides={key: said for key, said in overrides.items() if said})
+            return
         if body.get("add") == "types":
-            found = layouts.by_type(kept, dyn.model(everything=True)["apps"])
-        elif preset:
-            ways = layouts.presets(dyn.model(everything=True)["apps"], dyn.get("machines", []), kept)
-            automatic = ways.get(preset)
-            if automatic is None:
-                raise ValueError("That isn't one of the ways to lay it out.")
-            found = layouts.laid_out(kept, automatic)
+            apps = dyn.model(everything=True)["apps"]
+            kinds = {app["category"] for app in apps if view.on(app) and app["place"][which] == sections.BIN}
+            found = layouts.with_types(dyn.views()[which], kinds)
         else:
-            found = sections.cleaned(body.get("sections"))
-        dyn.kept.set(sections=sections.cleaned(found))
+            found = body.get("sections")
+        dyn.kept.set(views={**kept, which: sections.cleaned(found)})
+
+
+def _unplaced(said: dict, which: str) -> dict:
+    place = {view: ident for view, ident in said.get("place", {}).items() if view != which}
+    return {
+        **{key: value for key, value in said.items() if key != "place"},
+        **({"place": place} if place else {}),
+    }
 
 
 def _put(overrides: dict, key: str, said: dict) -> dict:
     return {**overrides, key: said} if said else {k: v for k, v in overrides.items() if k != key}
 
 
+def _settled(said: dict, app: dict) -> dict:
+    """Without what the app would be anyway: put where it would go by itself, or
+    shown or hidden as it would be."""
+    place = {
+        view: ident for view, ident in said.get("place", {}).items() if ident != app["auto"]["place"][view]
+    }
+    rest = {key: value for key, value in said.items() if key != "place"}
+    if rest.get("hidden") == app["auto"]["hidden"]:
+        rest.pop("hidden")
+    return {**rest, **({"place": place} if place else {})}
+
+
 def say(dyn, choice: dict):
-    """What someone says an app is, or several: {"apps": [choice, ...]}. A section
-    of "" sends an app back to the automatic ones. Raises ValueError."""
+    """What someone says an app is, or several: {"apps": [choice, ...]}. A place
+    of "" in a view lets an app go where it would by itself. Raises ValueError."""
     with dyn.lock:
-        known = {app["key"] for app in dyn.model(everything=True)["apps"]}
-        overrides, kept = dyn.get("overrides", {}), dyn.sections()
+        found = {app["key"]: app for app in dyn.model(everything=True)["apps"]}
+        overrides, views = dyn.get("overrides", {}), dyn.views()
         for each in choice["apps"] if isinstance(choice.get("apps"), list) else [choice]:
             key = str((each if isinstance(each, dict) else {}).get("key") or "")
-            if key not in known:
+            if key not in found:
                 raise ValueError("That app is no longer there. Reload the page.")
-            overrides = _put(overrides, key, choices.override(each, overrides.get(key, {}), kept))
+            said = choices.override(each, overrides.get(key, {}), views)
+            overrides = _put(overrides, key, _settled(said, found[key]))
         dyn.kept.set(overrides=overrides)
-
-
-def import_homepage(dyn) -> dict:
-    """Homepage's groups as manual sections, each entry moved into its own. Returns
-    what puts it back as it was: {"sections", "apps": [{"key", "section"}]}."""
-    with dyn.lock:
-        kept, overrides = dyn.sections(), dyn.get("overrides", {})
-        found, put = layouts.from_homepage(kept, dyn.model(everything=True)["apps"])
-        before = [{"key": key, "section": overrides.get(key, {}).get("section", "")} for key in put]
-        found = sections.cleaned(found)
-        dyn.kept.set(sections=found)
-        for key, ident in put.items():
-            overrides = _put(
-                overrides, key, choices.override({"section": ident}, overrides.get(key, {}), found)
-            )
-        dyn.kept.set(overrides=overrides)
-        return {"sections": kept, "apps": before, "moved": len(put)}
 
 
 def decide(dyn, ident: str, action: str) -> dict:
@@ -125,12 +142,6 @@ def tank_shown(dyn) -> dict:
 
 
 def setup(dyn) -> dict:
-    """Everything the setup shows: the machines, every app, and where to start."""
+    """Everything the setup shows: the machines, every app, and each view's sections."""
     with dyn.lock:
-        found = dyn.model(everything=True)
-        return {
-            **found,
-            "kept": dyn.sections(),
-            "presets": layouts.presets(found["apps"], dyn.get("machines", []), dyn.sections()),
-            "docker": dyn.docker.available,
-        }
+        return {**dyn.model(everything=True), "docker": dyn.docker.available}

@@ -6,15 +6,16 @@ import { $, h, setText } from "./dom.js";
 import { model, open } from "./dynamic.js";
 import { paint } from "./icon-render.js";
 import { isPlain } from "./kinds.js";
-import { placeChoices, send } from "./setup-data.js";
+import { send } from "./setup-data.js";
 import { app as page, editItem } from "./store.js";
 
 const dialog = $("#dynamic-app");
 const TEXTS = ["name", "href", "icon", "description"];
+const VIEWS = ["type", "machine"];
 const field = (name) => $(`#da-${name}`);
 let shown = null;   // the app in the window
 
-const everyApp = () => model.sections.flatMap((section) => section.apps);
+const everyApp = () => VIEWS.flatMap((view) => model.views[view].flatMap((section) => section.apps));
 
 function sourceOf(found) {
   const file = found.static && `${found.static.kind}.yaml, in ${found.static.group}`;
@@ -36,15 +37,21 @@ function draw(found) {
   const kind = (model.categories.find((each) => each.id === found.auto.category) || {}).name;
   field("category").replaceChildren(option("", kind ? `As found: ${kind}` : "Not known"), ...model.categories.map((each) => option(each.id, each.name)));
   field("category").value = found.pinned.category || "";
-  const place = placeChoices(found, model.sections);
-  field("section").replaceChildren(...place.choices.map(([value, label]) => option(value, label)));
-  field("section").value = place.value;
-  field("section").disabled = place.none;
+  VIEWS.forEach((view) => drawPlace(found, view));
   field("shown").checked = !found.hidden;
   const file = $("#da-file");
   file.hidden = !found.static;
   if (found.static) setText(file, `Edit in ${found.static.kind}.yaml`);
   drawPlate();
+}
+
+// Where it is in one view: where it goes by itself, a section, or Unassigned.
+function drawPlace(found, view) {
+  const sections = model.views[view];
+  const named = (id) => (id === "bin" ? "Unassigned" : (sections.find((each) => each.id === id) || {}).name || "Unassigned");
+  field(view).replaceChildren(option("", `By itself: ${named(found.auto.place[view])}`),
+    ...sections.map((each) => option(each.id, each.name)), option("bin", "Unassigned"));
+  field(view).value = (found.pinned.place || {})[view] || "";
 }
 
 // What is said: a text only where it differs from what was found.
@@ -54,7 +61,7 @@ function said() {
     return [name, value === (shown.auto[name] || "") ? "" : value];
   }));
   const hidden = !field("shown").checked;
-  return { key: shown.key, ...texts, category: field("category").value, section: field("section").value, hidden: hidden === shown.auto.hidden ? null : hidden };
+  return { key: shown.key, ...texts, category: field("category").value, place: { type: field("type").value, machine: field("machine").value }, hidden: hidden === shown.auto.hidden ? null : hidden };
 }
 
 async function save(e) {

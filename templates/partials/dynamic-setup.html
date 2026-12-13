@@ -1,11 +1,11 @@
-{# Setting up the Dynamic Dashboard: the machines to ask, the sections, and where
-   each app goes. Filled by dynamic-setup.js and the setup-*.js beside it. #}
+{# Setting up the Dynamic Dashboard: the machines to ask, then each view's sections
+   and the apps in them. Filled by dynamic-setup.js and the setup-*.js beside it. #}
 <dialog class="window window--fills setup" id="dynamic-setup" aria-labelledby="setup-title"
         data-image="{{ connector_image }}">
   <header class="setup-head">
     <div>
       <h2 id="setup-title">Dynamic Dashboard</h2>
-      <div class="step-at" id="setup-at" role="img"><i></i><i></i><i></i><i></i></div>
+      <div class="step-at" id="setup-at" role="img"><i></i><i></i></div>
     </div>
     <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
   </header>
@@ -48,41 +48,41 @@
       </div>
     </section>
 
-    <section class="setup-step" data-step="sections" hidden>
-      <h3>Smart sections</h3>
-      <p class="text">Apps are sorted into these by rules. Start by configuring a pre-defined section below, or add your
-        own.</p>
-      <div class="setup-ways" id="setup-ways">
-        <button type="button" class="btn" data-preset="purpose">By type</button>
-        <button type="button" class="btn" data-preset="machine">By machine</button>
+    <section class="setup-step sort" data-step="sort" hidden>
+      <div class="sort-top">
+        <div>
+          <h3>Sort your apps</h3>
+          <p class="text">The dashboard has two views, and each has its own sections. Drag an app from Unassigned into a
+            section to put it there. What stays in Unassigned is left off the dashboard.</p>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="View">
+          <label><input type="radio" name="sort-view" value="type" checked><span>Type</span></label>
+          <label><input type="radio" name="sort-view" value="machine"><span>Machine</span></label>
+        </div>
       </div>
-      <div class="setup-sections" id="setup-auto"></div>
-      <div class="setup-sections" id="setup-unassigned"></div>
-      <div class="setup-ways setup-adds">
-        <button type="button" class="btn" id="setup-add-section">{{ icon("plus") }}Add a smart section</button>
-        <button type="button" class="btn" id="setup-add-types" hidden>{{ icon("dynamic") }}Add smart sections</button>
+      <div class="sort-panes">
+        <aside class="sort-bin" aria-labelledby="bin-title">
+          <h4 id="bin-title">Unassigned <span class="note" id="bin-count"></span></h4>
+          <input class="input" id="bin-find" type="search" autocomplete="off" aria-label="Find an app" placeholder="Find an app">
+          <div class="scrolls sort-bin-body">
+            <div class="chips chips--bin" id="bin-apps" data-target="bin" aria-label="Unassigned apps"></div>
+            <p class="note sort-empty" id="bin-empty">Every app has a section.</p>
+            <button type="button" class="btn btn--small" id="bin-types" hidden></button>
+            <details class="sort-hidden" id="bin-hidden-box">
+              <summary>Hidden <span class="note" id="bin-hidden-count"></span></summary>
+              <p class="note">Databases and other services an app uses, and what you hid. Drag one into a section to show it.</p>
+              <div class="chips" id="bin-hidden" data-target="hidden" aria-label="Hidden apps"></div>
+            </details>
+          </div>
+        </aside>
+        <div class="scrolls sort-main">
+          <div class="sort-sections" id="sort-sections"></div>
+          <div class="setup-ways">
+            <button type="button" class="btn" id="sort-add">{{ icon("plus") }}Add a section</button>
+            <button type="button" class="btn btn--quiet" id="sort-reset">Start this view over</button>
+          </div>
+        </div>
       </div>
-      <p class="hint" id="setup-types-hint" hidden></p>
-    </section>
-
-    <section class="setup-step" data-step="manual" hidden>
-      <h3>Manual sections</h3>
-      <p class="text">Sections you fill yourself, shown first on the dashboard. An app you put in one leaves the smart
-        sections, and unticking it sends it back. This step can be skipped.</p>
-      <div class="setup-ways">
-        <button type="button" class="btn" id="setup-import">{{ icon("homepage") }}Import from Homepage</button>
-        <button type="button" class="btn" id="setup-add-manual">{{ icon("plus") }}Add a manual section</button>
-      </div>
-      <div class="setup-sections" id="setup-manual"></div>
-      <p class="note" id="setup-manual-none">No manual sections yet. Import Homepage's groups, or add one and put apps in it.</p>
-    </section>
-
-    <section class="setup-step" data-step="apps" hidden>
-      <h3>Is everything in the right place?</h3>
-      <p class="text">Every app that was found, where it will be shown. Move what is in the wrong section, hide what you
-        don't want, and use the pencil to say what an app is called, where it is and what it looks like.</p>
-      <input class="input" id="setup-find" type="search" autocomplete="off" aria-label="Find an app" placeholder="Find an app">
-      <div class="setup-apps" id="setup-apps"></div>
     </section>
   </div>
   <footer class="window-foot">

@@ -69,16 +69,13 @@ class Lab:
         assert answer.ok, answer.text
         return answer.json()
 
-    def ready(self, way="purpose"):
+    def ready(self):
         """Set up, as the setup would leave it."""
         self.post("/machines", {"url": "nas.test", "token": TOKEN})
-        self.post("/sections", {"preset": way})
         self.post("/ready", {})
 
-    def manual(self, name="Favorites"):
-        """A manual section, first, beside the automatic ones."""
-        kept = self.http.get(self.url + "/setup").json()["kept"]
-        self.post("/sections", {"sections": [{"id": "fav", "name": name, "manual": True}, *kept]})
+    def setup(self):
+        return self.http.get(self.url + "/setup").json()
 
     def gone(self, name):
         """A container is no longer there, for longer than is waited."""
@@ -91,6 +88,30 @@ def dynamic(site):
     page = site.open("/?view=dynamic")
     expect(page.locator(".topbar [data-layout=dynamic]")).to_have_attribute("aria-pressed", "true")
     return page
+
+
+def sorter(site):
+    """The setup's sorter, from Settings > Dynamic."""
+    page = dynamic(site)
+    settings(page)
+    page.click("#dyn-set-open")
+    page.click("#setup-next")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Sort your apps")
+    return page
+
+
+def carry(page, thing, onto):
+    """Pick something up by the mouse and let go over another. Where it goes is
+    found once it is in the air, since what is carried may change its size."""
+    a = thing.bounding_box()
+    page.mouse.move(a["x"] + 12, a["y"] + a["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(a["x"] + 16, a["y"] + a["height"] / 2 + 8, steps=4)
+    b = onto.bounding_box()
+    page.mouse.move(b["x"] + 40, b["y"] + min(b["height"] * 0.3, 20), steps=16)
+    page.wait_for_timeout(250)
+    page.mouse.up()
+    page.wait_for_timeout(60)
 
 
 def settings(page):

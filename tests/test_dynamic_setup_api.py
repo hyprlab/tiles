@@ -1,64 +1,89 @@
-"""The Dynamic Dashboard's sections from the page's side: the ways to start,
-what is said of an app, and Homepage's groups as manual sections."""
+"""The Dynamic Dashboard's two views from the page's side: their sections, where
+an app is put in each, and what is new in their bins."""
 
 
-def test_sections_start_from_a_way_of_laying_out(lab, nas):
-    assert list(nas["presets"]) == ["purpose", "machine"]
-    found = lab.post("/sections", {"preset": "purpose"}).get_json()
-    assert [each["name"] for each in found["kept"]] == ["Media", "Smart home", "Unassigned"]
-    assert lab.names() == {"Media": ["Films"], "Smart home": ["Printer"], "Unassigned": ["Mine"]}
-    assert lab.post("/sections", {"preset": "nonsense"}).status_code == 400
-    kept = [{"id": "x", "name": "Mine", "match": {"words": ["mine"]}}, *found["kept"]]
-    assert lab.post("/sections", {"sections": kept}).status_code == 200
-    assert lab.names()["Mine"] == ["Mine"]
+def test_each_view_starts_from_what_is_found_and_keeps_what_is_changed(lab, nas):
+    kept = nas["kept"]
+    assert [each["name"] for each in kept["type"]] == ["Media", "Smart home"]
+    assert [each["name"] for each in kept["machine"]] == ["nas", "Elsewhere"]
+    # Mine is of no known type: in the Type view's bin, and on its machine in the other.
+    assert lab.binned() == ["Mine"] and lab.binned("machine") == []
+    assert lab.names("machine")["nas"] == ["Films", "Mine"]
+    renamed = [{**kept["type"][0], "name": "Films and TV"}, *kept["type"][1:]]
+    assert lab.post("/sections", {"view": "type", "sections": renamed}).status_code == 200
+    assert lab.names()["Films and TV"] == ["Films"] and "Media" not in lab.names()
+    assert lab.post("/sections", {"view": "nonsense", "sections": []}).status_code == 400
+    assert (
+        lab.post("/sections", {"view": "type", "sections": [{"id": "bin", "name": "Bin"}]}).status_code == 400
+    )
+    # As it starts again.
+    lab.post("/sections", {"view": "type", "reset": True})
+    assert "Media" in lab.names()
+
+
+def test_an_app_is_put_in_a_section_of_one_view_only(lab, nas):
+    mine = next(app for app in nas["apps"] if app["name"] == "Mine")
+    films = next(app for app in nas["apps"] if app["name"] == "Films")
+    media = nas["kept"]["type"][0]["id"]
+    found = lab.post("/apps", {"key": mine["key"], "place": {"type": media}}).get_json()
+    now = next(app for app in found["apps"] if app["key"] == mine["key"])
+    assert now["place"]["type"] == media and now["pinned"] == {"place": {"type": media}}
+    assert lab.names()["Media"] == ["Films", "Mine"] and lab.names("machine")["nas"] == ["Films", "Mine"]
+    # Left out of one view: in its bin, and off the dashboard there.
+    lab.post("/apps", {"key": films["key"], "place": {"machine": "bin"}})
+    assert lab.binned("machine") == ["Films"] and lab.names()["Media"] == ["Films", "Mine"]
+    # Put back where it would go by itself, nothing is kept about it.
+    lab.post("/apps", {"key": films["key"], "place": {"machine": nas["kept"]["machine"][0]["id"]}})
+    assert "place" not in next(app for app in lab.get("/setup")["apps"] if app["name"] == "Films")["pinned"]
+    assert lab.post("/apps", {"key": mine["key"], "place": {"type": "gone"}}).status_code == 400
+    assert lab.post("/apps", {"key": mine["key"], "place": "type"}).status_code == 400
+    # Starting a view over forgets where apps were put in it, and only in it.
+    lab.post("/sections", {"view": "type", "reset": True})
+    assert lab.binned() == ["Mine"]
 
 
 def test_what_is_said_of_an_app_wins_and_can_be_taken_back(lab, nas):
-    lab.post("/sections", {"preset": "purpose"})
-    kept = lab.get("/setup")["kept"]
-    lab.post("/sections", {"sections": [{"id": "mine", "name": "Mine", "manual": True}, *kept]})
     mine = next(app for app in nas["apps"] if app["name"] == "Mine")
-    media = "mine"
-    said = {"key": mine["key"], "name": "My app", "description": "Mine alone", "section": media}
-    found = lab.post("/apps", said).get_json()
+    found = lab.post("/apps", {"key": mine["key"], "name": "My app", "category": "media"}).get_json()
     now = next(app for app in found["apps"] if app["key"] == mine["key"])
-    assert (now["name"], now["description"], now["section"]) == ("My app", "Mine alone", media)
-    assert now["auto"]["name"] == "Mine" and now["pinned"]["name"] == "My app"
-    assert lab.names()["Mine"] == ["My app"]
-    # An automatic section takes only what its rules say.
-    films = next(app for app in nas["apps"] if app["name"] == "Films")
-    lab.post(
-        "/apps",
-        {"key": films["key"], "section": next(each["id"] for each in kept if each["name"] == "Media")},
-    )
-    assert lab.names()["Media"] == ["Films"] and "section" not in lab.get("/setup")["apps"][0]["pinned"]
+    assert (now["name"], now["auto"]["name"], now["pinned"]["name"]) == ("My app", "Mine", "My app")
+    assert lab.names()["Media"] == ["Films", "My app"]
     lab.post("/apps", {"key": mine["key"], "hidden": True})
-    assert "My app" not in str(lab.names())
-    lab.post("/apps", {"key": mine["key"], "name": "", "description": "", "section": "", "hidden": None})
-    assert lab.names()["Unassigned"] == ["Mine"]
+    assert "My app" not in str(lab.names()) and lab.binned() == []
+    lab.post("/apps", {"key": mine["key"], "name": "", "category": "", "hidden": None})
+    assert lab.binned() == ["Mine"]
     assert lab.post("/apps", {"key": mine["key"], "href": "javascript:alert(1)"}).status_code == 400
     assert lab.post("/apps", {"key": "c:nothing"}).status_code == 400
     database = next(app for app in nas["apps"] if app["name"] == "PostgreSQL")
+    assert database["hidden"] is True
     lab.post("/apps", {"key": database["key"], "hidden": False})
-    assert "PostgreSQL" in lab.names()["Unassigned"]
+    assert "PostgreSQL" in lab.names("machine")["nas"]
 
 
-def test_homepage_is_imported_into_manual_sections_and_can_be_undone(lab, nas, client):
-    lab.post("/sections", {"preset": "purpose"})
-    answer = client.post("/api/dynamic/import", json={}).get_json()
-    assert answer["undo"]["moved"] == 2
-    assert [(each["name"], each["manual"]) for each in answer["kept"]][:2] == [
-        ("Media", True),
-        ("Network", True),
+def test_sections_are_added_for_the_types_in_the_bin(lab, nas):
+    mine = next(app for app in nas["apps"] if app["name"] == "Mine")
+    lab.post("/apps", {"key": mine["key"], "category": "productivity"})
+    kept = lab.post("/sections", {"view": "type", "sections": nas["kept"]["type"]}).get_json()["kept"]
+    assert lab.binned() == ["Mine"]
+    found = lab.post("/sections", {"view": "type", "add": "types"}).get_json()
+    assert [each["name"] for each in found["kept"]["type"]] == [
+        *(each["name"] for each in kept["type"]),
+        "Productivity",
     ]
-    shown = [(each["name"], [app["name"] for app in each["apps"]]) for each in lab.get()["sections"]]
-    assert shown[:2] == [("Media", ["Films"]), ("Network", ["Printer"])]
-    # One by one: back to the automatic sections.
-    printer = next(app for app in answer["apps"] if app["name"] == "Printer")
-    lab.post("/apps", {"key": printer["key"], "section": ""})
-    assert lab.get()["sections"][1]["apps"] == [] and "Printer" in str(lab.names())
-    # All at once, as the page's Undo does it.
-    lab.post("/sections", {"sections": answer["undo"]["sections"]})
-    lab.post("/apps", {"apps": answer["undo"]["apps"]})
-    assert all(not each["manual"] for each in lab.get("/setup")["kept"])
-    assert all("section" not in app["pinned"] for app in lab.get("/setup")["apps"])
+    assert lab.binned() == []
+
+
+def test_new_apps_in_a_bin_are_counted_until_they_are_seen(lab, nas):
+    assert lab.get()["unsorted"] == 0
+    lab.post("/ready")
+    lab.running = [*lab.running, {**lab.running[1], "id": "o" * 12, "name": "other", "image": "acme/other"}]
+    lab.round()
+    assert lab.get()["unsorted"] == 1
+    assert lab.post("/seen").get_json()["unsorted"] == 0
+
+
+def test_a_machine_added_later_gets_a_section_in_a_changed_view(lab, nas):
+    lab.post("/sections", {"view": "machine", "sections": nas["kept"]["machine"]})
+    lab.post("/machines", {"url": "10.0.0.6", "token": "t" * 32})
+    names = [each["name"] for each in lab.get("/setup")["kept"]["machine"]]
+    assert names[-1] == "Elsewhere" and len(names) == 3

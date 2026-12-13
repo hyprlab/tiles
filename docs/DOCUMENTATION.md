@@ -270,9 +270,12 @@ The dashboard is behind the same sign-in as the editor.
 The first of the four buttons at the top right, the one with the colored frame, or
 **Dynamic** at the top of the sidebar (`/?view=dynamic`). It is the dashboard that fills itself: every minute Tiles asks
 Docker on each of your machines what is running, and shows that together with what is
-in `services.yaml` and `bookmarks.yaml`, sorted into sections. It looks the way the
-dashboard does: **Customize**, the title, the figures at the top, full screen and
-finding all work the same, and what you choose for one is what the other has.
+in `services.yaml` and `bookmarks.yaml`, sorted into sections. It has two views,
+switched at the top: **Type**, with sections such as Media, Downloads and Network,
+and **Machine**, with a section for each machine. Every app has a place in each, and
+the switch is kept in your browser. It looks the way the dashboard does:
+**Customize**, the title, the figures at the top, full screen and finding all work
+the same, and what you choose for one is what the other has.
 
 Nothing on it is removed by itself. An app whose container goes away stays where it
 is, marked as down, until you say what to do about it under
@@ -280,7 +283,7 @@ is, marked as down, until you say what to do about it under
 
 ### Setting it up
 
-The first time, the page offers to set it up. Later, the same four steps are at
+The first time, the page offers to set it up. Later, the same two steps are at
 Settings > Dynamic > **Open the setup**. Everything is kept as you change it, so
 you can leave at any step.
 
@@ -289,32 +292,31 @@ you can leave at any step.
    other computers, since Tiles can't tell that from inside its container. Every
    other machine runs [the connector](#the-connector): the setup gives you the
    command, with a token made for that machine, and then asks for its address.
-2. **Smart sections** take apps by rules, and so take every new app as it is
-   found. Start from one of two layouts. **By type** puts apps in Media,
-   Downloads, Network, Servers, On the web and so on, by what is known of the app,
-   words in its name such as WiFi or Proxmox, and whether its address is on the
-   internet; what can't be told goes in Unassigned. A section made
-   for a type is named after it, and can be renamed. **By machine** has a section for
-   each machine, and puts what is on none of them, such as a website or a host with
-   no connector, in Unassigned. Each section is a card: drag it to move it, click
-   its name to rename it, and click the rest of it to see its apps and, under them,
-   **Add automatically**: the types included, machines, Docker Compose stacks of two
-   apps or more, or words in a name. An app goes in the first that fits, from the
-   top, and Unassigned, always open at the end, lists whatever fits nowhere.
-   When apps with a known type are left in Unassigned, **Add smart sections** gives
-   each type a section, or adds it to the smart section of the same name.
+2. **Sort your apps.** The setup takes the whole screen: **Unassigned** on the
+   left, and the sections of the view chosen at the top on the right. The Type view
+   starts with a section for each type your apps have, and the Machine view with one
+   for each machine and **Elsewhere** for what is on none of them, such as a
+   website. A section takes the types, or the machines, ticked in it, and new apps
+   of them as they are found. An app goes in the first section that takes it, from
+   the top, and one that none takes waits in Unassigned, off the dashboard.
 
-3. **Manual sections** hold the apps you put in them, and come first on the
-   dashboard. **Import from Homepage** makes one for each group in your files and
-   moves each entry into its own, out of the smart sections; **Undo** in the
-   message takes the whole import back. Open one, and untick an app to send
-   it back to the smart sections, one at a time, or find another and tick it to
-   put it in.
-4. **Apps.** Every app that was found, in the section it will be shown in. Put one
-   in a manual section with its list, hide it with its box, and use the pencil to
-   say what it is called, where it is, what its icon is and what kind of app it is. What you say stays as
-   you set it; put a field back to what was found and it follows the machine again.
-   None of this is written to `services.yaml`: it is kept in `DATA_DIR`.
+   Drag an app from Unassigned onto a section to put it there, from one section to
+   another, or back to Unassigned to leave it off. Where you put an app in one view
+   says nothing of the other. **Hidden**, under Unassigned, has the databases and
+   other services that only serve the rest, and what you hid; drag one onto a
+   section to show it. Click an app to say what it is called, where it is, what its
+   icon is and what type it is.
+
+   Each section is a card: drag it by its header to move it, click its name to
+   rename it, and click the rest of the header to see the types or machines it
+   takes. **Add a section** adds one, and **Make sections for their types** gives
+   each type in Unassigned a section, or adds it to the section of the same name.
+   **Start this view over** goes back to the sections it started with, and forgets
+   where you put apps in it.
+
+What you say about an app stays as you set it; put a field back to what was found
+and it follows the machine again. None of this is written to `services.yaml`: it is
+kept in `DATA_DIR`.
 
 On the dashboard itself, the pencil on an app opens the same window. For an app
 that is in one of your files, **Edit in services.yaml** opens the entry in the panel.
@@ -371,11 +373,12 @@ they are, and Tiles tells you when they differ.
 - **Its icon:** the label `tiles.icon` or `homepage.icon`, else the logo by its name
   in Dashboard Icons, else the icon the app's own page names, else an icon file
   found in the container. Icons taken from an app are kept in `DATA_DIR`.
-- **Its section:** where you put it, else the section named by the label
-  `tiles.section` or `homepage.group`, else the first section that fits.
+- **Its section, in each view:** where you put it, else the section named by the
+  label `tiles.section` or `homepage.group`, else the first section that takes it,
+  else Unassigned.
 - **Whether it is shown:** apps with no page, and those that only serve the others
   (databases, proxies, build tools), start out hidden. The label `tiles.hide` says
-  otherwise, either way, and so does the box in the setup.
+  otherwise, either way, and so does dragging one in or out of **Hidden**.
 
 A service in `services.yaml` that is one of the containers is shown once, the way
 the file says, with the container's state. They are matched by the `container` the
@@ -388,7 +391,9 @@ has a `siteMonitor`.
 
 The tray button in the bar, which counts what is waiting. What only adds or
 corrects is done at once and listed under **Done**; you can have it ask first
-instead. What would remove something always waits for you:
+instead. A new app that no section takes waits in Unassigned, and is counted here
+until you have looked at the sorter: **Sort them** opens it. What would remove
+something always waits for you:
 
 | What happened | What it does | What you can do |
 | --- | --- | --- |

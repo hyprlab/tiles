@@ -3,8 +3,8 @@
  * a decision changes services.yaml or bookmarks.yaml, it is an edit like any other:
  * saved by itself, backed up, and undone with Undo. */
 import { api } from "./api.js";
-import { $, h } from "./dom.js";
-import { loadDynamic, open } from "./dynamic.js";
+import { $, h, plural } from "./dom.js";
+import { loadDynamic, model, open } from "./dynamic.js";
 import { isPlain } from "./kinds.js";
 import { app, editFile, undo } from "./store.js";
 import { toast, toastError } from "./toast.js";
@@ -65,8 +65,19 @@ function row(item) {
     buttons.length > 0 && h("div", { class: "tank-actions" }, buttons));
 }
 
+// New apps that no section took wait in Unassigned, off the dashboard.
+function unsorted() {
+  if (!model.unsorted) return null;
+  const sort = () => { dialog.close(); open.setup("sort"); };
+  return h("div", { class: "tank-item tank-sort", id: "tank-sort" },
+    h("div", { class: "tank-words" }, h("strong", {}, `${plural(model.unsorted, "new app")} with no section`),
+      h("p", {}, "No section takes them, so they wait in Unassigned and aren't on the dashboard yet.")),
+    h("div", { class: "tank-actions" }, h("button", { type: "button", class: "btn btn--small btn--main", onclick: sort }, "Sort them")));
+}
+
 function draw({ waiting, done }) {
   body.replaceChildren(
+    unsorted() || "",
     h("h3", { class: "quiet-title" }, waiting.length ? "Waiting for you" : "Nothing is waiting"),
     waiting.length ? h("ul", { class: "tank-list", id: "tank-waiting" }, waiting.map(row)) : h("p", { class: "text" }, NOTHING),
     done.length > 0 && h("h3", { class: "quiet-title" }, "Done"),

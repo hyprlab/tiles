@@ -28,7 +28,7 @@ html.is-full .when-window, html:not(.is-full) .when-full { display: none; }
 
 /* ————— The top ————— */
 .dash-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px 48px; margin: 0 10px 32px; }
-.dash-head:not(:has(h1:not([hidden]), .stat)) { display: none; }
+.dash-head:not(:has(h1:not([hidden]), .stat, .dash-views:not([hidden]))) { display: none; }
 .dash-head h1 { margin: 0; font-size: 2.15em; font-weight: 760; letter-spacing: -.035em; line-height: 1.2; }
 .dash-stats { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 34px; }
 h1[hidden] + .dash-stats { flex: 1; }
