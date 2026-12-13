@@ -30,7 +30,7 @@ export function placeChoices(found, sections) {
   const name = (sections.find((each) => each.id === found.auto.section) || {}).name || "Unassigned";
   const manual = sections.filter((each) => each.manual);
   return {
-    choices: [["", `Automatic: ${name}`], ...manual.map((each) => [each.id, each.name])],
+    choices: [["", `Smart: ${name}`], ...manual.map((each) => [each.id, each.name])],
     value: manual.some((each) => each.id === found.pinned.section) ? found.pinned.section : "",
     none: !manual.length,
   };

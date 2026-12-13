@@ -44,7 +44,8 @@ class Dynamic:
         return {**choices.DEFAULTS, **self.get("options", {})}
 
     def sections(self) -> list[dict]:
-        return self.get("sections", None) or [sections.other()]
+        # Cleaned as they are read too, so what was kept before takes today's names.
+        return sections.cleaned(self.get("sections", None) or [])
 
     def _by_id(self) -> dict:
         return {machine["id"]: machine for machine in self.get("machines", [])}

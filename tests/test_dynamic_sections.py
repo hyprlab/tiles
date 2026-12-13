@@ -137,3 +137,7 @@ def test_there_are_two_ways_to_start():
     found[0]["section"] = "fav"
     ways = layouts.presets(found, [NAS], kept)
     assert [each["name"] for each in ways["purpose"]] == ["Smart home", "On the web", "Unassigned"]
+
+
+def test_the_last_section_is_called_unassigned_whatever_it_was_called():
+    assert [each["name"] for each in sections.cleaned([{"id": "other", "name": "Other"}])] == ["Unassigned"]

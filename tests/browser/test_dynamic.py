@@ -127,7 +127,7 @@ def test_an_app_is_moved_and_hidden_in_the_setup(site, lab):
     expect(page.locator(".setup-app")).to_have_count(1)
     page.fill("#setup-find", "")
     garage = page.locator(".setup-app", has_text="Garage")
-    expect(garage.locator("select option")).to_have_text(["Automatic: Unassigned", "Favorites"])
+    expect(garage.locator("select option")).to_have_text(["Smart: Unassigned", "Favorites"])
     garage.locator("select").select_option(label="Favorites")
     expect(page.locator("#setup-apps > *").nth(0)).to_have_text("Favorites")
     expect(page.locator("#setup-apps > *").nth(1)).to_contain_text("Garage")

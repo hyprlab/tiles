@@ -69,9 +69,10 @@ def test_an_automatic_section_shows_what_its_rules_bring_in(site, lab):
     unassigned = page.locator("#setup-auto .setup-section").last
     expect(unassigned.get_by_role("button", name="What it holds")).to_be_hidden()
     expect(unassigned.locator(".setup-section-top .input")).to_have_attribute("readonly", "")
-    expect(unassigned.get_by_role("group", name="Needs a section").locator(".setup-member")).to_contain_text(
+    expect(unassigned.get_by_role("group", name="Unassigned apps").locator(".setup-member")).to_contain_text(
         ["Films"]
     )
+    expect(unassigned.locator("legend")).to_have_count(0)
     expect(unassigned.get_by_role("group", name="Kinds of app")).to_have_count(0)
 
 

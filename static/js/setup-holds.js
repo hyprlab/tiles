@@ -53,20 +53,18 @@ function drawManual(section, on) {
   const app = (found, inIt) => box(inIt, (e) => on.app(found.key, e.target.checked), h("span", {}, found.name),
     under(found, inIt ? `otherwise in ${sectionName(found.auto.section)}` : sectionName(found.section)));
   return [
-    part("In this section", here.length ? "Untick one to send it back to the automatic sections" : "Nothing yet", ...here.map((found) => app(found, true))),
+    part("In this section", here.length ? "Untick one to send it back to the smart sections" : "Nothing yet", ...here.map((found) => app(found, true))),
     rest.length > 0 && drawToAdd(section, rest, app),
   ];
 }
 
 // ————— An automatic section —————
 
-// Unassigned says what still needs a section; the others, what they hold.
+// What a section holds. Unassigned, always open, needs no words over its apps.
 function drawMembers(section) {
-  const here = appsIn(section.id);
-  const [title, hint, none] = section.id === OTHER
-    ? ["Needs a section", "Tick something above that takes it, or put it in a manual section on the next step", "Nothing: every app has a section"]
-    : ["In this section now", "To take one out, put it in a manual section", "Nothing yet"];
-  return [part(title, here.length ? hint : none, ...here.map((found) => h("div", { class: "setup-member" }, h("span", {}, found.name), under(found))))];
+  const here = appsIn(section.id).map((found) => h("div", { class: "setup-member" }, h("span", {}, found.name), under(found)));
+  if (section.id === OTHER) return [h("div", { class: "setup-rule", role: "group", "aria-label": "Unassigned apps" }, ...here)];
+  return [part("In this section now", here.length ? "To take one out, put it in a manual section" : "Nothing yet", ...here)];
 }
 
 function drawRules(section, on) {

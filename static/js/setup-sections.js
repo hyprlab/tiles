@@ -131,7 +131,7 @@ async function layOut(way) {
   const before = structuredClone(sections);
   if (!await send("/api/dynamic/sections", { body: { preset: way } })) return;
   opened.clear();
-  toast(`Automatic sections laid out ${WAYS[way]}`, { action: "Undo", run: undoTo(before) });
+  toast(`Smart sections laid out ${WAYS[way]}`, { action: "Undo", run: undoTo(before) });
 }
 
 async function importHomepage() {
@@ -161,7 +161,7 @@ function drawTypes() {
   $("#setup-add-types").hidden = !waiting.length;
   const hint = $("#setup-types-hint");
   hint.hidden = !waiting.length;
-  setText(hint, `${plural(waiting.length, "app")} in Unassigned ${waiting.length === 1 ? "has" : "have"} a type. Add automatic sections puts each type in a section of its own, or adds it to the automatic section of the same name.`);
+  setText(hint, `${plural(waiting.length, "app")} in Unassigned ${waiting.length === 1 ? "has" : "have"} a type. Add smart sections puts each type in a section of its own, or adds it to the smart section of the same name.`);
 }
 
 function add(manual) {

@@ -300,15 +300,15 @@ you can leave at any step.
    lists a section's apps, and under them **Add automatically**: kinds of app,
    machines, Docker Compose stacks of two apps or more, or words in a name. An app goes
    in the first that fits, from the top, and Unassigned, always open at the end,
-   lists whatever fits nowhere and so still needs a section.
-   When apps with a known type are left in Unassigned, **Add automatic sections** gives
-   each type a section, or adds it to the automatic section of the same name.
+   lists whatever fits nowhere.
+   When apps with a known type are left in Unassigned, **Add smart sections** gives
+   each type a section, or adds it to the smart section of the same name.
 
 3. **Manual sections** hold the apps you put in them, and come first on the
    dashboard. **Import from Homepage** makes one for each group in your files and
-   moves each entry into its own, out of the automatic sections; **Undo** in the
+   moves each entry into its own, out of the smart sections; **Undo** in the
    message takes the whole import back. In **What it holds**, untick an app to send
-   it back to the automatic sections, one at a time, or find another and tick it to
+   it back to the smart sections, one at a time, or find another and tick it to
    put it in.
 4. **Apps.** Every app that was found, in the section it will be shown in. Put one
    in a manual section with its list, hide it with its box, and use the pencil to
