@@ -108,12 +108,12 @@
 .setup-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
 .setup-section.is-open > .setup-fold { grid-template-rows: 1fr; }
 .setup-rules { min-height: 0; margin-left: 34px; overflow: hidden; }
-.setup-rules-in { padding: 12px 0 6px; opacity: 0; transition: opacity .2s var(--ease); }
+.setup-rules-in { margin-top: 12px; padding: 14px 0 6px; border-top: 1px solid var(--line); opacity: 0; transition: opacity .2s var(--ease); }
 .setup-section.is-open .setup-rules-in { opacity: 1; transition-delay: .06s; }
-/* Columns of the same width, every box at the left of its own. */
-.setup-rule { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px 20px; min-width: 0; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line); }
-.setup-rule legend { float: left; width: 100%; padding: 12px 0 8px; font-size: 13px; font-weight: 600; }
-.setup-rule legend .note { margin-left: 8px; font-weight: 400; }
+.setup-rule { min-width: 0; margin: 0; padding: 0; border: 0; }
+.setup-rule legend { margin-bottom: 10px; padding: 0; font-size: 13px; font-weight: 600; }
+/* In the same columns as the apps above them. */
+.setup-rule-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 6px; }
 .setup-rule .check { align-items: flex-start; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
 .setup-rule .check input { flex: none; margin-top: 1px; }
 /* Where a card being carried will land, and the card itself: only its header. */

@@ -42,10 +42,10 @@ function drawTakes(el, section, choices, on) {
   const drawn = JSON.stringify([section.takes, choices]);
   if (el.dataset.drawn === drawn) return;
   el.dataset.drawn = drawn;
-  setChildren(el, [h("fieldset", { class: "setup-rule" }, h("legend", {}, choices.title, h("span", { class: "note" }, choices.hint)), ...choices.list.map(box))]);
+  setChildren(el, [h("fieldset", { class: "setup-rule" }, h("legend", {}, choices.title), h("div", { class: "setup-rule-boxes" }, choices.list.map(box)))]);
 }
 
-// apps: those in it now; choices: { title, hint, list: [[value, label]] }.
+// apps: those in it now; choices: { title, list: [[value, label]] }.
 export function card(section, apps, choices, on) {
   const el = cards.get(section.id) || make(section.id, on);
   const name = $(".setup-section-top .input", el);

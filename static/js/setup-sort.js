@@ -59,10 +59,10 @@ const on = {
 
 function choices() {
   if (view === "type") {
-    return { title: "Types included", hint: "Apps of these types come here by themselves, new ones too", list: data.categories.map((each) => [each.id, each.name]) };
+    return { title: "Types included", list: data.categories.map((each) => [each.id, each.name]) };
   }
   const machines = data.machines.map((each) => [each.id, each.name]);
-  return { title: "Machines included", hint: "Apps on these come here by themselves, new ones too", list: [...machines, ["none", "Not on a machine"]] };
+  return { title: "Machines included", list: [...machines, ["none", "Not on a machine"]] };
 }
 
 function matches(found) {
