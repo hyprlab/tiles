@@ -51,7 +51,7 @@ function setRule(id, rule, value, on) {
 }
 
 function summary(section) {
-  if (section.manual) return "Holds what you put in it";
+  if (section.manual) return "";
   if (section.id === OTHER) return "Whatever fits nowhere else";
   const held = RULES.map(([rule, label, choices]) => {
     const known = new Map(choices(section));
@@ -101,7 +101,9 @@ function drawRow(section, i, same) {
   name.readOnly = !!section.type;
   name.title = section.type ? "Named for the type of app it is made for" : "";
   drawCount($(".setup-count", row), section.id);
-  setText($(".setup-summary", row), summary(section));
+  const said = summary(section);
+  setText($(".setup-summary", row), said);
+  $(".setup-summary", row).hidden = !said;
   $(".setup-holds", row).setAttribute("aria-expanded", String(opened.has(section.id)));
   if (opened.has(section.id)) drawHolds(panel, section, handlers(section.id));
   panel.hidden = !opened.has(section.id);

@@ -108,7 +108,7 @@ def test_a_manual_section_is_filled_by_hand(site, lab):
     page.click("#setup-add-manual")
     page.keyboard.type("Favorites")
     mine = page.locator("#setup-manual .setup-section").first
-    expect(mine.locator(".setup-summary")).to_have_text("Holds what you put in it")
+    expect(mine.locator(".setup-summary")).to_be_hidden()
     add = mine.get_by_role("group", name="Add apps")
     add.get_by_role("searchbox").fill("gar")
     expect(add.locator(".check:visible")).to_have_count(1)
