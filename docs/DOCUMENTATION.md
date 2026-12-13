@@ -302,8 +302,12 @@ you can leave at any step.
    in. Under them, **Add automatically** puts in every app that matches what is
    ticked, now and as new ones are found:
    kinds of app, machines, groups of your files, Compose stacks, or words in a name.
-   An app goes in the first section that fits, from the top, and the last one takes
-   whatever fits nowhere.
+   An app goes in the section that takes its group from your files, if one does;
+   else the first that fits, from the top; and the last one takes whatever fits
+   nowhere. When apps with a known type are left in that last section, **Add
+   automatic sections** gives each type a section, or adds the type to a section
+   of the same name, which then holds both what you put there and what comes by
+   itself.
 3. **Apps.** Every app that was found, in the section it will be shown in. Move one
    with its list, hide it with its box, and use the pencil to say what it is called,
    where it is, what its icon is and what kind of app it is. What you say stays as

@@ -37,7 +37,9 @@ def save_sections(dyn, body: dict):
     """The sections as the setup has them, or one of the ways to start. Raises ValueError."""
     with dyn.lock:
         preset = body.get("preset")
-        if preset:
+        if body.get("add") == "types":
+            found = sections.by_type(dyn.sections(), dyn.model(everything=True)["apps"])
+        elif preset:
             found = sections.presets(dyn.model(everything=True)["apps"], dyn.get("machines", [])).get(preset)
             if found is None:
                 raise ValueError("That isn't one of the ways to lay it out.")

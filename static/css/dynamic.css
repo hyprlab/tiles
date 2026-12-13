@@ -43,6 +43,8 @@
 .setup-step > .text { margin: 6px 0 18px; }
 .setup-step h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 650; }
 .setup-step > .btn { margin-top: 16px; }
+.setup-step > .setup-adds { margin: 16px 0 0; }
+#setup-types-hint { max-width: 62ch; margin-top: 8px; }
 .setup-step .rows { margin-top: 0; }
 .setup .window-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
 .setup-local { margin-top: 16px; }

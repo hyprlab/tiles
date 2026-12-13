@@ -57,7 +57,11 @@
         <button type="button" class="btn" data-preset="homepage">As in Homepage</button>
       </div>
       <div class="setup-sections" id="setup-sections"></div>
-      <button type="button" class="btn" id="setup-add-section">{{ icon("plus") }}Add a section</button>
+      <div class="setup-ways setup-adds">
+        <button type="button" class="btn" id="setup-add-section">{{ icon("plus") }}Add a section</button>
+        <button type="button" class="btn" id="setup-add-types" hidden>{{ icon("dynamic") }}Add automatic sections</button>
+      </div>
+      <p class="hint" id="setup-types-hint" hidden></p>
     </section>
 
     <section class="setup-step" data-step="apps" hidden>

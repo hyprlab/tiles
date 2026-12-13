@@ -48,26 +48,53 @@ def other() -> dict:
     return {"id": OTHER, "name": "Other", "match": {rule: [] for rule in RULES}}
 
 
-def fits(app: dict, match: dict) -> bool:
+def _in_group(app: dict, match: dict) -> bool:
     group = (app.get("static") or app).get("group", "")
+    return bool(group) and group.lower() in (each.lower() for each in match["groups"])
+
+
+def fits(app: dict, match: dict) -> bool:
     words = f"{app['name']} {app.get('container', '')} {app.get('image', '')}".lower()
     return (
         app.get("category", "") in match["categories"]
         or app.get("machine") in match["machines"]
-        or (bool(group) and group.lower() in (each.lower() for each in match["groups"]))
+        or _in_group(app, match)
         or (bool(app.get("stack")) and app["stack"] in match["stacks"])
         or any(word.lower() in words for word in match["words"])
     )
 
 
 def place(app: dict, sections: list[dict], pinned: str = "") -> str:
-    """The id of the section an app is shown in."""
+    """The id of the section an app is shown in: where someone put it; the section
+    its label names; the one that takes its group from services.yaml or
+    bookmarks.yaml, since that was put there by hand; else the first that fits."""
     ids = [section["id"] for section in sections]
     if pinned in ids:
         return pinned
     hint = str(app.get("hint") or "").lower()
     named = next((section["id"] for section in sections if hint and section["name"].lower() == hint), None)
-    return named or next((section["id"] for section in sections if fits(app, section["match"])), OTHER)
+    grouped = next((section["id"] for section in sections if _in_group(app, section["match"])), None)
+    return (
+        named
+        or grouped
+        or next((section["id"] for section in sections if fits(app, section["match"])), OTHER)
+    )
+
+
+def by_type(kept: list[dict], apps: list[dict]) -> list[dict]:
+    """Automatic sections for what is in Other and has a type. A section already
+    of that type's name takes the type too, and holds both what was put in it and
+    what comes by itself; otherwise a new one goes in before Other."""
+    result = [{**each, "match": {**each["match"]}} for each in kept]
+    waiting = {app.get("category") for app in apps if app["section"] == OTHER and not app.get("hidden")}
+    for kind in (each for each in catalog.categories() if each["id"] in waiting):
+        same = next((each for each in result if each["name"].lower() == kind["name"].lower()), None)
+        if same is None:
+            at = next((i for i, each in enumerate(result) if each["id"] == OTHER), len(result))
+            result.insert(at, _section(kind["name"], categories=[kind["id"]]))
+        elif kind["id"] not in same["match"]["categories"]:
+            same["match"]["categories"] = [*same["match"]["categories"], kind["id"]]
+    return result
 
 
 # ————— Somewhere to start —————

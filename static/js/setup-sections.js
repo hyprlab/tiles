@@ -1,5 +1,5 @@
 /* The setup's second step: the sections, in their order, and what each holds. */
-import { $, $$, h, randomHex, setChildren, setText, svg } from "./dom.js";
+import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
 import { drawCount, drawHolds, RULES } from "./setup-holds.js";
 import { data, onData, send } from "./setup-data.js";
 import { toast } from "./toast.js";
@@ -105,6 +105,28 @@ async function layOut(way) {
   toast(`Laid out ${WAYS[way]}`, { action: "Undo", run: () => send("/api/dynamic/sections", { body: { sections: before } }) });
 }
 
+// What is in Other that a section by its type would take: the reason to offer one.
+const typedInOther = () => data.apps.filter((found) => found.section === OTHER && !found.hidden && !found.held && found.category);
+const kinds = (list) => Object.fromEntries(list.map((each) => [each.id, each.match.categories.length]));
+
+async function addTypes() {
+  const before = structuredClone(sections);
+  if (!await send("/api/dynamic/sections", { body: { add: "types" } })) return;
+  const was = kinds(before);
+  const added = sections.filter((each) => !(each.id in was)).length;
+  const widened = sections.filter((each) => each.id in was && kinds([each])[each.id] > was[each.id]).length;
+  const said = [added && plural(added, "section by type", "sections by type"), widened && `${plural(widened, "section")} now also adding apps by type`];
+  toast(`Added ${said.filter(Boolean).join(", and ")}`, { action: "Undo", run: () => send("/api/dynamic/sections", { body: { sections: before } }) });
+}
+
+function drawTypes() {
+  const waiting = typedInOther();
+  $("#setup-add-types").hidden = !waiting.length;
+  const hint = $("#setup-types-hint");
+  hint.hidden = !waiting.length;
+  setText(hint, `${plural(waiting.length, "app")} in Other ${waiting.length === 1 ? "has" : "have"} a type. Add automatic sections puts each type in a section of its own, or adds it to a section of the same name, which then holds both what you put there and what comes by itself.`);
+}
+
 function add() {
   const id = randomHex(4);
   const at = sections.findIndex((each) => each.id === OTHER);
@@ -119,6 +141,8 @@ function add() {
 onData(() => {
   if (!timer) sections = structuredClone(data.kept);
   draw();
+  drawTypes();
 });
 $$("#setup-ways [data-preset]").forEach((button) => button.addEventListener("click", () => layOut(button.dataset.preset)));
 $("#setup-add-section").addEventListener("click", add);
+$("#setup-add-types").addEventListener("click", addTypes);
