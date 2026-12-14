@@ -19,8 +19,6 @@ def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
     expect(page.locator("#bin-hidden-count")).to_have_text("1")
     films = page.locator(".setup-section[data-name=Media]").locator(".app-chip", has_text="Films")
     expect(films).to_have_class(re.compile("is-linked"))
-    # What the ring round its icon means is said above.
-    expect(page.locator(".sort-key")).to_contain_text("A ring means the entry is matched")
     films.hover()
     expect(page.locator("#app-peek")).to_contain_text("Plex, on nas")
     media = page.locator(".setup-section[data-name=Media]")
@@ -58,6 +56,21 @@ def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
     assert text.index("Sonarr:") < text.index("Garage:") < text.index("- Network:")
     assert "href: http://nas.test:5000" in text
     until(page, lambda: next(e for e in lab.setup()["entries"] if e["name"] == "Garage")["keep"])
+
+
+def test_a_ring_says_an_entry_is_matched_evenly_on_every_side(site, lab):
+    lab.connect()
+    page = services(site)
+    films = page.locator(".setup-section[data-name=Media]").locator(".app-chip", has_text="Films")
+    expect(films).to_have_class(re.compile("is-linked"))
+    # Its ring is a border, the same on every side at any screen scale, not a shadow.
+    ring = films.locator(".plate").evaluate(
+        "p => { const s = getComputedStyle(p); return ['Top', 'Right', 'Bottom', 'Left']"
+        ".map((side) => s[`border${side}Width`]).concat(s.boxShadow); }"
+    )
+    assert ring == ["2px", "2px", "2px", "2px", "none"]
+    # What it means is said above.
+    expect(page.locator(".sort-key")).to_contain_text("A ring means the entry is matched")
 
 
 def test_closing_the_setup_lets_go_of_what_was_not_written(site, lab):

@@ -65,10 +65,16 @@
 .app-chip[data-up]:not([data-up=""])::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--fine); }
 .app-chip[data-up="false"]::after { background: var(--danger); }
 /* An entry that is something found shows it by a ring round its icon. */
-.app-chip.is-linked .plate { box-shadow: 0 0 0 1.5px var(--accent-wash), 0 0 0 2.5px var(--accent); }
+/* A border, not a shadow or an outline: only a border is drawn on whole pixels at
+   every screen scale, so it is as wide on every side. It is round the plate as it
+   was, with a gap of the chip between. */
+.app-chip.is-linked .plate {
+  --size: 30px; margin: -3px; padding: 1px; border: 2px solid var(--accent); border-radius: 9px; background-clip: content-box;
+}
+.sort-key-ring { border: 2px solid var(--accent); }
 .app-chip.is-fixed { cursor: default; opacity: .7; }
 .sort-key { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
-.sort-key-ring { flex: none; width: 14px; margin-left: 3px; height: 14px; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--accent-wash), 0 0 0 2.5px var(--accent); }
+.sort-key-ring { flex: none; width: 14px; height: 14px; margin-left: 3px; border-radius: 4px; }
 /* Carried, and where it will land. */
 .app-chip.is-lifted { width: auto !important; box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
 .app-chip.is-landing { border: 1.5px dashed var(--accent); background: var(--accent-wash); box-shadow: none; }
