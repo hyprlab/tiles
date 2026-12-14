@@ -40,6 +40,9 @@ of these sections.
   servers, NAS, printers and cameras, and if you want them, phones, computers, TVs and
   speakers. Each comes with its name, type and admin page. Turn on Find devices for a
   machine in the setup; how much is shown is in Settings > Dynamic.
+- A device found on the network that is already in `services.yaml` is shown once, by the
+  name and icon you gave it: matched by its address and page, its name, or a word only it
+  has, and by your AI model, if you chose one, for the rest.
 - Apps of the same name on the Dynamic Dashboard say where each is, such as "Ghost on
   nas", and a second entry in services.yaml for a container already shown is not shown
   again.

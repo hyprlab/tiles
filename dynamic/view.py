@@ -93,8 +93,8 @@ def shown(app: dict, told: Told) -> dict:
         "where": told.machines.get(app.get("machine"), {}).get("name", ""),
         "container": app.get("container", "") if key.startswith("c:") else "",
         "image": app.get("image", ""),
-        # A device on the network: its address and how much of the network it is.
-        **({"ip": app["ip"], "mac": app["mac"], "level": app["level"]} if app["source"] == "device" else {}),
+        # A device on the network, or an entry that is one: its address and how much of the network it is.
+        **({"ip": app["ip"], "mac": app["mac"], "level": app["level"]} if app.get("level") else {}),
         # How its type was told: by a label, the catalog or its address it is sure.
         "typed": app.get("typed", ""),
         "place": _placed({**app, **said}, told, put, by_itself),

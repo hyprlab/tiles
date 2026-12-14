@@ -6,11 +6,8 @@ page and its description say of it. Each app is asked about once, and again
 only when one of those changes."""
 
 import json
-import threading
 
 import requests
-
-from dynamic import catalog
 
 PROVIDERS = ("off", "ollama", "openai", "anthropic")
 EVERY = 600  # seconds between asks
@@ -78,17 +75,22 @@ def prompt(apps: list[dict], categories: list[dict], looked: dict) -> str:
     )
 
 
-def _read(text: str, apps: list[dict], kinds: list[str]) -> dict:
-    """{app key: kind or ""} of what the model answered."""
+def answers(text: str, many: int) -> list[tuple[int, dict]]:
+    """(n, answer) of each answer the model gave about one of many things asked."""
     try:
-        answers = json.loads(text)["answers"]
+        found = json.loads(text)["answers"]
     except (ValueError, KeyError, TypeError) as err:
         raise Unanswered("The model's answer wasn't the JSON it was asked for.") from err
+    found = [each for each in found if isinstance(each, dict)] if isinstance(found, list) else []
+    return [(each["n"], each) for each in found if isinstance(each.get("n"), int) and 0 <= each["n"] < many]
+
+
+def _read(text: str, apps: list[dict], kinds: list[str]) -> dict:
+    """{app key: kind or ""} of what the model answered."""
     found = {app["key"]: "" for app in apps}
-    for each in answers if isinstance(answers, list) else []:
-        n, kind = (each.get("n"), each.get("kind")) if isinstance(each, dict) else (None, None)
-        if isinstance(n, int) and 0 <= n < len(apps) and kind in kinds:
-            found[apps[n]["key"]] = kind
+    for n, each in answers(text, len(apps)):
+        if each.get("kind") in kinds:
+            found[apps[n]["key"]] = each["kind"]
     return found
 
 
@@ -159,62 +161,23 @@ def _claude(chosen: dict, key: str, text: str, schema: dict) -> str:
     return next((block.text for block in response.content if block.type == "text"), "")
 
 
+def said(chosen: dict, key: str, text: str, schema: dict) -> str:
+    """What the model chosen answers to text, as JSON of the schema; "" when none
+    is chosen. Raises Unanswered."""
+    provider = chosen.get("ai_provider", "off")
+    if provider == "ollama":
+        return _ollama(chosen, text, schema)
+    if provider == "openai":
+        return _openai(chosen, key, text)
+    if provider == "anthropic":
+        return _claude(chosen, key, text, schema)
+    return ""
+
+
 def ask(chosen: dict, key: str, apps: list[dict], categories: list[dict], looked: dict) -> dict:
     """{app key: its kind, or "" when the model can't tell}. chosen: the options.
     Raises Unanswered."""
     offered = [each for each in categories if each["id"] != "infrastructure"]
     kinds = [each["id"] for each in offered]
-    text, schema = prompt(apps, offered, looked), _schema(kinds)
-    provider = chosen.get("ai_provider", "off")
-    if provider == "ollama":
-        said = _ollama(chosen, text, schema)
-    elif provider == "openai":
-        said = _openai(chosen, key, text)
-    elif provider == "anthropic":
-        said = _claude(chosen, key, text, schema)
-    else:
-        return {}
-    return _read(said, apps, kinds)
-
-
-class Adviser:
-    """Asks in the background, so a slow model never holds up a round: what it
-    answers is taken by the round after. inline: ask at once, for the tests."""
-
-    def __init__(self, inline: bool = False):
-        self.at = 0.0  # when it was last asked
-        self.error = ""  # how that went, for the settings
-        self.inline = inline
-        self._busy = False
-        self._done = None
-
-    def reset(self):
-        self.at, self.error = 0.0, ""
-
-    def due(self, chosen: dict, now: float) -> bool:
-        return chosen.get("ai_provider", "off") != "off" and not self._busy and now - self.at >= EVERY
-
-    def start(self, chosen: dict, key: str, asking: list[dict], looked: dict, now: float):
-        if not asking:
-            return
-        self.at, self._busy = now, True
-        signed = {app["key"]: signature(app) for app in asking}
-
-        def run():
-            try:
-                said = ask(chosen, key, asking, catalog.categories(), looked)
-                self._done = ({each: {"kind": kind, "sig": signed[each]} for each, kind in said.items()}, "")
-            except Unanswered as err:
-                self._done = (None, str(err))
-            finally:
-                self._busy = False
-
-        if self.inline:
-            run()
-        else:
-            threading.Thread(target=run, name="advice", daemon=True).start()
-
-    def take(self) -> tuple[dict | None, str] | None:
-        """(what it answered, or None; how it went) once it has answered, else None."""
-        done, self._done = self._done, None
-        return done
+    answer = said(chosen, key, prompt(apps, offered, looked), _schema(kinds))
+    return _read(answer, apps, kinds) if answer else {}

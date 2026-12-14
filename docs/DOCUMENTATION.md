@@ -451,10 +451,29 @@ much is shown: **Apps only**, **And the network's devices** (the usual), or
 **Everything found**. What is left out waits under Hidden in the setup, where
 dragging one onto a section shows it.
 
-A device that is one of your machines is not shown again, and one that is already
-in `services.yaml`, at its address or, with no address, by its name, is shown once,
-the way the file says, with its admin page if the entry had no address. A device
-not seen for a week is forgotten.
+A device that is one of your machines is not shown again. One that is already an
+entry in `services.yaml` or `bookmarks.yaml` is shown once, as the entry: by the
+name and icon you gave it, with the device's admin page if the entry had no
+address, and its address and level when you rest the pointer on it. An entry is
+taken to be a device by what the two share, the strongest first:
+
+- its address is the device's, by number or host name, at the port of the
+  device's own page. An app at the same address on another port, such as ntopng
+  on the router, is not the device;
+- its name is what the device calls itself or its name in your DNS. What follows
+  "on", "at" or "@" says where something runs, so "Portainer on Saginaw" is not
+  Saginaw;
+- with no address, a word of its name that no other entry and no other device
+  has, such as "AirPort" in "AirPort Extreme";
+- its icon names the device's maker or product.
+
+If you have chosen an AI model, it is asked which entry, if any, each device left
+over is. Entries with an address in numbers are left to the rules above. It is sent their
+names, addresses, models and page titles, and the entries' names, groups and
+links. Its answer is taken only when nothing contradicts it: an entry with an
+address of its own must share a word of its name with the device.
+
+A device not seen for a week is forgotten.
 
 Looking around needs the machine's own network: a connector has it, with
 `--network host`. Tiles itself has it only if it runs with `network_mode: host`;

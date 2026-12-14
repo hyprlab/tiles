@@ -135,7 +135,7 @@ def set_options(dyn, choice: dict):
         now = {**dyn.get("options", {}), **choices.options(choice)}
         dyn.kept.set(options=now)
         if any(now.get(key, before[key]) != before[key] for key in ("ai_provider", "ai_url", "ai_model")):
-            dyn.kept.set(advised=None)
+            dyn.kept.set(advised=None, advised_pairs=None)
             dyn.adviser.reset()
 
 
@@ -145,7 +145,7 @@ def set_ai_key(dyn, body: dict):
     if len(key) > 400 or any(ch.isspace() for ch in key):
         raise ValueError("That doesn't look like an API key.")
     with dyn.lock:
-        dyn.kept.set(ai_key=key or None, advised=None)
+        dyn.kept.set(ai_key=key or None, advised=None, advised_pairs=None)
         dyn.adviser.reset()
 
 

@@ -177,3 +177,40 @@ def test_a_language_model_types_what_nothing_else_could(lab, nas, monkeypatch):
     mine = next(app for app in lab.get("/setup")["apps"] if app["name"] == "Mine")
     assert (mine["category"], mine["typed"]) == ("home", "ai") and lab.binned() == []
     assert lab.post("/ai-key", {"key": "has spaces"}).status_code == 400
+
+
+def test_an_entry_that_is_a_found_device_is_shown_once_as_the_entry(lab, nas, config, monkeypatch):
+    from dynamic import advice, advice_pairs, machines
+    from tests.dynamic_lab import SERVICES
+    from tests.test_dynamic_devices import FOUND
+
+    monkeypatch.setattr(
+        machines, "discover", lambda machine, docker: {"gateway": "10.0.0.1", "devices": FOUND}
+    )
+    more = (
+        '    - ntopng: {href: "https://10.0.0.1:3000"}\n'
+        '    - Gateway: {href: "https://10.0.0.1:8443", icon: mdi-router}\n'
+        "    - Upstairs TV: {}\n"
+    )
+    (config / "services.yaml").write_text(SERVICES + more)
+
+    def ask(chosen, key, devices, entries, listed):
+        upstairs = lambda device: "s:services:Upstairs TV" if device["name"] == "VIZIO TV 1862" else ""  # noqa: E731
+        return {
+            each["key"]: {"entry": upstairs(each), "sig": advice_pairs.signature(each, listed)}
+            for each in devices
+        }
+
+    monkeypatch.setattr(advice_pairs, "ask", ask)
+    monkeypatch.setattr(advice, "ask", lambda *args: {})
+    lab.post("/machines", {"id": nas["machines"][0]["id"], "discover": True})
+    lab.round()
+    shown = {app["name"]: app for app in lab.get("/setup")["apps"]}
+    assert "pfSense" not in shown and shown["ntopng"].get("ip") is None
+    gateway = shown["Gateway"]
+    assert (gateway["icon"], gateway["ip"], gateway["level"]) == ("mdi-router", "10.0.0.1", "infrastructure")
+    assert "VIZIO TV 1862" in shown
+    lab.post("/options", {"ai_provider": "ollama"})
+    lab.round(later=advice.EVERY + 1)
+    shown = {app["name"]: app for app in lab.get("/setup")["apps"]}
+    assert "VIZIO TV 1862" not in shown and shown["Upstairs TV"]["ip"] == "10.0.0.38"

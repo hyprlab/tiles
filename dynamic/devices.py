@@ -7,7 +7,7 @@ machine Tiles asks, or is already in services.yaml, is not shown twice."""
 
 import re
 
-from dynamic import catalog
+from dynamic import catalog, matching
 
 INFRA, ENDPOINT = "infrastructure", "endpoint"
 DETAIL = ("apps", INFRA, "everything")  # how much is shown, least first
@@ -157,38 +157,60 @@ def as_app(device: dict, router: str) -> dict:
     }
 
 
-def _same(app: dict, device: dict) -> bool:
-    """Whether an app already shown is this device: at its address, or, with no
-    address, of its name."""
-    if app.get("href"):
-        return _host(app["href"]) == device["ip"]
-    return catalog.slug(app["name"]) == catalog.slug(device["name"])
+def known_as(device: dict, app: dict) -> dict:
+    """What a device can be told by, for matching.py: where it is, what it is
+    called, what its pages say, and the logos its words name. app: as_app()."""
+    mdns, ssdp = device.get("mdns") or {}, device.get("ssdp") or {}
+    said = [
+        mdns.get("txt", {}).get("fn"),
+        ssdp.get("friendlyName"),
+        ssdp.get("modelName"),
+        *mdns.get("names", []),
+    ]
+    called = [each for each in said if each and not ID_LIKE.fullmatch(each.strip())]
+    names = {catalog.slug(each) for each in [*called, _short(device.get("named", ""))] if each}
+    named = str(device.get("named") or "").lower()
+    return {
+        "key": app["key"],
+        "ip": device["ip"],
+        "hosts": {device["ip"], named, named.split(".")[0]} - {""},
+        "ports": {page["port"] for page in device.get("web", [])},
+        "names": names,
+        "titles": {catalog.slug(_title(device))} - {""},
+        "words": matching.words(names),
+        "logos": set(_logos(device)),
+    }
 
 
-def shown(found: dict, detail: str, merged: list[dict], hosts: set[str]) -> list[dict]:
+def _teach(entry: dict, device: dict):
+    """An entry that is this device learns from it: its admin page, if it had no
+    address, what kind of thing it is, if that was only a guess, and a logo."""
+    entry["href"] = entry.get("href") or device["href"]
+    if entry.get("typed") not in ("label", "catalog"):
+        entry["category"], entry["typed"] = device["category"], "device"
+    entry.update(ip=device["ip"], mac=device["mac"], level=device["level"])
+    entry["slugs"] = [*entry.get("slugs", []), *(each for each in device["slugs"] if each in LOGOS)]
+
+
+def shown(
+    found: dict, detail: str, merged: list[dict], hosts: set[str], told: dict | None = None
+) -> list[dict]:
     """found: {key: {"device", "router", "up"}} as kept. The devices that are not
-    a machine Tiles asks or an app already shown, each hidden at first when the
-    detail chosen leaves out its level. An app that is one of them learns from
-    it: its admin page, if it had no address, and what kind of thing it is, if
-    that was only a guess. Changes merged."""
+    a machine Tiles asks or an entry already shown, each hidden at first when the
+    detail chosen leaves out its level. told: {device key: entry key} a language
+    model paired. Changes the entries that are devices (_teach)."""
+    near = [each for each in found.values() if each["device"]["ip"] not in hosts]
+    made = [as_app(each["device"], each.get("router", "")) for each in near]
+    entries = [app for app in merged if app["source"] in ("services", "bookmarks")]
+    both = list(zip(near, made, strict=True))
+    paired = matching.pairs(entries, [known_as(each["device"], app) for each, app in both], told)
     apps = []
-    for each in found.values():
-        device = as_app(each["device"], each.get("router", ""))
-        if device["ip"] in hosts:
-            continue
-        same = next((app for app in merged if app["source"] != "container" and _same(app, device)), None)
-        if same is not None:
-            same["href"] = same.get("href") or device["href"]
-            if same.get("typed") not in ("label", "catalog"):
-                same["category"], same["typed"] = device["category"], "device"
+    for n, (each, device) in enumerate(both):
+        if n in paired:
+            _teach(paired[n], device)
             continue
         needed = DETAIL.index(INFRA if device["level"] == INFRA else "everything")
         device["background"] = DETAIL.index(detail) < needed
         device["up"] = each.get("up", True)
         apps.append(device)
     return apps
-
-
-def _host(href: str) -> str:
-    found = re.match(r"[a-z]+://\[?([^/:\]]+)", str(href))
-    return found.group(1) if found else ""

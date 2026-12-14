@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 from app_settings import Settings
 from dynamic import (
-    advice,
+    adviser,
     alike,
     apps,
     catalog,
@@ -52,7 +52,7 @@ class Dynamic:
         self.asked_at = 0.0
         self.found_at = 0.0  # when the machines last looked around their networks
         self.around = {}  # machine id -> how that went
-        self.adviser = advice.Adviser()  # a language model, for what nothing else could place
+        self.adviser = adviser.Adviser()  # a language model, for what nothing else could place
         self.at = 0.0
 
     # ————— What is kept —————
@@ -104,7 +104,12 @@ class Dynamic:
         hosts = {each.get("address") for each in by_id.values()} | {
             urlsplit(each.get("url", "")).hostname for each in by_id.values()
         }
-        shown = devices.shown(self.get("devices", {}), self.options()["detail"], merged, hosts - {None, ""})
+        told = {
+            key: each["entry"] for key, each in self.get("advised_pairs", {}).items() if each.get("entry")
+        }
+        shown = devices.shown(
+            self.get("devices", {}), self.options()["detail"], merged, hosts - {None, ""}, told
+        )
         return [*merged, *shown]
 
     def _gather(self) -> gather.Gathered:
@@ -121,8 +126,8 @@ class Dynamic:
             got.devices = network.ask(looking, self.docker)
         chosen = self.options()
         if self.adviser.due(chosen, now):
-            asking = advice.wanted(self._merged(self.get("known", {}), by_id), self.get("advised", {}))
-            self.adviser.start(chosen, self.get("ai_key", ""), asking, self.get("looked", {}), now)
+            shown = self._merged(self.get("known", {}), by_id)
+            self.adviser.start(chosen, self.get("ai_key", ""), shown, self.get, now)
         if self.options()["links"] and now - self.asked_at >= links.EVERY:
             self.asked_at = now
             got.answers = links.ask(_alone(self._merged(self.get("known", {}), by_id)))
@@ -160,11 +165,7 @@ class Dynamic:
         for key in set(got.looked) - set(looked):
             self.icons.forget(got.looked[key].get("icon", ""))
         now_is = {"known": tank.known, "tank": tank.items, "looked": looked}
-        answered = self.adviser.take()
-        if answered:
-            self.adviser.error = answered[1]
-            if answered[0]:
-                self.kept.set(advised={**self.get("advised", {}), **answered[0]})
+        self.adviser.take(self.kept, self.get)
         if got.devices is not None:
             now_is["devices"] = network.kept(self.get("devices", {}), got.devices, now)
             self.around = network.heard(got.devices)
