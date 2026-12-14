@@ -19,6 +19,8 @@ def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
     expect(page.locator("#bin-hidden-count")).to_have_text("1")
     films = page.locator(".setup-section[data-name=Media]").locator(".app-chip", has_text="Films")
     expect(films).to_have_class(re.compile("is-linked"))
+    # What the ring round its icon means is said above.
+    expect(page.locator(".sort-key")).to_contain_text("A ring means the entry is matched")
     films.hover()
     expect(page.locator("#app-peek")).to_contain_text("Plex, on nas")
     media = page.locator(".setup-section[data-name=Media]")
@@ -44,6 +46,10 @@ def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
     expect(page.locator("#setup-window")).to_be_visible()
     assert "Garage" not in site.text()
     page.click("#setup-next")
+    expect(page.locator("#ask-text")).to_have_text(
+        "1 change will be written to services.yaml. A backup is kept in Settings > Backups."
+    )
+    expect(page.locator("#ask-yes")).to_have_text("Write changes")
     page.click("#ask-yes")
     expect(page.locator("#setup-window")).to_be_hidden()
     saved(page)

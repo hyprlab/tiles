@@ -46,8 +46,8 @@ export async function commit() {
   if (!count) return true;
   const yes = await ask({
     title: "Write your changes to services.yaml?",
-    text: `${plural(count, "change")} will be written to services.yaml. The file as it is now is kept in Settings > Backups.`,
-    action: "Write them", other: "Keep editing",
+    text: `${plural(count, "change")} will be written to services.yaml. A backup is kept in Settings > Backups.`,
+    action: "Write changes", other: "Keep editing",
   });
   if (!yes) return false;
   pauseSaving(false);

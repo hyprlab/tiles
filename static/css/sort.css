@@ -67,6 +67,8 @@
 /* An entry that is something found shows it by a ring round its icon. */
 .app-chip.is-linked .plate { box-shadow: 0 0 0 1.5px var(--accent-wash), 0 0 0 2.5px var(--accent); }
 .app-chip.is-fixed { cursor: default; opacity: .7; }
+.sort-key { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
+.sort-key-ring { flex: none; width: 14px; margin-left: 3px; height: 14px; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--accent-wash), 0 0 0 2.5px var(--accent); }
 /* Carried, and where it will land. */
 .app-chip.is-lifted { width: auto !important; box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
 .app-chip.is-landing { border: 1.5px dashed var(--accent); background: var(--accent-wash); box-shadow: none; }
