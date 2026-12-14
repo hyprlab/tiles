@@ -53,20 +53,39 @@ def _found(dyn, key: str) -> dict:
 
 def place(dyn, body: dict) -> dict:
     """An entry for something found, which the page puts in a group: what it is
-    called, where, its icon. It is kept up to date from now on. Raises ValueError."""
+    called, where, its icon, and the key it will have in the file. Nothing is kept
+    until the page has written it (placed). Raises ValueError."""
     with dyn.lock:
         found = _found(dyn, str(body.get("key") or ""))
         now = follow.now_of(found, dyn.icons.from_library)
         taken = sum(1 for row in dyn.paired().rows if row["entry"]["name"] == found["name"])
-        key = f"s:services:{found['name']}" + (f"#{taken + 1}" if taken else "")
-        dyn.kept.set(links={**dyn.get("links", {}), found["key"]: {"entry": key, "keep": True, "seen": now}})
-        tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
-        tank.settle("found", found["key"], "placed")
-        dyn.kept.set(tank=tank.items)
+        entry = f"s:services:{found['name']}" + (f"#{taken + 1}" if taken else "")
         said = {"href": found["href"], "icon": now["icon"], "description": found.get("description", "")}
         # A device by its address in numbers, for Homepage to say whether it answers.
         said["ping"] = now["ip"]
-        return {"name": found["name"], "config": {key: value for key, value in said.items() if value}}
+        config = {key: value for key, value in said.items() if value}
+        return {"name": found["name"], "entry": entry, "config": config}
+
+
+def placed(dyn, body: dict):
+    """What place() offered is in the file now: that entry is what was found, and
+    is kept up to date from now on. Raises ValueError."""
+    entry = str(body.get("entry") or "")
+    if not entry.startswith("s:services:"):
+        raise ValueError("That isn't an entry of services.yaml. Reload the page.")
+    with dyn.lock:
+        paired = dyn.paired()
+        everything = [*paired.unplaced, *(row["found"] for row in paired.rows if row["found"])]
+        found = next((app for app in everything if app["key"] == str(body.get("key") or "")), None)
+        if found is None:
+            raise ValueError("That is no longer there. Reload the page.")
+        now = follow.now_of(found, dyn.icons.from_library)
+        dyn.kept.set(
+            links={**dyn.get("links", {}), found["key"]: {"entry": entry, "keep": True, "seen": now}}
+        )
+        tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
+        tank.settle("found", found["key"], "placed")
+        dyn.kept.set(tank=tank.items)
 
 
 def _row(dyn, entry: str) -> dict:

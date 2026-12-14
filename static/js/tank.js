@@ -32,7 +32,7 @@ async function decide(item, action) {
 function placeIn(item, button) {
   const run = (group) => async () => {
     try {
-      const made = await placeFound(item.key, group.id);
+      const { item: made } = await placeFound(item.key, group.id);
       dialog.close();
       editItem("services", made.id);
       toast(`Added ${made.name} to ${group.name}`);

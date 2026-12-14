@@ -19,6 +19,7 @@ const root = document.documentElement;
 let timer = null;
 let running = null;
 let held = null;         // { text } of what is in the way, with { d, id } or { d, gid } of where
+let paused = false;      // the setup's changes wait for its Done (setup-commit.js)
 
 export const isHeld = () => !!held;
 
@@ -155,6 +156,7 @@ async function writeAll({ keepalive = false } = {}) {
 // was written by the last.
 export function save(options) {
   clearTimeout(timer);
+  if (paused) return Promise.resolve();
   running ||= writeAll(options).finally(() => { running = null; });
   return running;
 }
@@ -204,6 +206,12 @@ function soon() {
   timer = setTimeout(save, PAUSE);
 }
 
+// Nothing is written while on; off, what waits is written in a moment.
+export function pauseSaving(on) {
+  paused = on;
+  if (!on && hasWork()) soon();
+}
+
 onChange((why) => {
   if (["saved", "held", "here", "filter"].includes(why)) return;
   if (hasWork() || held || draftIds().length) soon();
@@ -217,7 +225,7 @@ const size = () => withWork().reduce((n, d) => n + JSON.stringify(d.payload(forW
 document.addEventListener("visibilitychange", () => { if (hasWork()) save({ keepalive: document.hidden && size() < SMALL }); });
 window.addEventListener("online", () => { if (hasWork()) save(); });
 window.addEventListener("beforeunload", (e) => {
-  if (draftIds().length || held || running || size() > SMALL) e.preventDefault();
+  if (draftIds().length || held || running || size() > SMALL || (paused && hasWork())) e.preventDefault();
   else if (!hasWork()) return;
   else save({ keepalive: true });
 });

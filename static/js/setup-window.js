@@ -4,6 +4,7 @@
  * step and come back to. */
 import { $, $$, setText } from "./dom.js";
 import { model, open } from "./found.js";
+import { commit, discard, holdChanges, letChangesGo } from "./setup-commit.js";
 import { loadSetup } from "./setup-data.js";
 import "./setup-machines.js";
 import { peeks } from "./setup-peek.js";
@@ -31,9 +32,10 @@ function showStep(step) {
   $("#setup-body").scrollTo(0, 0);
 }
 
-function next() {
+// Done writes what was changed, once that is confirmed.
+async function next() {
   if (at < STEPS.length - 1) showStep(at + 1);
-  else dialog.close();
+  else if (await commit()) dialog.close();
 }
 
 // step: "services" to go straight to services.yaml and what was found.
@@ -45,11 +47,23 @@ open.setup = async (step = "machines") => {
     toastError(err);
     return;
   }
+  if (!dialog.open) await holdChanges();
   showStep(Math.max(0, STEPS.indexOf(step)));
   if (!dialog.open) dialog.showModal();
 };
 
-dialog.addEventListener("close", () => showServices(false));
+// Closed any other way, what wasn't written is let go, once that is confirmed.
+function closing(e) {
+  if (e.target !== dialog) return;
+  e.preventDefault();
+  discard().then((gone) => gone && dialog.close());
+}
+dialog.addEventListener("cancel", closing);
+dialog.addEventListener("closing", closing);
+dialog.addEventListener("close", () => {
+  showServices(false);
+  letChangesGo();
+});
 // From the bar: straight to services.yaml, once there is a machine to have found anything.
 $("#setup-open").addEventListener("click", () => open.setup(model.machines.length ? "services" : "machines"));
 $("#setup-next").addEventListener("click", next);

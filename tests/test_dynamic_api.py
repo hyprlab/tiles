@@ -102,14 +102,22 @@ def test_a_placed_app_becomes_an_entry_kept_up_to_date(lab, nas, config):
     lab.round()
     key = next(app["key"] for app in lab.get("/setup")["unplaced"] if app["name"] == "Sonarr")
     made = lab.post("/place", {"key": key}).get_json()
-    assert made == {"name": "Sonarr", "config": {"href": "http://10.0.0.5:8989", "icon": "sonarr.svg"}}
-    assert lab.get("/tank")["waiting"] == [] and lab.get("/tank")["done"][0]["outcome"] == "Placed"
+    assert made == {
+        "name": "Sonarr",
+        "entry": "s:services:Sonarr",
+        "config": {"href": "http://10.0.0.5:8989", "icon": "sonarr.svg"},
+    }
+    # Offered, nothing is kept until the page has written it.
+    assert lab.get("/tank")["waiting"] != [] and "Sonarr" in lab.unplaced()
     assert lab.post("/place", {"key": "c:nope"}).status_code == 400
-    # The page puts it in a group, and saves.
+    # The page puts it in a group, saves, and says so.
     services = config / "services.yaml"
     services.write_text(
         services.read_text() + '    - Sonarr: {href: "http://10.0.0.5:8989", icon: sonarr.svg}\n'
     )
+    assert lab.post("/placed", {"key": key, "entry": "Sonarr"}).status_code == 400
+    assert lab.post("/placed", {"key": key, "entry": made["entry"]}).status_code == 200
+    assert lab.get("/tank")["waiting"] == [] and lab.get("/tank")["done"][0]["outcome"] == "Placed"
     lab.round()
     sonarr = lab.entries()["Sonarr"]
     assert sonarr["how"] == "linked" and sonarr["keep"] is True and sonarr["state"]["text"] == "Running"

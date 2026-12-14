@@ -299,8 +299,10 @@ also at Settings > Machines > **Open the setup**. Everything is kept as you chan
    It is kept up to date from then on. Drag an entry to move it to the end of another group,
    and click it to keep it up to date or not, to say it isn't what it was taken
    for, or to edit it. **Add a group** adds one; click a group's name to rename it.
-   Each of these is an edit of `services.yaml` like any other: saved by itself,
-   backed up, and undone with **Undo**.
+   Each of these can be undone with **Undo**, and none is written to `services.yaml`
+   until you press **Done** and confirm; the file as it was goes to the backups.
+   Closing the setup any other way asks whether to discard what wasn't written.
+   What was found and added is kept up to date once it is in the file.
 
    **Hidden** has the databases and other services that only serve the rest, and
    what people use rather than run; drag one into a group to add it all the same.

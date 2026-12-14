@@ -12,10 +12,15 @@ $$("dialog").forEach((dialog) => {
   let pressed = false;
   dialog.addEventListener("pointerdown", (e) => { pressed = e.target === dialog && outside(dialog, e); });
   dialog.addEventListener("click", (e) => {
-    if (e.target.closest("[data-close]") || (pressed && e.target === dialog && outside(dialog, e))) dialog.close();
+    if (e.target.closest("[data-close]") || (pressed && e.target === dialog && outside(dialog, e))) closeWindow(dialog);
     pressed = false;
   });
 });
+
+// By its close button or outside it: a window may ask first, by refusing its closing event.
+export function closeWindow(dialog) {
+  if (dialog.dispatchEvent(new Event("closing", { cancelable: true }))) dialog.close();
+}
 
 // For what can't be undone. Resolves to whether the action was chosen.
 export function ask({ title, text, action, other = "Cancel", danger = false }) {

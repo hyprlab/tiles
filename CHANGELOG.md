@@ -23,7 +23,8 @@ of these sections.
 - A setup, from its button in the bar or Settings > Machines: first the machines to ask, then your
   services.yaml groups, listed by name, beside everything found that isn't in the file yet.
   Drag something into a group to add it at the end of it, or click it to choose one;
-  nothing is added by itself.
+  nothing is added by itself. Nothing is written to services.yaml until you press Done and
+  confirm, and closing the setup without that asks whether to discard the changes.
   Resting the pointer on anything shows everything known about it.
 - An entry made from something found is kept up to date with it: a container on a new port
   or a device on a new address is followed in services.yaml, with a way to put it back. A

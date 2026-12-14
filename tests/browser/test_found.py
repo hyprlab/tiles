@@ -22,19 +22,63 @@ def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
     films.hover()
     expect(page.locator("#app-peek")).to_contain_text("Plex, on nas")
     media = page.locator(".setup-section[data-name=Media]")
-    carry(page, found.locator(".app-chip", has_text="Garage"), media.locator(".app-chip", has_text="Films"))
+    garage, films = (
+        found.locator(".app-chip", has_text="Garage"),
+        media.locator(".app-chip", has_text="Films"),
+    )
+    carry(page, garage, films)
     expect(page.get_by_role("status")).to_contain_text("Added Garage to Media")
-    saved(page)
-    # Listed by name here, and at the end of its group in the file, so at its foot on the dashboard.
+    expect(page.locator("#bin-empty")).to_be_visible()
+    # Undone, it is found again; nothing was written meanwhile.
+    page.locator(".toast button", has_text="Undo").click()
+    expect(found.locator(".app-chip-name")).to_have_text(["Garage"])
+    carry(page, garage, films)
+    # Listed by name here; written only once Done is confirmed.
     expect(media.locator(".app-chip-name")).to_have_text(["Films", "Garage", "Sonarr"])
+    expect(page.locator("#setup-note")).to_contain_text("1 change to write when you press Done")
+    page.wait_for_timeout(900)
+    assert "Garage" not in site.text()
+    page.click("#setup-next")
+    expect(page.locator("#ask-title")).to_have_text("Write your changes to services.yaml?")
+    page.click("#ask-no")
+    expect(page.locator("#setup-window")).to_be_visible()
+    assert "Garage" not in site.text()
+    page.click("#setup-next")
+    page.click("#ask-yes")
+    expect(page.locator("#setup-window")).to_be_hidden()
+    saved(page)
+    # At the end of its group in the file, so at its foot on the dashboard; kept up to date.
     text = site.text()
     assert text.index("Sonarr:") < text.index("Garage:") < text.index("- Network:")
     assert "href: http://nas.test:5000" in text
-    expect(page.locator("#bin-empty")).to_be_visible()
-    # Undone, it is found again and nothing else.
-    page.locator(".toast button", has_text="Undo").click()
-    until(page, lambda: "Garage" not in site.text())
-    expect(found.locator(".app-chip-name")).to_have_text(["Garage"])
+    until(page, lambda: next(e for e in lab.setup()["entries"] if e["name"] == "Garage")["keep"])
+
+
+def test_closing_the_setup_lets_go_of_what_was_not_written(site, lab):
+    lab.connect()
+    page = services(site)
+    before = site.text()
+    media = page.locator(".setup-section[data-name=Media]")
+    carry(
+        page,
+        page.locator("#bin-found .app-chip", has_text="Garage"),
+        media.locator(".app-chip", has_text="Films"),
+    )
+    expect(media.locator(".app-chip-name")).to_have_text(["Films", "Garage", "Sonarr"])
+    page.keyboard.press("Escape")
+    expect(page.locator("#ask-title")).to_have_text("Discard your changes?")
+    page.click("#ask-no")
+    expect(page.locator("#setup-window")).to_be_visible()
+    page.click("#setup-window [data-close]")
+    page.click("#ask-yes")
+    expect(page.locator("#setup-window")).to_be_hidden()
+    expect(page.locator("[data-iid]", has_text="Garage")).to_have_count(0)
+    # Nothing is written, then or after; opened again, it is found as before.
+    page.wait_for_timeout(900)
+    assert site.text() == before
+    page.click("#setup-open")
+    expect(page.locator("#bin-found .app-chip-name")).to_have_text(["Garage"])
+    expect(page.locator("#setup-note")).not_to_contain_text("to write")
 
 
 def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):

@@ -2,7 +2,8 @@
  * entries, beside what was found on the machines and their networks that no entry
  * is. Something found is dragged into a group to become an entry there, and
  * entries are moved between groups the same way. Each is an edit of the file like
- * any other: saved by itself, and undone with Undo. Nothing goes anywhere by itself. */
+ * any other, undone with Undo, and written when Done says so (setup-commit.js).
+ * Nothing goes anywhere by itself. */
 import { $, h, plural, setChildren, setText } from "./dom.js";
 import { newId } from "./doc.js";
 import { settleClick, sortable } from "./drag.js";
@@ -10,6 +11,7 @@ import { isPlain } from "./kinds.js";
 import { openMenu } from "./menu.js";
 import { groups, placeFound } from "./place.js";
 import { chip, forgetChips } from "./setup-chips.js";
+import { commit, pending, placedAs, placedKeys } from "./setup-commit.js";
 import { data, loadSetup, onData, send } from "./setup-data.js";
 import { app, editFile, editItem, onChange, undo } from "./store.js";
 import { toast, toastError } from "./toast.js";
@@ -17,7 +19,7 @@ import { toast, toastError } from "./toast.js";
 const dialog = $("#setup-window");
 const cards = new Map();     // group id -> its card
 export const things = new Map();   // chip id -> what it is, for its menu and setup-peek.js
-const placing = new Set();   // found keys put in a group, until the file is saved with them
+const asking = new Set();    // found keys being put in a group, until the server has said how
 let showing = false;
 
 const rowOf = (group, item) => data.entries.find((each) => each.group === group.name && each.name === item.name) || null;
@@ -45,16 +47,17 @@ function chipOf(thing) {
 // ————— What is done —————
 
 async function place(key, gid) {
-  placing.add(key);
+  asking.add(key);
   draw();
   try {
-    const item = await placeFound(key, gid);
+    const { item, link } = await placeFound(key, gid, { kept: false });
+    placedAs(item.id, link);
     toast(`Added ${item.name} to ${app.docs.services.group(gid).name}`, { action: "Undo", run: undo });
   } catch (err) {
-    placing.delete(key);
     toastError(err);
-    draw();
   }
+  asking.delete(key);
+  draw();
 }
 
 // To the end of another group: what is new to a group goes at its foot on the dashboard.
@@ -89,7 +92,9 @@ function dropped(e) {
 
 const ignore = (key, ignored) => send("/api/dynamic/ignore", { body: { key, ignored } });
 
-function edit(item) {
+// In the panel, once what the setup changed is written.
+async function edit(item) {
+  if (!(await commit())) return;
   dialog.close();
   editItem("services", item.id);
 }
@@ -162,7 +167,8 @@ function byWhere(found) {
 }
 
 function drawBin() {
-  const left = data.unplaced.filter((found) => !placing.has(found.key));
+  const placed = placedKeys();
+  const left = data.unplaced.filter((found) => !asking.has(found.key) && !placed.has(found.key));
   const shown = left.filter((found) => !found.background);
   const hidden = left.filter((found) => found.background);
   setChildren($("#bin-found"), byWhere(shown.filter(matches)));
@@ -185,7 +191,8 @@ function draw() {
   const [found, hidden] = drawBin();
   forgetChips(new Set(things.keys()));
   const entries = all.reduce((n, group) => n + group.items.length, 0);
-  setText($("#setup-note"), `${plural(entries, "entry", "entries")} in services.yaml; ${found} found that aren't, and ${hidden} hidden`);
+  const waiting = pending() ? `. ${plural(pending(), "change")} to write when you press Done` : "";
+  setText($("#setup-note"), `${plural(entries, "entry", "entries")} in services.yaml; ${found} found that aren't, and ${hidden} hidden${waiting}`);
 }
 
 export function showServices(on) {
@@ -197,7 +204,7 @@ onData(draw);
 // What is saved may now be an entry: the server says what is left.
 onChange((why) => {
   if (!showing) return;
-  if (why === "saved") loadSetup().then(() => { placing.clear(); draw(); }).catch(toastError);
+  if (why === "saved") loadSetup().then(draw).catch(toastError);
   if (["edit", "history", "load"].includes(why)) draw();
 });
 sortable($("#bin-found"), FROM);
