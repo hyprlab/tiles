@@ -92,10 +92,12 @@ def test_tiles_asks_with_the_token_and_says_what_went_wrong(monkeypatch):
     icon = {"kind": "png", "data": base64.b64encode(PNG).decode()}
     answers = [
         Answer(body={"version": scan.VERSION, "containers": []}),
-        Answer(body={"web": None, "icon": icon}),
+        Answer(body={"web": None, "icon": icon, "page": {"name": " Garage\n Logbook ", "x": 1}}),
     ]
     assert machines.scan(nas, None)["containers"] == []
-    assert machines.look(nas, None, "abc", 80) == {"web": None, "icon": ("png", PNG)}
+    # What a page says of itself comes as plain text, and only that.
+    page = {"name": "Garage Logbook", "description": ""}
+    assert machines.look(nas, None, "abc", 80) == {"web": None, "icon": ("png", PNG), "page": page}
     assert asked == [
         ("http://nas.lan:5599/v1/scan", f"Bearer {TOKEN}"),
         ("http://nas.lan:5599/v1/look/abc?port=80", f"Bearer {TOKEN}"),

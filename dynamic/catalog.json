@@ -5,6 +5,7 @@
     ["home", "Smart home"],
     ["files", "Files and backups"],
     ["productivity", "Productivity"],
+    ["projects", "Your projects"],
     ["network", "Network"],
     ["servers", "Servers"],
     ["monitoring", "Monitoring"],
@@ -340,8 +341,19 @@
     "calibre-web-automated": "calibre-web"
   },
   "words": {
-    "network": ["wifi", "wi-fi", "router", "access-point", "ap", "extender", "switch", "mesh", "pfsense", "opnsense", "openwrt", "mikrotik", "ubiquiti", "eero", "modem", "firewall", "ntopng", "airport"],
-    "servers": ["server", "servers", "vm", "nas", "proxmox", "truenas", "unraid", "esxi", "vmware", "idrac", "ilo", "ipmi", "synology", "qnap", "xcp-ng", "hypervisor", "ups"],
-    "home": ["camera", "cameras", "cam", "ptz", "nvr", "doorbell", "amcrest", "reolink", "hikvision", "dahua", "thermostat", "printer"]
+    "network": ["wifi", "wi-fi", "router", "access-point", "ap", "extender", "switch", "mesh", "pfsense", "opnsense", "openwrt", "mikrotik", "ubiquiti", "unifi", "omada", "eero", "modem", "firewall", "ntopng", "airport", "dns", "dhcp", "pihole", "pi-hole", "adguard", "proxy", "gateway", "bridge", "wan", "lan", "vlan"],
+    "servers": ["server", "servers", "vm", "nas", "proxmox", "truenas", "unraid", "esxi", "vmware", "idrac", "ilo", "ipmi", "synology", "qnap", "xcp-ng", "hypervisor", "ups", "hosts", "cluster", "node", "pve", "bmc"],
+    "home": ["camera", "cameras", "cam", "ptz", "nvr", "doorbell", "amcrest", "reolink", "hikvision", "dahua", "thermostat", "printer", "home-assistant", "homeassistant", "zigbee", "z-wave", "zwave", "mqtt", "hue", "lights", "lighting", "sensor", "sensors", "automation", "homebridge", "scrypted", "frigate", "ecobee", "seccam", "cctv", "blinds", "vacuum"],
+    "media": ["movie", "movies", "film", "films", "tv", "series", "music", "audio", "audiobook", "audiobooks", "podcast", "podcasts", "photo", "photos", "pictures", "gallery", "video", "videos", "streaming", "stream", "media", "ebook", "ebooks", "books", "comics", "manga", "radio", "iptv", "jukebox"],
+    "downloads": ["torrent", "torrents", "download", "downloads", "downloader", "usenet", "nzb", "indexer", "indexers", "seedbox"],
+    "files": ["backup", "backups", "sync", "files", "file", "drive", "storage", "cloud", "share", "shares", "s3", "archive", "archives", "nextcloud", "owncloud", "webdav", "transfer"],
+    "productivity": ["notes", "note", "wiki", "docs", "documents", "document", "calendar", "todo", "tasks", "task", "kanban", "bookmarks", "recipes", "recipe", "budget", "finance", "finances", "invoice", "invoices", "journal", "booking", "bookings", "planner", "planning", "inventory", "warehouse", "logbook", "whiteboard", "diagram", "diagrams", "spreadsheet", "office", "pdf", "crm", "erp"],
+    "monitoring": ["monitor", "monitoring", "uptime", "status", "metrics", "logs", "logging", "analytics", "alert", "alerts", "speedtest", "observability", "tracing", "netdata", "telemetry"],
+    "security": ["password", "passwords", "vault", "auth", "authentication", "sso", "2fa", "totp", "vpn", "wireguard", "tailscale", "certificates", "certs", "crowdsec", "fail2ban", "secrets"],
+    "development": ["git", "code", "ide", "ci", "cd", "devops", "registry", "jupyter", "notebook", "notebooks", "editor", "sandbox", "builder", "pipeline", "pipelines", "repository", "repositories"],
+    "ai": ["ai", "llm", "llms", "gpt", "ollama", "llama", "diffusion", "stable-diffusion", "comfy", "comfyui", "whisper", "openwebui", "open-webui", "inference", "chatbot", "civitai"],
+    "communication": ["chat", "mail", "email", "e-mail", "matrix", "messaging", "messenger", "irc", "forum", "social", "mastodon", "bluesky", "pds", "smtp", "newsletter", "sms", "voip", "phone"],
+    "games": ["game", "games", "gaming", "minecraft", "steam", "valheim", "factorio", "terraria", "palworld"],
+    "system": ["docker", "portainer", "dockge", "terminal", "shell", "ssh", "cockpit", "webmin", "watchtower", "updates", "containers"]
   }
 }

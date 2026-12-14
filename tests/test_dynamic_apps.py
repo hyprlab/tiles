@@ -139,8 +139,9 @@ SERVICES = {
         ("TrueNAS", "", "https://nas.lan", "servers"),
         ("Red Hat Bugzilla", "mdi-redhat", "https://bugzilla.redhat.com/", "web"),
         ("Router admin", "", "http://192.168.1.1", "network"),
-        ("Journal", "", "https://journal.example.lan", ""),
-        ("Journal", "", "http://10.0.0.7:8080", ""),
+        ("Journal", "", "https://journal.example.lan", "productivity"),
+        ("Hawthorne", "", "http://10.0.0.7:8080", ""),
+        ("Docs", "", "https://docs.python.org", "web"),
     ],
 )
 def test_an_entry_is_given_a_type_by_its_name_icon_words_and_address(name, icon, href, kind):
@@ -159,7 +160,7 @@ def test_an_entry_is_given_a_type_by_its_name_icon_words_and_address(name, icon,
 def test_a_domain_of_ones_own_is_not_the_web():
     listed = [
         ("Plex", "https://plex.example.com"),
-        ("Journal", "https://journal.example.com"),
+        ("Hawthorne", "https://hawthorne.example.com"),
         ("Docs", "https://docs.python.org"),
     ]
     model = {

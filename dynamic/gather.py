@@ -44,9 +44,12 @@ def survey(wanted: list[dict], docker, before: dict) -> tuple[dict, dict]:
     return {machine["id"]: found for machine, (found, _) in zip(wanted, answers, strict=True) if found}, heard
 
 
+LOOKING = 2  # how it is looked at: raised when more is read, so each is read again
+
+
 def signature(app: dict) -> str:
     """What an app was when it was looked at: it is looked at again when this changes."""
-    return f"{app['image']}|{app['ports']}"
+    return f"{LOOKING}|{app['image']}|{app['ports']}"
 
 
 def _due(app: dict, before: dict | None) -> bool:
@@ -73,6 +76,7 @@ def look(by_id: dict, records: dict, looked: dict, docker, icons, everything: bo
             "sig": signature(app),
             "web": found["web"],
             "icon": icon,
+            "page": found.get("page"),
             "tries": before.get("tries", 0) + 1 if same else 1,
         }
 

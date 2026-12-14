@@ -64,7 +64,7 @@ def one(ident):
         return jsonify(error="That is no container's id."), 400
     found = look.look(docker, ident, request.args.get("port", type=int))
     icon = found["icon"] and {"kind": found["icon"][0], "data": base64.b64encode(found["icon"][1]).decode()}
-    return jsonify(web=found["web"], icon=icon)
+    return jsonify(web=found["web"], icon=icon, page=found.get("page"))
 
 
 def main():

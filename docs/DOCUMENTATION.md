@@ -381,9 +381,19 @@ they are, and Tiles tells you when they differ.
 - **Its icon:** the label `tiles.icon` or `homepage.icon`, else the logo by its name
   in Dashboard Icons, else the icon the app's own page names, else an icon file
   found in the container. Icons taken from an app are kept in `DATA_DIR`.
+- **Its type:** the label `tiles.category` (one of the types' ids, such as `media`
+  or `projects`), else the type of a known app, else the type of an app its own page
+  or its image's labels name. An image built on the machine, by Compose or by hand,
+  or published by someone with two or more images nothing knows, is one of **Your
+  projects**. Otherwise its type is that of the apps of its family (the same name
+  elsewhere, names that begin the same, the same domain), else what the words in
+  its name, page and description say. What you choose with the pencil wins over all
+  of it.
 - **Its section, in each view:** where you put it, else the section named by the
   label `tiles.section` or `homepage.group`, else the first section that takes it,
-  else Unassigned.
+  else where you put the apps most like it (the same family of names, Compose
+  stack, machine, type, or a copy for trying things such as one named "dev"), else
+  Unassigned.
 - **Whether it is shown:** apps with no page, and those that only serve the others
   (databases, proxies, build tools), start out hidden. The label `tiles.hide` says
   otherwise, either way, and so does dragging one in or out of **Hidden**.

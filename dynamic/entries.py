@@ -1,7 +1,7 @@
 """The entries of services.yaml and bookmarks.yaml as apps, each with the type
-it can be told to be: by what is known of the app, by words in its name, or, for
-an address on the internet, as something on the web. apps.merge() joins each to
-its container, if it has one."""
+it can be told to be: by what is known of the app; for an address on the
+internet, as something on the web; or by words in its name and description.
+apps.merge() joins each to its container, if it has one."""
 
 from urllib.parse import urlsplit
 
@@ -32,7 +32,7 @@ def static_apps(kind: str, model: dict) -> list[dict]:
             taken[name] = taken.get(name, 0) + 1
             entry = catalog.known(catalog.entry_slugs(name, config.get("icon")))
             href = str(config.get("href") or "")
-            typed = entry["category"] if entry else catalog.kind_by_words(name)
+            typed = entry["category"] if entry else ""
             found.append(
                 {
                     "key": f"s:{kind}:{name}" + ("" if taken[name] == 1 else f"#{taken[name]}"),
@@ -46,10 +46,11 @@ def static_apps(kind: str, model: dict) -> list[dict]:
                     "container": str(config.get("container") or ""),
                     "monitor": str(config.get("siteMonitor") or ""),
                     "category": typed,
+                    "typed": "catalog" if typed else "",
                     "slugs": [catalog.slug(name)],
                 }
             )
-    return _on_the_web(found)
+    return _by_words(_on_the_web(found))
 
 
 def _domain(href: str) -> str:
@@ -71,5 +72,13 @@ def _on_the_web(entries: list[dict]) -> list[dict]:
             and catalog.kind_by_address(each["href"])
             and _domain(each["href"]) not in own
         ):
-            each["category"] = "web"
+            each["category"], each["typed"] = "web", "address"
+    return entries
+
+
+def _by_words(entries: list[dict]) -> list[dict]:
+    for each in entries:
+        if not each["category"]:
+            each["category"] = catalog.kind_by_words(f"{each['name']} {each['description']}")
+            each["typed"] = "words" if each["category"] else ""
     return entries

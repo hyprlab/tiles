@@ -76,7 +76,10 @@ def test_sections_are_added_for_the_types_in_the_bin(lab, nas):
 def test_new_apps_in_a_bin_are_counted_until_they_are_seen(lab, nas):
     assert lab.get()["unsorted"] == 0
     lab.post("/ready")
-    lab.running = [*lab.running, {**lab.running[1], "id": "o" * 12, "name": "other", "image": "acme/other"}]
+    lab.running = [
+        *lab.running,
+        {**lab.running[1], "id": "o" * 12, "name": "other", "image": "someone/other"},
+    ]
     lab.round()
     assert lab.get()["unsorted"] == 1
     assert lab.post("/seen").get_json()["unsorted"] == 0
@@ -106,3 +109,16 @@ def test_what_is_only_in_homepage_can_wait_to_be_put_somewhere(lab, nas):
     assert where("Printer") == {"type": media, "machine": "bin"}
     lab.post("/homepage", {"sorted": True})
     assert where("Printer")["type"] == media and where("Printer")["machine"] != "bin"
+
+
+def test_a_new_app_no_section_takes_follows_the_one_most_like_it(lab, nas):
+    mine = next(app for app in nas["apps"] if app["name"] == "Mine")
+    smart = nas["kept"]["type"][1]["id"]
+    lab.post("/apps", {"key": mine["key"], "place": {"type": smart}})
+    lab.running = [
+        *lab.running,
+        {**lab.running[1], "id": "n" * 12, "name": "mine-admin", "image": "else/where"},
+    ]
+    lab.round()
+    assert lab.names()["Smart home"] == ["Mine", "Mine Admin", "Printer"]
+    assert lab.binned() == []

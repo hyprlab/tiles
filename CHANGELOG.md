@@ -26,6 +26,12 @@ of these sections.
   with its pencil, is kept by Tiles and not written to your files.
 - Resting the pointer on an app in the sorter shows everything known about it, for when
   its name alone is not enough.
+- The Dynamic Dashboard works out far more apps' types by itself: by what an app's own
+  page and image say, by the apps of its family, and by more words. Apps you build or
+  publish yourself go in a type of their own, Your projects, and the label
+  `tiles.category` sets a type outright.
+- An app that no section takes goes where you put the apps most like it, such as a new
+  copy of a project beside the others you put by hand.
 - The connector, for machines Tiles isn't on: the same image, run with
   `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
   passes on nothing that can hold a secret, and answers only with the token the setup makes

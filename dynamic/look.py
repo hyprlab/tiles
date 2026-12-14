@@ -17,7 +17,7 @@ from urllib3.exceptions import InsecureRequestWarning
 
 from dashboard_style import KINDS
 from discovery import Docker, DockerError
-from dynamic.page_icons import icons_named
+from dynamic import page_icons
 
 WAIT = (2, 4)
 PAGE_MAX = 512 * 1024
@@ -125,25 +125,28 @@ def _beside(base: str, href: str) -> str | None:
     return url if urlsplit(url).netloc == urlsplit(base).netloc else None
 
 
-def _shown(base: str, page: bytes):
-    """The best icon the page names that is a picture: (kind, data). Nothing is
-    read from anywhere but the app, whatever its page points to."""
+def _shown(base: str, page: bytes) -> dict:
+    """{"icon": the best icon the page names that is a picture, (kind, data), or
+    None; "page": what it calls itself and says it is for}. Nothing is read from
+    anywhere but the app, whatever its page points to."""
 
     def read(href, limit):
         url = _beside(base, href)
         return fetch(url, limit) if url else None
 
-    wanted = icons_named(page.decode("utf-8", "replace"), lambda href: read(href, PAGE_MAX))
-    for href in [*wanted, "/apple-touch-icon.png", "/favicon.ico"][:8]:
+    said = page_icons.read(page.decode("utf-8", "replace"), lambda href: read(href, PAGE_MAX))
+    told = {"name": said["name"], "description": said["description"]}
+    for href in [*said["icons"], "/apple-touch-icon.png", "/favicon.ico"][:8]:
         found = read(href, ICON_MAX)
         kind = found and found[0] == 200 and kind_of(found[2])
         if kind:
-            return kind, found[2]
-    return None
+            return {"icon": (kind, found[2]), "page": told}
+    return {"icon": None, "page": told}
 
 
 def on_the_web(inspected: dict, first: int | None) -> dict:
-    """{"web": {"private", "scheme"} or None, "icon": (kind, data) or None}. A
+    """{"web": {"private", "scheme"} or None, "icon": (kind, data) or None,
+    "page": what the page says of itself}. A
     port that shows a page is taken before one that only answers with an error:
     many apps keep a second port for other programs."""
     second = None
@@ -153,12 +156,12 @@ def on_the_web(inspected: dict, first: int | None) -> dict:
             None,
         )
         if found and found[3] < 400:
-            return {"web": {"private": private, "scheme": found[0]}, "icon": _shown(found[1], found[2])}
+            return {"web": {"private": private, "scheme": found[0]}, **_shown(found[1], found[2])}
         second = second or (found and (private, found))
     if not second:
         return {"web": None, "icon": None}
     private, (scheme, base, page, _) = second
-    return {"web": {"private": private, "scheme": scheme}, "icon": _shown(base, page)}
+    return {"web": {"private": private, "scheme": scheme}, **_shown(base, page)}
 
 
 def _file(docker: Docker, ident: str, path: str) -> bytes | None:

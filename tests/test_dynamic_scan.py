@@ -113,6 +113,16 @@ def test_the_icons_a_page_names_come_best_first():
     assert page_icons.icons_named("<p>not much of a page", lambda href: None) == []
 
 
+def test_a_page_says_what_it_is_called_and_what_it_is_for():
+    page = """<title>Login</title><meta name="description" content="Track the   upkeep of your cars">
+      <link rel="manifest" href="/m.json">"""
+    said = page_icons.read(page, lambda href: (200, href, b'{"name": "Garage Logbook"}'))
+    assert (said["name"], said["description"]) == ("Garage Logbook", "Track the upkeep of your cars")
+    said = page_icons.read('<meta property="og:site_name" content="Ghost">', lambda href: None)
+    assert said["name"] == "Ghost"
+    assert page_icons.read("<title>" + "x" * 900, lambda href: None)["name"] == "x" * 200
+
+
 def test_a_port_is_reached_where_it_is_published(monkeypatch):
     monkeypatch.setattr(look, "_gateway", lambda: "172.17.0.1")
     inspected = {
@@ -130,7 +140,11 @@ def test_a_port_is_reached_where_it_is_published(monkeypatch):
 def test_the_page_decides_the_port_and_gives_the_icon(monkeypatch):
     pages = {
         "http://10.0.0.9:8000/": (404, "http://10.0.0.9:8000/", b"not found"),
-        "http://10.0.0.9:9000/": (200, "http://10.0.0.9:9000/", b'<link rel="icon" href="logo.png">'),
+        "http://10.0.0.9:9000/": (
+            200,
+            "http://10.0.0.9:9000/",
+            b'<title> Sign in - Garage\n Logbook </title><link rel="icon" href="logo.png">',
+        ),
         "http://10.0.0.9:9000/logo.png": (200, "", PNG),
     }
     monkeypatch.setattr(look, "fetch", lambda url, limit: pages.get(url))
@@ -138,7 +152,11 @@ def test_the_page_decides_the_port_and_gives_the_icon(monkeypatch):
     ports = {"8000/tcp": [{"HostPort": "8000"}], "9000/tcp": [{"HostPort": "9000"}]}
     docker = FakeDocker(inspected={"abc": {"State": {"Running": True}, "NetworkSettings": {"Ports": ports}}})
     found = look.look(docker, "abc")
-    assert found == {"web": {"private": 9000, "scheme": "http"}, "icon": ("png", PNG)}
+    assert found == {
+        "web": {"private": 9000, "scheme": "http"},
+        "icon": ("png", PNG),
+        "page": {"name": "Sign in - Garage Logbook", "description": ""},
+    }
     with pytest.raises(DockerError):
         look.look(docker, "gone")
 
@@ -148,7 +166,7 @@ def test_nothing_is_read_from_anywhere_but_the_app(monkeypatch):
     monkeypatch.setattr(look, "fetch", lambda url, limit: asked.append(url))
     page = b"""<link rel="manifest" href="//elsewhere.example/site.webmanifest">
       <link rel="icon" href="https://elsewhere.example/icon.png"><link rel="icon" href="/own.png">"""
-    assert look._shown("http://10.0.0.9:9000/", page) is None
+    assert look._shown("http://10.0.0.9:9000/", page)["icon"] is None
     assert asked and all(url.startswith("http://10.0.0.9:9000/") for url in asked)
 
 

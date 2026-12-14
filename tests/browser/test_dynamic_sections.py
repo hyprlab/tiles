@@ -156,7 +156,7 @@ def test_new_apps_with_no_section_wait_to_be_sorted(site, lab):
     lab.ready()
     page = dynamic(site)
     expect(page.locator("#tank-count")).to_be_hidden()
-    widget = {**NAS[2], "id": "w" * 12, "name": "widget", "image": "acme/widget"}
+    widget = {**NAS[2], "id": "w" * 12, "name": "widget", "image": "someone/widget"}
     lab.has("nas.test", [*NAS, widget])
     lab.scan()
     page.reload()

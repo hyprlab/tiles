@@ -14,7 +14,7 @@ VERSION = 1
 
 LABELS = {
     *(f"homepage.{name}" for name in ("group", "name", "icon", "href", "description")),
-    *(f"tiles.{name}" for name in ("name", "icon", "href", "description", "section", "hide")),
+    *(f"tiles.{name}" for name in ("name", "icon", "href", "description", "section", "hide", "category")),
     *(f"org.opencontainers.image.{name}" for name in ("title", "description", "url")),
     *(f"com.docker.compose.{name}" for name in ("project", "service", "container-number")),
     "net.unraid.docker.webui",

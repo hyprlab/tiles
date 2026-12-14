@@ -12,7 +12,20 @@ import threading
 import time
 
 from app_settings import Settings
-from dynamic import apps, catalog, choices, entries, gather, layouts, links, notify, sections, view
+from dynamic import (
+    alike,
+    apps,
+    catalog,
+    choices,
+    entries,
+    gather,
+    kinds,
+    layouts,
+    links,
+    notify,
+    sections,
+    view,
+)
 from dynamic.icons import AppIcons
 from dynamic.tank import Tank
 
@@ -74,8 +87,11 @@ class Dynamic:
         ]
 
     def _merged(self, known: dict, by_id: dict) -> list[dict]:
-        found = [entry["app"] for key, entry in known.items() if key.startswith("c:")]
-        return apps.merge(self._static(), found, by_id)
+        found = [dict(entry["app"]) for key, entry in known.items() if key.startswith("c:")]
+        said = {
+            key: each["category"] for key, each in self.get("overrides", {}).items() if each.get("category")
+        }
+        return kinds.typed(apps.merge(self._static(), found, by_id), self.get("looked", {}), said)
 
     def _gather(self) -> gather.Gathered:
         """Everything a round asks of the network, with nothing held meanwhile."""
@@ -159,6 +175,7 @@ class Dynamic:
         merged = self._merged(known, by_id)
         views = self.views(merged)
         told = view.Told(known, self.get("overrides", {}), self.get("looked", {}), views, by_id)
+        told.traits, told.examples = _likeness(merged, told.overrides, views)
         told.live, told.heard, told.answers, told.library, told.homepage_sorted = (
             self.live,
             self.heard,
@@ -195,6 +212,19 @@ class Dynamic:
         """What is in the bins now has been looked at."""
         with self.lock:
             self.kept.set(seen=sorted(view.binned(self._apps()[0])))
+
+
+def _likeness(merged: list[dict], overrides: dict, views: dict) -> tuple[dict, dict]:
+    """What each app is alike in, and per view the apps put in a section by hand."""
+    traits = {
+        app["key"]: alike.traits(app, overrides.get(app["key"], {}).get("category") or app["category"])
+        for app in merged
+    }
+    pairs = [(traits[app["key"]], overrides.get(app["key"], {})) for app in merged]
+    examples = {
+        view: alike.taught(pairs, {each["id"] for each in views[view]}, view) for view in sections.VIEWS
+    }
+    return traits, examples
 
 
 def _alone(merged: list[dict]) -> dict:

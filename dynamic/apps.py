@@ -18,7 +18,7 @@ NUMBERED = re.compile(r"[\d.]+|.*:.*")  # an address in numbers, of either kind
 # What goes in the list of apps that is kept: the rest changes by the minute.
 KEPT = (
     *("key", "source", "machine", "container", "image", "stack", "name", "href", "icon", "description"),
-    *("category", "slugs", "names", "background", "port", "ports", "hint"),
+    *("category", "typed", "about", "slugs", "names", "background", "port", "ports", "hint"),
 )
 
 
@@ -125,7 +125,12 @@ def from_container(machine: dict, container: dict, key: str, seen: dict | None =
         or labels.get("homepage.icon")
         or labels.get("net.unraid.docker.icon", ""),
         "description": labels.get("tiles.description") or labels.get("homepage.description", ""),
-        "category": entry["category"] if entry else "",
+        **_kind(labels, entry),
+        # What its image says of itself.
+        "about": {
+            "title": labels.get("org.opencontainers.image.title", "")[:200],
+            "description": labels.get("org.opencontainers.image.description", "")[:200],
+        },
         "slugs": [*([entry["icon"]] if entry else []), *slugs],
         "names": [catalog.slug(entry["name"]) if entry else "", *slugs],
         "background": _in_the_background(labels, entry, href),
@@ -133,6 +138,14 @@ def from_container(machine: dict, container: dict, key: str, seen: dict | None =
         "ports": [each["public"] for each in container["ports"] if not each["local"]],
         "hint": labels.get("tiles.section") or labels.get("homepage.group", ""),
     }
+
+
+def _kind(labels: dict, entry: dict | None) -> dict:
+    """{"category", "typed"}: as a label says, or as the catalog knows it."""
+    said = labels.get("tiles.category", "").strip().lower()
+    if catalog.category_name(said):
+        return {"category": said, "typed": "label"}
+    return {"category": entry["category"], "typed": "catalog"} if entry else {"category": "", "typed": ""}
 
 
 def _in_the_background(labels: dict, entry: dict | None, href: str) -> bool:
@@ -210,6 +223,7 @@ def _joined(entry: dict, app: dict, machines: dict) -> dict:
         **said,
         "background": False,
         "category": app["category"] or entry["category"],
+        "typed": app.get("typed", "catalog") if app["category"] else entry.get("typed", ""),
         "static": {"kind": entry["source"], "group": entry["group"], "name": entry["name"]},
         # The file has an address on this machine that nothing there answers at any more.
         "fix": app["href"] if moved and app["href"] != entry["href"] else "",

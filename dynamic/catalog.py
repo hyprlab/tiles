@@ -68,11 +68,14 @@ def entry_slugs(name: str, icon: str) -> list[str]:
 LOCAL_NAMES = re.compile(r"[^.]+|.+\.(lan|local|home|internal|arpa|localdomain|home\.arpa|test)", re.I)
 
 
-def kind_by_words(name: str) -> str:
-    """The kind of thing a name says it is, by a word in it: "ASUS WiFi AP" -> network."""
-    found = set(_WORD.findall(str(name).lower()))
-    found |= {"-".join(pair) for pair in zip(*[iter(_WORD.findall(str(name).lower()))] * 2, strict=False)}
-    return next((kind for kind, words in _catalog()["words"].items() if found & set(words)), "")
+def kind_by_words(text: str) -> str:
+    """The kind of thing some words say it is: "ASUS WiFi AP" -> network. The kind
+    with the most of its words in them, the first listed of those that tie."""
+    said = _WORD.findall(str(text).lower())
+    found = {*said, *("-".join(pair) for pair in zip(said, said[1:], strict=False))}
+    counts = [(len(found & set(words)), kind) for kind, words in _catalog()["words"].items()]
+    best = max((count for count, _ in counts), default=0)
+    return next((kind for count, kind in counts if count == best), "") if best else ""
 
 
 def kind_by_address(href: str) -> str:

@@ -113,7 +113,7 @@ def test_the_setup_works_on_a_plain_http_address(site, lab):
     assert page.evaluate("getSelection().toString()") == ""
     page.click("#setup-next")
     names = page.locator("#sort-sections .setup-section-top .input")
-    # Films has no type until its container is found: Unassigned, not its group's section.
-    expect(names).to_have_count(2)
-    page.click("#sort-add")
+    # Before any machine is asked, the types of what is in services.yaml: Films by its name.
     expect(names).to_have_count(3)
+    page.click("#sort-add")
+    expect(names).to_have_count(4)

@@ -126,4 +126,11 @@ def look(machine: dict, docker, ident: str, port: int | None) -> dict:
         picture = (str(icon["kind"]), base64.b64decode(icon["data"])) if icon else None
     except (KeyError, TypeError, ValueError):
         picture = None
-    return {"web": found.get("web"), "icon": picture}
+    return {"web": found.get("web"), "icon": picture, "page": _page(found.get("page"))}
+
+
+def _page(said) -> dict | None:
+    """What a connector says a page says of itself, as plain text of a sane length."""
+    if not isinstance(said, dict):
+        return None
+    return {key: " ".join(str(said.get(key) or "").split())[:200] for key in ("name", "description")}

@@ -3,6 +3,7 @@ for it, where that came from, and the section it is in in each view."""
 
 from dataclasses import dataclass, field
 
+from dynamic import alike
 from dynamic import sections as placing
 from dynamic.sections import BIN, VIEWS
 
@@ -26,6 +27,21 @@ class Told:
     # Whether what is only in Homepage's files goes to a section by itself, or
     # waits to be put in one.
     homepage_sorted: bool = True
+    # What each app is alike in, and per view the apps put somewhere by hand,
+    # which those that nothing takes follow.
+    traits: dict = field(default_factory=dict)
+    examples: dict = field(default_factory=dict)
+
+
+def _placed(app: dict, told: Told, put: dict, by_itself: bool) -> dict:
+    """{view: section} for an app, with put: {view: where it was put by hand}."""
+    found = {}
+    for view in VIEWS:
+        here = placing.place(app, view, told.views[view], put.get(view, ""), by_itself)
+        if here == BIN and by_itself and not put.get(view) and app["key"] in told.traits:
+            here = alike.likeliest(told.traits[app["key"]], told.examples.get(view, []))
+        found[view] = here
+    return found
 
 
 def _state(app: dict, entry: dict, told: Told) -> dict:
@@ -53,9 +69,7 @@ def shown(app: dict, told: Told) -> dict:
     said = {**auto, **{each: pinned[each] for each in SAID if pinned.get(each)}}
     put = pinned.get("place", {})
     by_itself = told.homepage_sorted or app["source"] == "container"
-    auto["place"] = {
-        view: placing.place({**app, **said}, view, told.views[view], "", by_itself) for view in VIEWS
-    }
+    auto["place"] = _placed({**app, **said}, told, {}, by_itself)
     auto["hidden"] = bool(app.get("background", False))
     static = app.get("static") or (
         None if key.startswith("c:") else {"kind": app["source"], "group": app["group"], "name": app["name"]}
@@ -69,10 +83,9 @@ def shown(app: dict, told: Told) -> dict:
         "where": told.machines.get(app.get("machine"), {}).get("name", ""),
         "container": app.get("container", "") if key.startswith("c:") else "",
         "image": app.get("image", ""),
-        "place": {
-            view: placing.place({**app, **said}, view, told.views[view], put.get(view, ""), by_itself)
-            for view in VIEWS
-        },
+        # How its type was told: by a label, the catalog or its address it is sure.
+        "typed": app.get("typed", ""),
+        "place": _placed({**app, **said}, told, put, by_itself),
         "hidden": bool(pinned.get("hidden", auto["hidden"])),
         "held": bool(entry.get("held")),
         "missing": "gone" in entry,
