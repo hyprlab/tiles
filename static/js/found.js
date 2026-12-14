@@ -1,0 +1,63 @@
+/* What was found on the machines and the network, as the server has it: each
+ * entry of services.yaml with the container or device it is and how that is
+ * doing, and how much waits in the bin. Asked again now and then, so the bar can
+ * say when something new waits. */
+import { api } from "./api.js";
+import { $, plural, setText } from "./dom.js";
+import { changed, onChange } from "./store.js";
+import { toast } from "./toast.js";
+
+const SECOND = 1000;
+const EVERY = 60 * SECOND;
+
+export let model = { entries: [], waiting: 0, machines: [], options: {} };
+let asked = 0;
+let heard = false;
+
+// What other parts do when asked from here: each puts its own in.
+export const open = { setup: () => {}, tank: () => {} };
+
+// The entry of services.yaml in this group by this name, as the server last saw it.
+export const entryOf = (group, name) => model.entries.find((each) => each.group === group && each.name === name) || null;
+
+const waitingWords = (n) => `${plural(n, "thing")} found or changed, waiting for you`;
+
+function drawBar() {
+  const count = $("#tank-count");
+  count.hidden = !model.waiting;
+  setText(count, String(model.waiting));
+  $("#tank-open").title = model.waiting ? waitingWords(model.waiting) : "Found on your machines and network";
+}
+
+// The newest answer wins. More waiting than before is said once.
+export function setModel(found) {
+  const more = heard && found.waiting > model.waiting;
+  model = found;
+  heard = true;
+  drawBar();
+  changed("found");
+  if (more && !$("#tank[open], #setup-window[open]")) toast(waitingWords(found.waiting), { action: "See", run: () => open.tank() });
+  return found;
+}
+
+export async function loadFound() {
+  const mine = ++asked;
+  const found = await api("/api/dynamic");
+  if (mine === asked) setModel(found);
+  return model;
+}
+
+let last = 0;
+function tick() {
+  if (document.hidden || Date.now() - last < EVERY) return;
+  last = Date.now();
+  loadFound().catch(() => { /* the next round asks again */ });
+}
+
+setInterval(tick, 5 * SECOND);
+document.addEventListener("visibilitychange", tick);
+// What is saved in the file may now be one of the things found.
+onChange((why) => { if (why === "saved") { last = 0; tick(); } });
+$("#tank-open").addEventListener("click", () => open.tank());
+last = Date.now();
+loadFound().catch(() => { /* the next round asks again */ });

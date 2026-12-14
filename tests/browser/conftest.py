@@ -241,6 +241,15 @@ def saved(page):
     page.wait_for_selector("html[data-work=saved]")
 
 
+def until(page, check, timeout=5000):
+    """What is out of the page's sight, such as the file, comes to be so."""
+    for _ in range(timeout // 100):
+        if check():
+            return
+        page.wait_for_timeout(100)
+    assert check()
+
+
 def keep(page):
     """Save in the panel, and wait until it is written."""
     page.click("#draft-save")

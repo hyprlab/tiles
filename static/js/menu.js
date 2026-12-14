@@ -14,17 +14,20 @@ export function closeMenu() {
 
 // entries: [{ label, icon, run, danger, disabled }], null for a rule between.
 // at: the button it belongs to, or { x, y }.
+const made = (entries) => h("div", { class: "menu", role: "menu" }, entries.map((entry) => entry === null ? h("hr") :
+  h("button", {
+    type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
+    onclick: () => { closeMenu(); entry.run(); },
+  }, entry.icon && svg(entry.icon), entry.label)));
+
 export function openMenu(at, entries) {
   const again = open && open.anchor === at;
   closeMenu();
   if (again) return;
-  const el = h("div", { class: "menu", role: "menu" }, entries.map((entry) => entry === null ? h("hr") :
-    h("button", {
-      type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
-      onclick: () => { closeMenu(); entry.run(); },
-    }, entry.icon && svg(entry.icon), entry.label)));
-  document.body.append(el);
+  const el = made(entries);
   const anchor = at instanceof Element ? at : null;
+  // Inside a window that is open, or it would be drawn under it.
+  ((anchor && anchor.closest("dialog[open]")) || document.body).append(el);
   const box = anchor ? anchor.getBoundingClientRect() : { right: at.x + el.offsetWidth, bottom: at.y, top: at.y };
   const left = Math.max(8, Math.min(box.right - el.offsetWidth, innerWidth - el.offsetWidth - 8));
   const below = box.bottom + 4 + el.offsetHeight < innerHeight;

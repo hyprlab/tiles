@@ -1,7 +1,7 @@
-/* What the Dynamic Dashboard's setup is showing: every change is sent at once, and
+/* What the setup is showing: every change is sent at once, and
  * the answer is everything as it now is, which each step draws again. */
 import { api } from "./api.js";
-import { setModel } from "./dynamic.js";
+import { setModel } from "./found.js";
 import { toastError } from "./toast.js";
 
 export let data = null;

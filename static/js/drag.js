@@ -56,6 +56,11 @@ document.addEventListener("click", (e) => {
   e.stopImmediatePropagation();
 }, true);
 
+// After a drop, Sortable waits for the click that lands on what was dropped, to
+// swallow it. When that is drawn anew, no click comes, and it swallows the next
+// one someone makes: it is given one of its own instead.
+export const settleClick = () => setTimeout(() => document.dispatchEvent(new MouseEvent("click")), 60);
+
 export function sortable(list, { onStart, onEnd, ...options }) {
   return window.Sortable.create(list, {
     ...FEEL, ...options,

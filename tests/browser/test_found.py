@@ -1,0 +1,107 @@
+"""What was found on the machines, in the page: put in a group of services.yaml
+by hand, waiting in the bin when it is new, entries kept up to date with it, and
+nothing taken out of the file without being told."""
+
+import re
+
+from playwright.sync_api import expect
+
+from .conftest import saved, until
+from .lab import NAS, carry, running, services
+
+
+def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
+    lab.connect()
+    page = services(site)
+    found = page.locator("#bin-found")
+    # Films and Sonarr are in the file already; the database only serves the others.
+    expect(found.locator(".app-chip-name")).to_have_text(["Garage"])
+    expect(page.locator("#bin-hidden-count")).to_have_text("1")
+    films = page.locator(".setup-section[data-name=Media]").locator(".app-chip", has_text="Films")
+    expect(films).to_have_class(re.compile("is-linked"))
+    films.hover()
+    expect(page.locator("#app-peek")).to_contain_text("Plex, on nas")
+    carry(
+        page,
+        found.locator(".app-chip", has_text="Garage"),
+        page.locator(".setup-section[data-name=Network]"),
+    )
+    expect(page.get_by_role("status")).to_contain_text("Added Garage to Network")
+    saved(page)
+    assert "Garage:" in site.text() and "href: http://nas.test:5000" in site.text()
+    expect(page.locator("#bin-empty")).to_be_visible()
+    # Undone, it is found again and nothing else.
+    page.locator(".toast button", has_text="Undo").click()
+    until(page, lambda: "Garage" not in site.text())
+    expect(found.locator(".app-chip-name")).to_have_text(["Garage"])
+
+
+def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
+    lab.scan()
+    page.reload()
+    expect(page.locator("#tank-count")).to_have_text("1")
+    page.click("#tank-open")
+    item = page.locator("#tank-waiting .tank-item")
+    expect(item).to_contain_text("Radarr was found on nas")
+    item.get_by_role("button", name="Add to a group").click()
+    page.locator(".menu button", has_text="Media").click()
+    # It is open in the panel, to be named and given an icon as wanted.
+    expect(page.locator("#f-name")).to_have_value("Radarr")
+    saved(page)
+    assert "Radarr:" in site.text() and "http://nas.test:7878" in site.text()
+    expect(page.locator("#tank-count")).to_be_hidden()
+
+
+def test_an_entry_kept_up_to_date_follows_its_container_and_can_be_put_back(site, lab):
+    lab.connect()
+    page = services(site)
+    page.locator(".app-chip", has_text="Sonarr").click()
+    page.locator(".menu button", has_text="Keep it up to date").click()
+    page.click("#setup-window [data-close]")
+    lab.has(
+        "nas.test",
+        [
+            running("sonarr", "lscr.io/linuxserver/sonarr", 8990) if each["name"] == "sonarr" else each
+            for each in NAS
+        ],
+    )
+    lab.scan()
+    assert "http://nas.test:8990" in site.text()
+    page.click("#tank-open")
+    done = page.locator("#tank-done .tank-item", has_text="Sonarr was updated")
+    expect(done).to_contain_text("Address: http://nas.test:8989 is now http://nas.test:8990")
+    done.get_by_role("button", name="Put it back").click()
+    expect(page.locator("#tank-done .tank-item", has_text="Sonarr")).to_contain_text("Put back")
+    assert "http://nas.test:8989" in site.text()
+
+
+def test_what_goes_missing_waits_and_removing_it_takes_it_out_of_the_file(site, lab):
+    lab.connect()
+    page = site.open("/?view=dashboard")
+    lab.gone("plex")
+    page.reload()
+    expect(page.locator("#tank-count")).to_have_text("1")
+    expect(page.locator(".dash-tile", has_text="Films")).to_have_class(re.compile("is-down"))
+    page.click("#tank-open")
+    item = page.locator("#tank-waiting .tank-item")
+    expect(item).to_contain_text("Films is gone from nas")
+    item.get_by_role("button", name="Remove the entry").click()
+    expect(page.locator("#tank-body")).to_contain_text("Nothing is waiting")
+    assert "Films" not in site.text() and "Sonarr" in site.text()
+    page.click("#tank [data-close]")
+    expect(page.locator(".dash-tile", has_text="Films")).to_have_count(0)
+
+
+def test_the_panel_says_what_an_entry_is(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    page.locator("[data-iid]", has_text="Films").click()
+    box = page.locator("#found-link")
+    expect(box).to_contain_text("Plex, on nas: Running")
+    box.get_by_role("switch", name="Keep it up to date").check()
+    until(page, lambda: lab.setup()["entries"][0]["keep"])
+    page.locator("[data-iid]", has_text="Router").click()
+    expect(box).to_be_hidden()

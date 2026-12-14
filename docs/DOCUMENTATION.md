@@ -64,7 +64,7 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | `DOCKER_SOCK` | `/var/run/docker.sock` | Docker socket used for detection and the restart |
 | `SOURCE_URL` | this repository | Source link shown in the app, and where it looks for releases if it's on GitHub; set it to your fork if you modify it |
 | `PORT` | `5000` | Port inside the container (the host port is mapped in compose) |
-| `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.tiles` | Holds the account database, session key, `settings.json`, and the Dynamic Dashboard's `dynamic.json` and icons |
+| `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.tiles` | Holds the account database, session key, `settings.json`, and `dynamic.json` with what was found on your machines, and their icons |
 | `SECRET_KEY` | generated in `DATA_DIR` | Session signing key |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty (off) | Cloudflare Turnstile on the sign-in; see [Turnstile](#cloudflare-turnstile) |
 | `DATABASE_URL` | `sqlite:///$DATA_DIR/tiles.db` | Account database location |
@@ -188,12 +188,12 @@ version to use. Yours is then behind Undo, or theirs in Backups.
 
 ## The dashboard
 
-Open it in the sidebar, or with the second button of the four at the
+Open it at the top of the sidebar, or with the first button of the three at the
 top right. The address `/?view=dashboard` opens it directly, and the app
 opens on it again if it was the last thing you looked at. To have the app
 always open on one view, on every device, choose it at Settings > Appearance >
-**Opens on**: the Dynamic Dashboard, the dashboard, or the editor as tiles or as a
-list. A link that names a view still opens that view.
+**Opens on**: the dashboard, or the editor as tiles or as a list. A link that
+names a view still opens that view.
 
 - **Find:** press `/` and type. `Enter` opens the first match. With a search
   engine chosen in Settings > Dashboard, `Enter` searches the web when nothing
@@ -265,27 +265,19 @@ your files untouched.
 default, let the setup wizard start a new `services.yaml`, and add your services.
 The dashboard is behind the same sign-in as the editor.
 
-## The Dynamic Dashboard
+## Your machines and network
 
-The first of the four buttons at the top right, the one with the colored frame, or
-**Dynamic** at the top of the sidebar (`/?view=dynamic`). It is the dashboard that fills itself: every minute Tiles asks
-Docker on each of your machines what is running, and shows that together with what is
-in `services.yaml` and `bookmarks.yaml`, sorted into sections. It has two views,
-switched at the top: **Type**, with sections such as Media, Downloads and Network,
-and **Machine**, with a section for each machine. Every app has a place in each, and
-the switch is kept in your browser. It looks the way the dashboard does:
-**Customize**, the title, the figures at the top, full screen and finding all work
-the same, and what you choose for one is what the other has.
+Tiles can ask Docker on each of your machines what is running, and look around
+their networks for routers, access points, NAS, printers and the like. What it
+finds is offered for `services.yaml`, and never put there by itself: you choose
+what goes in, and in which group. An entry made from something found can then be
+kept up to date with it, and the dashboard shows whether it is running.
 
-Nothing on it is removed by itself. An app whose container goes away stays where it
-is, marked as down, until you say what to do about it under
-[Changes](#changes-on-your-machines).
+The tray button in the bar opens [the bin](#the-bin), and **Machines and
+services** there opens the setup. It is also at Settings > Machines > **Open the
+setup**. Everything is kept as you change it, so you can leave at any step.
 
 ### Setting it up
-
-The first time, the page offers to set it up. Later, the same three steps are at
-Settings > Dynamic > **Open the setup**. Everything is kept as you change it, so
-you can leave at any step.
 
 1. **Machines.** The machine Tiles is on is asked through the Docker socket that
    `compose.yaml` already mounts. Give the address its apps are opened at from your
@@ -294,43 +286,49 @@ you can leave at any step.
    command, with a token made for that machine, and then asks for its address.
    **Find devices** on a machine has it look around its network too: see
    [Devices on your network](#devices-on-your-network).
-2. **Sort your apps.** The apps found on your machines, and the devices found on
-   their networks. The setup takes the whole
-   screen: **Unassigned** on the left, and the sections of the view chosen at the
-   top on the right. The Type view
-   starts with a section for each type your apps have, and the Machine view with one
-   for each machine and **Elsewhere** for what is on none of them, such as a
-   website. A section takes the types, or the machines, ticked in it, and new apps
-   of them as they are found. An app goes in the first section that takes it, from
-   the top, and one that none takes waits in Unassigned, off the dashboard.
+2. **Your services.** The setup takes the whole screen. On the right are the
+   groups of `services.yaml` with their entries; on the left, **Not in
+   services.yaml**: the containers on your machines, and the devices on their
+   networks, that no entry is yet, under the machine they are on or **Your
+   network**.
 
-   Drag an app from Unassigned onto a section to put it there, from one section to
-   another, or back to Unassigned to leave it off. Where you put an app in one view
-   says nothing of the other. **Hidden**, under Unassigned, has the databases and
-   other services that only serve the rest, and what you hid; drag one onto a
-   section to show it. Rest the pointer on an app to see everything known about it:
-   its address, type, machine, container, image and file. Click an app to say what
-   it is called, where it is, what its icon is and what type it is.
+   Drag something from the left into a group to add it there, or click it and
+   choose the group. The entry gets the name, address and icon that were found,
+   and is kept up to date from then on. Drag an entry to move it to another group,
+   and click it to keep it up to date or not, to say it isn't what it was taken
+   for, or to edit it. **Add a group** adds one; click a group's name to rename it.
+   Each of these is an edit of `services.yaml` like any other: saved by itself,
+   backed up, and undone with **Undo**.
 
-   Each section is a card: drag it by its header to move it, click its name to
-   rename it, and click the rest of the header to see the types or machines it
-   takes. **Add a section** adds one, and **Make sections for their types** gives
-   each type in Unassigned a section, or adds it to the section of the same name.
-   **Start this view over** goes back to the sections it started with, and forgets
-   where you put apps in it.
-3. **Add from Homepage.** The services and bookmarks in `services.yaml` and
-   `bookmarks.yaml` that aren't one of the apps on your machines, in the same
-   sorter and the same sections. With **Sort them automatically** on, each goes to
-   a section by its type, and by the machine its address points at, and you drag
-   any that land in the wrong place. Turned off, they all wait in Unassigned for you
-   to drag where you want them. Either way, one you put somewhere stays there.
+   **Hidden** has the databases and other services that only serve the rest, and
+   what people use rather than run; drag one into a group to add it all the same.
+   **Ignore it**, on something you never want, takes it out of the list and keeps
+   it out of the bin; it waits under **Ignored**, where a click offers it again.
+   Rest the pointer on anything to see everything known about it.
 
-What you say about an app stays as you set it; put a field back to what was found
-and it follows the machine again. None of this is written to `services.yaml`: it is
-kept in `DATA_DIR`.
+An entry that is a container or device shows it by a ring round its icon. In the
+panel, the same entry says what it is and how it is doing, with a switch to keep
+it up to date and a way to say it isn't that.
 
-On the dashboard itself, the pencil on an app opens the same window. For an app
-that is in one of your files, **Edit in services.yaml** opens the entry in the panel.
+### Which entry is which
+
+An entry in `services.yaml` is taken to be one of the containers by the
+`container` it names, by its address (a published port on that container's
+machine), or by its name, unless its address is plainly another machine's. It is
+taken to be a device as described under [Devices on your
+network](#devices-on-your-network). Once paired, they stay paired when either
+moves, until you say otherwise. Which entry is which is kept in `DATA_DIR`, not in
+`services.yaml`.
+
+### Keeping an entry up to date
+
+When a container moves to another port, or a device to another address, an entry
+kept up to date follows it in `services.yaml` at once, and the bin says so, with
+**Put it back**. One that isn't waits in the bin for you to update it or leave
+it. Only what the entry had from it changes: an address behind a proxy, such as
+`https://plex.example.com`, stays as it is, and so does an icon you chose. A
+device is followed by its address in numbers only, keeping the port and path the
+entry has.
 
 ### The connector
 
@@ -377,7 +375,7 @@ your own network, or put it behind a proxy with a certificate and give the setup
 an `https://` address. Update it when you update Tiles: the two say which version
 they are, and Tiles tells you when they differ.
 
-### What is worked out for each app
+### What is worked out for each container
 
 - **Its name:** the label `tiles.name` or `homepage.name`, else the name of a known
   app (about 230 are recognized by their image), else the container's own name.
@@ -385,48 +383,11 @@ they are, and Tiles tells you when they differ.
   Traefik or Caddy label, else the machine's address and the published port that
   shows a page.
 - **Its icon:** the label `tiles.icon` or `homepage.icon`, else the logo by its name
-  in Dashboard Icons, else the icon the app's own page names, else an icon file
-  found in the container. Icons taken from an app are kept in `DATA_DIR`.
-- **Its type:** the label `tiles.category` (one of the types' ids, such as `media`
-  or `projects`), else the type of a known app, else the type of an app its own page
-  or its image's labels name. An image built on the machine, by Compose or by hand,
-  or published by someone with two or more images nothing knows, is one of **Your
-  projects**. Otherwise its type is that of the apps of its family (the same name
-  elsewhere, names that begin the same, the same domain), else what the words in
-  its name, page and description say. Last, if you chose one, an AI model is asked
-  (see below). Resting on an app in the setup, or its pencil,
-  says when its type is such a guess, and how it was made. What you choose with the
-  pencil wins over all of it. When you have changed the Type view, a type it has no
-  section for gets one the first time one of its apps would wait in Unassigned.
-- **Its section, in each view:** where you put it, else the section named by the
-  label `tiles.section` or `homepage.group`, else the first section that takes it,
-  else where you put the apps most like it (the same family of names, Compose
-  stack, machine, type, or a copy for trying things such as one named "dev"), else
-  Unassigned.
-- **Whether it is shown:** apps with no page, and those that only serve the others
-  (databases, proxies, build tools), start out hidden. The label `tiles.hide` says
-  otherwise, either way, and so does dragging one in or out of **Hidden**.
-
-Settings > Dynamic > **Ask an AI model** is off until you choose one: **Ollama**
-(or anything else you run that speaks Ollama's API), **OpenAI-compatible** (OpenAI,
-LM Studio, llama.cpp, vLLM and the like, at the address you give) or **Claude**,
-with your own API key. Every ten minutes it is asked about the apps nothing else
-could tell the type of, up to 40 at a time, and about each only once, until its
-name, image, address or description changes. What is sent is those, and what an
-app's page says of itself; nothing else. The key is kept in `DATA_DIR` and never
-shown again. A model that thinks before it answers is asked not to, since sorting
-names needs no long thought. If asking fails, the setting says why.
-
-Apps of the same name, such as one app on two machines, are each given where they
-are: "Ghost on nas", or "at" the address of one on no machine, unless you named it
-yourself.
-
-A service in `services.yaml` that is one of the containers is shown once, the way
-the file says, with the container's state. They are matched by the `container` the
-entry names, by its address, or by its name. An entry with no container whose
-address is one of your machines' counts as on that machine. A service with no container shows
-whether its address answers, if that address is on your own network or the entry
-has a `siteMonitor`.
+  in Dashboard Icons. In the setup, an app with neither shows the icon its own page
+  names; an entry made from it has no icon until you choose one.
+- **Whether it is hidden:** apps with no page, and those that only serve the others
+  (databases, proxies, build tools), wait under **Hidden**. The label `tiles.hide`
+  says otherwise, either way.
 
 ### Devices on your network
 
@@ -444,18 +405,14 @@ computers, TVs and speakers. It looks the way a quiet tool does:
   addresses is swept, so a device that has spoken with nobody may not be found.
 
 From that, each device gets a name (what it calls itself, else its name in your
-DNS), a type and its admin page. A device is either part of the network (routers,
-access points, servers, NAS, printers, cameras) or something people use (phones,
-computers, TVs, speakers). Settings > Dynamic > **From the network** chooses how
-much is shown: **Apps only**, **And the network's devices** (the usual), or
-**Everything found**. What is left out waits under Hidden in the setup, where
-dragging one onto a section shows it.
+DNS), a logo when its maker is known, and its admin page. A device is either part
+of the network (routers, access points, servers, NAS, printers, cameras) or
+something people use (phones, computers, TVs, speakers). Settings > Machines >
+**From the network** chooses what is offered: **Containers only**, **And the
+network's devices** (the usual), or **Everything found**. What is left out waits
+under Hidden in the setup. A device that is one of your machines isn't offered.
 
-A device that is one of your machines is not shown again. One that is already an
-entry in `services.yaml` or `bookmarks.yaml` is shown once, as the entry: by the
-name and icon you gave it, with the device's admin page if the entry had no
-address, and its address and level when you rest the pointer on it. An entry is
-taken to be a device by what the two share, the strongest first:
+An entry is taken to be a device by what the two share, the strongest first:
 
 - its address is the device's, by number or host name, at the port of the
   device's own page. An app at the same address on another port, such as ntopng
@@ -467,13 +424,6 @@ taken to be a device by what the two share, the strongest first:
   has, such as "AirPort" in "AirPort Extreme";
 - its icon names the device's maker or product.
 
-If you have chosen an AI model, it is asked which entry, if any, each device left
-over is. Entries with an address in numbers are left to the rules above. It is sent their
-names, addresses, models and page titles, and the entries' names, groups and
-links. Its answer is taken only when the entry's name, without where it runs,
-shares a word with the device's: models run at home often pair what has nothing
-in common.
-
 A device not seen for a week is forgotten.
 
 Looking around needs the machine's own network: a connector has it, with
@@ -481,34 +431,32 @@ Looking around needs the machine's own network: a connector has it, with
 otherwise **Find devices** on this machine says it can't see the network, and a
 connector on a machine on that network finds the same devices.
 
-### Changes on your machines
+### The bin
 
-The tray button in the bar, which counts what is waiting. What only adds or
-corrects is done at once and listed under **Done**; you can have it ask first
-instead. A new app that no section takes waits in Unassigned, and is counted here
-until you have looked at the sorter: **Sort them** opens it. What would remove
-something always waits for you:
+The tray button in the bar, which counts what is waiting for you. Nothing is taken
+out of `services.yaml` without you:
 
 | What happened | What it does | What you can do |
 | --- | --- | --- |
-| A new app is found | Adds it | Nothing, or with **Ask first**: Add or Hide |
-| An app's name or address changed | Follows it | Nothing, or with **Ask first**: use the new one or keep the old |
-| A container is gone for 10 minutes | Marks the app down | Remove it or keep it |
-| A container has been stopped for 7 days | Leaves it as it is | Remove it or keep it |
-| A service with no container hasn't answered for 3 days | Leaves it as it is | Remove it or keep it |
-| An address in `services.yaml` no longer works, and the app answers elsewhere | Leaves the file alone | Update the file or leave it |
-| A machine stops answering | Shows its apps as they last were | Check its connector |
+| A container or device is found that isn't in `services.yaml` | Waits | Add it to a group, which opens it in the panel, or ignore it |
+| An entry kept up to date moved | Changes the entry | Put it back |
+| An entry not kept up to date moved | Waits | Update the entry or leave it |
+| An entry's container is gone for 10 minutes | Marks it down on the dashboard | Remove the entry or keep it |
+| An entry's container has been stopped for 7 days | Leaves it as it is | Remove the entry or keep it |
+| An entry that is nothing found hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
+| A machine stops answering | Shows its containers as they last were | Check its connector |
 
-Removing an app that is in `services.yaml` takes it out of the file, and updating
-an address changes it there. Both are edits like any other: saved by themselves,
-backed up, and undone with **Undo**. Something you keep isn't asked about again
-until it has come back and gone again. What sorts itself out, such as a container
-that comes back, is cleared without you.
+What was there the first time a machine was asked, or first looked around, is
+where things start, not news: it is in the setup's list, not the bin. A container
+that is no entry and goes away is let go without a word. Something you keep isn't
+asked about again until it has come back and gone again, and what sorts itself
+out, such as a container that comes back, is cleared without you. Changes made
+here to `services.yaml` are backed up like any other save, and the page takes the
+new version.
 
-Settings > Dynamic has the times in that table, the two **Ask first** choices,
-whether services with no container are checked, and an address to post to when
-something begins to wait: as JSON for Discord, Slack, Gotify or a webhook of your
-own, or as text for ntfy.
+Settings > Machines has the times in that table, whether entries that are nothing
+found are checked, and an address to post to when something lands in the bin: as
+JSON for Discord, Slack, Gotify or a webhook of your own, or as text for ntfy.
 
 ## Custom icon uploads
 

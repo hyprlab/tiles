@@ -1,12 +1,12 @@
-{# Setting up the Dynamic Dashboard: the machines to ask, then each view's sections
-   and the apps found on them, then what is only in Homepage's files, in the same
-   sorter. Filled by dynamic-setup.js and the setup-*.js beside it. #}
-<dialog class="window window--fills setup" id="dynamic-setup" aria-labelledby="setup-title"
+{# Your machines and what is found on them: first the machines to ask and whether
+   each looks around its network, then services.yaml's groups beside what was found
+   that isn't in it yet. Filled by setup-window.js and the setup-*.js beside it. #}
+<dialog class="window window--fills setup" id="setup-window" aria-labelledby="setup-title"
         data-image="{{ connector_image }}">
   <header class="setup-head">
     <div>
-      <h2 id="setup-title">Dynamic Dashboard</h2>
-      <div class="step-at" id="setup-at" role="img"><i></i><i></i><i></i></div>
+      <h2 id="setup-title">Machines and services</h2>
+      <div class="step-at" id="setup-at" role="img"><i></i><i></i></div>
     </div>
     <button class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
   </header>
@@ -51,43 +51,38 @@
       </div>
     </section>
 
-    <section class="setup-step sort" data-step="sort" hidden>
+    <section class="setup-step sort" data-step="services" hidden>
       <div class="sort-top">
         <div>
-          <h3 id="sort-title">Sort your apps</h3>
-          <p class="text" id="sort-text"></p>
-          <div id="sort-homepage-box" hidden>
-            <label class="switch">
-              <input type="checkbox" role="switch" id="sort-homepage">
-              <span>Sort them automatically</span>
-            </label>
-          </div>
-        </div>
-        <div class="seg" role="radiogroup" aria-label="View">
-          <label><input type="radio" name="sort-view" value="type" checked><span>Type</span></label>
-          <label><input type="radio" name="sort-view" value="machine"><span>Machine</span></label>
+          <h3>Your services</h3>
+          <p class="text">What was found on your machines and their networks that isn't in services.yaml yet. Drag
+            one into a group to add it there, and it is kept up to date from then on. Nothing is added by itself.</p>
         </div>
       </div>
       <div class="sort-panes">
         <aside class="sort-bin" aria-labelledby="bin-title">
-          <h4 id="bin-title">Unassigned <span class="note" id="bin-count"></span></h4>
-          <input class="input" id="bin-find" type="search" autocomplete="off" aria-label="Find an app" placeholder="Find an app">
+          <h4 id="bin-title">Not in services.yaml <span class="note" id="bin-count"></span></h4>
+          <input class="input" id="bin-find" type="search" autocomplete="off" aria-label="Find" placeholder="Find">
           <div class="scrolls sort-bin-body">
-            <div class="chips chips--bin" id="bin-apps" data-target="bin" aria-label="Unassigned apps"></div>
-            <p class="note sort-empty" id="bin-empty">Every app has a section.</p>
-            <button type="button" class="btn btn--small" id="bin-types" hidden></button>
+            <div class="chips chips--bin" id="bin-found" aria-label="Found, not in services.yaml"></div>
+            <p class="note sort-empty" id="bin-empty">Everything found is in services.yaml.</p>
             <details class="sort-hidden" id="bin-hidden-box">
               <summary>Hidden <span class="note" id="bin-hidden-count"></span></summary>
-              <p class="note">Databases and other services an app uses, and what you hid. Drag one into a section to show it.</p>
-              <div class="chips" id="bin-hidden" data-target="hidden" aria-label="Hidden apps"></div>
+              <p class="note">Databases and other services an app uses, and what people use rather than run. Drag one
+                into a group to add it all the same.</p>
+              <div class="chips chips--bin" id="bin-hidden" aria-label="Hidden"></div>
+            </details>
+            <details class="sort-hidden" id="bin-ignored-box">
+              <summary>Ignored <span class="note" id="bin-ignored-count"></span></summary>
+              <p class="note">What you said not to offer. Click one to offer it again.</p>
+              <div class="chips chips--bin" id="bin-ignored" aria-label="Ignored"></div>
             </details>
           </div>
         </aside>
         <div class="scrolls sort-main">
-          <div class="sort-sections" id="sort-sections"></div>
+          <div class="sort-sections" id="sort-groups"></div>
           <div class="setup-ways">
-            <button type="button" class="btn" id="sort-add">{{ icon("plus") }}Add a section</button>
-            <button type="button" class="btn btn--quiet" id="sort-reset">Start this view over</button>
+            <button type="button" class="btn" id="sort-add">{{ icon("plus") }}Add a group</button>
           </div>
         </div>
       </div>

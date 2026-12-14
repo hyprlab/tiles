@@ -5,7 +5,7 @@ import re
 
 from playwright.sync_api import expect
 
-from .lab import dynamic, settings
+from .lab import settings, setup
 
 
 def token_shown(page) -> str:
@@ -13,8 +13,7 @@ def token_shown(page) -> str:
 
 
 def test_the_command_says_everything_the_other_machine_needs(site, lab):
-    page = dynamic(site)
-    page.click(".blank .btn")
+    page = setup(site)
     page.click("#setup-another")
     command = page.locator("#setup-command")
     token = token_shown(page)
@@ -59,8 +58,7 @@ def test_the_command_says_everything_the_other_machine_needs(site, lab):
 
 
 def test_the_button_turns_while_a_machine_is_being_connected(site, lab):
-    page = dynamic(site)
-    page.click(".blank .btn")
+    page = setup(site)
     page.click("#setup-another")
     held = []
     page.route("**/api/dynamic/machines", lambda route: held.append(route))
@@ -80,14 +78,15 @@ def test_the_button_turns_while_a_machine_is_being_connected(site, lab):
 
 
 def test_the_token_stays_until_a_machine_has_connected_with_it(site, lab):
-    page = dynamic(site)
-    page.click(".blank .btn")
+    page = setup(site)
     page.click("#setup-another")
     first = token_shown(page)
     # The window is closed and the page loaded again, with the command already pasted somewhere.
-    page.click("#dynamic-setup [data-close]")
+    page.click("#setup-window [data-close]")
     page.reload()
-    page.click(".blank .btn")
+    page.click("#tank-open")
+    page.click("#tank-setup")
+    page.click("#setup-back")
     page.click("#setup-another")
     assert token_shown(page) == first
     page.fill("#setup-url", "nas.test")
@@ -99,10 +98,7 @@ def test_the_token_stays_until_a_machine_has_connected_with_it(site, lab):
 
 def test_the_setup_works_on_a_plain_http_address(site, lab):
     """There the browser gives a page neither the clipboard nor randomUUID."""
-    page = dynamic(site)
-    expect(page.locator(".blank p")).to_contain_text("always asks you before removing anything")
-    page.click(".blank .btn")
-    expect(page.locator(".setup-step:visible h3")).to_have_text("Add machines")
+    page = setup(site)
     expect(page.locator(".setup-step:visible > .text")).to_contain_text("This machine is asked directly.")
     page.evaluate(
         """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
@@ -117,52 +113,28 @@ def test_the_setup_works_on_a_plain_http_address(site, lab):
     expect(page.get_by_role("status")).to_have_text("Copied")
     assert page.evaluate("window.copied").startswith("docker rm -f tiles-connector")
     assert page.evaluate("getSelection().toString()") == ""
-    page.click("#setup-next")
-    names = page.locator("#sort-sections .setup-section-top .input")
-    # Before any machine is asked, the types of what is in services.yaml: Films by its name.
-    expect(names).to_have_count(3)
-    page.click("#sort-add")
-    expect(names).to_have_count(4)
 
 
 def test_a_machine_finds_the_devices_on_its_network(site, lab):
     from tests.test_dynamic_devices import FOUND
 
-    lab.ready()
+    lab.connect()
     lab.finds("nas.test", FOUND)
-    page = dynamic(site)
-    settings(page)
-    page.click("#dyn-set-open")
+    page = setup(site, "dashboard")
     row = page.locator("#setup-machines .row")
     row.get_by_role("switch", name="Find devices").check()
     expect(row).to_contain_text("10 devices on its network")
     page.click("#setup-next")
-    expect(page.locator(".app-chip", has_text="pfSense")).to_be_visible()
+    expect(page.locator("#bin-found .app-chip", has_text="pfSense")).to_be_visible()
     # What people use waits under Hidden until more is asked for.
     page.locator("#bin-hidden-box summary").click()
     expect(page.locator("#bin-hidden .app-chip", has_text="Living Room")).to_be_visible()
     page.locator(".app-chip", has_text="pfSense").hover()
     expect(page.locator("#app-peek")).to_contain_text("Part of the network")
-    page.click("#dynamic-setup [data-close]")
+    page.click("#setup-window [data-close]")
     settings(page)
-    page.get_by_text("Everything found").click()
+    page.get_by_text("Everything found", exact=True).click()
     page.keyboard.press("Escape")
-    expect(page.locator(".dash-tile", has_text="Living Room")).to_be_visible()
-
-
-def test_an_ai_model_is_chosen_and_its_key_never_shown(site, lab):
-    lab.ready()
-    page = dynamic(site)
-    settings(page)
-    expect(page.locator("#dyn-ai")).to_be_hidden()
-    page.get_by_text("Claude", exact=True).click()
-    expect(page.locator("#dyn-ai")).to_be_visible()
-    expect(page.locator("#dyn-ai-url-field")).to_be_hidden()
-    expect(page.locator("#dyn-set-ai_model")).to_have_attribute("placeholder", "claude-opus-5-5")
-    page.fill("#dyn-ai-key", "sk-ant-test")
-    page.keyboard.press("Tab")
-    expect(page.locator("#dyn-ai-key")).to_have_attribute("placeholder", "Kept. Type another to replace it")
-    expect(page.locator("#dyn-ai-key")).to_have_value("")
-    page.get_by_text("Ollama", exact=True).click()
-    expect(page.locator("#dyn-ai-key-field")).to_be_hidden()
-    expect(page.locator("#dyn-set-ai_url")).to_have_attribute("placeholder", "http://localhost:11434")
+    page.click("#tank-open")
+    page.click("#tank-setup")
+    expect(page.locator("#bin-found .app-chip", has_text="Living Room")).to_be_visible()

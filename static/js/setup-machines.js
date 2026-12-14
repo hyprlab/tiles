@@ -5,7 +5,7 @@ import { toast } from "./toast.js";
 
 const LOCAL = "local";
 const PORT = 5599;   // the connector's, unless another is typed beside its address
-const dialog = $("#dynamic-setup");
+const dialog = $("#setup-window");
 const form = $("#setup-connector");
 const address = $("#setup-url");
 const port = $("#setup-port");

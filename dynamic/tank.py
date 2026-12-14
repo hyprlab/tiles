@@ -1,14 +1,13 @@
-"""The holding tank: what changed on the machines, and what waits for a decision.
+"""The bin: what was found or changed on the machines and the network, for
+someone to see to. A new container or device waits to be put in a group, or
+ignored. An entry kept up to date was changed, and says so, with a way back. One
+that isn't waits for the change to be agreed to. And nothing is ever taken out of
+services.yaml here: a container that is gone, stopped for days, or an address
+that no longer answers waits until someone says to remove it or keep it.
 
-Every round, what was found is compared with what was known. What only adds or
-corrects is done at once, or held, as the options say, and written down either way.
-Nothing is ever taken off the dashboard here: an app that is gone, or stopped for
-days, or a service that no longer answers, stays where it is and waits in the tank
-until someone says to remove it or keep it.
-
-    known   {key: {"app": the app as last accepted, "gone": since, "stopped": since,
-                   "quiet": since, "down": since, "held": bool, "kept": [...]}}
-    items   [{"id", "kind", "key", "name", "where", "at", "status", "was", "now", ...}]
+    known   {key: {"app": a container as last seen running, "gone": since,
+                   "stopped": since, "quiet": since, "down": since, "kept": [...]}}
+    items   [{"id", "kind", "key", "name", "where", "at", "status", ...}]
 """
 
 import secrets
@@ -16,14 +15,12 @@ import secrets
 from dynamic.apps import KEPT
 
 MINUTE, DAY = 60, 86400
-WATCHED = ("name", "href")
 KEEP_DONE = 100
 ACTIONS = {
-    "new": ("add", "hide"),
-    "changed": ("use", "keep"),
+    "found": ("ignore",),  # put in a group by the page, which settles it
+    "fix": ("fix", "keep"),
     "missing": ("remove", "keep"),
     "stopped": ("remove", "keep"),
-    "fix": ("fix", "keep"),
     "quiet": ("remove", "keep"),
     "machine": ("dismiss",),
 }
@@ -54,6 +51,8 @@ class Tank:
             "where": where,
         }
         item.update(at=self.now, status=status, **more)
+        if status != "waiting":
+            item["done_at"] = self.now
         self.items.append(item)
         if status == "waiting":
             self.fresh.append(item)
@@ -92,17 +91,17 @@ class Tank:
 
     # ————— Containers —————
 
-    def containers(self, found: dict, running: dict, answered: set, machines: dict, baseline=()):
+    def containers(self, found: dict, running: dict, answered: set, machines: dict):
         """found: {key: app} for every container on the machines that answered.
-        baseline: the machines heard from for the first time, whose apps are
-        where things start and not news."""
+        A stopped one publishes nothing: what it was is kept as it was."""
         for key, app in found.items():
-            where = machines[app["machine"]]["name"]
-            if key not in self.known:
-                self.known[key] = {"app": kept(app)}
-                self._announce(key, app, where, quiet=app["machine"] in baseline)
+            entry = self.known.setdefault(key, {"app": kept(app)})
+            entry.pop("gone", None)
+            if running.get(key, False):
+                entry.pop("stopped", None)
+                entry["app"] = kept(app)
             else:
-                self._seen(key, app, where, running.get(key, False))
+                entry.setdefault("stopped", self.now)
         for key, entry in list(self.known.items()):
             machine = entry["app"].get("machine")
             if not key.startswith("c:") or key in found:
@@ -110,72 +109,67 @@ class Tank:
             if machine not in machines:
                 self.forget(key)
             elif machine in answered:
-                self._absent(key, entry, machines[machine]["name"])
+                entry.setdefault("gone", self.now)
 
-    def _announce(self, key: str, app: dict, where: str, quiet: bool = False):
-        """Something for the dashboard that wasn't on it."""
-        if quiet or app["background"]:
-            return
-        if self.options["additions"] == "ask":
-            self.known[key]["held"] = True
-            self.add("new", key, app, where)
-        else:
-            self.add("added", key, app, where, status="done", outcome="added", done_at=self.now)
+    def watch(self, paired: dict, machines: dict):
+        """paired: {container key: the entry it is}. Of those, one gone or stopped
+        long enough waits to be removed from the file; one that is no entry's is
+        forgotten once it is gone long enough."""
+        missing = self.options["missing_minutes"] * MINUTE
+        for key, entry in list(self.known.items()):
+            if not key.startswith("c:"):
+                continue
+            static, where = paired.get(key), machines.get(entry["app"].get("machine"), {}).get("name", "")
+            for flag, kind in (("gone", "missing"), ("stopped", "stopped")):
+                if flag not in entry:
+                    self.settle(kind, key, "back")
+                    entry["kept"] = [each for each in entry.get("kept", []) if each != kind]
+                elif static is None:
+                    self._drop(kind, key)
+                    if flag == "gone" and self.now - entry["gone"] >= missing:
+                        self.forget(key)
+                        break
+                else:
+                    wait = missing if flag == "gone" else self.options["stopped_days"] * DAY
+                    if self._due(entry, flag, wait, kind, key):
+                        days = self.options["stopped_days"]
+                        self.add(
+                            kind, key, {"name": static["name"]}, where, static=_static(static), days=days
+                        )
 
-    def _seen(self, key: str, app: dict, where: str, running: bool):
-        entry = self.known[key]
-        self._over(entry, "gone", "missing", key)
-        if not running:
-            # Stopped, it publishes nothing: what it was is kept as it was.
-            days = self.options["stopped_days"]
-            shown = not entry["app"]["background"] and not entry.get("held")
-            if shown and self._due(entry, "stopped", days * DAY, "stopped", key):
-                self.add("stopped", key, entry["app"], where, days=days)
-            return
-        self._over(entry, "stopped", "stopped", key)
-        self._changes(key, entry, app, where)
+    # ————— What was found, the file, the machines —————
 
-    def _changes(self, key: str, entry: dict, app: dict, where: str):
-        was = entry["app"]
-        if was["background"] and not app["background"]:
-            entry["app"] = kept(app)
-            self._announce(key, app, where)
-            return
-        changed = {field: app[field] for field in WATCHED if app[field] != was[field]}
-        entry["app"] = {**kept(app), **{field: was[field] for field in changed}}
-        if not changed:
-            self._drop("changed", key)
-            entry.pop("declined", None)
-        elif self.options["changes"] != "ask" or app["background"] or entry.get("held"):
-            before = {field: was[field] for field in changed}
-            entry["app"].update(changed)
-            if not app["background"] and not entry.get("held"):
-                self.add(
-                    "changed",
-                    key,
-                    app,
-                    where,
-                    status="done",
-                    outcome="updated",
-                    done_at=self.now,
-                    was=before,
-                    now=changed,
-                )
-        elif changed != entry.get("declined") and (self.waiting("changed", key) or {}).get("now") != changed:
-            self._drop("changed", key)
-            self.add("changed", key, was, where, was={field: was[field] for field in changed}, now=changed)
+    def unplaced(self, apps: list[dict], noticed: set) -> set:
+        """apps: what was found that no entry is, and isn't ignored. What wasn't
+        noticed before waits to be put in a group, unless it is in the background.
+        What waited and is now an entry, or gone, is settled. Returns what is
+        noticed now."""
+        here = {app["key"] for app in apps}
+        for app in apps:
+            if app["key"] not in noticed and not app.get("background"):
+                self.add("found", app["key"], app, app.get("where", ""), device=app["source"] == "device")
+        for item in [i for i in self.items if i["status"] == "waiting" and i["kind"] == "found"]:
+            if item["key"] not in here:
+                self.settle("found", item["key"], "placed")
+        return noticed | here
 
-    def _absent(self, key: str, entry: dict, where: str):
-        wait = self.options["missing_minutes"] * MINUTE
-        unseen = entry["app"]["background"] or entry.get("held")
-        if unseen:
-            # Nothing shows it, so nothing is lost with it.
-            if self.now - entry.setdefault("gone", self.now) >= wait:
-                self.forget(key)
-        elif self._due(entry, "gone", wait, "missing", key):
-            self.add("missing", key, entry["app"], where)
+    def offer(self, fixes: list[dict]):
+        """fixes: [{"key": entry key, "found": key, "name", "was", "now", "static"}]:
+        a change to an entry that isn't kept up to date."""
+        wanted = {each["key"]: each for each in fixes}
+        for key, fix in wanted.items():
+            asked = self.waiting("fix", key)
+            if (asked or {}).get("now") != fix["now"]:
+                self._drop("fix", key)
+                self.add("fix", key, fix, **{k: fix[k] for k in ("found", "was", "now", "static", "seen")})
+        for item in [i for i in self.items if i["status"] == "waiting" and i["kind"] == "fix"]:
+            if item["key"] not in wanted:
+                self._drop("fix", item["key"])
 
-    # ————— Machines, and the files —————
+    def updated(self, entry: dict, found: str, was: dict, now: dict):
+        """An entry kept up to date was changed in the file."""
+        more = {"found": found, "was": was, "now": now, "static": _static(entry)}
+        self.add("fix", entry["key"], entry, status="done", outcome="updated", **more)
 
     def machines(self, heard: dict):
         """heard: {id: {"name", "ok"}}."""
@@ -190,23 +184,9 @@ class Tank:
         for key in [key for key in self.known if key.startswith("m:") and key[2:] not in heard]:
             self.forget(key)
 
-    def addresses(self, apps: list[dict]):
-        """A service whose address in the file is out of date."""
-        wrong = {app["key"]: app for app in apps if app.get("fix")}
-        for key, app in wrong.items():
-            asked = self.waiting("fix", key)
-            declined = self.known.get(key, {}).get("declined_fix")
-            if app["fix"] != declined and (asked or {}).get("now") != app["fix"]:
-                self._drop("fix", key)
-                self.add("fix", key, app, static=app["static"], was=app["href"], now=app["fix"])
-        for item in [
-            i for i in self.items if i["status"] == "waiting" and i["kind"] == "fix" and i["key"] not in wrong
-        ]:
-            self._drop("fix", item["key"])
-
     def links(self, entries: dict, answers: dict):
-        """entries: {key: app} for the services with no container. answers:
-        {key: whether its address answered}, for those that were asked."""
+        """entries: {key: entry} for the entries that are no container or device.
+        answers: {key: whether its address answered}, for those that were asked."""
         for key, up in answers.items():
             app = entries.get(key)
             entry = self.known.get(key)
@@ -217,55 +197,33 @@ class Tank:
                 self._over(entry, "quiet", "quiet", key)
                 del self.known[key]
             elif self._due(entry, "quiet", self.options["quiet_days"] * DAY, "quiet", key):
-                static = {"kind": app["source"], "group": app["group"], "name": app["name"]}
-                self.add("quiet", key, app, static=static, days=self.options["quiet_days"], now=app["href"])
+                self.add(
+                    "quiet", key, app, static=_static(app), days=self.options["quiet_days"], now=app["href"]
+                )
         for key in [key for key in self.known if key.startswith("s:") and key not in entries]:
             self.forget(key)
 
     # ————— Decisions —————
 
     def decide(self, ident: str, action: str) -> dict:
-        """Returns the item, with "effect": "hide" or "forget" when the caller has
-        something of its own to do for the app. Raises ValueError."""
-        item = next((i for i in self.items if i["id"] == ident and i["status"] == "waiting"), None)
-        if not item:
-            raise ValueError("That has been decided already. Reload the list.")
-        if action not in ACTIONS[item["kind"]]:
+        """Returns the item; the caller does what it says to the file. Raises ValueError."""
+        item = next((i for i in self.items if i["id"] == ident), None)
+        undo = item is not None and action == "undo" and item.get("outcome") == "updated"
+        if not item or (item["status"] != "waiting" and not undo):
+            raise ValueError("That has been seen to already. Reload the list.")
+        if not undo and action not in ACTIONS[item["kind"]]:
             raise ValueError("That can't be done with it.")
-        entry = self.known.get(item["key"], {})
-        effect = getattr(self, f"_{action}")(item, entry)
-        item.update(status="done", outcome=action, done_at=self.now)
-        return {**item, "effect": effect}
-
-    def _add(self, _item, entry):
-        entry.pop("held", None)
-
-    def _hide(self, _item, entry):
-        entry.pop("held", None)
-        return "hide"
-
-    def _use(self, item, entry):
-        entry["app"].update(item["now"])
-        entry.pop("declined", None)
-
-    def _keep(self, item, entry):
-        if item["kind"] == "changed":
-            entry["declined"] = item["now"]
-        elif item["kind"] == "fix":
-            entry["declined_fix"] = item["now"]
-        else:
+        if action == "keep" and item["kind"] != "fix":
+            entry = self.known.setdefault(item["key"], {"app": {"name": item["name"]}})
             entry["kept"] = [*entry.get("kept", []), item["kind"]]
+        if action == "dismiss":
+            self.known.setdefault(item["key"], {"app": {"name": item["name"]}})["kept"] = ["machine"]
+        if action == "remove":
+            self.known.pop(item["key"], None)
+        item.update(status="done", outcome="undone" if undo else action, done_at=self.now)
+        return item
 
-    def _remove(self, item, entry):
-        if item["kind"] == "stopped":
-            return "hide"  # its container is still there, and would be found again
-        self.known.pop(item["key"], None)
-        return "forget"
 
-    def _fix(self, item, entry):
-        # The page changes the file, and saves it a moment later. A round in
-        # between still finds the old address there: it was asked about already.
-        entry["declined_fix"] = item["now"]
-
-    def _dismiss(self, item, entry):
-        entry["kept"] = [*entry.get("kept", []), item["kind"]]
+def _static(entry: dict) -> dict:
+    """Where an entry is: enough to say so, and to find it in the file."""
+    return {"key": entry["key"], "group": entry.get("group", ""), "name": entry["name"]}

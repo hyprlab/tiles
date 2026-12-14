@@ -10,57 +10,37 @@ of these sections.
 ## Unreleased
 
 ### Added
-- The Dynamic Dashboard, the first of the views at the top right, before Dashboard, Tiles and List. Every minute it
-  asks Docker on each of your machines what is running, and shows that together with what is
-  in `services.yaml` and `bookmarks.yaml`, sorted into sections. Each app gets a name, an
-  address and an icon by itself: from its labels, from about 230 known apps, from the logo
-  library, or from the app's own page and files. It has the dashboard's looks and
-  customizations.
-- Two views of it, by type and by machine, switched at the top of the dashboard. Every app
-  has a place in each.
-- A setup for it, in three steps: the machines to ask, then a sorter that takes the whole
-  screen, where apps are dragged from Unassigned into each view's sections and the
-  sections into their order, then the same for what is only in Homepage's files, which
-  can sort itself or wait to be placed by hand. What no section takes waits in Unassigned, off the dashboard,
-  and new apps that land there are counted in the bar. What you say about an app there, or
-  with its pencil, is kept by Tiles and not written to your files.
-- Resting the pointer on an app in the sorter shows everything known about it, for when
-  its name alone is not enough.
-- The Dynamic Dashboard works out far more apps' types by itself: by what an app's own
-  page and image say, by the apps of its family, and by more words. Apps you build or
-  publish yourself go in a type of their own, Your projects, and the label
-  `tiles.category` sets a type outright. The setup says which types are guesses, and a
-  new type gets a section of its own.
-- An AI model of your choosing can tell the types of the apps nothing else can: Ollama,
-  anything OpenAI-compatible, or Claude with your own key. It is off until you choose one
-  in Settings > Dynamic.
-- An app that no section takes goes where you put the apps most like it, such as a new
-  copy of a project beside the others you put by hand.
-- The Dynamic Dashboard finds the devices on your network: the router, access points,
-  servers, NAS, printers and cameras, and if you want them, phones, computers, TVs and
-  speakers. Each comes with its name, type and admin page. Turn on Find devices for a
-  machine in the setup; how much is shown is in Settings > Dynamic.
-- A device found on the network that is already in `services.yaml` is shown once, by the
-  name and icon you gave it: matched by its address and page, its name, or a word only it
-  has, and by your AI model, if you chose one, for the rest.
-- Apps of the same name on the Dynamic Dashboard say where each is, such as "Ghost on
-  nas", and a second entry in services.yaml for a container already shown is not shown
-  again.
+- Tiles finds what runs on your machines: every minute it asks Docker on each one, and works
+  out a name, an address and an icon for each app, from its labels, from about 230 known
+  apps, or from the logo library. The machine Tiles is on is asked directly.
 - The connector, for machines Tiles isn't on: the same image, run with
   `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
   passes on nothing that can hold a secret, and answers only with the token the setup makes
   for it.
-- Changes, in the bar: what was added or corrected by itself, and what waits for you. An app
-  whose container is gone or stopped for days, a service that no longer answers, and an
-  address in `services.yaml` that went out of date all wait there until you decide. Nothing is
-  removed without that. A decision that changes a file is saved, backed up and undone like
-  any other edit.
-- Settings > Dynamic: whether new apps and changed addresses are taken up at once or asked
-  about first, how long to wait before asking, and an address to post to when something
-  begins to wait (Discord, Slack, Gotify, ntfy or a webhook).
+- Tiles finds the devices on your network too: the router, access points, servers, NAS,
+  printers and cameras, and if you want them, phones, computers, TVs and speakers, each with
+  its name and admin page. Turn on Find devices for a machine in the setup.
+- A setup, from the bin or Settings > Machines: first the machines to ask, then your
+  services.yaml groups beside everything found that isn't in the file yet. Drag something
+  into a group to add it there, or click it to choose one; nothing is added by itself.
+  Resting the pointer on anything shows everything known about it.
+- An entry made from something found is kept up to date with it: a container on a new port
+  or a device on a new address is followed in services.yaml, with a way to put it back.
+  Entries already in the file are matched to their containers and devices, and can be kept
+  up to date the same way, from the setup or the panel.
+- The dashboard shows whether each entry's container is running, or its device is on the
+  network.
+- The bin, in the bar: what is found later waits there to be added to a group or ignored,
+  with changes made or waiting to be agreed to. An entry whose container is gone or stopped
+  for days, or that no longer answers, waits there until you remove it or keep it. Nothing
+  is removed without that, and changes to the file are saved, backed up and undone like any
+  other edit.
+- Settings > Machines: how much of the network is offered, how long to wait before asking,
+  and an address to post to when something lands in the bin (Discord, Slack, Gotify, ntfy or
+  a webhook).
 - Settings > Appearance > Opens on: the view the app shows after signing in, on every device.
-  It is the Dynamic Dashboard, the dashboard, the editor as tiles or as a list, or, as before,
-  wherever each browser left off.
+  It is the dashboard, the editor as tiles or as a list, or, as before, wherever each browser
+  left off.
 
 ### Fixed
 - Two parts of the page asking for the same icon in the same moment could leave one of them

@@ -4,12 +4,11 @@ import { moveGroup } from "./actions.js";
 import { matches, startGroup } from "./board.js";
 import { inOrder } from "./dashboard.js";
 import { $, $$, h, setChildren, setText } from "./dom.js";
-import { dynamicGroups, model } from "./dynamic.js";
 import { sortable } from "./drag.js";
 import { groupMenu } from "./group-menu.js";
 import { capital } from "./kinds.js";
 import { openMenu } from "./menu.js";
-import { app, changed, doc, onChange, placeOf, selected, show } from "./store.js";
+import { app, changed, doc, onChange, selected, show } from "./store.js";
 import { setSidebar } from "./views.js";
 
 const list = $("#sections");
@@ -57,11 +56,10 @@ function drawFiles() {
   $$(".navlist .navrow").forEach((row) => {
     const { kind } = row.dataset;
     const d = app.docs[kind];
-    const on = kind === placeOf();
-    const total = kind === "dynamic" && model.ready ? String(dynamicGroups().reduce((n, g) => n + g.items.length, 0)) : "";
+    const on = kind === (app.dashboard ? "dashboard" : app.kind);
     row.classList.toggle("is-active", on);
     if (on) row.setAttribute("aria-current", "page"); else row.removeAttribute("aria-current");
-    setText($(".navrow-count", row), d && d.loaded ? String(d.total()) : total);
+    setText($(".navrow-count", row), d && d.loaded ? String(d.total()) : "");
     $(".fresh", row).hidden = !(d && d.changes().count);
   });
 }
@@ -69,8 +67,7 @@ function drawFiles() {
 function draw() {
   const d = shownDoc();
   const marks = d.changes();
-  const filled = () => inOrder(d.groups.filter((g) => g.type !== "raw" && g.items.length));
-  const groups = app.dynamic ? dynamicGroups() : app.dashboard ? filled() : d.groups;
+  const groups = app.dashboard ? inOrder(d.groups.filter((g) => g.type !== "raw" && g.items.length)) : d.groups;
   drawFiles();
   order.option("disabled", app.dashboard);
   setText($("#sections-title"), capital(d.cfg.groups));

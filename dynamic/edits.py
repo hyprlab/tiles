@@ -1,7 +1,8 @@
-"""What can be changed about the Dynamic Dashboard from the page: its machines,
-each view's sections, what is said of an app, and what is decided in the tank."""
+"""What can be changed from the page: the machines, the options, which entry is
+which container or device and whether it is kept up to date, what is ignored,
+and what is decided in the bin."""
 
-from dynamic import choices, layouts, machines, sections, view
+from dynamic import choices, follow, machines
 from dynamic.tank import Tank
 from dynamic.tank_words import described
 
@@ -9,6 +10,7 @@ NO_SOCKET = (
     "Docker's socket isn't mounted into Tiles, so this machine can't be asked. "
     "Add /var/run/docker.sock to its volumes."
 )
+NOT_IN_FILE = "That entry isn't in services.yaml as it was any more. Reload the page, and change it there."
 
 
 def save_machine(dyn, choice: dict):
@@ -26,10 +28,6 @@ def save_machine(dyn, choice: dict):
         listed = dyn.get("machines", [])
         at = next((i for i, each in enumerate(listed) if each["id"] == machine["id"]), len(listed))
         dyn.kept.set(machines=[*listed[:at], machine, *listed[at + 1 :]])
-        # A Machine view that was changed gets a section for it all the same.
-        views = dyn.get("views", {})
-        if "machine" in views:
-            dyn.kept.set(views={**views, "machine": layouts.with_machine(views["machine"], machine)})
     dyn.round()
 
 
@@ -39,126 +37,114 @@ def remove_machine(dyn, ident: str):
     dyn.round()
 
 
-def _view(body: dict) -> str:
-    if body.get("view") not in sections.VIEWS:
-        raise ValueError("That isn't one of the views.")
-    return body["view"]
-
-
-def save_sections(dyn, body: dict):
-    """One view's sections as the setup has them; or that view as it starts, with
-    nothing put anywhere in it; or with a section for each type in its bin.
-    Raises ValueError."""
-    which = _view(body)
+def set_options(dyn, choice: dict):
+    """Raises ValueError."""
     with dyn.lock:
-        kept = dyn.get("views", {})
-        if body.get("reset"):
-            kept.pop(which, None)
-            overrides = {key: _unplaced(said, which) for key, said in dyn.get("overrides", {}).items()}
-            dyn.kept.set(views=kept, overrides={key: said for key, said in overrides.items() if said})
-            return
-        if body.get("add") == "types":
-            apps = dyn.model(everything=True)["apps"]
-            kinds = {app["category"] for app in apps if view.on(app) and app["place"][which] == sections.BIN}
-            found = layouts.with_types(dyn.views()[which], kinds)
-        else:
-            found = body.get("sections")
-        dyn.kept.set(views={**kept, which: sections.cleaned(found)})
+        dyn.kept.set(options={**dyn.get("options", {}), **choices.options(choice)})
 
 
-def sort_homepage(dyn, body: dict):
-    """Whether what is only in Homepage's files goes to a section by itself. What
-    was put somewhere by hand stays there either way."""
+def _found(dyn, key: str) -> dict:
+    """Something found that no entry is. Raises ValueError."""
+    found = next((app for app in dyn.paired().unplaced if app["key"] == key), None)
+    if found is None:
+        raise ValueError("That is in services.yaml already, or no longer there. Reload the page.")
+    return found
+
+
+def place(dyn, body: dict) -> dict:
+    """An entry for something found, which the page puts in a group: what it is
+    called, where, its icon. It is kept up to date from now on. Raises ValueError."""
     with dyn.lock:
-        dyn.kept.set(homepage_sorted=bool(body.get("sorted")))
+        found = _found(dyn, str(body.get("key") or ""))
+        now = follow.now_of(found, dyn.icons.from_library)
+        taken = sum(1 for row in dyn.paired().rows if row["entry"]["name"] == found["name"])
+        key = f"s:services:{found['name']}" + (f"#{taken + 1}" if taken else "")
+        dyn.kept.set(links={**dyn.get("links", {}), found["key"]: {"entry": key, "keep": True, "seen": now}})
+        tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
+        tank.settle("found", found["key"], "placed")
+        dyn.kept.set(tank=tank.items)
+        said = {"href": found["href"], "icon": now["icon"], "description": found.get("description", "")}
+        return {"name": found["name"], "config": {key: value for key, value in said.items() if value}}
 
 
-def _unplaced(said: dict, which: str) -> dict:
-    place = {view: ident for view, ident in said.get("place", {}).items() if view != which}
-    return {
-        **{key: value for key, value in said.items() if key != "place"},
-        **({"place": place} if place else {}),
-    }
+def _row(dyn, entry: str) -> dict:
+    """An entry that is something found. Raises ValueError."""
+    row = next((row for row in dyn.paired().rows if row["entry"]["key"] == entry), None)
+    if row is None or row["found"] is None:
+        raise ValueError("That entry isn't linked to anything found. Reload the page.")
+    return row
 
 
-def _put(overrides: dict, key: str, said: dict) -> dict:
-    return {**overrides, key: said} if said else {k: v for k, v in overrides.items() if k != key}
-
-
-def _settled(said: dict, app: dict) -> dict:
-    """Without what the app would be anyway: put where it would go by itself, or
-    shown or hidden as it would be."""
-    place = {
-        view: ident for view, ident in said.get("place", {}).items() if ident != app["auto"]["place"][view]
-    }
-    rest = {key: value for key, value in said.items() if key != "place"}
-    if rest.get("hidden") == app["auto"]["hidden"]:
-        rest.pop("hidden")
-    return {**rest, **({"place": place} if place else {})}
-
-
-def say(dyn, choice: dict):
-    """What someone says an app is, or several: {"apps": [choice, ...]}. A place
-    of "" in a view lets an app go where it would by itself. Raises ValueError."""
+def keep(dyn, body: dict):
+    """Whether an entry follows what it is. Raises ValueError."""
     with dyn.lock:
-        found = {app["key"]: app for app in dyn.model(everything=True)["apps"]}
-        overrides, views = dyn.get("overrides", {}), dyn.views()
-        for each in choice["apps"] if isinstance(choice.get("apps"), list) else [choice]:
-            key = str((each if isinstance(each, dict) else {}).get("key") or "")
-            if key not in found:
-                raise ValueError("That app is no longer there. Reload the page.")
-            said = choices.override(each, overrides.get(key, {}), views)
-            overrides = _put(overrides, key, _settled(said, found[key]))
-        dyn.kept.set(overrides=overrides)
+        row = _row(dyn, str(body.get("entry") or ""))
+        links = dyn.get("links", {})
+        link = links.get(row["found"]["key"], {})
+        links[row["found"]["key"]] = {**link, "entry": row["entry"]["key"], "keep": bool(body.get("keep"))}
+        dyn.kept.set(links=links)
+
+
+def unlink(dyn, body: dict):
+    """An entry isn't what it was taken to be. Raises ValueError."""
+    with dyn.lock:
+        row = _row(dyn, str(body.get("entry") or ""))
+        links = dyn.get("links", {})
+        link = links.get(row["found"]["key"], {})
+        refused = sorted({*link.get("not", []), row["entry"]["key"]})
+        links[row["found"]["key"]] = {"not": refused, **({"seen": link["seen"]} if "seen" in link else {})}
+        dyn.kept.set(links=links)
+
+
+def ignore(dyn, body: dict):
+    """Something found is left out of what is offered, or put back."""
+    key = str(body.get("key") or "")
+    with dyn.lock:
+        ignored = set(dyn.get("ignored", []))
+        ignored = ignored | {key} if body.get("ignored", True) else ignored - {key}
+        dyn.kept.set(ignored=sorted(ignored))
+
+
+def _to_file(dyn, item: dict, action: str):
+    """What a decision does to services.yaml, before it is kept. Raises ValueError."""
+    entry = (item.get("static") or {}).get("key", "")
+    wanted = {"fix": [(entry, item.get("now"))], "undo": [(entry, item.get("was"))]}.get(action, [])
+    removed = (entry,) if action == "remove" and entry else ()
+    if (wanted or removed) and not dyn.writer.change(wanted, removed):
+        raise ValueError(NOT_IN_FILE)
+
+
+def _links_after(links: dict, item: dict, action: str) -> dict:
+    found = item.get("found")
+    if not found:
+        return links
+    link = links.get(found, {})
+    if action in ("fix", "keep") and item.get("seen"):
+        link = {**link, "seen": item["seen"]}
+    if action == "undo":
+        link = {**link, "keep": False}
+    return {**links, found: link}
 
 
 def decide(dyn, ident: str, action: str) -> dict:
-    """Settle something that waits in the tank. Raises ValueError."""
+    """See to something in the bin. Raises ValueError."""
     with dyn.lock:
         tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
-        item = tank.decide(ident, action)
-        overrides, looked = dyn.get("overrides", {}), dyn.get("looked", {})
-        key = item["key"]
-        if item["effect"] == "hide":
-            overrides[key] = {**overrides.get(key, {}), "hidden": True}
-        elif item["effect"] == "forget":
-            overrides.pop(key, None)
-            dyn.icons.forget(looked.pop(key, {}).get("icon", ""))
-        dyn.kept.set(known=tank.known, tank=tank.items, overrides=overrides, looked=looked)
+        item = tank.decide(ident, action)  # nothing is kept until the file is changed
+        _to_file(dyn, item, action)
+        ignored = set(dyn.get("ignored", [])) | ({item["key"]} if action == "ignore" else set())
+        dyn.kept.set(
+            known=tank.known,
+            tank=tank.items,
+            links=_links_after(dyn.get("links", {}), item, action),
+            ignored=sorted(ignored),
+        )
         return described(item)
-
-
-def set_options(dyn, choice: dict):
-    """Raises ValueError. Another language model is asked afresh."""
-    with dyn.lock:
-        before = dyn.options()
-        now = {**dyn.get("options", {}), **choices.options(choice)}
-        dyn.kept.set(options=now)
-        if any(now.get(key, before[key]) != before[key] for key in ("ai_provider", "ai_url", "ai_model")):
-            dyn.kept.set(advised=None, advised_pairs=None)
-            dyn.adviser.reset()
-
-
-def set_ai_key(dyn, body: dict):
-    """The key for the language model, kept in DATA_DIR and never shown again. Raises ValueError."""
-    key = str(body.get("key") or "").strip()
-    if len(key) > 400 or any(ch.isspace() for ch in key):
-        raise ValueError("That doesn't look like an API key.")
-    with dyn.lock:
-        dyn.kept.set(ai_key=key or None, advised=None, advised_pairs=None)
-        dyn.adviser.reset()
 
 
 def tank_shown(dyn) -> dict:
     """What waits, oldest first, and what was done, newest first."""
-    # What waits goes by the name its app has on the dashboard now.
-    names = {app["key"]: app["name"] for app in dyn.model(everything=True)["apps"]}
-    waits = lambda item: item["status"] == "waiting"  # noqa: E731
-    found = dyn.get("tank", [])
-    items = [
-        described({**item, "name": names.get(item["key"], item["name"])} if waits(item) else item)
-        for item in found
-    ]
+    items = [described(item) for item in dyn.get("tank", [])]
     return {
         "waiting": [item for item in items if item["waiting"]],
         "done": [item for item in reversed(items) if not item["waiting"]],
@@ -166,6 +152,6 @@ def tank_shown(dyn) -> dict:
 
 
 def setup(dyn) -> dict:
-    """Everything the setup shows: the machines, every app, and each view's sections."""
+    """Everything the setup shows: the machines, every entry, and what is not one."""
     with dyn.lock:
         return {**dyn.model(everything=True), "docker": dyn.docker.available}

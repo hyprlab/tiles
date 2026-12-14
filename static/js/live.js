@@ -98,7 +98,7 @@ function drawClock() {
 
 const JOBS = [
   { every: 5 * SECOND, when: () => config.resources, run: () => api("/api/dashboard/resources").then(drawResources) },
-  { every: 30 * SECOND, when: () => !app.dynamic, run: () => api("/api/dashboard/status").then(setStatus).then(drawDown) },
+  { every: 30 * SECOND, when: () => true, run: () => api("/api/dashboard/status").then(setStatus).then(drawDown) },
   { every: 60 * SECOND, when: () => true, run: () => Promise.all([loadConfig(), catchUp()]) },
   { every: 900 * SECOND, when: () => config.weather, run: () => api("/api/dashboard/weather").then(drawWeather) },
 ];
@@ -129,6 +129,6 @@ onChange((why) => {
   if (why === "dashboard") JOBS.forEach((job) => { if (job.every !== 60 * SECOND) job.last = 0; });
   if (why === "saved") JOBS.find((job) => job.every === 30 * SECOND).last = 0;
   if (why === "dashboard") drawStats();
-  if (["load", "saved", "dynamic"].includes(why)) drawDown();
+  if (why === "load" || why === "saved") drawDown();
   if (["dashboard", "saved", "load"].includes(why)) tick();
 });

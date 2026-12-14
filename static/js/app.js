@@ -12,8 +12,8 @@ import "./dashboard.js";
 import "./live.js";
 import "./styler.js";
 import "./tank.js";
-import "./dynamic-app.js";
-import "./dynamic-setup.js";
+import "./setup-window.js";
+import "./link-field.js";
 import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";
 import { opensOn } from "./opening.js";
@@ -47,7 +47,6 @@ async function start() {
   if (!askedFor() && LAYOUTS.includes(opensOn())) setPreference("layout", opensOn());
   history.replaceState({ place }, "");
   app.dashboard = DASHBOARDS.includes(place);
-  app.dynamic = place === "dynamic";
   app.kind = place === "bookmarks" ? "bookmarks" : "services";
   const other = app.docs[app.kind === "services" ? "bookmarks" : "services"];
   try {

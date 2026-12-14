@@ -6,30 +6,6 @@ from markupsafe import Markup, escape
 # With room under it for what falls out of it.
 RAISED_CLOUD = '<path d="M7.5 14.5h9.3a3.9 3.9 0 0 0 .6-7.7 5.6 5.6 0 0 0-10.8-.9 4.3 4.3 0 0 0 .9 8.6Z"/>'
 
-# Round the Dynamic Dashboard's icon the colors of the spectrum follow one another.
-# A stroke can't take a gradient that turns a corner, so the frame is four
-# quarters, each running from one color through the next to a third, and each
-# begins in the color the one before it ended in.
-SPECTRUM = ("#FF4D5E", "#FF8A1F", "#FFC21A", "#37D67A", "#1CC8E8", "#3D7BFF", "#9B5CFF", "#FF4FB0")
-QUARTERS = (
-    ((12, 4), (20, 12), "M12 4h4.8a3.2 3.2 0 0 1 3.2 3.2V12"),
-    ((20, 12), (12, 20), "M20 12v4.8a3.2 3.2 0 0 1-3.2 3.2H12"),
-    ((12, 20), (4, 12), "M12 20H7.2A3.2 3.2 0 0 1 4 16.8V12"),
-    ((4, 12), (12, 4), "M4 12V7.2A3.2 3.2 0 0 1 7.2 4H12"),
-)
-
-
-def _spectrum_frame() -> str:
-    parts = []
-    for i, ((x1, y1), (x2, y2), path) in enumerate(QUARTERS):
-        colors = [SPECTRUM[(i * 2 + step) % len(SPECTRUM)] for step in range(3)]
-        stops = "".join(f'<stop offset="{at / 2}" stop-color="{color}"/>' for at, color in enumerate(colors))
-        place = f'gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"'
-        parts.append(f'<linearGradient id="spectrum-{i}" {place}>{stops}</linearGradient>')
-        parts.append(f'<path d="{path}" stroke="url(#spectrum-{i})"/>')
-    return "".join(parts)
-
-
 PATHS = {
     "back": '<path d="M15 5l-7 7 7 7"/>',
     "backups": '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v3.5h3.5"/><path d="M12 8v4.3l2.8 1.7"/>',
@@ -47,7 +23,6 @@ PATHS = {
     "delete": '<path d="M5.5 7.5h13M9.5 7V5h5v2M7 7.5l.8 12a1 1 0 0 0 1 .9h6.4a1 1 0 0 0 1-.9l.8-12'
     'M10.2 11v6M13.8 11v6"/>',
     "down": '<path d="M12 5v14M6 13l6 6 6-6"/>',
-    "dynamic": _spectrum_frame() + '<path d="M7 12.6h2.3l1.6-4.2 2.4 7.2 1.5-3H17"/>',
     "edit": '<path d="m4.5 19.5.9-4.3L15.9 4.7a1.8 1.8 0 0 1 2.5 0l.9.9a1.8 1.8 0 0 1 0 2.5L8.8 18.6z"/>'
     '<path d="m13.8 6.8 3.4 3.4"/>',
     "expand": '<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/>',

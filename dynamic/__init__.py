@@ -1,14 +1,15 @@
-"""The Dynamic Dashboard: what is running, found by asking Docker on each machine.
+"""Finding what runs on your machines and your network, and keeping services.yaml
+up to date with it.
 
 scan, look, connector   beside Docker: what is running, and what each app looks like
 machines                asking each machine, from here
 catalog, apps, icons    what a container is: its name, its address, its icon
-kinds, advice           what kind of app each is, when nothing it is known by says; and an AI model's word
-sections, alike         which section each app goes in, and where those none takes follow
 discover, announce      beside a machine: the devices on its network, and what they say
-devices, network        those devices as apps, and kept between rounds
-matching, advice_pairs  which entry of services.yaml a device is; and an AI model's word
-adviser                 asking that model in the background
-tank                    what changed, and what waits to be decided
-state, service, api     what is kept, the rounds, and the routes
+devices, network        those devices, and kept between rounds
+entries, inventory      services.yaml's entries, and which container or device each is
+matching                which entry a device is
+follow, writing         entries kept up to date, and changing services.yaml from here
+tank, tank_words, notify  the bin: what is new or changed, and telling of it
+links                   whether an entry that is nothing found still answers
+service, view, api      the rounds, what the page is given, and the routes
 """

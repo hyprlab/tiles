@@ -2,7 +2,7 @@
 
 import pytest
 
-from dynamic import apps, catalog, entries, view
+from dynamic import apps, catalog, entries
 
 NAS = {"id": "m1", "name": "nas", "address": "10.0.0.5"}
 MACHINES = {"m1": NAS}
@@ -128,149 +128,56 @@ SERVICES = {
 }
 
 
-@pytest.mark.parametrize(
-    "name, icon, href, kind",
-    [
-        ("Portainer on Haswell", "", "https://10.0.0.4:9443", "system"),
-        ("Films", "plex.svg", "http://10.0.0.5", "media"),
-        ("Films", "sh-jellyfin-#aa00ff", "http://10.0.0.5", "media"),
-        ("ASUS AX3000 WiFi AP", "mdi-router", "http://10.0.0.2", "network"),
-        ("Front door PTZ", "", "http://10.0.0.9", "home"),
-        ("TrueNAS", "", "https://nas.lan", "servers"),
-        ("Red Hat Bugzilla", "mdi-redhat", "https://bugzilla.redhat.com/", "web"),
-        ("Router admin", "", "http://192.168.1.1", "network"),
-        ("Journal", "", "https://journal.example.lan", "productivity"),
-        ("Hawthorne", "", "http://10.0.0.7:8080", ""),
-        ("Docs", "", "https://docs.python.org", "web"),
-    ],
-)
-def test_an_entry_is_given_a_type_by_its_name_icon_words_and_address(name, icon, href, kind):
-    model = {
-        "groups": [
-            {
-                "name": "G",
-                "type": "services",
-                "services": [{"name": name, "config": {"icon": icon, "href": href}}],
-            }
-        ]
-    }
-    assert entries.static_apps("services", model)[0]["category"] == kind
-
-
-def test_a_domain_of_ones_own_is_not_the_web():
-    listed = [
-        ("Plex", "https://plex.example.com"),
-        ("Hawthorne", "https://hawthorne.example.com"),
-        ("Docs", "https://docs.python.org"),
-    ]
-    model = {
-        "groups": [
-            {
-                "name": "G",
-                "type": "services",
-                "services": [{"name": n, "config": {"href": h}} for n, h in listed],
-            }
-        ]
-    }
-    assert [each["category"] for each in entries.static_apps("services", model)] == ["media", "", "web"]
-
-
-def test_an_entry_with_no_container_is_on_the_machine_its_address_names():
-    model = {
-        "groups": [
-            {
-                "name": "G",
-                "type": "services",
-                "services": [
-                    {"name": "Printer", "config": {"href": "http://10.0.0.5:631"}},
-                    {"name": "Router", "config": {"href": "http://10.0.0.1"}},
-                ],
-            }
-        ]
-    }
-    found = {app["name"]: app for app in apps.merge(entries.static_apps("services", model), [], MACHINES)}
-    assert found["Printer"]["machine"] == "m1" and "machine" not in found["Router"]
-
-
-def test_the_files_entries_are_apps_too():
-    found = entries.static_apps("services", SERVICES)
+def test_the_files_entries_have_keys_of_their_own():
+    found = entries.static_apps(SERVICES)
     assert [each["key"] for each in found] == [
         "s:services:Films",
         "s:services:Sonarr",
         "s:services:Radarr",
         "s:services:Portainer",
     ]
-    assert (
-        found[1]["category"] == "downloads"
-        and found[2]["group"] == "Media"
-        and found[2]["container"] == "radarr"
-    )
+    assert found[2]["group"] == "Media" and found[2]["container"] == "radarr"
 
 
-def test_an_entry_and_its_container_are_one_app():
+def test_an_entry_is_found_again_in_the_file_to_change_or_take_out():
+    model = {
+        "groups": [
+            {
+                "name": "A",
+                "type": "services",
+                "services": [{"name": "Ghost", "config": {"href": "http://a"}}],
+            },
+            {
+                "name": "B",
+                "type": "services",
+                "services": [{"name": "Ghost", "config": {"href": "http://b"}}],
+            },
+        ]
+    }
+    assert entries.settings_of(model, "s:services:Ghost#2") == {"href": "http://b"}
+    assert entries.settings_of(model, "s:services:Nope") is None
+    assert entries.take_out(model, "s:services:Ghost#2") and model["groups"][1]["services"] == []
+    assert not entries.take_out(model, "s:services:Ghost#2")
+
+
+def test_an_entry_and_its_container_are_paired_by_the_surest_test_first():
     running = [
         app_of("plex", "plex", [(32400, 32400)]),
         app_of("sonarr", "sonarr", [(8989, 8989)]),
         app_of("radarr", "radarr", [(7878, 7878)]),
         app_of("portainer", "portainer/portainer-ce", [(9443, 9443)]),
     ]
-    found = apps.merge(entries.static_apps("services", SERVICES), running, MACHINES)
-    merged = {app["key"]: app for app in found}
-    # The same name on another machine is another app.
-    assert sorted(merged) == [
-        "c:m1:plex",
-        "c:m1:portainer",
-        "c:m1:radarr",
-        "c:m1:sonarr",
-        "s:services:Portainer",
-    ]
-    # By its address, by its name behind a proxy, and by the container it names.
-    films, sonarr, radarr = merged["c:m1:plex"], merged["c:m1:sonarr"], merged["c:m1:radarr"]
-    assert (films["name"], films["icon"]) == ("Films", "plex.svg")
-    assert sonarr["href"] == "https://sonarr.example.com" and sonarr["description"] == "Series"
-    assert radarr["static"] == {"kind": "services", "group": "Media", "name": "Radarr"}
-    # The file's address is on this machine, and nothing is published there now.
-    assert radarr["fix"] == "http://10.0.0.5:7878" and films["fix"] == ""
-
-
-def test_a_second_entry_at_a_containers_address_is_the_same_app():
-    twice = {
-        "groups": [
-            {
-                "name": "G",
-                "type": "services",
-                "services": [
-                    {"name": "Films", "config": {"href": "http://10.0.0.5:32400"}},
-                    {"name": "Films again", "config": {"href": "https://10.0.0.5:32400/web"}},
-                ],
-            }
-        ]
+    listed = entries.static_apps(SERVICES)
+    # By its address, by its name behind a proxy, and by the container it names;
+    # the same name on another machine is another app.
+    assert apps.pairs(listed, running, MACHINES) == {
+        "s:services:Films": "c:m1:plex",
+        "s:services:Sonarr": "c:m1:sonarr",
+        "s:services:Radarr": "c:m1:radarr",
     }
-    found = apps.merge(
-        entries.static_apps("services", twice), [app_of("plex", "plex", [(32400, 32400)])], MACHINES
-    )
-    assert [each["key"] for each in found] == ["c:m1:plex"]
-
-
-def test_apps_of_the_same_name_are_told_apart_by_where_they_are():
-    def shown(name, where="", href="", pinned=None):
-        return {"name": name, "where": where, "href": href, "hidden": False, "pinned": pinned or {}}
-
-    found = view.told_apart(
-        [
-            shown("Ghost", "nas"),
-            shown("Ghost", "This machine"),
-            shown("Ghost", href="https://blog.example.com"),
-            shown("Plex", "nas"),
-            shown("Mine", "nas"),
-            shown("Mine", "pi", pinned={"name": "Mine"}),
-        ]
-    )
-    assert [each["name"] for each in found] == [
-        "Ghost on nas",
-        "Ghost on this machine",
-        "Ghost at blog.example.com",
-        "Plex",
-        "Mine on nas",
-        "Mine",
-    ]
+    refused = {("s:services:Sonarr", "c:m1:sonarr")}
+    assert "s:services:Sonarr" not in apps.pairs(listed, running, MACHINES, refused)
+    # The file's address is on this machine, and nothing is published there now.
+    by_key = {each["key"]: each for each in listed}
+    assert apps.moved(by_key["s:services:Radarr"], running[2], MACHINES) == "http://10.0.0.5:7878"
+    assert apps.moved(by_key["s:services:Films"], running[0], MACHINES) == ""

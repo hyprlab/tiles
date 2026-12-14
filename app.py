@@ -350,7 +350,7 @@ def both_files():
     return found
 
 
-dynamic = Dynamic(DATA_DIR, docker, both_files, icons_cache.dashboard_tree)
+dynamic = Dynamic(DATA_DIR, docker, both_files, icons_cache.dashboard_tree, get_store)
 app.register_blueprint(dynamic_api.blueprint(dynamic))
 dynamic.start()
 

@@ -2,8 +2,8 @@
 each is called, what kind of thing it is, and its admin page if it has one. A
 device is part of the network ("infrastructure": routers, access points,
 servers, printers, cameras) or something people use ("endpoint": phones, TVs,
-speakers, computers); how much of that is shown is a choice. One that is a
-machine Tiles asks, or is already in services.yaml, is not shown twice."""
+speakers, computers); how much of that is offered is a choice. One that is a
+machine Tiles asks is left out."""
 
 import re
 
@@ -182,35 +182,16 @@ def known_as(device: dict, app: dict) -> dict:
     }
 
 
-def _teach(entry: dict, device: dict):
-    """An entry that is this device learns from it: its admin page, if it had no
-    address, what kind of thing it is, if that was only a guess, and a logo."""
-    entry["href"] = entry.get("href") or device["href"]
-    if entry.get("typed") not in ("label", "catalog"):
-        entry["category"], entry["typed"] = device["category"], "device"
-    entry.update(ip=device["ip"], mac=device["mac"], level=device["level"])
-    entry["slugs"] = [*entry.get("slugs", []), *(each for each in device["slugs"] if each in LOGOS)]
-
-
-def shown(
-    found: dict, detail: str, merged: list[dict], hosts: set[str], told: dict | None = None
-) -> list[dict]:
-    """found: {key: {"device", "router", "up"}} as kept. The devices that are not
-    a machine Tiles asks or an entry already shown, each hidden at first when the
-    detail chosen leaves out its level. told: {device key: entry key} a language
-    model paired. Changes the entries that are devices (_teach)."""
-    near = [each for each in found.values() if each["device"]["ip"] not in hosts]
-    made = [as_app(each["device"], each.get("router", "")) for each in near]
-    entries = [app for app in merged if app["source"] in ("services", "bookmarks")]
-    both = list(zip(near, made, strict=True))
-    paired = matching.pairs(entries, [known_as(each["device"], app) for each, app in both], told)
-    apps = []
-    for n, (each, device) in enumerate(both):
-        if n in paired:
-            _teach(paired[n], device)
+def found(kept: dict, detail: str, hosts: set[str]) -> list[tuple[dict, dict]]:
+    """(app, known_as()) for each device kept (network.kept) that isn't a machine
+    Tiles asks. One the detail chosen leaves out is in the background: listed
+    under Hidden, and still paired with an entry that is it."""
+    result = []
+    for each in kept.values():
+        if each["device"]["ip"] in hosts:
             continue
-        needed = DETAIL.index(INFRA if device["level"] == INFRA else "everything")
-        device["background"] = DETAIL.index(detail) < needed
-        device["up"] = each.get("up", True)
-        apps.append(device)
-    return apps
+        app = as_app(each["device"], each.get("router", ""))
+        needed = DETAIL.index(INFRA if app["level"] == INFRA else "everything")
+        app.update(background=DETAIL.index(detail) < needed, up=each.get("up", True))
+        result.append((app, known_as(each["device"], app)))
+    return result

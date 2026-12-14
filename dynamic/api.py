@@ -1,4 +1,4 @@
-"""The Dynamic Dashboard's routes."""
+"""The routes for the machines, what is found on them, and the bin."""
 
 from flask import Blueprint, jsonify, request
 
@@ -15,20 +15,9 @@ def _for_the_page(bp: Blueprint, dyn):
     def model():
         return jsonify(dyn.model())
 
-    @bp.post("/api/dynamic/ready")
-    def ready():
-        dyn.kept.set(ready=bool(_sent().get("ready", True)))
-        dyn.seen()
-        return jsonify(dyn.model())
-
     @bp.post("/api/dynamic/options")
     def options():
         edits.set_options(dyn, _sent())
-        return jsonify(dyn.model())
-
-    @bp.post("/api/dynamic/ai-key")
-    def ai_key():
-        edits.set_ai_key(dyn, _sent())
         return jsonify(dyn.model())
 
     @bp.get("/api/dynamic/tank")
@@ -40,10 +29,9 @@ def _for_the_page(bp: Blueprint, dyn):
         item = edits.decide(dyn, ident, str(_sent().get("action") or ""))
         return jsonify(item=item, **edits.tank_shown(dyn))
 
-    @bp.post("/api/dynamic/seen")
-    def seen():
-        dyn.seen()
-        return jsonify(dyn.model())
+    @bp.post("/api/dynamic/place")
+    def place():
+        return jsonify(edits.place(dyn, _sent()))
 
     @bp.get("/api/dynamic/icon/<name>")
     def icon(name):
@@ -70,9 +58,9 @@ def _for_the_setup(bp: Blueprint, dyn):
             "remove_machine",
             lambda ident: edits.remove_machine(dyn, ident),
         ),
-        ("POST", "/api/dynamic/sections", "save_sections", lambda: edits.save_sections(dyn, _sent())),
-        ("POST", "/api/dynamic/apps", "say", lambda: edits.say(dyn, _sent())),
-        ("POST", "/api/dynamic/homepage", "sort_homepage", lambda: edits.sort_homepage(dyn, _sent())),
+        ("POST", "/api/dynamic/keep", "keep", lambda: edits.keep(dyn, _sent())),
+        ("POST", "/api/dynamic/unlink", "unlink", lambda: edits.unlink(dyn, _sent())),
+        ("POST", "/api/dynamic/ignore", "ignore", lambda: edits.ignore(dyn, _sent())),
     )
     for method, rule, name, change in routes:
         bp.add_url_rule(rule, name, then_show(change), methods=[method])

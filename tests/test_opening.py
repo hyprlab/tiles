@@ -19,7 +19,7 @@ def test_it_is_where_each_browser_left_off_until_someone_says(client, opening):
     assert 'dataset.opens = "last"' in served(client)
 
 
-@pytest.mark.parametrize("view", ["dynamic", "dashboard", "tiles", "list"])
+@pytest.mark.parametrize("view", ["dashboard", "tiles", "list"])
 def test_a_view_is_chosen_and_the_page_is_told(app, client, opening, view):
     assert opening(view).get_json() == {"view": view}
     assert f'dataset.opens = "{view}"' in served(client)

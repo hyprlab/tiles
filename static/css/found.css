@@ -1,5 +1,5 @@
-/* The Dynamic Dashboard's own windows: what changed, its setup, and one app. The
-   dashboard itself is dashboard.css's, whichever of the two is shown. */
+/* What was found on the machines and the network: the bin, the setup, and what
+   the panel says of an entry that is one of them. */
 
 /* ————— In the bar ————— */
 .tank-open { position: relative; }
@@ -12,7 +12,10 @@
 /* ————— What changed ————— */
 .tank { width: min(640px, calc(100vw - 32px)); }
 .tank[open] { display: flex; flex-direction: column; max-height: min(720px, calc(100dvh - 48px)); }
+.tank .window-head { gap: 8px; }
+.tank .window-head h2 { margin-right: auto; }
 .tank-body { padding: 6px 22px 24px; }
+.tank-start { border-bottom: 0; }
 .tank-body .quiet-title { margin: 16px 0 8px; }
 .tank-list { border-top: 1px solid var(--line); }
 .tank-item { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -25,12 +28,12 @@
   .tank-item { flex-direction: column; align-items: stretch; gap: 10px; }
 }
 
-/* ————— One app ————— */
-.dynamic-app { width: min(480px, calc(100vw - 32px)); }
-.dynamic-app .window-head { padding-top: 18px; }
-.dynamic-app .window-head .plate { --size: 34px; }
-.window-fields { display: flex; flex-direction: column; gap: 14px; padding: 14px 22px 2px; }
-.window-fields > .note { overflow-wrap: anywhere; }
+/* ————— In the panel ————— */
+.found-link { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 0 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); }
+.found-link-what { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 550; overflow-wrap: anywhere; }
+.found-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.found-dot[data-up="true"] { background: var(--fine); }
+.found-dot[data-up="false"] { background: var(--danger); }
 
 /* ————— Setup ————— */
 @media (min-width: 701px) { .setup { width: min(820px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 48px)); } }

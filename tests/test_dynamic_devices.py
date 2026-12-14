@@ -170,19 +170,16 @@ def test_a_name_is_what_a_device_is_not_what_it_asks():
     ]
 
 
-def test_what_is_shown_depends_on_how_much_is_asked_for():
+def test_what_is_offered_depends_on_how_much_is_asked_for():
     kept = {network.key_of(each): {"device": each, "router": "10.0.0.1", "up": True} for each in FOUND}
-    # Houston is a machine Tiles asks; the AirPort is already in services.yaml, with no address.
-    merged = [
-        {"key": "s:services:AirPort", "source": "services", "name": "Kepler AirPort", "href": "", "typed": ""}
-    ]
-    shown = devices.shown(kept, "infrastructure", merged, {"10.0.0.2"})
-    names = {app["name"]: app["background"] for app in shown}
-    assert "Houston" not in names and "Kepler AirPort" not in names
-    assert names["Canon MF220"] is False and names["Living Room"] is True
-    assert merged[0]["category"] == "network" and merged[0]["typed"] == "device"
-    assert all(app["background"] for app in devices.shown(kept, "apps", [], set()))
-    assert not any(app["background"] for app in devices.shown(kept, "everything", [], set()))
+    # Houston is a machine Tiles asks.
+    found = {app["name"]: (app, known) for app, known in devices.found(kept, "infrastructure", {"10.0.0.2"})}
+    assert "Houston" not in found and found["Canon MF220"][0]["background"] is False
+    assert (
+        found["Living Room"][0]["background"] is True and found["Living Room"][1]["key"] == "d:aa:10.0.0.67"
+    )
+    assert all(app["background"] for app, _ in devices.found(kept, "apps", set()))
+    assert not any(app["background"] for app, _ in devices.found(kept, "everything", set()))
 
 
 def test_devices_are_kept_until_long_unseen():

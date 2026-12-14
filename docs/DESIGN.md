@@ -14,9 +14,7 @@ sidebar, one settings window) with this app's own two colors.
 - **Two colors, two meanings.** Both come from the app's mark. Blue is what is
   selected, and the one main action. Yellow is what couldn't be saved,
   shown on the very tile, section and file it belongs to. Nothing else is
-  colored, except red for what destroys and what is down, and the frame of the
-  Dynamic Dashboard's icon: it carries the whole spectrum, so the one view that
-  fills itself is told from the rest at a glance (`icons.py`).
+  colored, except red for what destroys and what is down.
 - **An edit is an edit.** Every keystroke in the panel is already the change,
   shown on the page at once, and the panel's Save writes it (`drafts.js`).
   Arranging, deleting and undoing need no Save: `save.js` writes them a moment
@@ -39,10 +37,11 @@ sidebar, one settings window) with this app's own two colors.
   short, and a heading that wraps leaves the columns level (`level.js`). How it
   looks is its owner's business: these rules are for how it starts out, and for
   everything around it.
-- **The Dynamic Dashboard is the dashboard.** It is drawn by the same code from
-  another list, so every look applies to both and there is one set to keep. It may
-  add and correct by itself. It never removes: what would take something away waits
-  under Changes for a decision, and says in words what that decision will do.
+- **Found is offered, never placed.** What Tiles finds on the machines and the
+  network goes into `services.yaml` only where someone drags it. An entry kept up
+  to date may be corrected by itself, and says so in the bin with a way back.
+  Nothing is removed by itself: what would take something away waits in the bin
+  for a decision, and says in words what that decision will do.
 - **Errors say what happened and what to do.** Success is mostly silent: the
   result is on the screen.
 - **Plain words.** Sentence case, no all-capitals labels, no jargon the
@@ -79,7 +78,7 @@ before it.
 | `inspector`, `styler` | The panels: a service's, and Customize |
 | `overlays` | Windows, the review, menus, messages |
 | `chooser`, `settings` | The icon chooser; settings and the file finder |
-| `dynamic` | The Dynamic Dashboard's windows: Changes, its setup, and one app |
+| `found`, `sort` | What was found: the bin, the setup and its second step, and what the panel says of an entry |
 | `pages` | Sign-in and setup |
 
 ## JavaScript
@@ -96,8 +95,8 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
 | `dashboard-config`, `dashboard`, `dash-tile`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it and each link on it, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
-| `dynamic`, `tank`, `dynamic-app`, `dynamic-settings` | The Dynamic Dashboard: what the server found as the sections of the view shown, for `dashboard` to draw, what waits to be decided, one app, and its settings |
-| `dynamic-setup`, `setup-data`, `setup-machines`, `setup-sort`, `setup-cards`, `setup-chips` | Its setup: the window, what it is showing, the machines, and the sorter with its section cards and app chips |
+| `found`, `tank`, `place`, `link-field`, `found-settings` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, and Settings > Machines |
+| `setup-window`, `setup-data`, `setup-machines`, `setup-services`, `setup-chips`, `setup-peek` | The setup: the window, what it is showing, the machines, and services.yaml beside what was found, with its chips and the card shown by one |
 | `panel` | Sliding either panel in and out |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |

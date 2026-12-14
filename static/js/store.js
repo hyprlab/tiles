@@ -9,7 +9,6 @@ export const app = {
   docs: { services: new Doc("services"), bookmarks: new Doc("bookmarks") },
   kind: "services",
   dashboard: false,   // in front of both files; kind is the one last edited
-  dynamic: false,     // the dashboard that fills itself, drawn as the other is
   selected: null,
   filter: "",
   here: null,      // the group at the top of the window
@@ -80,17 +79,17 @@ function leave() {
   }
 }
 
-export const DASHBOARDS = ["dashboard", "dynamic"];
-export const placeOf = () => (app.dynamic ? "dynamic" : app.dashboard ? "dashboard" : app.kind);
+export const DASHBOARDS = ["dashboard"];
+export const placeOf = () => (app.dashboard ? "dashboard" : app.kind);
 
-// place: "dashboard", "dynamic", "services" or "bookmarks".
+// place: "dashboard", "services" or "bookmarks".
 export function show(place, { push = true } = {}) {
   const dashboard = DASHBOARDS.includes(place);
   if (place === placeOf()) return;
   const swaps = dashboard !== app.dashboard;
   leave();
   dropUndo();
-  Object.assign(app, { kind: dashboard ? app.kind : place, dashboard, dynamic: place === "dynamic", selected: null, filter: "", here: null });
+  Object.assign(app, { kind: dashboard ? app.kind : place, dashboard, selected: null, filter: "", here: null });
   if (push) history.pushState({ place }, "", `/?view=${place}`);
   keep("hg-place", place);
   const draw = () => {

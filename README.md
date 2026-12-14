@@ -42,11 +42,10 @@ sign-in you set up on first start. Tiles was called Homepage GUI until version 2
   own CSS, starting from one of six looks.
 - Homepage's theme, color, background and layout from `settings.yaml`, and your
   `custom.css`, are brought along.
-- A Dynamic Dashboard that fills itself: every minute it asks Docker on each of
-  your machines what is running, and works out a name, an address and an icon
-  for each app.
+- Finds the containers on your machines and the devices on your network, for you
+  to drag into `services.yaml`, then keeps those entries up to date and shows
+  whether each is running. Nothing is added or removed by itself.
 - Other machines run a small read-only connector, on Linux or TrueNAS SCALE.
-  Nothing leaves the Dynamic Dashboard until you say so.
 - An editor laid out like your dashboard, with drag and drop for services and
   whole sections, and bookmarks edited with the same tools.
 - Widgets, `server`, `container` and any other keys a service has are kept, and
@@ -109,9 +108,8 @@ check for updates, and an AI model only if you choose one.
 
 Tiles is built by a human maintainer who uses generative AI as a development
 tool. The maintainer decides what gets built, reviews the results, tests every
-release and signs off on everything that ships. The app itself contains no AI,
-and makes no requests to AI services unless you choose a model for the Dynamic
-Dashboard in Settings, which is off by default.
+release and signs off on everything that ships. The app itself contains no AI
+and makes no requests to AI services.
 
 Bug reports and pull requests are welcome whether or not AI tools were
 involved, and everything merged is reviewed by a person.

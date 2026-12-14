@@ -7,7 +7,7 @@ Everything Tiles does. The [README](../README.md) has the short version, and
 
 - [What it does](#what-it-does)
 - [The dashboard](#the-dashboard)
-- [The Dynamic Dashboard](#the-dynamic-dashboard)
+- [Your machines and network](#your-machines-and-network)
 - [The editor](#the-editor)
 
 ## What it does
@@ -43,23 +43,22 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   arranging is done in the editor.
 - **Full screen,** with the sidebar out of the way.
 
-## The Dynamic Dashboard
+## Your machines and network
 
-- **Fills itself:** every minute Tiles asks Docker on each of your machines what is
-  running, and shows it with what is in your files, with a name, an address and an
-  icon worked out for each app.
+- **Finds what you run:** every minute Tiles asks Docker on each of your machines
+  what is running, with a name, an address and an icon worked out for each app.
+- **And what is on your network:** routers, access points, NAS, printers and
+  cameras, found by listening and knocking lightly, never by sweeping addresses.
 - **Any number of machines:** the one Tiles is on is asked directly. Each other one
   runs a small read-only connector, on Linux or TrueNAS SCALE.
-- **Sorted for you:** by type or by machine, beside sections you fill yourself or
-  import from Homepage. Looks and customizations are the dashboard's own.
-- **An AI model, if you choose one:** off until you pick a model you run or a
-  hosted one with your own API key. It is asked only about the apps nothing else
-  could tell the type of
-  ([what is sent](DOCUMENTATION.md#what-is-worked-out-for-each-app)).
-- **Nothing goes without asking:** what is missing, stopped or no longer answering
-  waits under Changes until you remove it or keep it.
+- **You place everything:** what isn't in `services.yaml` is listed beside its
+  groups, to drag where you want it. Nothing is added by itself.
+- **Kept up to date:** an entry made from something found follows it to a new port
+  or address, and the dashboard shows whether it is running.
+- **A bin for what is new:** what is found later, and what moves, stops or goes
+  missing, waits there for you. Nothing is removed without asking.
 
-[How it works, and the connector](DOCUMENTATION.md#the-dynamic-dashboard).
+[How it works, and the connector](DOCUMENTATION.md#your-machines-and-network).
 
 ## The editor
 

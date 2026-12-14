@@ -2,7 +2,7 @@
 folder alone. In real use every mount is searched, for up to six seconds; here that
 would be the whole of whichever machine the tests run on, GitHub's included.
 
-The machines of the Dynamic Dashboard are stood in for by files beside the config
+The machines are stood in for by files beside the config
 folder: machines/<address>.json holds what the machine at that address is running,
 and one with no file doesn't answer. machines/clock holds how many seconds later
 it is than it really is, for what only happens after a while.

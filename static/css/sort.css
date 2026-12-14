@@ -1,6 +1,6 @@
-/* The sorter, the setup's second step: Unassigned on the left, the view's sections
-   on the right, and the apps carried between them. Filled by setup-sort.js,
-   setup-cards.js and setup-chips.js. */
+/* "Your services", the setup's second step: what was found that isn't in
+   services.yaml on the left, its groups on the right, and what is carried between
+   them. Filled by setup-services.js and setup-chips.js. */
 
 /* It has the whole screen, and each side scrolls by itself. */
 @media (min-width: 701px) {
@@ -10,9 +10,8 @@
 .sort:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sort-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
 .sort-top .text { max-width: 70ch; margin: 6px 0 0; }
-.sort-top .switch { margin-top: 14px; }
 
-/* On or off, at once: whether what is only in Homepage's files sorts itself. */
+/* On or off, at once. */
 .switch { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .switch input {
   appearance: none; position: relative; flex: none; width: 34px; height: 20px; margin: 0; border-radius: 999px;
@@ -30,7 +29,7 @@
 .sort-main { min-height: 0; padding: 2px 4px 24px 2px; }
 .sort-main .setup-ways { margin: 14px 0 0; }
 
-/* Unassigned: what no section takes, off the dashboard until it is put somewhere. */
+/* What was found that no entry is, under the machine it is on, or the network. */
 .sort-bin {
   display: flex; flex-direction: column; min-height: 0; margin-bottom: 20px; padding: 14px 12px 0 14px;
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel);
@@ -41,7 +40,8 @@
 .sort-bin > .input { flex: none; height: 34px; margin-bottom: 10px; }
 .sort-bin-body { flex: 1; min-height: 0; margin-right: -6px; padding: 0 6px 14px 0; }
 .sort-empty { margin: 4px 2px; }
-#bin-types { margin-top: 10px; }
+.bin-where { margin: 12px 2px 2px; font-size: 12px; font-weight: 600; color: var(--faint); }
+.bin-where:first-child { margin-top: 0; }
 .sort-hidden { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .sort-hidden summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .sort-hidden > .note { margin: 6px 0 8px; font-size: 12.5px; }
@@ -61,12 +61,16 @@
 .app-chip:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 .app-chip .plate { --size: 24px; flex: none; border-radius: 6px; }
 .app-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* How it is doing, at its end: running or on the network, or not. */
+.app-chip[data-up]:not([data-up=""])::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--fine); }
+.app-chip[data-up="false"]::after { background: var(--danger); }
+/* An entry that is something found shows it by a ring round its icon. */
+.app-chip.is-linked .plate { box-shadow: 0 0 0 1.5px var(--accent-wash), 0 0 0 2.5px var(--accent); }
+.app-chip.is-fixed { cursor: default; opacity: .7; }
 /* Carried, and where it will land. */
 .app-chip.is-lifted { width: auto !important; box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
 .app-chip.is-landing { border: 1.5px dashed var(--accent); background: var(--accent-wash); box-shadow: none; }
 .app-chip.is-landing > * { opacity: .35; }
-/* The section, or Unassigned, under what is carried. */
-.setup-section.is-target, .sort-bin.is-target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 
 /* Everything known about an app, by its chip while the pointer rests there. */
 .peek {
@@ -87,17 +91,17 @@
 .peek[data-up="false"] .peek-state { color: var(--danger); }
 .peek-hidden { margin: 10px 0 0; }
 
-/* ————— Sections ————— */
+/* ————— Groups ————— */
 
-/* Each a card: its apps, and what it takes by itself folded under its header,
-   which is what it is dragged by. */
+/* Each a card: its name, which can be typed over, and its entries. */
 .sort-sections { display: flex; flex-direction: column; gap: 10px; }
 .setup-section {
-  padding: 8px 12px 8px 4px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+  padding: 8px 12px 8px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
 .setup-section:hover { border-color: var(--line-strong); }
-.setup-section-top { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.setup-section:has(.is-landing) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.setup-section-top { display: flex; align-items: center; gap: 6px; }
 /* The name reads as a title, and shows it can be typed over when pointed at. */
 .setup-section-top .input {
   field-sizing: content; width: auto; min-width: 4ch; max-width: 100%; height: 32px; padding: 0 8px; margin-right: auto;
@@ -106,49 +110,22 @@
 .setup-section-top .input:hover { border-color: var(--line-strong); }
 .setup-section-top .input:focus { border-color: var(--accent); background: var(--field); box-shadow: 0 0 0 3px var(--accent-wash); }
 .setup-count { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
-.setup-grip { display: grid; place-items: center; flex: none; width: 20px; color: var(--faint); opacity: .5; cursor: grab; transition: opacity .15s var(--ease); }
-.setup-grip .i { width: 15px; height: 15px; }
-.setup-section:hover .setup-grip { opacity: 1; }
-.setup-chevron .i { transition: rotate .28s var(--ease); }
-.setup-section.is-open .setup-chevron .i { rotate: 90deg; }
-/* Its apps, under the name, in columns of the same width, in order down each one;
-   a name too long for its column ends in an ellipsis. With none, where they
-   would go. */
-.chips--section { display: block; columns: 190px; column-gap: 6px; min-height: 34px; margin: 6px 0 -2px 34px; }
+/* Its entries, in columns of the same width, in order down each one; a name too
+   long for its column ends in an ellipsis. With none, where they would go. */
+.chips--section { display: block; columns: 190px; column-gap: 6px; min-height: 34px; margin: 6px 0 -2px 8px; }
 .chips--section .app-chip { display: flex; width: 100%; margin-bottom: 6px; break-inside: avoid; }
 .chips--section:empty::before {
-  content: "Drop apps here"; display: block; margin-bottom: 6px; padding: 7px 12px; border: 1.5px dashed var(--line-strong);
+  content: "Drop something here"; display: block; margin-bottom: 6px; padding: 7px 12px; border: 1.5px dashed var(--line-strong);
   border-radius: var(--r-sm); color: var(--faint); font-size: 13px;
 }
-/* What it takes unfolds to its own height, and folds away again. */
-.setup-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
-.setup-section.is-open > .setup-fold { grid-template-rows: 1fr; }
-.setup-rules { min-height: 0; margin-left: 34px; overflow: hidden; }
-.setup-rules-in { margin-top: 12px; padding: 14px 0 6px; border-top: 1px solid var(--line); opacity: 0; transition: opacity .2s var(--ease); }
-.setup-section.is-open .setup-rules-in { opacity: 1; transition-delay: .06s; }
-.setup-rule { min-width: 0; margin: 0; padding: 0; border: 0; }
-.setup-rule legend { margin-bottom: 10px; padding: 0; font-size: 13px; font-weight: 600; }
-/* In the same columns as the apps above them. */
-.setup-rule-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 6px; }
-.setup-rule .check { align-items: flex-start; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
-.setup-rule .check input { flex: none; margin-top: 1px; }
-/* Where a card being carried will land, and the card itself: only its header. */
-.setup-section.is-drop-here { border: 1.5px dashed var(--accent); background: var(--accent-wash); }
-.setup-section.is-drop-here > * { opacity: 0; }
-.setup-section.is-lifted { height: auto !important; border-color: var(--line-strong); box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
-.setup-section:is(.is-lifted, .is-drop-here) > :is(.setup-fold, .chips) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .setup-fold, .setup-rules-in, .setup-chevron .i { transition: none; }
   .peek:popover-open { animation: none; }
   .switch input, .switch input::before { transition: none; }
 }
-/* On a phone, Unassigned above the sections, as tall as a third of the screen. */
+/* On a phone, what was found above the groups, as tall as a third of the screen. */
 @media (max-width: 700px) {
   .sort-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(140px, 34%) minmax(0, 1fr); gap: 12px; }
   .sort-bin { margin-bottom: 0; }
-  .chips--section, .setup-rules { margin-left: 0; }
+  .chips--section { margin-left: 0; }
 }
-
-/* On the dashboard: which view it shows. */
-.dash-views { align-self: center; margin-right: auto; }

@@ -5,7 +5,7 @@ import { config, onConfig, onStyle } from "./dashboard-config.js";
 import { wear } from "./dashboard-style.js";
 import { drawCell, forgetCells, markSelected, NAMES } from "./dash-tile.js";
 import { $, h, setChildren, setText } from "./dom.js";
-import { dynamicBlank, dynamicGroups, model as dynamicModel } from "./dynamic.js";
+import { entryOf } from "./found.js";
 import { paint } from "./icon-render.js";
 import { isNested, isPlain } from "./kinds.js";
 import { keepLevel } from "./level.js";
@@ -82,7 +82,7 @@ function draw() {
   tiles = [];
   const { services, bookmarks } = app.docs;
   const filled = () => inOrder([...services.groups, ...bookmarks.groups].filter((g) => g.type !== "raw" && g.items.length));
-  const groups = app.dynamic ? dynamicGroups() : filled();
+  const groups = filled();
   setChildren(grid, groups.map(drawGroup));
   for (const id of sections.keys()) if (!groups.some((g) => g.id === id)) sections.delete(id);
   forgetCells(new Set(tiles.map(({ cell }) => cell)));
@@ -90,7 +90,6 @@ function draw() {
   keepLevel();
   setText($("#dash-title"), config.title || "Dashboard");
   $("#dash-title").hidden = !config.heading;
-  $("#dash-views").hidden = !(app.dynamic && dynamicModel.ready);
   document.title = config.title || "Dashboard, Tiles";
   search.placeholder = config.engine ? `Find, or search ${config.engine.name}` : "Find";
   drawFound();
@@ -103,7 +102,6 @@ const webSearch = () => config.engine && window.open(config.engine.url + encodeU
 const firstLink = () => tiles.find(({ el }) => !el.hidden && el.href);
 
 function blank() {
-  if (app.dynamic && !app.filter) return dynamicBlank();
   if (!app.filter) {
     return h("div", { class: "blank" }, h("h2", {}, "Nothing on the dashboard yet"), h("p", {}, "Services and bookmarks show up here once you add some."),
       h("button", { class: "btn btn--main", onclick: () => show("services") }, "Add services"));
@@ -129,9 +127,12 @@ search.addEventListener("keydown", (e) => {
 
 // ————— Up or down —————
 
-// What the Dynamic Dashboard found says for itself how it is.
+// What a service asks to have checked, and what its container or device says of itself.
 const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key]).filter(Boolean) : []);
-const answersFor = (tile) => (tile.item.state ? [tile.item.state] : asked(tile));
+function answersFor(tile) {
+  const found = tile.section.dataset.kind === "services" && entryOf(tile.section.dataset.name, tile.item.name);
+  return [...asked(tile), ...(found && found.state.up !== null ? [found.state] : [])];
+}
 
 // A name is worth more room than the reason, which is there to be pointed at.
 function wordFor({ up, text }) {
@@ -163,7 +164,7 @@ export function showDown(on) {
 }
 
 function drawStatus() {
-  if (!status && !app.dynamic) return;
+  if (!status) return;
   tiles.forEach(drawState);
   if (onlyDown) showDown(true);
 }
@@ -184,7 +185,8 @@ onStyle((style) => {
 onChange((why) => {
   if (why === "load") wear(config.style);
   if (!app.dashboard) return;
-  if (["load", "edit", "history", "saved", "held"].includes(why) || (why === "dynamic" && app.dynamic)) draw();
+  if (["load", "edit", "history", "saved", "held"].includes(why)) draw();
+  if (why === "found") drawStatus();
   if (why === "select") markSelected();
   if (why === "filter") drawFound();
 });

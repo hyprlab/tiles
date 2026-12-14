@@ -1,16 +1,16 @@
-/* A card with everything known about an app, shown by its chip in the sorter
- * while the pointer rests on it or the keyboard is on it, for when the name alone
- * does not say which app it is. Gone the moment a chip is picked up. */
+/* A card with everything known about an entry or something found, shown by its
+ * chip in "Your services" while the pointer rests on it or the keyboard is on it,
+ * for when the name alone does not say which it is. Gone the moment a chip is
+ * picked up. */
 import { h, setChildren } from "./dom.js";
 import { paint } from "./icon-render.js";
-import { typeWords } from "./dynamic.js";
-import { data } from "./setup-data.js";
 
 const WAIT = 350;   // ms the pointer rests before it shows
 const GAP = 8;
 let card = null;
 let timer = null;
 let holding = false;   // a chip is pressed, and may be on its way somewhere
+let find = () => null;
 
 function made(root) {
   if (card) return card;
@@ -19,10 +19,6 @@ function made(root) {
   return card;
 }
 
-const nameOf = (list, id) => (list.find((each) => each.id === id) || {}).name;
-
-const typeOf = (found) => (found.pinned.category ? nameOf(data.categories, found.category) : typeWords(found, found.category));
-
 // A device on the network: how much of it it is, and where.
 const device = (found) => (found.level ? [
   ["Device", found.level === "endpoint" ? "Something people use" : "Part of the network"],
@@ -30,32 +26,40 @@ const device = (found) => (found.level ? [
   ["MAC", found.mac],
 ] : []);
 
-// Label and value, for whatever is known.
-function facts(found) {
-  const file = found.static && `${found.static.kind}.yaml, under ${found.static.group}`;
+const ofFound = (found) => [
+  ["Address", found.href || "None"],
+  ["On", found.where],
+  ...device(found),
+  ["Container", found.container],
+  ["Image", found.image],
+];
+
+function ofEntry({ item, group, row }) {
+  const found = row && row.found;
   return [
-    ["Address", found.href || "None"],
-    ["Type", typeOf(found) || "Not known"],
-    ["Machine", found.where || (found.container || found.ip ? "" : "Not on a machine")],
-    ...device(found),
-    ["Container", found.container],
-    ["Image", found.image],
-    ["In", file],
-    ["Status", found.state && found.state.text],
-  ].filter(([, value]) => value);
+    ["Address", (item.config && item.config.href) || "None"],
+    ["Group", group.name],
+    ["Is", found ? `${found.name}, on ${found.where}` : "Nothing found"],
+    ["Kept up to date", found ? (row.keep ? "Yes" : "No") : ""],
+    ...(found ? device(found) : []),
+  ];
 }
 
-function fill(found) {
+// Label and value, for whatever is known.
+const facts = (thing) => [...(thing.found ? ofFound(thing.found) : ofEntry(thing)), ["Status", thing.state && thing.state.text]]
+  .filter(([, value]) => value);
+
+function fill(thing) {
   const plate = h("span", { class: "plate", "aria-hidden": "true" });
-  paint(plate, found.icon, found.abbr || found.name.slice(0, 1));
-  const rows = facts(found).flatMap(([label, value]) => [h("dt", {}, label), h("dd", { class: label === "Status" ? "peek-state" : null }, value)]);
+  paint(plate, thing.icon, thing.name.slice(0, 1));
+  const about = thing.found ? thing.found.description : thing.item.config && thing.item.config.description;
+  const rows = facts(thing).flatMap(([label, value]) => [h("dt", {}, label), h("dd", { class: label === "Status" ? "peek-state" : null }, value)]);
   setChildren(card, [
-    h("div", { class: "peek-head" }, plate,
-      h("div", {}, h("strong", {}, found.name), found.description && h("p", { class: "note" }, found.description))),
+    h("div", { class: "peek-head" }, plate, h("div", {}, h("strong", {}, thing.name || "Untitled"), about && h("p", { class: "note" }, about))),
     h("dl", {}, ...rows),
-    found.hidden && h("p", { class: "note peek-hidden" }, "Hidden from the dashboard"),
+    thing.found && thing.found.background && h("p", { class: "note peek-hidden" }, "Hidden: it serves the others, or is something people use"),
   ].filter(Boolean));
-  card.dataset.up = found.state ? String(found.state.up) : "null";
+  card.dataset.up = thing.state ? String(thing.state.up) : "null";
 }
 
 // Under the chip, or over it when there is no room below, and always on screen.
@@ -74,18 +78,19 @@ export function hide() {
 }
 
 function show(chip) {
-  const found = data.apps.find((each) => each.key === chip.dataset.key);
-  if (!found || holding || !chip.isConnected) return;
-  fill(found);
+  const thing = find(chip);
+  if (!thing || holding || !chip.isConnected) return;
+  fill(thing);
   if (!card.matches(":popover-open")) card.showPopover();
   place(chip);
 }
 
 const chipOf = (target) => target instanceof Element && target.closest(".app-chip");
 
-// Every chip under root, now and later.
-export function peeks(root) {
+// Every chip under root, now and later. lookup: what a chip is.
+export function peeks(root, lookup) {
   made(root);
+  find = lookup;
   root.addEventListener("pointerover", (e) => {
     const chip = chipOf(e.target);
     if (!chip || chip === chipOf(e.relatedTarget) || e.pointerType === "touch") return;

@@ -1,8 +1,9 @@
-"""The Dynamic Dashboard's rounds: every minute each machine is asked what it has,
-that is compared with what was known (tank.py), and what the page is given
-(view.py) follows from the two. What is kept is one file in DATA_DIR, dynamic.json:
-the machines, each view's sections, what was said of each app, what is known,
-the tank.
+"""The rounds: every minute each machine is asked what it has, and now and then
+what is on its network. That is paired with the entries of services.yaml
+(inventory.py), entries kept up to date follow what they are (follow.py), and
+what is new or changed goes in the bin (tank.py). What is kept is one file in
+DATA_DIR, dynamic.json: the machines, what is known of each container and
+device, the links between them and the entries, and the bin.
 """
 
 import json
@@ -13,46 +14,31 @@ import time
 from urllib.parse import urlsplit
 
 from app_settings import Settings
-from dynamic import (
-    adviser,
-    alike,
-    apps,
-    catalog,
-    choices,
-    devices,
-    entries,
-    gather,
-    kinds,
-    layouts,
-    links,
-    network,
-    notify,
-    sections,
-    view,
-)
+from dynamic import apps, choices, devices, entries, follow, gather, inventory, links, network, notify, view
 from dynamic.icons import AppIcons
 from dynamic.tank import Tank
+from dynamic.writing import Writer
 
 EVERY = 60.0
 log = logging.getLogger(__name__)
 
 
 class Dynamic:
-    def __init__(self, data_dir: str, docker, read_files, tree, clock=time.time):
+    def __init__(self, data_dir: str, docker, read_files, tree, store, clock=time.time):
         self.kept = Settings(data_dir, "dynamic.json")
         self.docker = docker
         self.read_files = read_files  # a function: {"services": groups, "bookmarks": groups}
+        self.writer = Writer(store)  # services.yaml, for what changes it from here
         self.icons = AppIcons(os.path.join(data_dir, "dynamic-icons"), tree)
         self.clock = clock
         self.lock = threading.RLock()  # over what is kept
         self.turn = threading.Lock()  # one round at a time
         self.live = {}  # key -> what changes by the minute, from the last round
         self.heard = {}  # machine id -> how it last answered
-        self.answers = {}  # key -> whether a service with no container answered
+        self.answers = {}  # entry key -> whether an entry that is nothing found answered
         self.asked_at = 0.0
         self.found_at = 0.0  # when the machines last looked around their networks
         self.around = {}  # machine id -> how that went
-        self.adviser = adviser.Adviser()  # a language model, for what nothing else could place
         self.at = 0.0
 
     # ————— What is kept —————
@@ -64,57 +50,26 @@ class Dynamic:
     def options(self) -> dict:
         return {**choices.DEFAULTS, **self.get("options", {})}
 
-    def views(self, merged: list[dict] | None = None) -> dict:
-        """Each view's sections: as kept, or as it starts while it is unchanged."""
-        kept = self.get("views", {})
-        if merged is None:
-            merged = self._merged(self.get("known", {}), self._by_id())
-        said = self.get("overrides", {})
-        typed = [
-            {**app, "category": said.get(app["key"], {}).get("category") or app.get("category", "")}
-            for app in merged
-            if not app.get("background")
-        ]
-        machines = self.get("machines", [])
-        return {
-            each: sections.cleaned(kept[each]) if each in kept else layouts.defaults(each, typed, machines)
-            for each in sections.VIEWS
-        }
-
-    def _by_id(self) -> dict:
+    def by_id(self) -> dict:
         return {machine["id"]: machine for machine in self.get("machines", [])}
 
-    # ————— A round —————
-
-    def _static(self) -> list[dict]:
-        files = self.read_files()
-        return [
-            *entries.static_apps("services", files["services"]),
-            *entries.static_apps("bookmarks", files["bookmarks"]),
-        ]
-
-    def _merged(self, known: dict, by_id: dict) -> list[dict]:
-        found = [dict(entry["app"]) for key, entry in known.items() if key.startswith("c:")]
-        said = {
-            key: each["category"] for key, each in self.get("overrides", {}).items() if each.get("category")
-        }
-        merged = kinds.typed(
-            apps.merge(self._static(), found, by_id), self.get("looked", {}), said, self.get("advised", {})
-        )
+    def paired(self, known: dict | None = None, by_id: dict | None = None) -> inventory.Paired:
+        """Every entry with what it is, and what no entry is."""
+        by_id = self.by_id() if by_id is None else by_id
+        known = self.get("known", {}) if known is None else known
+        containers = [dict(each["app"]) for key, each in known.items() if key.startswith("c:")]
         hosts = {each.get("address") for each in by_id.values()} | {
             urlsplit(each.get("url", "")).hostname for each in by_id.values()
         }
-        told = {
-            key: each["entry"] for key, each in self.get("advised_pairs", {}).items() if each.get("entry")
-        }
-        shown = devices.shown(
-            self.get("devices", {}), self.options()["detail"], merged, hosts - {None, ""}, told
-        )
-        return [*merged, *shown]
+        near = devices.found(self.get("devices", {}), self.options()["detail"], hosts - {None, ""})
+        listed = entries.static_apps(self.read_files()["services"])
+        return inventory.pair(listed, containers, near, self.get("links", {}), by_id)
+
+    # ————— A round —————
 
     def _gather(self) -> gather.Gathered:
         """Everything a round asks of the network, with nothing held meanwhile."""
-        by_id = self._by_id()
+        by_id = self.by_id()
         records, heard = gather.survey(list(by_id.values()), self.docker, self.heard)
         first = set(records) - set(self.get("begun", []))
         looked = gather.look(by_id, records, self.get("looked", {}), self.docker, self.icons, bool(first))
@@ -124,79 +79,101 @@ class Dynamic:
         if looking and now - self.found_at >= network.EVERY:
             self.found_at = now
             got.devices = network.ask(looking, self.docker)
-        chosen = self.options()
-        if self.adviser.due(chosen, now):
-            shown = self._merged(self.get("known", {}), by_id)
-            self.adviser.start(chosen, self.get("ai_key", ""), shown, self.get, now)
         if self.options()["links"] and now - self.asked_at >= links.EVERY:
             self.asked_at = now
-            got.answers = links.ask(_alone(self._merged(self.get("known", {}), by_id)))
+            got.answers = links.ask(_alone(self.paired(by_id=by_id)))
         return got
 
-    def _settle(self, got: gather.Gathered) -> list[dict]:
-        """Compare what was gathered with what was known, and keep what follows."""
-        now = self.clock()
-        by_id = self._by_id()  # one may have been added or removed meanwhile
+    def _containers(self, got: gather.Gathered, tank: Tank, by_id: dict) -> dict:
         records = {ident: record for ident, record in got.records.items() if ident in by_id}
-        keys = (("known", {}), ("tank", []), ("looked", {}))
-        was = {key: self.get(key, otherwise) for key, otherwise in keys}
-        before = json.dumps(was, sort_keys=True)
         found, live = {}, {}
         seen = {key: each["web"] for key, each in got.looked.items()}
         for ident, record in records.items():
             here, moving = apps.from_machine(by_id[ident], record["containers"], seen)
             found.update({app["key"]: app for app in here})
             live.update(moving)
-        tank = Tank(was["known"], was["tank"], self.options(), now)
         running = {key: each["running"] for key, each in live.items()}
-        tank.containers(found, running, set(records), by_id, baseline=got.first)
+        tank.containers(found, running, set(records), by_id)
         asked = {ident: each for ident, each in by_id.items() if ident in got.machines}
         tank.machines(
             {ident: {"name": each["name"], "ok": ident in records} for ident, each in asked.items()}
         )
-        merged = self._merged(tank.known, by_id)
-        tank.addresses(merged)
-        alone = _alone(merged)
+        return live
+
+    def _settle(self, got: gather.Gathered) -> list[dict]:
+        """Compare what was gathered with what was known, and keep what follows."""
+        now = self.clock()
+        by_id = self.by_id()  # one may have been added or removed meanwhile
+        keys = (("known", {}), ("tank", []), ("looked", {}), ("links", {}), ("devices", {}))
+        was = {key: self.get(key, otherwise) for key, otherwise in keys}
+        before = json.dumps(was, sort_keys=True)
+        tank = Tank(was["known"], was["tank"], self.options(), now)
+        live = self._containers(got, tank, by_id)
+        quiet = set()
+        if got.devices is not None:
+            was["devices"] = network.kept(was["devices"], got.devices, now)
+            self.around = network.heard(got.devices)
+            begun = set(self.get("around_begun", []))
+            quiet = _first_looks(was["devices"], got.devices, begun)
+            self.kept.set(devices=was["devices"], around_begun=sorted(begun | set(got.devices)))
+        paired = self.paired(tank.known, by_id)
+        tank.watch({row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}, by_id)
+        was["links"] = self._follow(paired, tank, by_id, was["links"])
+        self._unplaced(paired, tank, got, quiet)
+        alone = _alone(paired)
         if got.answers is not None or not self.options()["links"]:
             self.answers = {key: answer for key, answer in (got.answers or {}).items() if key in alone}
         tank.links(alone, {key: answer["up"] for key, answer in (got.answers or {}).items()})
-        _name_files(tank.items, merged)
-        looked = {key: each for key, each in got.looked.items() if key in tank.known}
-        for key in set(got.looked) - set(looked):
+        was["looked"] = {key: each for key, each in got.looked.items() if key in tank.known}
+        for key in set(got.looked) - set(was["looked"]):
             self.icons.forget(got.looked[key].get("icon", ""))
-        now_is = {"known": tank.known, "tank": tank.items, "looked": looked}
-        self.adviser.take(self.kept, self.get)
-        if got.devices is not None:
-            now_is["devices"] = network.kept(self.get("devices", {}), got.devices, now)
-            self.around = network.heard(got.devices)
-        if json.dumps(now_is, sort_keys=True) != before or got.first:
-            begun = (set(self.get("begun", [])) | set(records)) & set(by_id)
-            self.kept.set(**now_is, begun=sorted(begun))
+        was.update(known=tank.known, tank=tank.items)
+        if json.dumps(was, sort_keys=True) != before or got.first:
+            begun = (set(self.get("begun", [])) | set(got.records)) & set(by_id)
+            self.kept.set(**was, begun=sorted(begun))
         self.live, self.heard, self.at = live, {**got.heard}, now
-        self._new_types()
         return tank.fresh
 
-    def _new_types(self):
-        """A Type view that was changed gets a section for a type it hasn't had,
-        when an app of it would otherwise wait in Unassigned; once, so a section
-        removed stays removed."""
-        views = self.get("views", {})
-        if "type" not in views:
-            return
-        found, _ = self._apps()
-        waiting = {
-            app["category"]
-            for app in found
-            if view.on(app)
-            and app["category"]
-            and app["place"]["type"] == sections.BIN
-            and not app["pinned"].get("place", {}).get("type")
-        }
-        offered = set(self.get("offered", []))
-        new = waiting - offered - {kind for each in views["type"] for kind in each["takes"]}
-        if new:
-            views["type"] = layouts.with_types(views["type"], new)
-            self.kept.set(views=views, offered=sorted(offered | new))
+    def _unplaced(self, paired: inventory.Paired, tank: Tank, got: gather.Gathered, quiet: set):
+        """What no entry is: what is new of it waits in the bin, except what was
+        there at a first look, which is where things start."""
+        ignored = set(self.get("ignored", []))
+        noticed = self.get("noticed", None)
+        names = {ident: each["name"] for ident, each in got.machines.items()}
+        listed = [
+            {**app, "where": names.get(app.get("machine"), "")}
+            for app in paired.unplaced
+            if app["key"] not in ignored
+        ]
+        if noticed is None:
+            noticed, quiet = [], {app["key"] for app in listed}
+        quiet = quiet | {app["key"] for app in listed if app.get("machine") in got.first}
+        now = tank.unplaced(listed, set(noticed) | quiet)
+        self.kept.set(noticed=sorted(now & _all(paired)))
+
+    def _follow(self, paired: inventory.Paired, tank: Tank, by_id: dict, kept_links: dict) -> dict:
+        """Entries kept up to date follow what they are; the others are offered the change."""
+        writes, fixes = [], []
+        for row in [row for row in paired.rows if row["found"]]:
+            entry, found = row["entry"], row["found"]
+            # Paired once, by whatever test, it stays paired when it moves.
+            link = kept_links[found["key"]] = {**kept_links.get(found["key"], {}), "entry": entry["key"]}
+            now = follow.now_of(found, self.icons.from_library)
+            moved = apps.moved(entry, found, by_id) if found["source"] == "container" else ""
+            change = follow.changes(entry, link.get("seen"), now, moved)
+            if not change:
+                kept_links[found["key"]] = {**link, "seen": now}
+            elif link.get("keep"):
+                writes.append((entry, found["key"], change, now))
+            else:
+                fixes.append(_fix(entry, found["key"], change, now))
+        written = self.writer.change([(entry["key"], change) for entry, _, change, _ in writes])
+        for entry, key, change, now in writes:
+            if entry["key"] in written:
+                kept_links[key] = {**kept_links.get(key, {}), "seen": now}
+                tank.updated(entry, key, {field: entry[field] for field in change}, change)
+        tank.offer(fixes)
+        return kept_links
 
     def round(self) -> list[dict]:
         """Ask every machine, and settle what follows. Returns what began to wait."""
@@ -216,82 +193,66 @@ class Dynamic:
                     if self.get("machines", []):
                         self.round()
                 except Exception:  # noqa: BLE001 - one bad round must not end the rest
-                    log.exception("A round of the Dynamic Dashboard failed")
+                    log.exception("A round of looking at the machines failed")
                 time.sleep(EVERY)
 
         threading.Thread(target=rounds, name="dynamic", daemon=True).start()
 
     # ————— What the page is given —————
 
-    def _apps(self) -> tuple[list[dict], dict]:
-        by_id = self._by_id()
-        known = self.get("known", {})
-        merged = self._merged(known, by_id)
-        views = self.views(merged)
-        told = view.Told(known, self.get("overrides", {}), self.get("looked", {}), views, by_id)
-        told.traits, told.examples = _likeness(merged, told.overrides, views)
-        told.live, told.heard, told.answers, told.library, told.homepage_sorted = (
-            self.live,
-            self.heard,
-            self.answers,
-            self.icons.from_library,
-            bool(self.get("homepage_sorted", True)),
-        )
-        return view.told_apart([view.shown(app, told) for app in merged]), views
+    def told(self, by_id: dict) -> view.Told:
+        told = view.Told(self.get("known", {}), self.get("looked", {}), by_id, self.get("links", {}))
+        told.live, told.heard, told.answers = self.live, self.heard, self.answers
+        told.library = self.icons.from_library
+        return told
 
     def model(self, everything: bool = False) -> dict:
-        """everything: with the apps that aren't on the dashboard, for the setup."""
+        """everything: with what was found that no entry is, for the setup."""
         with self.lock:
-            found, views = self._apps()
-            listed = self.get("machines", [])
-            ready = bool(self.get("ready", False))
+            by_id = self.by_id()
+            paired, told = self.paired(by_id=by_id), self.told(by_id)
             result = {
-                "ready": ready,
-                "views": {each: view.laid_out(found, views[each], each) for each in sections.VIEWS},
+                "entries": [view.entry_shown(row, told) for row in paired.rows],
                 "waiting": sum(1 for item in self.get("tank", []) if item["status"] == "waiting"),
-                # New in a bin since the sections were last looked at.
-                "unsorted": len(view.binned(found) - set(self.get("seen", []))) if ready else 0,
-                "machines": view.machines_shown(listed, self.heard, self.around),
+                "machines": view.machines_shown(self.get("machines", []), self.heard, self.around),
                 "options": self.options(),
-                # Whether a key is kept for the model, never the key; and how asking it last went.
-                "advice": {"key": bool(self.get("ai_key", "")), "error": self.adviser.error},
-                "categories": catalog.categories(),
             }
             if everything:
-                result["apps"] = sorted(found, key=lambda app: app["name"].lower())
-                result["kept"] = views
-                result["homepage_sorted"] = bool(self.get("homepage_sorted", True))
-                result["seen"] = self.get("seen", [])
+                ignored = set(self.get("ignored", []))
+                shown = [view.found_shown(app, told) for app in paired.unplaced]
+                shown.sort(key=lambda app: app["name"].lower())
+                result["unplaced"] = [app for app in shown if app["key"] not in ignored]
+                result["ignored"] = [app for app in shown if app["key"] in ignored]
             return result
 
-    def seen(self):
-        """What is in the bins now has been looked at."""
-        with self.lock:
-            self.kept.set(seen=sorted(view.binned(self._apps()[0])))
 
-
-def _likeness(merged: list[dict], overrides: dict, views: dict) -> tuple[dict, dict]:
-    """What each app is alike in, and per view the apps put in a section by hand."""
-    traits = {
-        app["key"]: alike.traits(app, overrides.get(app["key"], {}).get("category") or app["category"])
-        for app in merged
+def _fix(entry: dict, found: str, change: dict, now: dict) -> dict:
+    """A change offered to an entry that isn't kept up to date."""
+    return {
+        "key": entry["key"],
+        "found": found,
+        "name": entry["name"],
+        "seen": now,
+        "was": {field: entry[field] for field in change},
+        "now": change,
+        "static": {"key": entry["key"], "group": entry["group"], "name": entry["name"]},
     }
-    pairs = [(traits[app["key"]], overrides.get(app["key"], {})) for app in merged]
-    examples = {
-        view: alike.taught(pairs, {each["id"] for each in views[view]}, view) for view in sections.VIEWS
+
+
+def _all(paired: inventory.Paired) -> set:
+    return {row["found"]["key"] for row in paired.rows if row["found"]} | {
+        app["key"] for app in paired.unplaced
     }
-    return traits, examples
 
 
-def _alone(merged: list[dict]) -> dict:
-    """The services with an address and no container: all that can be told of
-    one is whether it answers."""
-    return {app["key"]: app for app in merged if app["source"] == "services" and app["href"]}
+def _first_looks(kept: dict, asked: dict, begun: set) -> set:
+    """The devices a machine found the first time it looked: where things start, not news."""
+    first = {ident for ident, said in asked.items() if said["ok"] and ident not in begun}
+    return {key for key, each in kept.items() if each["by"] in first}
 
 
-def _name_files(items: list[dict], merged: list[dict]):
-    """An app that is in services.yaml too: removing it may remove it there."""
-    static = {app["key"]: app["static"] for app in merged if app.get("static")}
-    for item in items:
-        if item["status"] == "waiting" and item["kind"] in ("missing", "stopped") and item["key"] in static:
-            item["static"] = static[item["key"]]
+def _alone(paired: inventory.Paired) -> dict:
+    """The entries with an address that are nothing found: all that can be told
+    of one is whether it answers."""
+    rows = [row for row in paired.rows if not row["found"] and row["entry"]["href"]]
+    return {row["entry"]["key"]: row["entry"] for row in rows}

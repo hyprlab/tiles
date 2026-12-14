@@ -5,7 +5,7 @@ only for an address that doesn't name a view itself."""
 from flask import Blueprint, jsonify, request
 
 # The first is what it is until someone says: where this browser left off.
-VIEWS = ("last", "dynamic", "dashboard", "tiles", "list")
+VIEWS = ("last", "dashboard", "tiles", "list")
 
 
 def chosen(settings) -> str:

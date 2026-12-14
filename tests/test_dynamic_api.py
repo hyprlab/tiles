@@ -1,5 +1,6 @@
-"""The Dynamic Dashboard from the page's side: machines, sections, what is said
-of an app, and the tank, with the machines stood in for."""
+"""The machines and what is found on them, from the page's side: which entry of
+services.yaml is which container, what no entry is, and the bin, with the
+machines stood in for."""
 
 from dynamic import gather
 from tests.dynamic_lab import listed
@@ -10,29 +11,27 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 80
 
 def test_before_anything_is_set_up(lab):
     found = lab.get()
-    assert found["ready"] is False and found["machines"] == [] and found["waiting"] == 0
-    # Each view starts with what is found: types, and machines.
-    assert lab.names() == {"Media": ["Films"], "Smart home": ["Printer"]}
-    assert lab.names("machine") == {"Elsewhere": ["Films", "Printer"]}
+    assert found["machines"] == [] and found["waiting"] == 0
+    films = lab.entries()["Films"]
+    assert films["group"] == "Media" and films["found"] is None and films["keep"] is False
 
 
 def test_a_machine_is_added_once_it_answers(lab, nas):
     (machine,) = nas["machines"]
-    assert (
-        machine["name"] == "nas"
-        and machine["url"] == "http://10.0.0.5:5599"
-        and machine["address"] == "10.0.0.5"
+    assert (machine["name"], machine["url"], machine["address"]) == (
+        "nas",
+        "http://10.0.0.5:5599",
+        "10.0.0.5",
     )
     assert machine["ok"] is True and machine["count"] == 3 and "token" not in machine
-    by_name = {app["name"]: app for app in nas["apps"]}
-    assert set(by_name) == {"Films", "Mine", "PostgreSQL", "Printer"}
-    films = by_name["Films"]
-    assert films["key"] == "c:%s:plex" % machine["id"] and films["icon"] == "plex.svg"
-    assert films["static"] == {"kind": "services", "group": "Media", "name": "Films"}
-    assert films["state"] == {"up": True, "text": "Running"} and films["category"] == "media"
-    assert (
-        by_name["Mine"]["icon"].startswith("/api/dynamic/icon/") and by_name["PostgreSQL"]["hidden"] is True
-    )
+    films = lab.entries()["Films"]
+    assert films["how"] == "linked"  # paired by its address, and remembered
+    assert films["found"]["key"] == "c:%s:plex" % machine["id"] and films["found"]["where"] == "nas"
+    assert films["state"] == {"up": True, "text": "Running"}
+    by_name = {app["name"]: app for app in nas["unplaced"]}
+    assert set(by_name) == {"Mine", "PostgreSQL"}
+    assert by_name["Mine"]["icon"].startswith("/api/dynamic/icon/") and by_name["Mine"]["file_icon"] == ""
+    assert by_name["PostgreSQL"]["background"] is True and by_name["Mine"]["background"] is False
     # What was there to begin with is no news, and each app was looked at once.
     assert lab.get("/tank") == {"waiting": [], "done": []}
     assert sorted(lab.looked) == ["mineminemine", "plexplexplex"]
@@ -75,46 +74,104 @@ def test_a_machine_that_does_not_answer_is_not_added(lab):
 
 
 def test_the_found_icon_is_served_as_a_picture_and_nothing_else(lab, nas, client):
-    mine = next(app for app in nas["apps"] if app["name"] == "Mine")
+    mine = next(app for app in nas["unplaced"] if app["name"] == "Mine")
     answer = client.get(mine["icon"])
     assert answer.data == PNG and answer.mimetype == "image/png"
     assert "sandbox" in answer.headers["Content-Security-Policy"]
     assert client.get("/api/dynamic/icon/nothing.png").status_code == 404
 
 
-def test_what_goes_missing_waits_in_the_tank(lab, nas):
-    lab.running = [each for each in lab.running if each["name"] != "mine"]
+def test_something_new_waits_in_the_bin_until_it_is_placed_or_ignored(lab, nas):
+    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989), listed("redis", "redis:7")]
     lab.round()
-    assert lab.get()["waiting"] == 0
-    (fresh,) = lab.round(later=11 * 60)
-    assert fresh["kind"] == "missing" and lab.get()["waiting"] == 1
-    mine = next(app for app in lab.get("/setup")["apps"] if app["name"] == "Mine")
-    assert (
-        mine["missing"] is True
-        and mine["state"] == {"up": False, "text": "Missing"}
-        and mine["hidden"] is False
-    )
     (item,) = lab.get("/tank")["waiting"]
-    assert item["title"] == "Mine is gone from nas" and [a["id"] for a in item["actions"]] == [
-        "remove",
-        "keep",
-    ]
-    assert lab.post(f"/tank/{item['id']}", {"action": "use"}).status_code == 400
-    answer = lab.post(f"/tank/{item['id']}", {"action": "remove"}).get_json()
-    assert answer["item"]["outcome"] == "Removed" and answer["waiting"] == [] and len(answer["done"]) == 1
-    assert "Mine" not in str(lab.names()) and lab.get()["waiting"] == 0
-    assert lab.post(f"/tank/{item['id']}", {"action": "remove"}).status_code == 400
+    assert item["title"] == "Sonarr was found on nas" and [a["id"] for a in item["actions"]] == ["ignore"]
+    assert lab.get()["waiting"] == 1 and "Sonarr" in lab.unplaced()
+    answer = lab.post(f"/tank/{item['id']}", {"action": "ignore"}).get_json()
+    assert answer["item"]["outcome"] == "Ignored" and answer["waiting"] == []
+    setup = lab.get("/setup")
+    assert "Sonarr" not in lab.unplaced() and [app["name"] for app in setup["ignored"]] == ["Sonarr"]
+    restored = lab.post("/ignore", {"key": item["key"], "ignored": False}).get_json()
+    assert "Sonarr" in [app["name"] for app in restored["unplaced"]]
+    lab.round()
+    assert lab.get("/tank")["waiting"] == []  # put back, it is no news
 
 
-def test_a_missing_app_that_is_in_the_file_says_so(lab, nas):
+def test_a_placed_app_becomes_an_entry_kept_up_to_date(lab, nas, config):
+    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
+    lab.round()
+    key = next(app["key"] for app in lab.get("/setup")["unplaced"] if app["name"] == "Sonarr")
+    made = lab.post("/place", {"key": key}).get_json()
+    assert made == {"name": "Sonarr", "config": {"href": "http://10.0.0.5:8989", "icon": "sonarr.svg"}}
+    assert lab.get("/tank")["waiting"] == [] and lab.get("/tank")["done"][0]["outcome"] == "Placed"
+    assert lab.post("/place", {"key": "c:nope"}).status_code == 400
+    # The page puts it in a group, and saves.
+    services = config / "services.yaml"
+    services.write_text(
+        services.read_text() + '    - Sonarr: {href: "http://10.0.0.5:8989", icon: sonarr.svg}\n'
+    )
+    lab.round()
+    sonarr = lab.entries()["Sonarr"]
+    assert sonarr["how"] == "linked" and sonarr["keep"] is True and sonarr["state"]["text"] == "Running"
+
+
+def test_an_entry_kept_up_to_date_follows_its_container(lab, nas, config):
+    services = config / "services.yaml"
+    assert lab.post("/keep", {"entry": "s:services:Films", "keep": True}).status_code == 200
+    lab.round()
+    lab.running = [listed("plex", "plex", 32401), *lab.running[1:]]
+    lab.round()
+    assert "http://10.0.0.5:32401" in services.read_text()
+    (item,) = lab.get("/tank")["done"]
+    assert item["title"] == "Films was updated" and item["text"] == (
+        "Address: http://10.0.0.5:32400 is now http://10.0.0.5:32401"
+    )
+    assert [a["id"] for a in item["actions"]] == ["undo"]
+    lab.post(f"/tank/{item['id']}", {"action": "undo"})
+    assert "http://10.0.0.5:32400" in services.read_text() and lab.entries()["Films"]["keep"] is False
+    assert lab.post(f"/tank/{item['id']}", {"action": "undo"}).status_code == 400
+
+
+def test_a_change_to_an_entry_not_kept_up_to_date_waits_to_be_agreed_to(lab, nas, config):
+    services = config / "services.yaml"
+    lab.round()
+    lab.running = [listed("plex", "plex", 32401), *lab.running[1:]]
+    lab.round()
+    assert "32400" in services.read_text()
+    (item,) = lab.get("/tank")["waiting"]
+    assert item["title"] == "Films has changed" and [a["id"] for a in item["actions"]] == ["fix", "keep"]
+    lab.post(f"/tank/{item['id']}", {"action": "fix"})
+    assert "http://10.0.0.5:32401" in services.read_text()
+    lab.round()
+    assert lab.get("/tank")["waiting"] == []
+
+
+def test_what_goes_missing_waits_and_removing_it_takes_it_out_of_the_file(lab, nas, config):
+    services = config / "services.yaml"
     lab.running = [each for each in lab.running if each["name"] != "plex"]
     lab.round()
+    assert lab.get()["waiting"] == 0 and lab.entries()["Films"]["state"] == {"up": False, "text": "Missing"}
     lab.round(later=11 * 60)
     (item,) = lab.get("/tank")["waiting"]
-    assert (
-        item["static"] == {"kind": "services", "group": "Media", "name": "Films"}
-        and item["file"] == "services.yaml"
-    )
+    assert item["title"] == "Films is gone from nas" and item["static"]["group"] == "Media"
+    assert lab.post(f"/tank/{item['id']}", {"action": "use"}).status_code == 400
+    answer = lab.post(f"/tank/{item['id']}", {"action": "remove"}).get_json()
+    assert answer["item"]["outcome"] == "Removed from services.yaml" and answer["waiting"] == []
+    assert "Films" not in services.read_text() and "Printer" in services.read_text()
+
+
+def test_a_container_that_is_no_entry_goes_quietly(lab, nas):
+    lab.running = [each for each in lab.running if each["name"] != "mine"]
+    lab.round()
+    lab.round(later=11 * 60)
+    assert lab.get("/tank")["waiting"] == [] and "Mine" not in lab.unplaced()
+
+
+def test_an_entry_can_be_told_it_is_not_what_it_was_taken_for(lab, nas):
+    assert lab.entries()["Films"]["found"] is not None
+    lab.post("/unlink", {"entry": "s:services:Films"})
+    assert lab.entries()["Films"]["found"] is None and "Plex" in lab.unplaced()
+    assert lab.post("/unlink", {"entry": "s:services:Films"}).status_code == 400
 
 
 def test_a_silent_machine_keeps_its_apps_as_they_were(lab, nas):
@@ -123,38 +180,22 @@ def test_a_silent_machine_keeps_its_apps_as_they_were(lab, nas):
     lab.round(later=11 * 60)
     found = lab.get("/setup")
     assert found["machines"][0]["ok"] is False and found["machines"][0]["error"] == "Nothing answers."
-    assert next(app for app in found["apps"] if app["name"] == "Mine")["state"] == {
-        "up": None,
-        "text": "No word",
-    }
+    assert lab.entries()["Films"]["state"] == {"up": None, "text": "No word"}
     assert [item["kind"] for item in lab.get("/tank")["waiting"]] == ["machine"]
     lab.down = False
     lab.round()
     assert lab.get("/tank")["waiting"] == []
 
 
-def test_a_new_app_arrives_as_the_options_say(lab, nas):
-    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
-    lab.round()
-    assert [item["title"] for item in lab.get("/tank")["done"]] == ["Sonarr was found on nas"]
-    assert (
-        lab.post("/options", {"additions": "ask", "stopped_days": 200}).get_json()["options"]["stopped_days"]
-        == 90
-    )
-    assert lab.post("/options", {"additions": "sometimes"}).status_code == 400
-    lab.running = [*lab.running, listed("radarr", "radarr", 7878)]
-    lab.round()
-    assert "Radarr" not in str(lab.names())
-    (item,) = lab.get("/tank")["waiting"]
-    lab.post(f"/tank/{item['id']}", {"action": "add"})
-    assert "Radarr" in str(lab.names())
+def test_the_options_are_checked(lab):
+    assert lab.post("/options", {"stopped_days": 200}).get_json()["options"]["stopped_days"] == 90
+    assert lab.post("/options", {"detail": "sometimes"}).status_code == 400
 
 
 def test_removing_a_machine_removes_what_it_had(lab, nas):
     ident = nas["machines"][0]["id"]
-    found = lab.get("/setup")
-    assert [each["name"] for each in found["kept"]["machine"]] == ["nas", "Elsewhere"]
-    assert lab.post("/ready").get_json()["ready"] is True and found["docker"] is False
+    assert lab.get("/setup")["docker"] is False
     removed = lab.delete(f"/machines/{ident}")
-    assert removed["machines"] == [] and {app["name"] for app in removed["apps"]} == {"Films", "Printer"}
+    assert removed["machines"] == [] and removed["unplaced"] == []
+    assert all(each["found"] is None for each in removed["entries"])
     assert lab.get("/tank") == {"waiting": [], "done": []}

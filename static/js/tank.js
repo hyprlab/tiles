@@ -1,90 +1,92 @@
-/* The holding tank: what changed on the machines. What only adds or corrects was
- * done, and is listed; what would remove something waits here for a decision. When
- * a decision changes services.yaml or bookmarks.yaml, it is an edit like any other:
- * saved by itself, backed up, and undone with Undo. */
+/* The bin: what was found on the machines and the network that isn't in
+ * services.yaml, waiting to be put in a group or ignored; changes to the entries,
+ * made or waiting to be; and what would take an entry out of the file, which
+ * always waits for you. What the server writes to services.yaml, the page then
+ * takes (save.js, catchUp). */
 import { api } from "./api.js";
-import { $, h, plural } from "./dom.js";
-import { loadDynamic, model, open } from "./dynamic.js";
-import { isPlain } from "./kinds.js";
-import { app, editFile, undo } from "./store.js";
+import { $, h } from "./dom.js";
+import { loadFound, model, open } from "./found.js";
+import { openMenu } from "./menu.js";
+import { groups, placeFound } from "./place.js";
+import { catchUp } from "./save.js";
+import { editItem } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
 const dialog = $("#tank");
 const body = $("#tank-body");
-const NOTHING = "When an app on your machines goes missing, stops or moves, it waits here until you say what to do about it. Nothing is removed before that.";
+const NOTHING = "What is found on your machines and their networks, and what changes there, waits here until you say what to do about it.";
 
-// Where an entry is in its file: { group, index }, or null for one that is gone
-// or sits in a group inside a group.
-function inFile({ kind, group, name }) {
-  const homes = app.docs[kind].groups.filter((each) => each.name === group && each.type !== "raw");
-  for (const home of homes) {
-    const index = home.items.findIndex((item) => item.name === name && isPlain(item));
-    if (index >= 0) return { group: home, index };
-  }
-  return null;
-}
-
-// What a decision does to a file, before the server hears of it. Returns whether
-// to go on.
-function changeFile(item, action) {
-  const removes = action === "remove" && item.file;
-  if (!removes && action !== "fix") return true;
-  const file = `${item.static.kind}.yaml`;
-  const at = inFile(item.static);
-  if (!at) {
-    toast(`${item.static.name} couldn't be found in ${file}. Change it there by hand.`, { error: true });
-    return !!removes;
-  }
-  editFile(item.static.kind, () => {
-    if (removes) at.group.items.splice(at.index, 1);
-    else at.group.items[at.index].config.href = item.now;
-  });
-  toast(removes ? `Removed ${item.static.name} from ${file}` : `Updated ${item.static.name} in ${file}`, { action: "Undo", run: undo });
-  return true;
-}
+const changesFile = (action) => ["fix", "undo", "remove"].includes(action);
 
 async function decide(item, action) {
-  if (!changeFile(item, action)) return;
   try {
     draw(await api(`/api/dynamic/tank/${item.id}`, { body: { action } }));
+    if (changesFile(action)) await catchUp();
   } catch (err) {
     toastError(err);
   }
-  loadDynamic().catch(toastError);
+  loadFound().catch(toastError);
+}
+
+// Into a group, then the panel is open on it, to be named and given an icon as wanted.
+function placeIn(item, button) {
+  const run = (group) => async () => {
+    try {
+      const made = await placeFound(item.key, group.id);
+      dialog.close();
+      editItem("services", made.id);
+      toast(`Added ${made.name} to ${group.name}`);
+    } catch (err) {
+      toastError(err);
+    }
+    loadFound().catch(toastError);
+  };
+  const into = groups();
+  if (!into.length) toast("services.yaml has no groups yet. Add one in the setup first.", { error: true });
+  else openMenu(button, into.map((group) => ({ label: group.name || "Untitled group", run: run(group) })));
 }
 
 const when = (at) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const look = (action, first) => (action.danger ? "btn--danger" : first ? "btn--main" : "");
 
+function buttons(item) {
+  const own = item.actions.map((action, i) =>
+    h("button", { type: "button", class: `btn btn--small ${look(action, !i && item.kind !== "found")}`, onclick: () => decide(item, action.id) }, action.label));
+  if (item.kind !== "found" || !item.waiting) return own;
+  const add = h("button", { type: "button", class: "btn btn--small btn--main", "aria-haspopup": "menu" }, "Add to a group");
+  add.addEventListener("click", () => placeIn(item, add));
+  return [add, ...own];
+}
+
 function row(item) {
-  const buttons = item.actions.map((action, i) =>
-    h("button", { type: "button", class: `btn btn--small ${look(action, !i)}`, onclick: () => decide(item, action.id) }, action.label));
+  const actions = buttons(item);
   return h("li", { class: "tank-item", dataset: { kind: item.kind } },
     h("div", { class: "tank-words" }, h("strong", {}, item.title), h("p", {}, item.text),
       h("span", { class: "note" }, [item.outcome, when(item.at)].filter(Boolean).join(", "))),
-    buttons.length > 0 && h("div", { class: "tank-actions" }, buttons));
+    actions.length > 0 && h("div", { class: "tank-actions" }, actions));
 }
 
-// New apps that no section took wait in Unassigned, off the dashboard.
-function unsorted() {
-  if (!model.unsorted) return null;
-  const sort = () => { dialog.close(); open.setup("sort"); };
-  return h("div", { class: "tank-item tank-sort", id: "tank-sort" },
-    h("div", { class: "tank-words" }, h("strong", {}, `${plural(model.unsorted, "new app")} with no section`),
-      h("p", {}, "No section takes them, so they wait in Unassigned and aren't on the dashboard yet.")),
-    h("div", { class: "tank-actions" }, h("button", { type: "button", class: "btn btn--small btn--main", onclick: sort }, "Sort them")));
+// With no machine yet, the way to one.
+function start() {
+  if (model.machines.length) return null;
+  return h("div", { class: "tank-item tank-start" },
+    h("div", { class: "tank-words" }, h("strong", {}, "No machines yet"),
+      h("p", {}, "Connect your machines to find the containers that run on them, and the devices on their networks.")),
+    h("div", { class: "tank-actions" }, h("button", { type: "button", class: "btn btn--small btn--main", onclick: () => { dialog.close(); open.setup(); } }, "Connect")));
 }
 
 function draw({ waiting, done }) {
-  body.replaceChildren(
-    unsorted() || "",
+  body.replaceChildren(...[
+    start(),
     h("h3", { class: "quiet-title" }, waiting.length ? "Waiting for you" : "Nothing is waiting"),
     waiting.length ? h("ul", { class: "tank-list", id: "tank-waiting" }, waiting.map(row)) : h("p", { class: "text" }, NOTHING),
     done.length > 0 && h("h3", { class: "quiet-title" }, "Done"),
-    done.length > 0 && h("ul", { class: "tank-list", id: "tank-done" }, done.map(row)));
+    done.length > 0 && h("ul", { class: "tank-list", id: "tank-done" }, done.map(row)),
+  ].filter(Boolean));
 }
 
 open.tank = () => {
   if (!dialog.open) dialog.showModal();
   api("/api/dynamic/tank").then(draw).catch(toastError);
 };
+$("#tank-setup").addEventListener("click", () => { dialog.close(); open.setup("services"); });

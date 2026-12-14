@@ -1,6 +1,5 @@
-"""What a container is, as an app on a dashboard: what to call it and where its
-page is. And the entries of services.yaml and bookmarks.yaml as apps too, each
-joined to its container when it has one, so nothing is shown twice."""
+"""What a container is, as an entry of services.yaml would have it: what to call
+it and where its page is. And which entries already are one of the containers."""
 
 import re
 from urllib.parse import urlsplit
@@ -213,44 +212,31 @@ def _is(entry: dict, app: dict, machines: dict, how: str) -> bool:
     return not elsewhere and entry["slugs"][0] in (catalog.slug(app["name"]), *app.get("names", []))
 
 
-def _joined(entry: dict, app: dict, machines: dict) -> dict:
-    """The container, shown the way its entry in the file says."""
+def moved(entry: dict, app: dict, machines: dict) -> str:
+    """The container's address, when the entry has one on its machine that
+    nothing there answers at any more; else ""."""
     host, port = _where(entry["href"])
-    moved = host in _hosts(machines.get(app["machine"], {})) and port not in (None, *app["ports"])
-    said = {key: entry[key] for key in ("name", "href", "icon", "description", "abbr") if entry[key]}
-    return {
-        **app,
-        **said,
-        "background": False,
-        "category": app["category"] or entry["category"],
-        "typed": app.get("typed", "catalog") if app["category"] else entry.get("typed", ""),
-        "static": {"kind": entry["source"], "group": entry["group"], "name": entry["name"]},
-        # The file has an address on this machine that nothing there answers at any more.
-        "fix": app["href"] if moved and app["href"] != entry["href"] else "",
-    }
+    gone = host in _hosts(machines.get(app["machine"], {})) and port not in (None, *app["ports"])
+    return app["href"] if gone and app["href"] and app["href"] != entry["href"] else ""
 
 
-def merge(entries: list[dict], apps: list[dict], machines: dict) -> list[dict]:
-    """Every app once: a service that is one of the containers is shown as that
-    container, by the surest test first."""
+def pairs(entries: list[dict], apps: list[dict], machines: dict, refused=frozenset()) -> dict[str, str]:
+    """{entry key: container key} for the entries of services.yaml that are one
+    of the containers, by the surest test first. refused: (entry key, container
+    key) said not to be the same."""
     left = {app["key"]: app for app in apps}
-    found, waiting = [], [entry for entry in entries if entry["source"] == "services"]
+    found, waiting = {}, list(entries)
     for how in ("container", "address", "name"):
         for entry in list(waiting):
-            app = next((app for app in left.values() if _is(entry, app, machines, how)), None)
+            app = next(
+                (
+                    app
+                    for app in left.values()
+                    if (entry["key"], app["key"]) not in refused and _is(entry, app, machines, how)
+                ),
+                None,
+            )
             if app:
-                found.append(_joined(entry, left.pop(app["key"]), machines))
+                found[entry["key"]] = left.pop(app["key"])["key"]
                 waiting.remove(entry)
-    # A second entry for a container already shown, at the same address, is the same app.
-    shown = {_where(app["href"]) for app in found} - {("", None)}
-    waiting = [entry for entry in waiting if _where(entry["href"]) not in shown]
-    alone = [entry for entry in entries if entry["source"] != "services" or entry in waiting]
-    return [*found, *left.values(), *(_on_a_machine(entry, machines) for entry in alone)]
-
-
-def _on_a_machine(entry: dict, machines: dict) -> dict:
-    """An entry with no container is on the machine its address points at, if
-    that is one Tiles asks; otherwise on none."""
-    host, _ = _where(entry["href"])
-    ident = next((ident for ident, machine in machines.items() if host and host in _hosts(machine)), "")
-    return {**entry, "machine": ident} if ident else entry
+    return found

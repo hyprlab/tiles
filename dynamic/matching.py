@@ -1,6 +1,5 @@
-"""Which entry of services.yaml or bookmarks.yaml a device found on the network
-is, if any, so that it is shown once: as the entry, by the name and icon its
-owner gave it, with what the device adds. Every pair is weighed by what the two
+"""Which entry of services.yaml a device found on the network is, if any, so
+that it isn't offered as something new. Every pair is weighed by what the two
 share (an address and a port, a name, a word no other has, a logo) and the
 heaviest are paired first, each entry and each device once."""
 
@@ -63,13 +62,6 @@ def _elsewhere(entry: dict, device: dict) -> bool:
     return numbered(entry["host"]) and entry["host"] != device["ip"]
 
 
-def _likely(entry: dict, device: dict) -> bool:
-    """Whether a model's pairing can be taken: a model run at home often pairs
-    what has nothing in common, or "Hyprlab @ Houston" with Houston. The entry's
-    name, without where it runs, must share a word with the device's."""
-    return not _elsewhere(entry, device) and bool(entry["words"] & device["words"])
-
-
 def weigh(entry: dict, device: dict, unique: set[str]) -> int:
     """entry: _entry(); device: devices.known_as(); unique: the words that are
     in one entry's name and one device's only."""
@@ -91,28 +83,22 @@ def _unique(entries: list[dict], devices: list[dict]) -> set[str]:
     return {word for word, n in named.items() if n == 1 and said[word] == 1}
 
 
-def pairs(entries: list[dict], devices: list[dict], told: dict | None = None) -> dict[int, dict]:
-    """{index in devices: the entry it is}. devices: devices.known_as() of each.
-    told: {device key: entry key} a language model paired, for the devices the
-    rest leaves unpaired."""
+def pairs(entries: list[dict], devices: list[dict], refused=frozenset()) -> dict[str, str]:
+    """{entry key: device key}. devices: devices.known_as() of each. refused:
+    (entry key, device key) said not to be the same."""
     seen = [_entry(each) for each in entries]
     unique = _unique(seen, devices)
     weighed = [
         (weigh(entry, device, unique), n, m)
         for n, device in enumerate(devices)
         for m, entry in enumerate(seen)
+        if (entries[m]["key"], device["key"]) not in refused
     ]
     paired, taken = {}, set()
     for weight, n, m in sorted(weighed, key=lambda each: (-each[0], each[1], each[2])):
         if weight < SURE:
             break
-        if n not in paired and m not in taken:
-            paired[n] = entries[m]
-            taken.add(m)
-    by_key = {entry["key"]: m for m, entry in enumerate(entries)}
-    for n, device in enumerate(devices):
-        m = by_key.get((told or {}).get(device["key"]))
-        if n not in paired and m is not None and m not in taken and _likely(seen[m], device):
-            paired[n] = entries[m]
-            taken.add(m)
-    return paired
+        if n not in taken and m not in paired:
+            paired[m] = n
+            taken.add(n)
+    return {entries[m]["key"]: devices[n]["key"] for m, n in paired.items()}

@@ -1,5 +1,5 @@
-"""The machines of the Dynamic Dashboard as the browser tests say they are
-(served.py reads the same files), and getting to its parts of the page."""
+"""The machines as the browser tests say they are (served.py reads the same
+files), and getting to the setup, the bin and Settings > Machines."""
 
 import json
 import shutil
@@ -72,10 +72,9 @@ class Lab:
         assert answer.ok, answer.text
         return answer.json()
 
-    def ready(self):
-        """Set up, as the setup would leave it."""
+    def connect(self):
+        """nas.test connected, as the setup would leave it."""
         self.post("/machines", {"url": "nas.test", "token": TOKEN})
-        self.post("/ready", {})
 
     def setup(self):
         return self.http.get(self.url + "/setup").json()
@@ -87,19 +86,23 @@ class Lab:
         self.later(11)
 
 
-def dynamic(site):
-    page = site.open("/?view=dynamic")
-    expect(page.locator(".topbar [data-layout=dynamic]")).to_have_attribute("aria-pressed", "true")
+def setup(site, view="services"):
+    """The setup's first step, from the bin."""
+    page = site.open(f"/?view={view}")
+    page.click("#tank-open")
+    page.click("#tank-setup")
+    expect(page.locator("#setup-window")).to_be_visible()
+    page.click("#setup-back")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Add machines")
     return page
 
 
-def sorter(site):
-    """The setup's sorter, from Settings > Dynamic."""
-    page = dynamic(site)
-    settings(page)
-    page.click("#dyn-set-open")
-    page.click("#setup-next")
-    expect(page.locator(".setup-step:visible h3")).to_have_text("Sort your apps")
+def services(site, view="services"):
+    """The setup's second step: services.yaml beside what was found."""
+    page = site.open(f"/?view={view}")
+    page.click("#tank-open")
+    page.click("#tank-setup")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Your services")
     return page
 
 
@@ -118,7 +121,7 @@ def carry(page, thing, onto):
 
 
 def settings(page):
-    """Settings > Dynamic. Beside a dashboard the sidebar is a drawer."""
+    """Settings > Machines. Beside a dashboard the sidebar is a drawer."""
     page.click("#menu-open")
     page.click("[data-settings]")
-    page.click("#tab-dynamic")
+    page.click("#tab-machines")

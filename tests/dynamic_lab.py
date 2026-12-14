@@ -3,7 +3,7 @@ its routes. Loaded for every test as a plugin (conftest.py)."""
 
 import pytest
 
-from dynamic import adviser, machines, scan
+from dynamic import machines, scan
 
 TOKEN = "t" * 32
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 80
@@ -46,13 +46,14 @@ class Lab:
         self.now += later
         return self.dyn.round()
 
-    def names(self, view="type"):
-        """Each section of a view, with the apps on the dashboard in it."""
-        return {each["name"]: [app["name"] for app in each["apps"]] for each in self.get()["views"][view]}
+    def entries(self):
+        """services.yaml's entries by name, each with what it is."""
+        return {each["name"]: each for each in self.get()["entries"]}
 
-    def binned(self, view="type"):
-        found = self.get("/setup")["apps"]
-        return [app["name"] for app in found if app["place"][view] == "bin" and not app["hidden"]]
+    def unplaced(self, everything=False):
+        """What was found that no entry is: by name, the background left out unless asked."""
+        found = self.get("/setup")["unplaced"]
+        return [app["name"] for app in found if everything or not app["background"]]
 
     def survey(self, machine, docker):
         if self.down:
@@ -75,7 +76,6 @@ def lab(app, client, config, monkeypatch):
     for key in dyn.kept.all():
         dyn.kept.set(**{key: None})
     dyn.live, dyn.heard, dyn.answers, dyn.at, dyn.asked_at = {}, {}, {}, 0.0, 0.0
-    dyn.adviser = adviser.Adviser(inline=True)
     dyn.found_at, dyn.around = 0.0, {}
     dyn.icons.tree = lambda: ({"svg": ["plex.svg", "sonarr.svg"]}, False)
     dyn.icons._library = (0.0, set())
