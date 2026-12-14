@@ -1,99 +1,68 @@
-# Tiles
+<p align="center">
+  <img src="assets/icon-512.png" width="120" alt="Tiles logo">
+</p>
 
-A self-hosted dashboard for your services and bookmarks, and a drag-and-drop
-editor for them. It works on the same files as
-[Homepage](https://gethomepage.dev), so use it to edit the Homepage you have, or
-on its own in Homepage's place. It runs in one container, behind a sign-in you
-set up on first start.
+<h1 align="center">Tiles</h1>
 
-Tiles was called Homepage GUI until version 2. If you have that, see
-[Coming from Homepage GUI](docs/DOCUMENTATION.md#coming-from-homepage-gui).
+<p align="center">
+  A self-hosted dashboard for your services and bookmarks, and a drag-and-drop editor for them.
+</p>
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
-[![Docker Image](https://img.shields.io/docker/v/hyprlab/tiles?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/tiles)
-[![Docker Pulls](https://img.shields.io/docker/pulls/hyprlab/tiles)](https://hub.docker.com/r/hyprlab/tiles)
+<p align="center">
+  <a href="https://hyprlab.co">Website</a> ·
+  <a href="docs/FEATURES.md">Features</a> ·
+  <a href="docs/DOCUMENTATION.md">Documentation</a> ·
+  <a href="https://github.com/hyprlab/tiles/releases">Releases</a> ·
+  <a href="https://hub.docker.com/r/hyprlab/tiles">Docker Hub</a>
+  <br>
+  <img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue">
+</p>
 
-![The dashboard, with services as cards](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard.png)
+<p align="center">
+  <img src="assets/dashboard.png" width="900" alt="The Tiles dashboard, with services as cards">
+</p>
 
-![Customizing the dashboard, with the Glass look](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/dashboard-glass.jpg)
+---
 
-![Editing a service](https://raw.githubusercontent.com/hyprlab/tiles/main/assets/screenshot.png)
+Tiles edits the `services.yaml` and `bookmarks.yaml` that
+[Homepage](https://gethomepage.dev) reads, in the browser on any device on your
+LAN, and shows them as a dashboard of its own. Use it to edit the Homepage you
+have, or on its own in Homepage's place. It runs in one container, behind a
+sign-in you set up on first start. Tiles was called Homepage GUI until version 2
+([coming from Homepage GUI](docs/DOCUMENTATION.md#coming-from-homepage-gui)).
 
-## What it does
+## Features
 
-Homepage's `services.yaml` and `bookmarks.yaml` are hand-edited YAML: lists of
-sections or categories, each with entries that carry fields like `icon`,
-`href`, `description` and, for services, `ping` and widgets. Tiles edits both
-files in the browser, on any device on your LAN, and writes back to the same
-files Homepage reads as you go, with the version before kept in a backup. Homepage
-reloads them by itself, so changes appear at once.
+- A dashboard of your services and bookmarks, each checked by `ping`,
+  `siteMonitor` or `container`, with the count of what is down at the top.
+- The server's CPU, memory and disk, the time and the weather on the dashboard,
+  each of which can be turned off.
+- Customize the dashboard while you look at it: a list, cards or tiles, 22
+  colors or your own, transparency, blur, a picture behind it, fonts and your
+  own CSS, starting from one of six looks.
+- Homepage's theme, color, background and layout from `settings.yaml`, and your
+  `custom.css`, are brought along.
+- A Dynamic Dashboard that fills itself: every minute it asks Docker on each of
+  your machines what is running, and works out a name, an address and an icon
+  for each app.
+- Other machines run a small read-only connector, on Linux or TrueNAS SCALE.
+  Nothing leaves the Dynamic Dashboard until you say so.
+- An editor laid out like your dashboard, with drag and drop for services and
+  whole sections, and bookmarks edited with the same tools.
+- Widgets, `server`, `container` and any other keys a service has are kept, and
+  edited as YAML.
+- Icon search across Dashboard Icons, Material Design Icons, Font Awesome and
+  200,000 more, or upload your own.
+- Every write is validated, atomic and backed up first. Backups are kept for 14
+  days and can be compared or restored from the app.
+- One admin account, with optional Cloudflare Turnstile on the sign-in.
 
-Tiles also shows those files as a dashboard of its own, and can keep a second one
-up to date by itself from what is running on your machines. It doesn't have everything
-Homepage has: live widgets on a single service, such as Plex's streams, are the
-main thing missing ([what is and isn't shown](docs/DOCUMENTATION.md#homepages-files)).
+**[All features →](docs/FEATURES.md)**
 
-## The dashboard
+## Installing
 
-- **Up or down at a glance:** services are checked by `ping`, `siteMonitor` or
-  `container`. The count of what is down is at the top; press it to see only those.
-- **The server and the day:** CPU, memory, disk, the time and the weather, each of
-  which can be turned off.
-- **Customize it while you look at it:** a list, cards or tiles, a card around each
-  section, 22 colors or your own, transparency, blur, shadows, a picture behind it,
-  fonts and your own CSS. Start from one of six looks.
-- **Brings Homepage's looks along:** the theme, color, background, layout and more
-  from `settings.yaml`, and your `custom.css`.
-- **Edit from where you are:** point at a service and click the pencil. Adding and
-  arranging is done in the editor.
-- **Full screen,** with the sidebar out of the way.
-
-## The Dynamic Dashboard
-
-- **Fills itself:** every minute Tiles asks Docker on each of your machines what is
-  running, and shows it with what is in your files, with a name, an address and an
-  icon worked out for each app.
-- **Any number of machines:** the one Tiles is on is asked directly. Each other one
-  runs a small read-only connector, on Linux or TrueNAS SCALE.
-- **Sorted for you:** by type or by machine, beside sections you fill yourself or
-  import from Homepage. Looks and customizations are the dashboard's own.
-- **Nothing goes without asking:** what is missing, stopped or no longer answering
-  waits under Changes until you remove it or keep it.
-
-[How it works, and the connector](docs/DOCUMENTATION.md#the-dynamic-dashboard).
-
-## The editor
-
-- **Laid out like your dashboard:** each section a column, in the order Homepage
-  shows it. Or as a list, in light or dark, on a computer or a phone.
-- **Edit in place:** click a service and change it in a panel beside the list.
-  Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
-- **Drag and drop** services within a section, between sections, or onto a section
-  in the sidebar. Drag whole sections by their headings.
-- **Save what you edit, the rest saves itself:** a service's changes wait for Save in
-  its panel; dragging, deleting and undoing are written at once.
-- **Bookmarks too,** with the same tools.
-- **Icons:** search Dashboard Icons, Material Design Icons, Font Awesome and
-  200,000 more at once, color the ones Homepage can recolor, or upload your own.
-  Logos that match a service's name are offered as you type it, and a reminder
-  restarts Homepage when it has to pick up an upload.
-- **Safe writes:** validated, atomic, and backed up first. Backups are kept for 14
-  days; compare or restore any of them from the app. A change made to the file elsewhere is never overwritten
-  without asking.
-- **Finds your config by itself:** setup scans every mounted folder for
-  `services.yaml` and asks Docker where Homepage keeps its config.
-- **Sign-in** with one admin account and optional Cloudflare Turnstile.
-
-## Requirements
-
-- Docker with Docker Compose v2.
-- To edit an existing Homepage, one on the same host. You don't need to know where
-  its config directory is; the setup wizard works that out. Without Homepage, the
-  wizard starts a new `services.yaml` for you.
-- Internet access in the browser for icon search and previews. Editing and
-  saving work offline.
-
-## Install with Docker Compose
+Tiles needs Docker with Docker Compose v2. Clone the repository and copy the
+environment template:
 
 ```bash
 git clone https://github.com/hyprlab/tiles.git
@@ -101,67 +70,73 @@ cd tiles
 cp .env.example .env
 ```
 
-The repository's `compose.yaml` pulls `hyprlab/tiles:latest`. Point
-`.env` at your host paths:
-
-```ini
-HOST_CONFIG_DIR=/path/to/homepage/config   # folder containing services.yaml
-HOST_ICONS_DIR=/path/to/homepage/icons     # shared custom-icons folder
-HOST_PORT=5005                             # browse to http://<host>:5005
-```
-
-Only `HOST_CONFIG_DIR` has to be right, and a parent of your config directory
-works as well as the directory itself. If you don't know the path, start it
-anyway: the wizard asks Docker and prints the exact path and compose line to
-add. `HOMEPAGE_CONTAINER` is detected during setup.
-
-To use custom icon uploads, mount the same icons folder into Homepage too
-([Custom icon uploads](docs/DOCUMENTATION.md#custom-icon-uploads)).
+In `.env`, set `HOST_CONFIG_DIR` to the folder that holds your Homepage
+`services.yaml`. If you don't know the path, start it anyway: the setup wizard
+asks Docker and prints the exact path and compose line to add.
 
 ```bash
 docker compose up -d
 ```
 
-Open `http://<host>:5005`. The first visit runs a setup wizard:
+Open `http://<host>:5005`. A setup wizard creates your account and finds your
+`services.yaml`; without Homepage, it starts a new one.
 
-1. **Create your account:** username and password (8 characters or more). This
-   is the only account.
-2. **Find your dashboard:** the files it found, each with why it turned up, its
-   path on the host, and whether it's writable. The likeliest one is selected.
-3. **Ready:** confirms the files it will write to, so a bad mount shows up here
-   rather than on your first change.
-
-## Updating
-
-```bash
-docker compose pull && docker compose up -d
-```
-
-To pin a version, set `IMAGE=hyprlab/tiles:2.0.0` in `.env`. Existing
-installs keep their settings; the wizard only runs when there's no account yet.
+The requirements, the other `.env` settings, the wizard and updating are in
+[docs/INSTALLING.md](docs/INSTALLING.md). To run it from source, see
+[Running from source](docs/DOCUMENTATION.md#running-from-source).
 
 ## Documentation
 
-- [Documentation](docs/DOCUMENTATION.md): finding `services.yaml`,
-  configuration, the sign-in, the dashboard, backups, icons, and running from
-  source.
-- [Changelog](CHANGELOG.md), and the releases, linked in Settings > About.
-- [Contributing](docs/CONTRIBUTING.md) and [releasing](docs/RELEASING.md).
+| | |
+| --- | --- |
+| [Features](docs/FEATURES.md) | The full feature list |
+| [Documentation](docs/DOCUMENTATION.md) | Finding `services.yaml`, configuration, the sign-in, the dashboards, the connector, icons, backups, running from source |
+| [Installing](docs/INSTALLING.md) | Requirements, installing, the setup wizard and updating |
+| [Design](docs/DESIGN.md) | The interface: its rules, colors, stylesheets and modules |
+| [Contributing](docs/CONTRIBUTING.md) · [Releasing](docs/RELEASING.md) | How to contribute, and how a release is made |
+| [Credits](docs/CREDITS.md) | Who contributed what, and the third-party work bundled |
+| [Changelog](CHANGELOG.md) | What changed in each release |
+
+## Privacy
+
+Tiles keeps its account, settings and backups on your server, beside your
+Homepage config or in `DATA_DIR`, and sends no telemetry or analytics. It asks
+other services only for what you use: Iconify and jsDelivr for icons,
+Open-Meteo for the weather, Cloudflare when Turnstile is on, GitHub when you
+check for updates, and an AI model only if you choose one.
 
 ## AI notice
 
 Tiles is built by a human maintainer who uses generative AI as a development
 tool. The maintainer decides what gets built, reviews the results, tests every
-release and signs off on everything that ships. The app itself contains no AI
-and makes no requests to AI services.
+release and signs off on everything that ships. The app itself contains no AI,
+and makes no requests to AI services unless you choose a model for the Dynamic
+Dashboard in Settings, which is off by default.
 
 Bug reports and pull requests are welcome whether or not AI tools were
 involved, and everything merged is reviewed by a person.
 
+## Contributing
+
+Tiles is maintained by Hyprlab with the help of the open source community. Bug
+reports, feature requests, design feedback and code are all welcome, and a
+clear bug report is often as useful as a patch. Everyone whose work is in the
+app is named in [CREDITS.md](docs/CREDITS.md).
+**[How to contribute →](docs/CONTRIBUTING.md)**
+
+## Contact & support
+
+- Website: [hyprlab.co](https://hyprlab.co)
+- Issues: [github.com/hyprlab/tiles/issues](https://github.com/hyprlab/tiles/issues)
+- Email: [hyprlab@proton.me](mailto:hyprlab@proton.me)
+- [Buy me a coffee](https://buymeacoffee.com/hyprlab)
+
 ## License
 
-Licensed under the **GNU Affero General Public License v3.0**; see
-[LICENSE](LICENSE). Because Tiles is network-served software, AGPL §13
-requires that people who use a modified version over a network can get its
-source. The app's links to its source and `SOURCE_URL` exist for this: point them
-at your fork if you modify it.
+Tiles is free software, licensed under the **GNU Affero General Public License
+v3.0** ([AGPL-3.0](LICENSE)); the font and libraries it bundles are listed in
+[docs/CREDITS.md](docs/CREDITS.md#third-party-work). Because it is served over
+a network, AGPL section 13 asks that a modified version offer its source to its
+users: point `SOURCE_URL` at your fork.
+
+© 2026 Hyprlab

@@ -1,7 +1,7 @@
 # Documentation
 
-Configuring and running Tiles. Installing is in the
-[README](../README.md#install-with-docker-compose).
+Configuring and running Tiles. Installing is in
+[INSTALLING.md](INSTALLING.md).
 
 ## Finding your `services.yaml`
 
