@@ -11,7 +11,6 @@
 .sort-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
 .sort-top .text { max-width: 70ch; margin: 6px 0 0; }
 .sort-top .switch { margin-top: 14px; }
-.sort-top .hint { margin: 4px 0 0 46px; }
 
 /* On or off, at once: whether what is only in Homepage's files sorts itself. */
 .switch { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }

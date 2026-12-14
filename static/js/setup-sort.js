@@ -106,11 +106,7 @@ function draw() {
 
 // Whether what is only in Homepage's files goes to a section by itself.
 function drawSwitch() {
-  const sorted = data.homepage_sorted;
-  $("#sort-homepage").checked = sorted;
-  setText($("#sort-homepage-hint"), sorted
-    ? "Each goes to a section by its type, and by the machine its address is on. Drag any that land in the wrong place."
-    : "Each waits in Unassigned until you drag it into a section.");
+  $("#sort-homepage").checked = data.homepage_sorted;
 }
 
 // What the server has is what is shown, unless something typed is still on its way.
@@ -133,7 +129,7 @@ export async function showView(which) {
 
 const SAID = {
   found: ["Sort your apps", "The apps found on your machines. The dashboard has two views, and each has its own sections. Drag an app from Unassigned into a section to put it there. What stays in Unassigned is left off the dashboard."],
-  homepage: ["Add from Homepage", "The services and bookmarks in your Homepage files that aren't on one of your machines. They go in the same sections."],
+  homepage: ["Add from Homepage", ""],
 };
 
 // which: "found", the apps on the machines, or "homepage", the rest.
@@ -141,6 +137,7 @@ export function showOnly(which) {
   only = which;
   setText($("#sort-title"), SAID[which][0]);
   setText($("#sort-text"), SAID[which][1]);
+  $("#sort-text").hidden = !SAID[which][1];
   $("#sort-homepage-box").hidden = which !== "homepage";
   draw();
 }

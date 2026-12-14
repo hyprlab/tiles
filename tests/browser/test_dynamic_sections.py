@@ -141,7 +141,6 @@ def test_what_is_only_in_homepage_is_sorted_by_itself_or_by_hand(site, lab):
     # Off, it waits in Unassigned in both views, for its place to be said.
     page.get_by_role("switch", name="Sort them automatically").uncheck()
     expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Router"])
-    expect(page.locator("#sort-homepage-hint")).to_contain_text("Each waits in Unassigned")
     carry(page, chip(page, "Router"), card(page, 0))
     expect(card(page, 0).locator(".app-chip-name")).to_have_text(["Router"])
     page.locator(".sort-top label", has_text="Machine").click()
