@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from dynamic import catalog
 
 OWN = "projects"
-SURE = ("label", "catalog", "address")
+SURE = ("label", "catalog", "address", "device")
 # Words that say nothing of which app it is, in a name or a page's title.
 PLAIN = {
     *("the", "my", "on", "at", "get", "new", "old", "dev", "test", "demo", "prod", "staging", "beta"),

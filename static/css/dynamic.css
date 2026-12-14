@@ -46,6 +46,10 @@
 .setup-step .rows { margin-top: 0; }
 .setup .window-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
 .setup-local { margin-top: 16px; }
+/* A machine: its name, how it answered, and how its look around its network went. */
+.setup-machine { display: flex; flex-direction: column; gap: 2px; }
+.setup-machine .note, .setup-machine .error { margin: 0; }
+.setup-discover { margin: 4px 0 12px; }
 .setup-connector { margin-top: 16px; padding: 2px 18px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
 /* The command, with the button that copies it in its corner, clear of the text. */
 .setup-command { position: relative; margin: 10px 0; }

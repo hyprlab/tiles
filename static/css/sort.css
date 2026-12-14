@@ -24,6 +24,7 @@
 }
 .switch input:checked { background: var(--accent); }
 .switch input:checked::before { translate: 14px 0; }
+.switch--small { gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .switch input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-wash); }
 .sort-panes { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 20px; flex: 1; min-height: 0; }
 .sort-main { min-height: 0; padding: 2px 4px 24px 2px; }

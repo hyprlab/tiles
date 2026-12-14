@@ -39,15 +39,19 @@ function portNow() {
 // is fetched even if the machine has one: an older one may have no connector in it.
 // A connector there already, stopped or not, is taken away first, so the same
 // command can be run again with a new token.
+// With it, the connector may also look around its machine's network.
+const looks = () => $("#setup-discover").checked;
+
 function command(how) {
   const image = dialog.dataset.image;
   if (how === "run") {
     return ["docker rm -f tiles-connector 2>/dev/null", "docker run -d --name tiles-connector --restart unless-stopped \\", "  --pull always --network host \\",
-      "  -v /var/run/docker.sock:/var/run/docker.sock:ro \\", `  -e TILES_TOKEN=${token} \\`, `  -e TILES_CONNECTOR_PORT=${portNow()} \\`, `  ${image} python -m dynamic.connector`].join("\n");
+      "  -v /var/run/docker.sock:/var/run/docker.sock:ro \\", `  -e TILES_TOKEN=${token} \\`, `  -e TILES_CONNECTOR_PORT=${portNow()} \\`,
+      ...(looks() ? ["  -e TILES_DISCOVER=1 \\"] : []), `  ${image} python -m dynamic.connector`].join("\n");
   }
   return ["services:", "  tiles-connector:", `    image: ${image}`, "    pull_policy: always", "    container_name: tiles-connector", "    command: python -m dynamic.connector",
-    "    network_mode: host", "    restart: unless-stopped", "    environment:", `      TILES_TOKEN: ${token}`, `      TILES_CONNECTOR_PORT: "${portNow()}"`, "    volumes:",
-    "      - /var/run/docker.sock:/var/run/docker.sock:ro"].join("\n");
+    "    network_mode: host", "    restart: unless-stopped", "    environment:", `      TILES_TOKEN: ${token}`, `      TILES_CONNECTOR_PORT: "${portNow()}"`,
+    ...(looks() ? ['      TILES_DISCOVER: "1"'] : []), "    volumes:", "      - /var/run/docker.sock:/var/run/docker.sock:ro"].join("\n");
 }
 
 const drawCommand = () => setText($("#setup-command"), command($('input[name="setup-how"]:checked').value));
@@ -63,13 +67,29 @@ function showForm(on) {
   drawCommand();
 }
 
+// Whether it looks around its network, and how that went.
+function around(machine) {
+  if (!machine.discover) return null;
+  const went = machine.around;
+  if (went && !went.ok) return h("span", { class: "error" }, went.error);
+  return h("span", { class: "note" }, went ? `${plural(went.count, "device")} on its network` : "Looking around its network");
+}
+
+async function setLooks(machine, on, input) {
+  input.disabled = true;
+  if (!await send("/api/dynamic/machines", { body: { id: machine.id, discover: on } })) input.checked = !on;
+  input.disabled = false;
+}
+
 function row(machine) {
   // Where it is asked, for one that is asked over the network.
   const facts = [machine.id !== LOCAL && machine.url, plural(machine.count, "container"), machine.address && `opened at ${machine.address}`];
   const said = machine.ok === false
     ? h("span", { class: "error" }, machine.error)
     : h("span", { class: "note" }, facts.filter(Boolean).join(", "));
-  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", {}, h("strong", {}, machine.name), said),
+  const looking = h("input", { type: "checkbox", role: "switch", checked: machine.discover, onchange: (e) => setLooks(machine, e.target.checked, e.target) });
+  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "setup-machine" }, h("strong", {}, machine.name), said, around(machine)),
+    h("label", { class: "switch switch--small", title: "Find the devices on its network" }, looking, h("span", {}, "Find devices")),
     h("button", { type: "button", class: "btn btn--small", onclick: () => send(`/api/dynamic/machines/${machine.id}`, { method: "DELETE" }) }, "Remove"));
 }
 
@@ -96,7 +116,8 @@ async function connect() {
   const error = $("#setup-connect-error");
   setText(error, "");
   busy(button, "Connecting");
-  const done = await send("/api/dynamic/machines", { body: { url: address.value, port: portNow(), token } }, (err) => setText(error, err.message));
+  const body = { url: address.value, port: portNow(), token, discover: looks() };
+  const done = await send("/api/dynamic/machines", { body }, (err) => setText(error, err.message));
   busy(button, "Connect", false);
   if (!done) return;
   tokenUsed();
@@ -113,6 +134,7 @@ async function addLocal(e) {
 onData(draw);
 $("#setup-another").addEventListener("click", () => showForm(true));
 $("#setup-connect").addEventListener("click", connect);
+$("#setup-discover").addEventListener("change", drawCommand);
 $("#setup-local-add").addEventListener("click", addLocal);
 [address, port].forEach((field) => field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); connect(); } }));
 port.addEventListener("input", drawCommand);

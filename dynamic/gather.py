@@ -22,6 +22,7 @@ class Gathered:
     looked: dict  # key -> what was found looking at the app
     first: set  # the machines heard from for the first time
     answers: dict | None = None  # key -> whether a service answered, if they were asked
+    devices: dict | None = None  # machine id -> what it found on its network, if asked
 
 
 def survey(wanted: list[dict], docker, before: dict) -> tuple[dict, dict]:

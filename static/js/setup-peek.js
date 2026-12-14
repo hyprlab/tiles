@@ -21,14 +21,23 @@ function made(root) {
 
 const nameOf = (list, id) => (list.find((each) => each.id === id) || {}).name;
 
+const typeOf = (found) => (found.pinned.category ? nameOf(data.categories, found.category) : typeWords(found, found.category));
+
+// A device on the network: how much of it it is, and where.
+const device = (found) => (found.level ? [
+  ["Device", found.level === "endpoint" ? "Something people use" : "Part of the network"],
+  ["IP", found.ip],
+  ["MAC", found.mac],
+] : []);
+
 // Label and value, for whatever is known.
 function facts(found) {
   const file = found.static && `${found.static.kind}.yaml, under ${found.static.group}`;
   return [
     ["Address", found.href || "None"],
-    ["Type", (found.pinned.category ? nameOf(data.categories, found.category) : typeWords(found, found.category))
-      || "Not known"],
-    ["Machine", found.where || (found.container ? "" : "Not on a machine")],
+    ["Type", typeOf(found) || "Not known"],
+    ["Machine", found.where || (found.container || found.ip ? "" : "Not on a machine")],
+    ...device(found),
     ["Container", found.container],
     ["Image", found.image],
     ["In", file],

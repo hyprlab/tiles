@@ -134,3 +134,21 @@ def test_a_changed_type_view_gets_a_section_for_a_new_type_once(lab, nas):
     lab.post("/sections", {"view": "type", "sections": [each for each in kept if each["name"] != "Games"]})
     lab.round()
     assert "Games" not in lab.names() and "Minecraft" in lab.binned()
+
+
+def test_a_machine_that_looks_around_brings_its_networks_devices(lab, nas, monkeypatch):
+    from dynamic import machines
+    from tests.test_dynamic_devices import FOUND
+
+    monkeypatch.setattr(
+        machines, "discover", lambda machine, docker: {"gateway": "10.0.0.1", "devices": FOUND}
+    )
+    ident = nas["machines"][0]["id"]
+    assert lab.post("/machines", {"id": ident, "discover": True}).status_code == 200
+    lab.round()
+    found = {app["name"]: app for app in lab.get("/setup")["apps"] if app["source"] == "device"}
+    assert found["pfSense"]["category"] == "network" and not found["pfSense"]["hidden"]
+    assert found["Living Room"]["hidden"] and found["pfSense"]["state"]["text"] == "On the network"
+    assert lab.get()["machines"][0]["around"] == {"ok": True, "error": "", "count": len(FOUND)}
+    lab.post("/options", {"detail": "everything"})
+    assert not next(app for app in lab.get("/setup")["apps"] if app["name"] == "Living Room")["hidden"]

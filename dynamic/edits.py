@@ -19,6 +19,8 @@ def save_machine(dyn, choice: dict):
     if machine["id"] == machines.LOCAL and not dyn.docker.available:
         raise ValueError(NO_SOCKET)
     found = machines.scan(machine, dyn.docker)
+    if machine["discover"] and not (before or {}).get("discover"):
+        dyn.found_at = 0.0  # it looks around at once, not in ten minutes
     machine["name"] = machine["name"] or found["host"]["name"] or machine["address"] or "Machine"
     with dyn.lock:
         listed = dyn.get("machines", [])

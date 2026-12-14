@@ -29,6 +29,8 @@
       <button type="button" class="btn" id="setup-another">{{ icon("plus") }}Add another machine</button>
       <div class="setup-connector" id="setup-connector" hidden>
         <h4>1. Run the connector on the target machine</h4>
+        <label class="check setup-discover"><input type="checkbox" id="setup-discover" checked> Also find the devices on its
+          network: routers, access points, servers, printers</label>
         <div class="seg" role="radiogroup" aria-label="How to run it">
           <label><input type="radio" name="setup-how" value="run" checked><span>docker run</span></label>
           <label><input type="radio" name="setup-how" value="compose"><span>Compose</span></label>

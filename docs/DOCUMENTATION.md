@@ -292,7 +292,10 @@ you can leave at any step.
    other computers, since Tiles can't tell that from inside its container. Every
    other machine runs [the connector](#the-connector): the setup gives you the
    command, with a token made for that machine, and then asks for its address.
-2. **Sort your apps.** The apps found on your machines. The setup takes the whole
+   **Find devices** on a machine has it look around its network too: see
+   [Devices on your network](#devices-on-your-network).
+2. **Sort your apps.** The apps found on your machines, and the devices found on
+   their networks. The setup takes the whole
    screen: **Unassigned** on the left, and the sections of the view chosen at the
    top on the right. The Type view
    starts with a section for each type your apps have, and the Machine view with one
@@ -342,6 +345,7 @@ docker run -d --name tiles-connector --restart unless-stopped \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   -e TILES_TOKEN=the-token-from-the-setup \
   -e TILES_CONNECTOR_PORT=5599 \
+  -e TILES_DISCOVER=1 \
   hyprlab/tiles:latest python -m dynamic.connector
 ```
 
@@ -353,7 +357,8 @@ Discover Apps > **Install via YAML**.
 
 It answers three questions and takes no commands: whether it is there, what
 containers the machine has, and what one of them looks like (whether a port shows
-a page, and its icon). It only ever reads from Docker. Of each container it passes
+a page, and its icon). With `TILES_DISCOVER=1` it answers a fourth: what devices
+are on its network. It only ever reads from Docker. Of each container it passes
 on the name, the image, the state, the published ports and a short list of labels;
 never the environment, the command line or any other label, since those can hold
 passwords. Nothing is answered without the token, which only Tiles has.
@@ -362,6 +367,7 @@ passwords. Nothing is answered without the token, which only Tiles has.
 | --- | --- | --- |
 | `TILES_TOKEN` | none | The token from the setup. The connector doesn't start without one |
 | `TILES_CONNECTOR_PORT` | `5599` | The port it listens on. If something on the machine has that port, type another beside the address in the setup, and the command there is written with it |
+| `TILES_DISCOVER` | off | `1` lets it look around its network for devices, when Tiles asks. The setup's command has it unless you untick **Also find the devices on its network** |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | The Docker socket it reads |
 
 `--network host` lets it reach each app the way your browser does, to find its
@@ -410,6 +416,39 @@ entry names, by its address, or by its name. An entry with no container whose
 address is one of your machines' counts as on that machine. A service with no container shows
 whether its address answers, if that address is on your own network or the entry
 has a `siteMonitor`.
+
+### Devices on your network
+
+A machine with **Find devices** on looks around its network every ten minutes,
+for what would otherwise be added to Homepage by hand: the router, access points,
+switches, servers, NAS, printers and cameras, and, if you want them, phones,
+computers, TVs and speakers. It looks the way a quiet tool does:
+
+- It reads the machine's neighbor table (who it has spoken with lately) and its
+  router, and asks over mDNS (Bonjour) and SSDP (UPnP) who is there. Devices answer
+  with the services they offer, their names and their models.
+- It knocks on a few ports on each device found: those an admin page is usually on
+  (80, 443, 8080, 8443, 5000, 5001, 8006, 9090, 8123), RTSP (554) and SSH (22). It
+  reads the title of a page that answers. Nothing else is sent, and no range of
+  addresses is swept, so a device that has spoken with nobody may not be found.
+
+From that, each device gets a name (what it calls itself, else its name in your
+DNS), a type and its admin page. A device is either part of the network (routers,
+access points, servers, NAS, printers, cameras) or something people use (phones,
+computers, TVs, speakers). Settings > Dynamic > **From the network** chooses how
+much is shown: **Apps only**, **And the network's devices** (the usual), or
+**Everything found**. What is left out waits under Hidden in the setup, where
+dragging one onto a section shows it.
+
+A device that is one of your machines is not shown again, and one that is already
+in `services.yaml`, at its address or, with no address, by its name, is shown once,
+the way the file says, with its admin page if the entry had no address. A device
+not seen for a week is forgotten.
+
+Looking around needs the machine's own network: a connector has it, with
+`--network host`. Tiles itself has it only if it runs with `network_mode: host`;
+otherwise **Find devices** on this machine says it can't see the network, and a
+connector on a machine on that network finds the same devices.
 
 ### Changes on your machines
 

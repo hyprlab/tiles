@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import requests
 
 from discovery import DockerError
+from dynamic import discover as finding
 from dynamic import look as looking
 from dynamic import scan as scanning
 
@@ -65,21 +66,23 @@ def cleaned(choice: dict, before: dict | None = None) -> dict:
     address = str(choice.get("address") or before.get("address") or "").strip()[:200]
     if re.search(r"[\s/]", address):
         raise ValueError("The address apps are opened at is a name or a number, such as 10.0.0.5.")
+    discover = bool(choice.get("discover", before.get("discover", False)))
     if local:
-        return {"id": LOCAL, "name": name or "This machine", "address": address}
+        return {"id": LOCAL, "name": name or "This machine", "address": address, "discover": discover}
     url = _url(str(choice.get("url") or before.get("url") or ""), _port(choice.get("port")))
     token = str(choice.get("token") or before.get("token") or "").strip()
     if len(token) < 24:
         raise ValueError("The token is missing. Copy the command again and run it on the machine.")
     ident = before.get("id") or secrets.token_hex(4)
-    return {"id": ident, "name": name, "url": url, "token": token, "address": address or address_of(url)}
+    found = {"id": ident, "name": name, "url": url, "token": token, "address": address or address_of(url)}
+    return {**found, "discover": discover}
 
 
-def _ask(machine: dict, path: str) -> dict:
+def _ask(machine: dict, path: str, wait=WAIT) -> dict:
     where = machine["url"]
     try:
         resp = requests.get(
-            where + path, headers={"Authorization": f"Bearer {machine['token']}"}, timeout=WAIT
+            where + path, headers={"Authorization": f"Bearer {machine['token']}"}, timeout=wait
         )
     except requests.RequestException as err:
         raise Unreachable(
@@ -95,6 +98,24 @@ def _ask(machine: dict, path: str) -> dict:
         raise Unreachable(
             str((found or {}).get("error") or f"The connector at {where} answered with an error.")
         )
+    return found
+
+
+NOT_ON_THE_NETWORK = (
+    "Tiles isn't on this machine's own network, so it can't see the devices on it. "
+    "Run Tiles with network_mode: host, or a connector on a machine on that network."
+)
+
+
+def discover(machine: dict, docker) -> dict:
+    """The devices on the network a machine is on (discover.py). Raises Unreachable."""
+    if machine["id"] == LOCAL:
+        if not finding.on_the_network():
+            raise Unreachable(NOT_ON_THE_NETWORK)
+        return finding.find()
+    found = _ask(machine, "/v1/discover", wait=(4, 90))
+    if not isinstance(found.get("devices"), list):
+        raise Unreachable(f"The connector at {machine['url']} doesn't find devices yet. Update it.")
     return found
 
 

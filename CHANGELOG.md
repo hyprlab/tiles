@@ -33,6 +33,10 @@ of these sections.
   new type gets a section of its own.
 - An app that no section takes goes where you put the apps most like it, such as a new
   copy of a project beside the others you put by hand.
+- The Dynamic Dashboard finds the devices on your network: the router, access points,
+  servers, NAS, printers and cameras, and if you want them, phones, computers, TVs and
+  speakers. Each comes with its name, type and admin page. Turn on Find devices for a
+  machine in the setup; how much is shown is in Settings > Dynamic.
 - Apps of the same name on the Dynamic Dashboard say where each is, such as "Ghost on
   nas", and a second entry in services.yaml for a container already shown is not shown
   again.

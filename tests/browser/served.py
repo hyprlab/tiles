@@ -38,6 +38,14 @@ def _survey(machine, docker):
     }
 
 
+def _around(machine, docker):
+    """machines/<address>.devices.json: what the machine finds on its network."""
+    told = LAB / f"{urlsplit(machine['url']).hostname}.devices.json"
+    if not told.exists():
+        raise machines.Unreachable("This machine's connector doesn't look around its network.")
+    return {"gateway": "10.0.0.1", "devices": json.loads(told.read_text())}
+
+
 def _later() -> float:
     try:
         return float((LAB / "clock").read_text())
@@ -46,6 +54,7 @@ def _later() -> float:
 
 
 machines.scan = _survey
+machines.discover = _around
 machines.look = lambda machine, docker, ident, port: {"web": None, "icon": None}
 links.on_this_network = lambda href: False
 dynamic.clock = lambda: time.time() + _later()
@@ -58,5 +67,6 @@ def forget_dynamic():
     with dynamic.lock:
         for key in dynamic.kept.all():
             dynamic.kept.set(**{key: None})
+        dynamic.found_at, dynamic.around = 0.0, {}
         dynamic.live, dynamic.heard, dynamic.answers, dynamic.at, dynamic.asked_at = {}, {}, {}, 0.0, 0.0
     return {"ok": True}

@@ -48,6 +48,12 @@ def _placed(app: dict, told: Told, put: dict, by_itself: bool) -> dict:
 
 def _state(app: dict, entry: dict, told: Told) -> dict:
     key = app["key"]
+    if app["source"] == "device":
+        return (
+            {"up": True, "text": "On the network"}
+            if app.get("up", True)
+            else {"up": False, "text": "Not seen"}
+        )
     if not key.startswith("c:"):
         return told.answers.get(key, NO_WORD) if app["source"] == "services" else NO_WORD
     if "gone" in entry:
@@ -74,7 +80,9 @@ def shown(app: dict, told: Told) -> dict:
     auto["place"] = _placed({**app, **said}, told, {}, by_itself)
     auto["hidden"] = bool(app.get("background", False))
     static = app.get("static") or (
-        None if key.startswith("c:") else {"kind": app["source"], "group": app["group"], "name": app["name"]}
+        None
+        if app["source"] in ("container", "device")
+        else {"kind": app["source"], "group": app["group"], "name": app["name"]}
     )
     return {
         "key": key,
@@ -85,6 +93,8 @@ def shown(app: dict, told: Told) -> dict:
         "where": told.machines.get(app.get("machine"), {}).get("name", ""),
         "container": app.get("container", "") if key.startswith("c:") else "",
         "image": app.get("image", ""),
+        # A device on the network: its address and how much of the network it is.
+        **({"ip": app["ip"], "mac": app["mac"], "level": app["level"]} if app["source"] == "device" else {}),
         # How its type was told: by a label, the catalog or its address it is sure.
         "typed": app.get("typed", ""),
         "place": _placed({**app, **said}, told, put, by_itself),
@@ -138,12 +148,15 @@ def binned(apps: list[dict]) -> set[str]:
     return {app["key"] for app in apps if on(app) and BIN in app["place"].values()}
 
 
-def machines_shown(machines: list[dict], heard: dict) -> list[dict]:
-    """The machines without their tokens, and how each last answered."""
+def machines_shown(machines: list[dict], heard: dict, around: dict | None = None) -> list[dict]:
+    """The machines without their tokens, how each last answered, and whether it
+    looks around its network and how that went."""
     return [
         {
             **{key: machine.get(key, "") for key in ("id", "name", "url", "address")},
             **{"ok": None, "error": "", "count": 0, **heard.get(machine["id"], {})},
+            "discover": bool(machine.get("discover")),
+            "around": (around or {}).get(machine["id"]),
         }
         for machine in machines
     ]

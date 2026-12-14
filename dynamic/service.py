@@ -10,6 +10,7 @@ import logging
 import os
 import threading
 import time
+from urllib.parse import urlsplit
 
 from app_settings import Settings
 from dynamic import (
@@ -17,11 +18,13 @@ from dynamic import (
     apps,
     catalog,
     choices,
+    devices,
     entries,
     gather,
     kinds,
     layouts,
     links,
+    network,
     notify,
     sections,
     view,
@@ -46,6 +49,8 @@ class Dynamic:
         self.heard = {}  # machine id -> how it last answered
         self.answers = {}  # key -> whether a service with no container answered
         self.asked_at = 0.0
+        self.found_at = 0.0  # when the machines last looked around their networks
+        self.around = {}  # machine id -> how that went
         self.at = 0.0
 
     # ————— What is kept —————
@@ -91,7 +96,12 @@ class Dynamic:
         said = {
             key: each["category"] for key, each in self.get("overrides", {}).items() if each.get("category")
         }
-        return kinds.typed(apps.merge(self._static(), found, by_id), self.get("looked", {}), said)
+        merged = kinds.typed(apps.merge(self._static(), found, by_id), self.get("looked", {}), said)
+        hosts = {each.get("address") for each in by_id.values()} | {
+            urlsplit(each.get("url", "")).hostname for each in by_id.values()
+        }
+        shown = devices.shown(self.get("devices", {}), self.options()["detail"], merged, hosts - {None, ""})
+        return [*merged, *shown]
 
     def _gather(self) -> gather.Gathered:
         """Everything a round asks of the network, with nothing held meanwhile."""
@@ -101,6 +111,10 @@ class Dynamic:
         looked = gather.look(by_id, records, self.get("looked", {}), self.docker, self.icons, bool(first))
         got = gather.Gathered(by_id, records, heard, looked, first)
         now = self.clock()
+        looking = network.wanted(list(by_id.values()))
+        if looking and now - self.found_at >= network.EVERY:
+            self.found_at = now
+            got.devices = network.ask(looking, self.docker)
         if self.options()["links"] and now - self.asked_at >= links.EVERY:
             self.asked_at = now
             got.answers = links.ask(_alone(self._merged(self.get("known", {}), by_id)))
@@ -138,6 +152,9 @@ class Dynamic:
         for key in set(got.looked) - set(looked):
             self.icons.forget(got.looked[key].get("icon", ""))
         now_is = {"known": tank.known, "tank": tank.items, "looked": looked}
+        if got.devices is not None:
+            now_is["devices"] = network.kept(self.get("devices", {}), got.devices, now)
+            self.around = network.heard(got.devices)
         if json.dumps(now_is, sort_keys=True) != before or got.first:
             begun = (set(self.get("begun", [])) | set(records)) & set(by_id)
             self.kept.set(**now_is, begun=sorted(begun))
@@ -220,7 +237,7 @@ class Dynamic:
                 "waiting": sum(1 for item in self.get("tank", []) if item["status"] == "waiting"),
                 # New in a bin since the sections were last looked at.
                 "unsorted": len(view.binned(found) - set(self.get("seen", []))) if ready else 0,
-                "machines": view.machines_shown(listed, self.heard),
+                "machines": view.machines_shown(listed, self.heard, self.around),
                 "options": self.options(),
                 "categories": catalog.categories(),
             }

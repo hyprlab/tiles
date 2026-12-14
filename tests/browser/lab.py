@@ -57,6 +57,9 @@ class Lab:
     def has(self, address, containers):
         (self.folder / f"{address}.json").write_text(json.dumps(containers))
 
+    def finds(self, address, devices):
+        (self.folder / f"{address}.devices.json").write_text(json.dumps(devices))
+
     def later(self, minutes):
         (self.folder / "clock").write_text(str(minutes * 60))
         self.scan()

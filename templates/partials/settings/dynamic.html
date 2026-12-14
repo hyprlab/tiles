@@ -14,6 +14,14 @@
   <div class="setting-row setting-control"><span>A new name or address</span>{{ choice("changes", (("auto", "Follow it"), ("ask", "Ask first"))) }}</div>
 </div>
 <div class="setting">
+  <h4>From the network</h4>
+  <p class="text">What the machines that look around their networks find, besides apps. What is left out waits under
+    Hidden in the setup.</p>
+  {{ choice("detail", (("apps", "Apps only"), ("infrastructure", "And the network's devices"), ("everything", "Everything found"))) }}
+  <p class="hint">The network's devices are routers, access points, servers, printers and cameras. Everything adds
+    phones, computers, TVs and speakers.</p>
+</div>
+<div class="setting">
   <h4>When to ask</h4>
   <label class="setting-row setting-control"><span>A container has been gone for</span>
     <span class="with-unit"><input class="input" type="number" id="dyn-set-missing_minutes" min="1" max="1440"> minutes</span></label>

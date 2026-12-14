@@ -5,7 +5,7 @@ import re
 
 from playwright.sync_api import expect
 
-from .lab import dynamic
+from .lab import dynamic, settings
 
 
 def token_shown(page) -> str:
@@ -28,12 +28,18 @@ def test_the_command_says_everything_the_other_machine_needs(site, lab):
         "-v /var/run/docker.sock:/var/run/docker.sock:ro",
         f"-e TILES_TOKEN={token}",
         "-e TILES_CONNECTOR_PORT=5599",
+        "-e TILES_DISCOVER=1",
         "hyprlab/tiles:latest python -m dynamic.connector",
     ]
+    # Without looking around its network, the command doesn't let it.
+    page.get_by_label("Also find the devices on its network").uncheck()
+    expect(command).not_to_contain_text("TILES_DISCOVER")
+    page.get_by_label("Also find the devices on its network").check()
     page.get_by_text("Compose", exact=True).click()
     for line in (
         f"TILES_TOKEN: {token}",
         'TILES_CONNECTOR_PORT: "5599"',
+        'TILES_DISCOVER: "1"',
         "pull_policy: always",
         "network_mode: host",
     ):
@@ -117,3 +123,28 @@ def test_the_setup_works_on_a_plain_http_address(site, lab):
     expect(names).to_have_count(3)
     page.click("#sort-add")
     expect(names).to_have_count(4)
+
+
+def test_a_machine_finds_the_devices_on_its_network(site, lab):
+    from tests.test_dynamic_devices import FOUND
+
+    lab.ready()
+    lab.finds("nas.test", FOUND)
+    page = dynamic(site)
+    settings(page)
+    page.click("#dyn-set-open")
+    row = page.locator("#setup-machines .row")
+    row.get_by_role("switch", name="Find devices").check()
+    expect(row).to_contain_text("10 devices on its network")
+    page.click("#setup-next")
+    expect(page.locator(".app-chip", has_text="pfSense")).to_be_visible()
+    # What people use waits under Hidden until more is asked for.
+    page.locator("#bin-hidden-box summary").click()
+    expect(page.locator("#bin-hidden .app-chip", has_text="Living Room")).to_be_visible()
+    page.locator(".app-chip", has_text="pfSense").hover()
+    expect(page.locator("#app-peek")).to_contain_text("Part of the network")
+    page.click("#dynamic-setup [data-close]")
+    settings(page)
+    page.get_by_text("Everything found").click()
+    page.keyboard.press("Escape")
+    expect(page.locator(".dash-tile", has_text="Living Room")).to_be_visible()

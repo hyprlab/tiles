@@ -7,6 +7,8 @@ from dynamic import catalog, sections
 
 # Option: what it may be, the first being what it is until someone says.
 CHOICES = {"additions": ("auto", "ask"), "changes": ("auto", "ask"), "notify_format": ("json", "text")}
+# How much of what is found on the network is shown: devices.DETAIL, the usual first.
+CHOICES["detail"] = ("infrastructure", "apps", "everything")
 # Option: from, to, and what it is until someone says.
 NUMBERS = {"missing_minutes": (1, 1440, 10), "stopped_days": (1, 90, 7), "quiet_days": (1, 90, 3)}
 SWITCHES = {"links": True}

@@ -8,6 +8,7 @@
     ["projects", "Your projects"],
     ["network", "Network"],
     ["servers", "Servers"],
+    ["devices", "Devices"],
     ["monitoring", "Monitoring"],
     ["security", "Security"],
     ["development", "Development"],
@@ -341,7 +342,7 @@
     "calibre-web-automated": "calibre-web"
   },
   "words": {
-    "network": ["wifi", "wi-fi", "router", "access-point", "ap", "extender", "switch", "mesh", "pfsense", "opnsense", "openwrt", "mikrotik", "ubiquiti", "unifi", "omada", "eero", "modem", "firewall", "ntopng", "airport", "dns", "dhcp", "pihole", "pi-hole", "adguard", "proxy", "gateway", "bridge", "wan", "lan", "vlan"],
+    "network": ["wifi", "wi-fi", "router", "access-point", "ap", "extender", "switch", "mesh", "pfsense", "opnsense", "openwrt", "mikrotik", "ubiquiti", "unifi", "omada", "eero", "modem", "firewall", "ntopng", "airport", "dns", "dhcp", "pihole", "pi-hole", "adguard", "proxy", "gateway", "bridge", "wan", "lan", "vlan", "pharos", "tp-link", "tplink", "netgear", "linksys", "orbi", "deco"],
     "servers": ["server", "servers", "vm", "nas", "proxmox", "truenas", "unraid", "esxi", "vmware", "idrac", "ilo", "ipmi", "synology", "qnap", "xcp-ng", "hypervisor", "ups", "hosts", "cluster", "node", "pve", "bmc"],
     "home": ["camera", "cameras", "cam", "ptz", "nvr", "doorbell", "amcrest", "reolink", "hikvision", "dahua", "thermostat", "printer", "home-assistant", "homeassistant", "zigbee", "z-wave", "zwave", "mqtt", "hue", "lights", "lighting", "sensor", "sensors", "automation", "homebridge", "scrypted", "frigate", "ecobee", "seccam", "cctv", "blinds", "vacuum"],
     "media": ["movie", "movies", "film", "films", "tv", "series", "music", "audio", "audiobook", "audiobooks", "podcast", "podcasts", "photo", "photos", "pictures", "gallery", "video", "videos", "streaming", "stream", "media", "ebook", "ebooks", "books", "comics", "manga", "radio", "iptv", "jukebox"],

@@ -19,7 +19,7 @@ let timer = null;
 
 const NAMES = { type: "Type", machine: "Machine" };
 const find = (id) => sections.find((each) => each.id === id);
-const fromMachine = (found) => found.source === "container";
+const fromMachine = (found) => found.source === "container" || found.source === "device";
 const listed = () => data.apps.filter((found) => !found.held && fromMachine(found) === (only === "found"));
 const placed = (id) => listed().filter((found) => !found.hidden && found.place[view] === id);
 
@@ -128,7 +128,7 @@ export async function showView(which) {
 }
 
 const SAID = {
-  found: ["Sort your apps", "The apps found on your machines. The dashboard has two views, and each has its own sections. Drag an app from Unassigned into a section to put it there. What stays in Unassigned is left off the dashboard."],
+  found: ["Sort your apps", "The apps found on your machines, and the devices on their networks. The dashboard has two views, and each has its own sections. Drag an app from Unassigned into a section to put it there. What stays in Unassigned is left off the dashboard."],
   homepage: ["Add from Homepage", ""],
 };
 

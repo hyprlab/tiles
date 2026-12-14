@@ -5,7 +5,7 @@ import { $, $$, plural, setText } from "./dom.js";
 import { loadDynamic, model, open, setModel } from "./dynamic.js";
 import { toastError } from "./toast.js";
 
-const CHOICES = ["additions", "changes", "notify_format"];
+const CHOICES = ["additions", "changes", "notify_format", "detail"];
 const TYPED = ["missing_minutes", "stopped_days", "quiet_days", "notify_url"];
 const typed = (key) => $(`#dyn-set-${key}`);
 

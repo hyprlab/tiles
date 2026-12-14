@@ -9,9 +9,10 @@ image as Tiles:
       -e TILES_TOKEN=... -e TILES_CONNECTOR_PORT=5599 hyprlab/tiles python -m dynamic.connector
 
 It answers three questions, to whoever has the token: is it there, what is running
-(scan.py), and what does one app look like (look.py). It never changes anything:
-of Docker it only ever asks to read, and there is no route here that takes a
-command.
+(scan.py), and what does one app look like (look.py). A fourth, what devices are
+on its network (discover.py), only when its machine says so, with
+-e TILES_DISCOVER=1. It never changes anything: of Docker it only ever asks to
+read, and there is no route here that takes a command.
 """
 
 import base64
@@ -23,10 +24,14 @@ import sys
 from flask import Flask, jsonify, request
 
 from discovery import Docker, DockerError
-from dynamic import look, scan
+from dynamic import discover, look, scan
 
 TOKEN = os.environ.get("TILES_TOKEN", "")
 PORT = int(os.environ.get("TILES_CONNECTOR_PORT") or "5599")
+OFF = (
+    "This machine's connector doesn't look around its network. "
+    "Run it again with -e TILES_DISCOVER=1, as the setup's command has it."
+)
 MIN_TOKEN = 24
 IDENT = re.compile(r"[0-9a-f]{12,64}")
 
@@ -65,6 +70,13 @@ def one(ident):
     found = look.look(docker, ident, request.args.get("port", type=int))
     icon = found["icon"] and {"kind": found["icon"][0], "data": base64.b64encode(found["icon"][1]).decode()}
     return jsonify(web=found["web"], icon=icon, page=found.get("page"))
+
+
+@app.get("/v1/discover")
+def around():
+    if not discover.allowed():
+        return jsonify(error=OFF), 403
+    return jsonify(discover.find())
 
 
 def main():

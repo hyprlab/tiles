@@ -43,10 +43,23 @@ def test_it_answers_about_one_container_and_takes_no_commands(connector):
     for method in (client.post, client.put, client.delete):
         assert method("/v1/scan").status_code == 405
     assert sorted(rule.rule for rule in connector.app.url_map.iter_rules() if rule.endpoint != "static") == [
+        "/v1/discover",
         "/v1/health",
         "/v1/look/<ident>",
         "/v1/scan",
     ]
+
+
+def test_it_looks_around_its_network_only_when_its_machine_says_so(connector, monkeypatch):
+    client = connector.app.test_client()
+    said = {"Authorization": f"Bearer {TOKEN}"}
+    monkeypatch.setattr(connector.discover, "find", lambda: {"gateway": "10.0.0.1", "devices": []})
+    monkeypatch.delenv("TILES_DISCOVER", raising=False)
+    refused = client.get("/v1/discover", headers=said)
+    assert refused.status_code == 403 and "TILES_DISCOVER=1" in refused.get_json()["error"]
+    monkeypatch.setenv("TILES_DISCOVER", "1")
+    assert client.get("/v1/discover", headers=said).get_json() == {"gateway": "10.0.0.1", "devices": []}
+    assert client.get("/v1/discover").status_code == 401
 
 
 def test_it_refuses_to_start_with_no_token_to_speak_of(connector, monkeypatch):
