@@ -16,6 +16,7 @@ const ELSEWHERE = 120 * SECOND;
 // How a type that was not known for sure was worked out (dynamic/kinds.py).
 const GUESSED = {
   page: "by its page", own: "one you built", family: "like others of its family", words: "by the words in its name",
+  ai: "by the AI model",
 };
 
 // "Your projects, a guess: one you built"; a type known for sure, by name only.

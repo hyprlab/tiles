@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 from app_settings import Settings
 from dynamic import (
+    advice,
     alike,
     apps,
     catalog,
@@ -51,6 +52,7 @@ class Dynamic:
         self.asked_at = 0.0
         self.found_at = 0.0  # when the machines last looked around their networks
         self.around = {}  # machine id -> how that went
+        self.adviser = advice.Adviser()  # a language model, for what nothing else could place
         self.at = 0.0
 
     # ————— What is kept —————
@@ -96,7 +98,9 @@ class Dynamic:
         said = {
             key: each["category"] for key, each in self.get("overrides", {}).items() if each.get("category")
         }
-        merged = kinds.typed(apps.merge(self._static(), found, by_id), self.get("looked", {}), said)
+        merged = kinds.typed(
+            apps.merge(self._static(), found, by_id), self.get("looked", {}), said, self.get("advised", {})
+        )
         hosts = {each.get("address") for each in by_id.values()} | {
             urlsplit(each.get("url", "")).hostname for each in by_id.values()
         }
@@ -115,6 +119,10 @@ class Dynamic:
         if looking and now - self.found_at >= network.EVERY:
             self.found_at = now
             got.devices = network.ask(looking, self.docker)
+        chosen = self.options()
+        if self.adviser.due(chosen, now):
+            asking = advice.wanted(self._merged(self.get("known", {}), by_id), self.get("advised", {}))
+            self.adviser.start(chosen, self.get("ai_key", ""), asking, self.get("looked", {}), now)
         if self.options()["links"] and now - self.asked_at >= links.EVERY:
             self.asked_at = now
             got.answers = links.ask(_alone(self._merged(self.get("known", {}), by_id)))
@@ -152,6 +160,11 @@ class Dynamic:
         for key in set(got.looked) - set(looked):
             self.icons.forget(got.looked[key].get("icon", ""))
         now_is = {"known": tank.known, "tank": tank.items, "looked": looked}
+        answered = self.adviser.take()
+        if answered:
+            self.adviser.error = answered[1]
+            if answered[0]:
+                self.kept.set(advised={**self.get("advised", {}), **answered[0]})
         if got.devices is not None:
             now_is["devices"] = network.kept(self.get("devices", {}), got.devices, now)
             self.around = network.heard(got.devices)
@@ -239,6 +252,8 @@ class Dynamic:
                 "unsorted": len(view.binned(found) - set(self.get("seen", []))) if ready else 0,
                 "machines": view.machines_shown(listed, self.heard, self.around),
                 "options": self.options(),
+                # Whether a key is kept for the model, never the key; and how asking it last went.
+                "advice": {"key": bool(self.get("ai_key", "")), "error": self.adviser.error},
                 "categories": catalog.categories(),
             }
             if everything:

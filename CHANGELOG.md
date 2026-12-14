@@ -31,6 +31,9 @@ of these sections.
   publish yourself go in a type of their own, Your projects, and the label
   `tiles.category` sets a type outright. The setup says which types are guesses, and a
   new type gets a section of its own.
+- An AI model of your choosing can tell the types of the apps nothing else can: Ollama,
+  anything OpenAI-compatible, or Claude with your own key. It is off until you choose one
+  in Settings > Dynamic.
 - An app that no section takes goes where you put the apps most like it, such as a new
   copy of a project beside the others you put by hand.
 - The Dynamic Dashboard finds the devices on your network: the router, access points,

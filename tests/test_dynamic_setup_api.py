@@ -1,6 +1,8 @@
 """The Dynamic Dashboard's two views from the page's side: their sections, where
 an app is put in each, and what is new in their bins."""
 
+import json
+
 
 def test_each_view_starts_from_what_is_found_and_keeps_what_is_changed(lab, nas):
     kept = nas["kept"]
@@ -152,3 +154,26 @@ def test_a_machine_that_looks_around_brings_its_networks_devices(lab, nas, monke
     assert lab.get()["machines"][0]["around"] == {"ok": True, "error": "", "count": len(FOUND)}
     lab.post("/options", {"detail": "everything"})
     assert not next(app for app in lab.get("/setup")["apps"] if app["name"] == "Living Room")["hidden"]
+
+
+def test_a_language_model_types_what_nothing_else_could(lab, nas, monkeypatch):
+    from dynamic import advice
+
+    def ask(chosen, key, apps, categories, looked):
+        if key == "bad":
+            raise advice.Unanswered("Claude didn't take that API key.")
+        return {app["key"]: "home" for app in apps if app["name"] == "Mine"}
+
+    monkeypatch.setattr(advice, "ask", ask)
+    assert lab.binned() == ["Mine"]
+    lab.post("/options", {"ai_provider": "anthropic"})
+    lab.post("/ai-key", {"key": "bad"})
+    lab.round()
+    model = lab.get()
+    assert model["advice"] == {"key": True, "error": "Claude didn't take that API key."}
+    assert "bad" not in json.dumps(model) and lab.binned() == ["Mine"]
+    lab.post("/ai-key", {"key": "sk-good"})
+    lab.round()
+    mine = next(app for app in lab.get("/setup")["apps"] if app["name"] == "Mine")
+    assert (mine["category"], mine["typed"]) == ("home", "ai") and lab.binned() == []
+    assert lab.post("/ai-key", {"key": "has spaces"}).status_code == 400

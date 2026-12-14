@@ -9,6 +9,9 @@ from dynamic import catalog, sections
 CHOICES = {"additions": ("auto", "ask"), "changes": ("auto", "ask"), "notify_format": ("json", "text")}
 # How much of what is found on the network is shown: devices.DETAIL, the usual first.
 CHOICES["detail"] = ("infrastructure", "apps", "everything")
+# Which language model is asked about what nothing else can place (advice.py).
+CHOICES["ai_provider"] = ("off", "ollama", "openai", "anthropic")
+WORDS = {"ai_model": 120}  # a short text, with no spaces
 # Option: from, to, and what it is until someone says.
 NUMBERS = {"missing_minutes": (1, 1440, 10), "stopped_days": (1, 90, 7), "quiet_days": (1, 90, 3)}
 SWITCHES = {"links": True}
@@ -17,6 +20,8 @@ DEFAULTS = {
     **{key: initial for key, (_, _, initial) in NUMBERS.items()},
     **SWITCHES,
     "notify_url": "",
+    "ai_url": "",
+    "ai_model": "",
 }
 TEXTS = {"name": 80, "href": 2000, "icon": 500, "description": 300}
 _WEB = re.compile(r"https?://\S+")
@@ -30,7 +35,9 @@ def _option(key: str, value):
         return min(max(round(float(value)), low), high)
     if key in CHOICES and value in CHOICES[key]:
         return value
-    if key == "notify_url" and (
+    if key in WORDS and isinstance(value, str) and len(value) <= WORDS[key] and not re.search(r"\s", value):
+        return value
+    if key in ("notify_url", "ai_url") and (
         value == "" or (isinstance(value, str) and _WEB.fullmatch(value) and len(value) < 2000)
     ):
         return value

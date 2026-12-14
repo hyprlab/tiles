@@ -22,6 +22,21 @@
     phones, computers, TVs and speakers.</p>
 </div>
 <div class="setting">
+  <h4>Ask an AI model</h4>
+  <p class="text">For the apps nothing else can tell the type of, such as your own. Their names, images, addresses
+    and what their pages say are sent to the model you choose; nothing else is.</p>
+  {{ choice("ai_provider", (("off", "Off"), ("ollama", "Ollama"), ("openai", "OpenAI-compatible"), ("anthropic", "Claude"))) }}
+  <div class="dyn-ai" id="dyn-ai" hidden>
+    <label class="field" id="dyn-ai-url-field"><span class="label">Address</span>
+      <input class="input" id="dyn-set-ai_url" autocomplete="off" spellcheck="false" inputmode="url"></label>
+    <label class="field"><span class="label">Model</span>
+      <input class="input" id="dyn-set-ai_model" autocomplete="off" spellcheck="false"></label>
+    <label class="field" id="dyn-ai-key-field"><span class="label">API key</span>
+      <input class="input" id="dyn-ai-key" type="password" autocomplete="off" spellcheck="false"></label>
+    <p class="hint" id="dyn-ai-said"></p>
+  </div>
+</div>
+<div class="setting">
   <h4>When to ask</h4>
   <label class="setting-row setting-control"><span>A container has been gone for</span>
     <span class="with-unit"><input class="input" type="number" id="dyn-set-missing_minutes" min="1" max="1440"> minutes</span></label>

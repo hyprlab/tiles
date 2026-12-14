@@ -393,7 +393,8 @@ they are, and Tiles tells you when they differ.
   or published by someone with two or more images nothing knows, is one of **Your
   projects**. Otherwise its type is that of the apps of its family (the same name
   elsewhere, names that begin the same, the same domain), else what the words in
-  its name, page and description say. Resting on an app in the setup, or its pencil,
+  its name, page and description say. Last, if you chose one, an AI model is asked
+  (see below). Resting on an app in the setup, or its pencil,
   says when its type is such a guess, and how it was made. What you choose with the
   pencil wins over all of it. When you have changed the Type view, a type it has no
   section for gets one the first time one of its apps would wait in Unassigned.
@@ -405,6 +406,16 @@ they are, and Tiles tells you when they differ.
 - **Whether it is shown:** apps with no page, and those that only serve the others
   (databases, proxies, build tools), start out hidden. The label `tiles.hide` says
   otherwise, either way, and so does dragging one in or out of **Hidden**.
+
+Settings > Dynamic > **Ask an AI model** is off until you choose one: **Ollama**
+(or anything else you run that speaks Ollama's API), **OpenAI-compatible** (OpenAI,
+LM Studio, llama.cpp, vLLM and the like, at the address you give) or **Claude**,
+with your own API key. Every ten minutes it is asked about the apps nothing else
+could tell the type of, up to 40 at a time, and about each only once, until its
+name, image, address or description changes. What is sent is those, and what an
+app's page says of itself; nothing else. The key is kept in `DATA_DIR` and never
+shown again. A model that thinks before it answers is asked not to, since sorting
+names needs no long thought. If asking fails, the setting says why.
 
 Apps of the same name, such as one app on two machines, are each given where they
 are: "Ghost on nas", or "at" the address of one on no machine, unless you named it

@@ -148,3 +148,21 @@ def test_a_machine_finds_the_devices_on_its_network(site, lab):
     page.get_by_text("Everything found").click()
     page.keyboard.press("Escape")
     expect(page.locator(".dash-tile", has_text="Living Room")).to_be_visible()
+
+
+def test_an_ai_model_is_chosen_and_its_key_never_shown(site, lab):
+    lab.ready()
+    page = dynamic(site)
+    settings(page)
+    expect(page.locator("#dyn-ai")).to_be_hidden()
+    page.get_by_text("Claude", exact=True).click()
+    expect(page.locator("#dyn-ai")).to_be_visible()
+    expect(page.locator("#dyn-ai-url-field")).to_be_hidden()
+    expect(page.locator("#dyn-set-ai_model")).to_have_attribute("placeholder", "claude-opus-5-5")
+    page.fill("#dyn-ai-key", "sk-ant-test")
+    page.keyboard.press("Tab")
+    expect(page.locator("#dyn-ai-key")).to_have_attribute("placeholder", "Kept. Type another to replace it")
+    expect(page.locator("#dyn-ai-key")).to_have_value("")
+    page.get_by_text("Ollama", exact=True).click()
+    expect(page.locator("#dyn-ai-key-field")).to_be_hidden()
+    expect(page.locator("#dyn-set-ai_url")).to_have_attribute("placeholder", "http://localhost:11434")

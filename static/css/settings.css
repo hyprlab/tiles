@@ -75,3 +75,5 @@
   .settings-head { padding-left: 10px; }
   .pane { padding: 18px 18px 30px; }
 }
+/* Ask an AI model: where it is, which, and its key. */
+.dyn-ai { display: grid; gap: 12px; margin-top: 14px; }

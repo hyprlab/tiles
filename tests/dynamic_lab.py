@@ -3,7 +3,7 @@ its routes. Loaded for every test as a plugin (conftest.py)."""
 
 import pytest
 
-from dynamic import machines, scan
+from dynamic import advice, machines, scan
 
 TOKEN = "t" * 32
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 80
@@ -75,6 +75,8 @@ def lab(app, client, config, monkeypatch):
     for key in dyn.kept.all():
         dyn.kept.set(**{key: None})
     dyn.live, dyn.heard, dyn.answers, dyn.at, dyn.asked_at = {}, {}, {}, 0.0, 0.0
+    dyn.adviser = advice.Adviser(inline=True)
+    dyn.found_at, dyn.around = 0.0, {}
     dyn.icons.tree = lambda: ({"svg": ["plex.svg", "sonarr.svg"]}, False)
     dyn.icons._library = (0.0, set())
     lab = Lab(client, dyn)

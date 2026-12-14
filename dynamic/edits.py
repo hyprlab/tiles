@@ -129,9 +129,24 @@ def decide(dyn, ident: str, action: str) -> dict:
 
 
 def set_options(dyn, choice: dict):
-    """Raises ValueError."""
+    """Raises ValueError. Another language model is asked afresh."""
     with dyn.lock:
-        dyn.kept.set(options={**dyn.get("options", {}), **choices.options(choice)})
+        before = dyn.options()
+        now = {**dyn.get("options", {}), **choices.options(choice)}
+        dyn.kept.set(options=now)
+        if any(now.get(key, before[key]) != before[key] for key in ("ai_provider", "ai_url", "ai_model")):
+            dyn.kept.set(advised=None)
+            dyn.adviser.reset()
+
+
+def set_ai_key(dyn, body: dict):
+    """The key for the language model, kept in DATA_DIR and never shown again. Raises ValueError."""
+    key = str(body.get("key") or "").strip()
+    if len(key) > 400 or any(ch.isspace() for ch in key):
+        raise ValueError("That doesn't look like an API key.")
+    with dyn.lock:
+        dyn.kept.set(ai_key=key or None, advised=None)
+        dyn.adviser.reset()
 
 
 def tank_shown(dyn) -> dict:

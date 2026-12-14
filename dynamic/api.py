@@ -26,6 +26,11 @@ def _for_the_page(bp: Blueprint, dyn):
         edits.set_options(dyn, _sent())
         return jsonify(dyn.model())
 
+    @bp.post("/api/dynamic/ai-key")
+    def ai_key():
+        edits.set_ai_key(dyn, _sent())
+        return jsonify(dyn.model())
+
     @bp.get("/api/dynamic/tank")
     def tank():
         return jsonify(edits.tank_shown(dyn))

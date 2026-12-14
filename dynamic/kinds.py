@@ -10,6 +10,7 @@ from collections import Counter
 from urllib.parse import urlsplit
 
 from dynamic import catalog
+from dynamic.advice import signature
 
 OWN = "projects"
 SURE = ("label", "catalog", "address", "device")
@@ -130,7 +131,13 @@ def _family(app: dict, apps: list[dict], key, said: dict) -> str:
     return kinds.most_common(1)[0][0] if kinds else ""
 
 
-def typed(apps: list[dict], looked: dict, said: dict) -> list[dict]:
+def _advised(app: dict, advised: dict) -> str:
+    """What a language model said it is, when it was asked about the app as it is now."""
+    said = advised.get(app["key"]) or {}
+    return said.get("kind", "") if said.get("sig") == signature(app) else ""
+
+
+def typed(apps: list[dict], looked: dict, said: dict, advised: dict | None = None) -> list[dict]:
     """Every app with the kind it is found to be, or "" when nothing says. said:
     {key: the kind its owner chose}, which its family goes by. Changes apps, and
     returns them."""
@@ -146,6 +153,7 @@ def typed(apps: list[dict], looked: dict, said: dict) -> list[dict]:
         ("words", lambda app: catalog.kind_by_words(_strong(app, looked))),
         ("family", lambda app: _family(app, apps, lambda each: stem(each["name"]), said)),
         ("family", lambda app: _family(app, apps, _domain, said)),
+        ("ai", lambda app: _advised(app, advised or {})),
         ("words", lambda app: catalog.kind_by_words(_weak(app, looked))),
     )
     for how, step in steps:
