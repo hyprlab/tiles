@@ -157,7 +157,7 @@ def test_each_device_is_taken_for_what_it_says_it_is():
 
 
 def test_a_name_is_what_a_device_is_not_what_it_asks():
-    router = device("10.0.0.1", "gateway.home.lan", ports=[8443], web=[page(8443, "pfSense - Login")])
+    router = device("10.0.0.1", "_gateway", ports=[8443], web=[page(8443, "pfSense - Login")])
     printer = device("10.0.0.20", ports=[80], web=[page(80, "Remote UI: Login: MF220 Series", "http")])
     bulb = device("10.0.0.21", services=["hap"], names=["LIFX Color D178EA"])
     access = device("10.0.0.18", "AX1500-IoT.home.lan", ports=[80], web=[page(80, "", "http")])

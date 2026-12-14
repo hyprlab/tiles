@@ -46,7 +46,8 @@ def _clean(name: str) -> str:
 def _short(named: str) -> str:
     """ "houston.kepler.lan" -> "Houston"; nothing for "gateway.lan"."""
     first = named.split(".")[0] if named and not named[0].isdigit() else ""
-    return "" if first.lower() in GENERIC else _clean(first)
+    # "_gateway" is a name systemd's resolver makes up for the router.
+    return "" if first.startswith("_") or first.lower() in GENERIC else _clean(first)
 
 
 def _title(device: dict) -> str:
