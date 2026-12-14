@@ -206,7 +206,7 @@ class Dynamic:
             self.icons.from_library,
             bool(self.get("homepage_sorted", True)),
         )
-        return [view.shown(app, told) for app in merged], views
+        return view.told_apart([view.shown(app, told) for app in merged]), views
 
     def model(self, everything: bool = False) -> dict:
         """everything: with the apps that aren't on the dashboard, for the setup."""

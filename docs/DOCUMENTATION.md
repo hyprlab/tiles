@@ -400,6 +400,10 @@ they are, and Tiles tells you when they differ.
   (databases, proxies, build tools), start out hidden. The label `tiles.hide` says
   otherwise, either way, and so does dragging one in or out of **Hidden**.
 
+Apps of the same name, such as one app on two machines, are each given where they
+are: "Ghost on nas", or "at" the address of one on no machine, unless you named it
+yourself.
+
 A service in `services.yaml` that is one of the containers is shown once, the way
 the file says, with the container's state. They are matched by the `container` the
 entry names, by its address, or by its name. An entry with no container whose

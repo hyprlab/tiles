@@ -2,7 +2,7 @@
 
 import pytest
 
-from dynamic import apps, catalog, entries
+from dynamic import apps, catalog, entries, view
 
 NAS = {"id": "m1", "name": "nas", "address": "10.0.0.5"}
 MACHINES = {"m1": NAS}
@@ -231,3 +231,46 @@ def test_an_entry_and_its_container_are_one_app():
     assert radarr["static"] == {"kind": "services", "group": "Media", "name": "Radarr"}
     # The file's address is on this machine, and nothing is published there now.
     assert radarr["fix"] == "http://10.0.0.5:7878" and films["fix"] == ""
+
+
+def test_a_second_entry_at_a_containers_address_is_the_same_app():
+    twice = {
+        "groups": [
+            {
+                "name": "G",
+                "type": "services",
+                "services": [
+                    {"name": "Films", "config": {"href": "http://10.0.0.5:32400"}},
+                    {"name": "Films again", "config": {"href": "https://10.0.0.5:32400/web"}},
+                ],
+            }
+        ]
+    }
+    found = apps.merge(
+        entries.static_apps("services", twice), [app_of("plex", "plex", [(32400, 32400)])], MACHINES
+    )
+    assert [each["key"] for each in found] == ["c:m1:plex"]
+
+
+def test_apps_of_the_same_name_are_told_apart_by_where_they_are():
+    def shown(name, where="", href="", pinned=None):
+        return {"name": name, "where": where, "href": href, "hidden": False, "pinned": pinned or {}}
+
+    found = view.told_apart(
+        [
+            shown("Ghost", "nas"),
+            shown("Ghost", "This machine"),
+            shown("Ghost", href="https://blog.example.com"),
+            shown("Plex", "nas"),
+            shown("Mine", "nas"),
+            shown("Mine", "pi", pinned={"name": "Mine"}),
+        ]
+    )
+    assert [each["name"] for each in found] == [
+        "Ghost on nas",
+        "Ghost on this machine",
+        "Ghost at blog.example.com",
+        "Plex",
+        "Mine on nas",
+        "Mine",
+    ]

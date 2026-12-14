@@ -241,6 +241,9 @@ def merge(entries: list[dict], apps: list[dict], machines: dict) -> list[dict]:
             if app:
                 found.append(_joined(entry, left.pop(app["key"]), machines))
                 waiting.remove(entry)
+    # A second entry for a container already shown, at the same address, is the same app.
+    shown = {_where(app["href"]) for app in found} - {("", None)}
+    waiting = [entry for entry in waiting if _where(entry["href"]) not in shown]
     alone = [entry for entry in entries if entry["source"] != "services" or entry in waiting]
     return [*found, *left.values(), *(_on_a_machine(entry, machines) for entry in alone)]
 

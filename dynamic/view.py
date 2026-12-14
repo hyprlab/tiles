@@ -1,7 +1,9 @@
 """The Dynamic Dashboard as the page is given it: every app with what is shown
 for it, where that came from, and the section it is in in each view."""
 
+from collections import Counter
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 from dynamic import alike
 from dynamic import sections as placing
@@ -94,6 +96,23 @@ def shown(app: dict, told: Told) -> dict:
         "auto": auto,
         "pinned": pinned,
     }
+
+
+def told_apart(apps: list[dict]) -> list[dict]:
+    """Apps of the same name, such as one app on two machines, each with where it
+    is: "Ghost on nas", or, off any machine, "at" its address. What someone named
+    an app is left as they wrote it."""
+    names = Counter(app["name"].lower() for app in apps if not app["hidden"])
+    for app in apps:
+        if names[app["name"].lower()] < 2 or app["pinned"].get("name"):
+            continue
+        where = app["where"] if app["where"] != "This machine" else "this machine"
+        host = urlsplit(app["href"]).hostname if app["href"] else ""
+        if where:
+            app["name"] = f"{app['name']} on {where}"
+        elif host:
+            app["name"] = f"{app['name']} at {host}"
+    return apps
 
 
 def on(app: dict) -> bool:

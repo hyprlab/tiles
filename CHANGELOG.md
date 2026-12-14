@@ -33,6 +33,9 @@ of these sections.
   new type gets a section of its own.
 - An app that no section takes goes where you put the apps most like it, such as a new
   copy of a project beside the others you put by hand.
+- Apps of the same name on the Dynamic Dashboard say where each is, such as "Ghost on
+  nas", and a second entry in services.yaml for a container already shown is not shown
+  again.
 - The connector, for machines Tiles isn't on: the same image, run with
   `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
   passes on nothing that can hold a secret, and answers only with the token the setup makes
