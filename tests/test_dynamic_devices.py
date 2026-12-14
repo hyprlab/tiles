@@ -156,6 +156,20 @@ def test_each_device_is_taken_for_what_it_says_it_is():
     assert found[0]["slugs"][0] == "pfsense" and found[1]["slugs"][0] == "proxmox"
 
 
+def test_a_name_is_what_a_device_is_not_what_it_asks():
+    router = device("10.0.0.1", "gateway.home.lan", ports=[8443], web=[page(8443, "pfSense - Login")])
+    printer = device("10.0.0.20", ports=[80], web=[page(80, "Remote UI: Login: MF220 Series", "http")])
+    bulb = device("10.0.0.21", services=["hap"], names=["LIFX Color D178EA"])
+    access = device("10.0.0.18", "AX1500-IoT.home.lan", ports=[80], web=[page(80, "", "http")])
+    found = [devices.as_app(each, "10.0.0.1") for each in (router, printer, bulb, access)]
+    assert [(app["name"], app["category"], app["level"]) for app in found] == [
+        ("pfSense", "network", "infrastructure"),
+        ("MF220 Series", "devices", "infrastructure"),
+        ("LIFX Color D178EA", "home", "endpoint"),
+        ("AX1500-IoT", "network", "infrastructure"),
+    ]
+
+
 def test_what_is_shown_depends_on_how_much_is_asked_for():
     kept = {network.key_of(each): {"device": each, "router": "10.0.0.1", "up": True} for each in FOUND}
     # Houston is a machine Tiles asks; the AirPort is already in services.yaml, with no address.

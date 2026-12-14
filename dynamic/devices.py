@@ -26,7 +26,14 @@ LOGOS = {
 ID_LIKE = re.compile(r"[0-9a-f]{12,}|[0-9a-f-]{32,}|.*[+/=].*|n/a|.*@.*|.+-[0-9a-f]{4}", re.I)
 # Model names of access points, extenders and routers: TP-Link's, Asus's, Ubiquiti's.
 NETWORK_MODELS = re.compile(
-    r"\b(c?re\d{3}|eap\d{3}|archer|deco|rt-[a-z]{2}\d+|tl-[a-z]+\d+|uap|usw|udm)", re.I
+    r"\b(c?re\d{3}|eap\d{3}|ax\d{3,4}|archer|deco|rt-[a-z]{2}\d+|tl-[a-z]+\d+|uap|usw|udm)", re.I
+)
+HOMEKIT = {"hap", "homekit", "matter", "matterc", "esphomelib", "hue"}  # smart-home accessories
+# What a name or a title says that isn't what the thing is: "Gateway", "pfSense - Login".
+GENERIC = {"gateway", "router", "localhost", "host", "device", "unknown"}
+SIGN_IN = re.compile(
+    r"\s*[-|:\u00b7]\s*(log ?in|sign ?in|login page|remote ui)\b.*$|^(log ?in|sign ?in|remote ui)\s*[-|:]\s*",
+    re.I,
 )
 PLAIN_TITLES = {"", "login", "log in", "sign in", "opening...", "loading...", "index", "home", "welcome"}
 
@@ -37,14 +44,15 @@ def _clean(name: str) -> str:
 
 
 def _short(named: str) -> str:
-    """ "houston.kepler.lan" -> "Houston"."""
-    return _clean(named.split(".")[0]) if named and not named[0].isdigit() else ""
+    """ "houston.kepler.lan" -> "Houston"; nothing for "gateway.lan"."""
+    first = named.split(".")[0] if named and not named[0].isdigit() else ""
+    return "" if first.lower() in GENERIC else _clean(first)
 
 
 def _title(device: dict) -> str:
-    return next(
-        (page["title"] for page in device.get("web", []) if page["title"].lower() not in PLAIN_TITLES), ""
-    )
+    """What its page calls it, without asking to sign in: "pfSense - Login" -> "pfSense"."""
+    titles = (SIGN_IN.sub("", SIGN_IN.sub("", page["title"])).strip() for page in device.get("web", []))
+    return next((title for title in titles if title.lower() not in PLAIN_TITLES), "")
 
 
 def name_of(device: dict) -> str:
@@ -70,29 +78,36 @@ def _words(device: dict) -> str:
     return " ".join(str(each) for each in said if each)
 
 
+# What it is, by what it says and what answers, the first that fits: (test, type, level).
+# A test is given (its services, its open ports, the type its words say, whether it is the router).
+RULES = (
+    (lambda s, p, w, gw: gw or bool({"airport", "acp-sync"} & s), "network", INFRA),
+    (lambda s, p, w, gw: bool(s & PRINTS), "devices", INFRA),
+    (lambda s, p, w, gw: w in PART, None, INFRA),  # the type its words say
+    (lambda s, p, w, gw: w == "model", "network", INFRA),
+    (
+        lambda s, p, w, gw: bool({8006, 9090} & p) or "nut" in s or ("smb" in s and bool(p & SECURE)),
+        "servers",
+        INFRA,
+    ),
+    (lambda s, p, w, gw: bool({554, 8123} & p), "home", INFRA),
+    (lambda s, p, w, gw: bool(s & USED), "devices", ENDPOINT),
+    (lambda s, p, w, gw: bool(s & HOMEKIT), "home", ENDPOINT),
+    (lambda s, p, w, gw: 22 in p, "servers", INFRA),
+)
+
+
 def kind_of(device: dict, router: str) -> tuple[str, str]:
     """(its type, INFRA or ENDPOINT)."""
     services = set((device.get("mdns") or {}).get("services") or [])
     ports = set(device.get("open") or [])
-    by_words = catalog.kind_by_words(_words(device))
-    if device["ip"] == router or {"airport", "acp-sync"} & services:
-        return "network", INFRA
-    if services & PRINTS:
-        return "devices", INFRA
-    if by_words in PART:
-        return by_words, INFRA
-    if NETWORK_MODELS.search(_words(device)):
-        return "network", INFRA
-    if 8006 in ports or 9090 in ports or "nut" in services or ("smb" in services and ports & SECURE):
-        return "servers", INFRA
-    if 554 in ports:
-        return "home", INFRA
-    if 8123 in ports:
-        return "home", INFRA
-    if services & USED:
-        return "devices", ENDPOINT
-    if 22 in ports:
-        return "servers", INFRA
+    said = _words(device)
+    words = catalog.kind_by_words(said)
+    if words not in PART and NETWORK_MODELS.search(said):
+        words = "model"
+    for test, kind, level in RULES:
+        if test(services, ports, words, device["ip"] == router):
+            return kind or words, level
     return ("devices", INFRA) if device.get("web") else ("devices", ENDPOINT)
 
 
