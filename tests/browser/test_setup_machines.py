@@ -99,7 +99,7 @@ def test_the_token_stays_until_a_machine_has_connected_with_it(site, lab):
 def test_the_setup_works_on_a_plain_http_address(site, lab):
     """There the browser gives a page neither the clipboard nor randomUUID."""
     page = setup(site)
-    expect(page.locator(".setup-step:visible > .text")).to_contain_text("This machine is asked directly.")
+    expect(page.locator(".setup-step:visible > .text")).to_contain_text("This connector is read-only.")
     page.evaluate(
         """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
                    Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""
