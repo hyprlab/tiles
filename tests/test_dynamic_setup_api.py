@@ -190,12 +190,13 @@ def test_an_entry_that_is_a_found_device_is_shown_once_as_the_entry(lab, nas, co
     more = (
         '    - ntopng: {href: "https://10.0.0.1:3000"}\n'
         '    - Gateway: {href: "https://10.0.0.1:8443", icon: mdi-router}\n'
-        "    - Upstairs TV: {}\n"
+        "    - Upstairs Vizio TV: {}\n"
+        '    - Vizio remote: {href: "https://vizio.example.com"}\n'
     )
     (config / "services.yaml").write_text(SERVICES + more)
 
     def ask(chosen, key, devices, entries, listed):
-        upstairs = lambda device: "s:services:Upstairs TV" if device["name"] == "VIZIO TV 1862" else ""  # noqa: E731
+        upstairs = lambda device: "s:services:Upstairs Vizio TV" if device["name"] == "VIZIO TV 1862" else ""  # noqa: E731
         return {
             each["key"]: {"entry": upstairs(each), "sig": advice_pairs.signature(each, listed)}
             for each in devices
@@ -213,4 +214,4 @@ def test_an_entry_that_is_a_found_device_is_shown_once_as_the_entry(lab, nas, co
     lab.post("/options", {"ai_provider": "ollama"})
     lab.round(later=advice.EVERY + 1)
     shown = {app["name"]: app for app in lab.get("/setup")["apps"]}
-    assert "VIZIO TV 1862" not in shown and shown["Upstairs TV"]["ip"] == "10.0.0.38"
+    assert "VIZIO TV 1862" not in shown and shown["Upstairs Vizio TV"]["ip"] == "10.0.0.38"

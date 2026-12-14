@@ -63,16 +63,21 @@ def test_a_models_pairing_is_taken_when_nothing_says_otherwise():
     found = [
         device(f"10.0.0.{n}", f"{name}.home.lan") for n, name in ((17, "dev-mint"), (32, "dev-fedora-kde"))
     ]
-    found.append(device("10.0.0.35", "thinkpad-win.home.lan"))
+    found += [device("10.0.0.35", "thinkpad-win.home.lan"), device("10.0.0.2", "houston.home.lan")]
     entries = [
         entry("dev-fedora @ Houston"),
+        entry("Hyprlab @ Houston"),
         entry("Fedora Chat", "https://chat.fedoraproject.org"),
         entry("TS Pro Relay", "https://relay.example.com"),
         entry("Printer", "http://10.0.0.20"),
     ]
     assert paired(entries, found) == {}
-    told = {"d:aa:10.0.0.32": "s:services:dev-fedora @ Houston", "d:aa:10.0.0.35": "s:services:TS Pro Relay"}
-    # Nothing in common with an entry that has an address of its own: a mistake.
+    told = {
+        "d:aa:10.0.0.32": "s:services:dev-fedora @ Houston",
+        "d:aa:10.0.0.35": "s:services:TS Pro Relay",
+        "d:aa:10.0.0.2": "s:services:Hyprlab @ Houston",
+    }
+    # Nothing in common but where it runs: a mistake.
     assert paired(entries, found, told) == {"Dev-fedora-kde": "dev-fedora @ Houston"}
     assert paired(entries, found, {"d:aa:10.0.0.35": "s:services:Printer"}) == {}
 

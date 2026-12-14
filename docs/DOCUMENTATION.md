@@ -470,8 +470,9 @@ taken to be a device by what the two share, the strongest first:
 If you have chosen an AI model, it is asked which entry, if any, each device left
 over is. Entries with an address in numbers are left to the rules above. It is sent their
 names, addresses, models and page titles, and the entries' names, groups and
-links. Its answer is taken only when nothing contradicts it: an entry with an
-address of its own must share a word of its name with the device.
+links. Its answer is taken only when the entry's name, without where it runs,
+shares a word with the device's: models run at home often pair what has nothing
+in common.
 
 A device not seen for a week is forgotten.
 

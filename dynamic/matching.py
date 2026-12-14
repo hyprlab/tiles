@@ -64,12 +64,10 @@ def _elsewhere(entry: dict, device: dict) -> bool:
 
 
 def _likely(entry: dict, device: dict) -> bool:
-    """Whether a model's pairing can be taken: a small model sometimes pairs what
-    has nothing in common. One with no address of its own may be anything; one
-    with an address must share a word of its name with the device."""
-    if _elsewhere(entry, device):
-        return False
-    return not entry["host"] or bool(entry["words"] & device["words"])
+    """Whether a model's pairing can be taken: a model run at home often pairs
+    what has nothing in common, or "Hyprlab @ Houston" with Houston. The entry's
+    name, without where it runs, must share a word with the device's."""
+    return not _elsewhere(entry, device) and bool(entry["words"] & device["words"])
 
 
 def weigh(entry: dict, device: dict, unique: set[str]) -> int:
