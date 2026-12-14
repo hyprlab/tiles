@@ -3,7 +3,7 @@
  * is. Something found is dragged into a group to become an entry there, and
  * entries are moved between groups the same way. Each is an edit of the file like
  * any other: saved by itself, and undone with Undo. Nothing goes anywhere by itself. */
-import { $, $$, h, plural, setChildren, setText } from "./dom.js";
+import { $, h, plural, setChildren, setText } from "./dom.js";
 import { newId } from "./doc.js";
 import { settleClick, sortable } from "./drag.js";
 import { isPlain } from "./kinds.js";
@@ -44,11 +44,11 @@ function chipOf(thing) {
 
 // ————— What is done —————
 
-async function place(key, gid, index = Infinity) {
+async function place(key, gid) {
   placing.add(key);
   draw();
   try {
-    const item = await placeFound(key, gid, index);
+    const item = await placeFound(key, gid);
     toast(`Added ${item.name} to ${app.docs.services.group(gid).name}`, { action: "Undo", run: undo });
   } catch (err) {
     placing.delete(key);
@@ -57,41 +57,34 @@ async function place(key, gid, index = Infinity) {
   }
 }
 
-function moveTo(id, gid, index) {
+// To the end of another group: what is new to a group goes at its foot on the dashboard.
+function moveTo(id, gid) {
   const d = app.docs.services;
   const at = d.find(id);
   const to = d.group(gid);
-  if (!at || !to || (at.group === to && at.index === index)) return false;
+  if (!at || !to || at.group === to) return false;
   editFile("services", () => {
     at.group.items.splice(at.index, 1);
-    to.items.splice(index, 0, at.item);
+    to.items.push(at.item);
   });
   return true;
 }
 
-// Let go over a group's name rather than its entries, it goes at the end.
-function cardUnder(e) {
+// The group let go over: the one whose entries it was dropped among, or whose name.
+function groupUnder(e) {
+  if (e.to !== e.from) return e.to.dataset.gid;
   const at = e.originalEvent && (e.originalEvent.changedTouches ? e.originalEvent.changedTouches[0] : e.originalEvent);
   const under = at && document.elementFromPoint(at.clientX, at.clientY);
-  return under && under.closest(".setup-section");
-}
-
-// { gid, index } of where it was let go, or { gid: undefined } for nowhere.
-function whereTo(e) {
-  const { item, from, to } = e;
-  const card = to === from ? cardUnder(e) : null;
-  if (!card) return { gid: to.dataset.gid, index: $$(".app-chip", to).indexOf(item) };
-  const items = app.docs.services.group(card.dataset.gid).items;
-  // One of its own entries, put back at its end, isn't counted twice.
-  return { gid: card.dataset.gid, index: items.length - (from === $(".chips", card) ? 1 : 0) };
+  const card = under && under.closest(".setup-section");
+  return card ? card.dataset.gid : undefined;
 }
 
 function dropped(e) {
   const { item } = e;
-  const { gid, index } = whereTo(e);
+  const gid = groupUnder(e);
   settleClick();
-  if (gid && item.dataset.key) place(item.dataset.key, gid, index);
-  else if (!gid || !moveTo(item.dataset.iid, gid, index)) draw();
+  if (gid && item.dataset.key) place(item.dataset.key, gid);
+  else if (!gid || !moveTo(item.dataset.iid, gid)) draw();
 }
 
 const ignore = (key, ignored) => send("/api/dynamic/ignore", { body: { key, ignored } });
@@ -133,7 +126,8 @@ function rename(gid, name) {
 
 // ————— What it shows —————
 
-const LANDS = { group: { name: "services", pull: true, put: true }, draggable: ".app-chip:not(.is-fixed)", fallbackOnBody: false, ghostClass: "is-landing", animation: 180, onEnd: dropped };
+// A group's entries are listed by name, so where in it something is let go says nothing.
+const LANDS = { group: { name: "services", pull: true, put: true }, sort: false, draggable: ".app-chip:not(.is-fixed)", fallbackOnBody: false, ghostClass: "is-landing", animation: 180, onEnd: dropped };
 const FROM = { ...LANDS, group: { name: "services", pull: true, put: false }, sort: false, draggable: ".app-chip" };
 
 function card(group) {
@@ -149,9 +143,12 @@ function card(group) {
   if (document.activeElement !== name) name.value = group.name;
   el.dataset.name = group.name;
   setText($(".setup-count", el), String(group.items.length));
-  setChildren($(".chips", el), group.items.map((item) => chipOf(entryThing(group, item))));
+  setChildren($(".chips", el), byName(group.items).map((item) => chipOf(entryThing(group, item))));
   return el;
 }
+
+const ORDER = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+const byName = (items) => [...items].sort((a, b) => ORDER.compare(a.name || "", b.name || ""));
 
 function matches(found) {
   const text = [found.name, found.where, found.container, found.image, found.href, found.ip].join(" ").toLowerCase();

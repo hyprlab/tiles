@@ -8,13 +8,13 @@ import { app, editFile } from "./store.js";
 // The groups an entry can be put in: services.yaml's own, not one kept as it was written.
 export const groups = () => app.docs.services.groups.filter((group) => group.type !== "raw");
 
-// Resolves to the new item, in the group with this id, at this place in it.
-export async function placeFound(key, gid, index = Infinity) {
+// Resolves to the new item, at the end of the group with this id: what is new to a
+// group is at its foot on the dashboard.
+export async function placeFound(key, gid) {
   const made = await api("/api/dynamic/place", { body: { key } });
   const item = { id: newId(), name: made.name, config: made.config };
   editFile("services", () => {
-    const group = app.docs.services.group(gid);
-    group.items.splice(Math.min(index, group.items.length), 0, item);
+    app.docs.services.group(gid).items.push(item);
   });
   return item;
 }

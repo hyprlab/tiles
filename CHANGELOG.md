@@ -21,8 +21,9 @@ of these sections.
   printers and cameras, and if you want them, phones, computers, TVs and speakers, each with
   its name and admin page. Turn on Find devices for a machine in the setup.
 - A setup, from the bin or Settings > Machines: first the machines to ask, then your
-  services.yaml groups beside everything found that isn't in the file yet. Drag something
-  into a group to add it there, or click it to choose one; nothing is added by itself.
+  services.yaml groups, listed by name, beside everything found that isn't in the file yet.
+  Drag something into a group to add it at the end of it, or click it to choose one;
+  nothing is added by itself.
   Resting the pointer on anything shows everything known about it.
 - An entry made from something found is kept up to date with it: a container on a new port
   or a device on a new address is followed in services.yaml, with a way to put it back.

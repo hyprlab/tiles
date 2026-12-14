@@ -287,14 +287,15 @@ setup**. Everything is kept as you change it, so you can leave at any step.
    **Find devices** on a machine has it look around its network too: see
    [Devices on your network](#devices-on-your-network).
 2. **Your services.** The setup takes the whole screen. On the right are the
-   groups of `services.yaml` with their entries; on the left, **Not in
+   groups of `services.yaml` with their entries, listed by name; on the left, **Not in
    services.yaml**: the containers on your machines, and the devices on their
    networks, that no entry is yet, under the machine they are on or **Your
    network**.
 
    Drag something from the left into a group to add it there, or click it and
-   choose the group. The entry gets the name, address and icon that were found,
-   and is kept up to date from then on. Drag an entry to move it to another group,
+   choose the group. It goes at the end of the group, so it is at the foot of its
+   section on the dashboard. The entry gets the name, address and icon that were found,
+   and is kept up to date from then on. Drag an entry to move it to the end of another group,
    and click it to keep it up to date or not, to say it isn't what it was taken
    for, or to edit it. **Add a group** adds one; click a group's name to rename it.
    Each of these is an edit of `services.yaml` like any other: saved by itself,

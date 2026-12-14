@@ -21,14 +21,15 @@ def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
     expect(films).to_have_class(re.compile("is-linked"))
     films.hover()
     expect(page.locator("#app-peek")).to_contain_text("Plex, on nas")
-    carry(
-        page,
-        found.locator(".app-chip", has_text="Garage"),
-        page.locator(".setup-section[data-name=Network]"),
-    )
-    expect(page.get_by_role("status")).to_contain_text("Added Garage to Network")
+    media = page.locator(".setup-section[data-name=Media]")
+    carry(page, found.locator(".app-chip", has_text="Garage"), media.locator(".app-chip", has_text="Films"))
+    expect(page.get_by_role("status")).to_contain_text("Added Garage to Media")
     saved(page)
-    assert "Garage:" in site.text() and "href: http://nas.test:5000" in site.text()
+    # Listed by name here, and at the end of its group in the file, so at its foot on the dashboard.
+    expect(media.locator(".app-chip-name")).to_have_text(["Films", "Garage", "Sonarr"])
+    text = site.text()
+    assert text.index("Sonarr:") < text.index("Garage:") < text.index("- Network:")
+    assert "href: http://nas.test:5000" in text
     expect(page.locator("#bin-empty")).to_be_visible()
     # Undone, it is found again and nothing else.
     page.locator(".toast button", has_text="Undo").click()
