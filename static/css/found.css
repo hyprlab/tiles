@@ -36,7 +36,15 @@
 .found-dot[data-up="false"] { background: var(--danger); }
 
 /* ————— Setup ————— */
-@media (min-width: 701px) { .setup { width: min(820px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 48px)); } }
+/* Bounded by its own width and height in either step, so the window grows to the
+   second step's size and back smoothly rather than at once. */
+@media (min-width: 701px) {
+  .setup {
+    width: min(820px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 48px)); max-width: none; max-height: none;
+    transition: width .34s var(--ease), height .34s var(--ease);
+  }
+}
+.setup-step:not([hidden]) { animation: fade-in .26s ease both; }
 .setup[open] { display: flex; flex-direction: column; }
 .setup-head { display: flex; align-items: flex-start; justify-content: space-between; flex: none; padding: 18px 14px 16px 26px; border-bottom: 1px solid var(--line); }
 .setup-head h2 { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }

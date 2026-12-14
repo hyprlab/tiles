@@ -117,3 +117,29 @@ def test_the_bar_opens_the_setup_where_it_is_wanted(site, lab):
     page.reload()
     page.click("#setup-open")
     expect(page.locator(".setup-step:visible h3")).to_have_text("Your services")
+
+
+GROWING = """() => new Promise((done) => {
+  const box = document.querySelector("#setup-window"), widths = [];
+  const end = performance.now() + 600;
+  (function look() {
+    widths.push(Math.round(box.getBoundingClientRect().width));
+    if (performance.now() < end) requestAnimationFrame(look); else done(widths);
+  })();
+  document.querySelector("#setup-next").click();
+})"""
+
+
+def test_the_setup_grows_to_its_second_step_smoothly(site, lab):
+    lab.connect()
+    page = site.open(
+        "/?view=dashboard", viewport={"width": 1600, "height": 900}, reduced_motion="no-preference"
+    )
+    page.click("#setup-open")
+    page.click("#setup-back")
+    # Back on the first step, it has shrunk the same way.
+    page.wait_for_function("document.querySelector('#setup-window').getBoundingClientRect().width === 820")
+    widths = page.evaluate(GROWING)
+    assert widths[0] == 820 and widths[-1] == 1480
+    # On its way there, not at once.
+    assert len({w for w in widths if 820 < w < 1480}) >= 3

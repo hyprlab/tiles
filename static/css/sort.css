@@ -4,7 +4,7 @@
 
 /* It has the whole screen, and each side scrolls by itself. */
 @media (min-width: 701px) {
-  .setup.is-sorting { width: calc(100vw - 32px); max-width: 1480px; height: calc(100dvh - 32px); max-height: none; }
+  .setup.is-sorting { width: min(1480px, calc(100vw - 32px)); height: calc(100dvh - 32px); }
 }
 .setup.is-sorting .setup-body { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; padding-bottom: 0; }
 .sort:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
