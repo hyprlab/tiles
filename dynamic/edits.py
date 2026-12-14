@@ -64,6 +64,8 @@ def place(dyn, body: dict) -> dict:
         tank.settle("found", found["key"], "placed")
         dyn.kept.set(tank=tank.items)
         said = {"href": found["href"], "icon": now["icon"], "description": found.get("description", "")}
+        # A device by its address in numbers, for Homepage to say whether it answers.
+        said["ping"] = now["ip"]
         return {"name": found["name"], "config": {key: value for key, value in said.items() if value}}
 
 

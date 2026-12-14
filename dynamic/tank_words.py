@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-LABELS = {"href": "Address", "icon": "Icon"}
+LABELS = {"href": "Address", "icon": "Icon", "ping": "Ping"}
 # kind -> (action, what its button says, whether it is the one that removes)
 BUTTONS = {
     "found": (("ignore", "Ignore", False),),

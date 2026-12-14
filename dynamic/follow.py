@@ -47,13 +47,22 @@ def _href(entry: dict, seen: dict, now: dict) -> str:
     return ""
 
 
+def _ping(entry: dict, seen: dict, now: dict) -> str:
+    """A device's address in numbers: followed where the entry had it, and given
+    to an entry with no way at all to tell whether it answers."""
+    ping = entry.get("ping", "")
+    if not now["ip"] or (ping and ping != seen.get("ip")):
+        return ""
+    return now["ip"] if ping or not entry["href"] else ""
+
+
 def changes(entry: dict, seen: dict | None, now: dict, moved: str = "") -> dict:
-    """{"href", "icon"}: what of the entry follows, of what changed since it was
+    """{"href", "icon", "ping"}: what of the entry follows, of what changed since it was
     seen. moved: for an entry first seen, the container's address, when the
     entry's port on its machine no longer answers (apps.moved)."""
     if not seen:
         return {"href": _with(entry["href"], *_parts(moved))} if moved else {}
-    found = {"href": _href(entry, seen, now)}
+    found = {"href": _href(entry, seen, now), "ping": _ping(entry, seen, now)}
     if (
         now["icon"]
         and now["icon"] != seen.get("icon")
@@ -61,7 +70,7 @@ def changes(entry: dict, seen: dict | None, now: dict, moved: str = "") -> dict:
         and entry["icon"] == seen.get("icon")
     ):
         found["icon"] = now["icon"]
-    return {key: value for key, value in found.items() if value and value != entry[key]}
+    return {key: value for key, value in found.items() if value and value != entry.get(key, "")}
 
 
 def _parts(href: str) -> tuple[str, str]:

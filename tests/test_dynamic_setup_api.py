@@ -65,3 +65,11 @@ def test_an_entry_kept_up_to_date_follows_its_device_to_a_new_address(lab, nas, 
     lab.round(later=601)
     assert "http://10.0.0.21/ui" in (config / "services.yaml").read_text()
     assert lab.entries()["Office printer"]["found"]["ip"] == "10.0.0.21"
+
+
+def test_a_device_put_in_a_group_is_pinged_at_its_address(lab, nas, monkeypatch):
+    _looking(lab, nas, monkeypatch, FOUND)
+    found = {app["name"]: app["key"] for app in lab.get("/setup")["unplaced"]}
+    made = lab.post("/place", {"key": found["pfSense"]}).get_json()
+    assert made["config"]["href"] == "https://10.0.0.1:8443" and made["config"]["ping"] == "10.0.0.1"
+    assert lab.post("/place", {"key": found["Skylab"]}).get_json()["config"] == {"ping": "10.0.0.9"}

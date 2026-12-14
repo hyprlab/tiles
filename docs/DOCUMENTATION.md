@@ -273,9 +273,9 @@ finds is offered for `services.yaml`, and never put there by itself: you choose
 what goes in, and in which group. An entry made from something found can then be
 kept up to date with it, and the dashboard shows whether it is running.
 
-The tray button in the bar opens [the bin](#the-bin), and **Machines and
-services** there opens the setup. It is also at Settings > Machines > **Open the
-setup**. Everything is kept as you change it, so you can leave at any step.
+The server button in the bar opens the setup, at your services once a machine
+is connected; the tray button beside it opens [the bin](#the-bin). The setup is
+also at Settings > Machines > **Open the setup**. Everything is kept as you change it, so you can leave at any step.
 
 ### Setting it up
 
@@ -295,7 +295,8 @@ setup**. Everything is kept as you change it, so you can leave at any step.
    Drag something from the left into a group to add it there, or click it and
    choose the group. It goes at the end of the group, so it is at the foot of its
    section on the dashboard. The entry gets the name, address and icon that were found,
-   and is kept up to date from then on. Drag an entry to move it to the end of another group,
+   and a device its IP address as **Ping**, so Homepage shows whether it answers.
+   It is kept up to date from then on. Drag an entry to move it to the end of another group,
    and click it to keep it up to date or not, to say it isn't what it was taken
    for, or to edit it. **Add a group** adds one; click a group's name to rename it.
    Each of these is an edit of `services.yaml` like any other: saved by itself,
@@ -329,7 +330,8 @@ kept up to date follows it in `services.yaml` at once, and the bin says so, with
 it. Only what the entry had from it changes: an address behind a proxy, such as
 `https://plex.example.com`, stays as it is, and so does an icon you chose. A
 device is followed by its address in numbers only, keeping the port and path the
-entry has.
+entry has, and so is its **Ping**. A device entry with neither an address nor a
+ping is given its IP address to ping.
 
 ### The connector
 

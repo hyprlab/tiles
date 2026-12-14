@@ -106,3 +106,14 @@ def test_the_panel_says_what_an_entry_is(site, lab):
     until(page, lambda: lab.setup()["entries"][0]["keep"])
     page.locator("[data-iid]", has_text="Router").click()
     expect(box).to_be_hidden()
+
+
+def test_the_bar_opens_the_setup_where_it_is_wanted(site, lab):
+    page = site.open("/?view=dashboard")
+    page.click("#setup-open")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Add machines")
+    page.click("#setup-window [data-close]")
+    lab.connect()
+    page.reload()
+    page.click("#setup-open")
+    expect(page.locator(".setup-step:visible h3")).to_have_text("Your services")

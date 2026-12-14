@@ -45,6 +45,7 @@ def static_apps(model: dict) -> list[dict]:
             "abbr": str(config.get("abbr") or ""),
             "container": str(config.get("container") or ""),
             "monitor": str(config.get("siteMonitor") or ""),
+            "ping": str(config.get("ping") or ""),
             "slugs": [catalog.slug(name)],
         }
         for key, name, config, where, _, _ in _walk(model)

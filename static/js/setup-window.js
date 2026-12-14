@@ -3,7 +3,7 @@
  * isn't in it yet. Everything is kept as it is changed, so it can be left at any
  * step and come back to. */
 import { $, $$, setText } from "./dom.js";
-import { open } from "./found.js";
+import { model, open } from "./found.js";
 import { loadSetup } from "./setup-data.js";
 import "./setup-machines.js";
 import { peeks } from "./setup-peek.js";
@@ -50,5 +50,7 @@ open.setup = async (step = "machines") => {
 };
 
 dialog.addEventListener("close", () => showServices(false));
+// From the bar: straight to services.yaml, once there is a machine to have found anything.
+$("#setup-open").addEventListener("click", () => open.setup(model.machines.length ? "services" : "machines"));
 $("#setup-next").addEventListener("click", next);
 $("#setup-back").addEventListener("click", () => showStep(at - 1));

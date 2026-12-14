@@ -4,8 +4,8 @@ from dynamic import follow, inventory
 from tests.test_dynamic_apps import MACHINES, app_of
 
 
-def entry(href, icon=""):
-    return {"key": "s:services:X", "name": "X", "group": "G", "href": href, "icon": icon}
+def entry(href, icon="", ping=""):
+    return {"key": "s:services:X", "name": "X", "group": "G", "href": href, "icon": icon, "ping": ping}
 
 
 def now(href, icon="", ip=""):
@@ -68,3 +68,12 @@ def test_what_was_put_in_an_entry_by_hand_is_that_entry_first():
     assert linked.rows[0]["how"] == "linked" and linked.rows[0]["found"]["key"] == "c:m1:films"
     refused = inventory.pair(listed, [plex], [], {"c:m1:plex": {"not": ["s:services:Films"]}}, MACHINES)
     assert refused.rows[0]["found"] is None and [a["key"] for a in refused.unplaced] == ["c:m1:plex"]
+
+
+def test_a_devices_address_in_numbers_is_pinged_and_followed():
+    seen, moved = now("", ip="10.0.0.20"), now("", ip="10.0.0.21")
+    assert follow.changes(entry("", ping="10.0.0.20"), seen, moved) == {"ping": "10.0.0.21"}
+    # An entry with no way to tell whether it answers is given one; one pinging elsewhere keeps it.
+    assert follow.changes(entry(""), seen, seen) == {"ping": "10.0.0.20"}
+    assert follow.changes(entry("", ping="nas.lan"), seen, moved) == {}
+    assert follow.changes(entry("http://10.0.0.20"), seen, seen) == {}

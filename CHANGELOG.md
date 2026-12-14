@@ -20,13 +20,14 @@ of these sections.
 - Tiles finds the devices on your network too: the router, access points, servers, NAS,
   printers and cameras, and if you want them, phones, computers, TVs and speakers, each with
   its name and admin page. Turn on Find devices for a machine in the setup.
-- A setup, from the bin or Settings > Machines: first the machines to ask, then your
+- A setup, from its button in the bar or Settings > Machines: first the machines to ask, then your
   services.yaml groups, listed by name, beside everything found that isn't in the file yet.
   Drag something into a group to add it at the end of it, or click it to choose one;
   nothing is added by itself.
   Resting the pointer on anything shows everything known about it.
 - An entry made from something found is kept up to date with it: a container on a new port
-  or a device on a new address is followed in services.yaml, with a way to put it back.
+  or a device on a new address is followed in services.yaml, with a way to put it back. A
+  device's entry pings its IP address, so Homepage shows whether it answers.
   Entries already in the file are matched to their containers and devices, and can be kept
   up to date the same way, from the setup or the panel.
 - The dashboard shows whether each entry's container is running, or its device is on the
