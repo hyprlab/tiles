@@ -3,7 +3,7 @@ which container or device and whether it is kept up to date, what is ignored,
 and what is decided in the bin."""
 
 from dynamic import choices, follow, machines
-from dynamic.tank import Tank
+from dynamic.tank import Tank, current
 from dynamic.tank_words import described
 
 NO_SOCKET = (
@@ -144,7 +144,7 @@ def decide(dyn, ident: str, action: str) -> dict:
 
 def tank_shown(dyn) -> dict:
     """What waits, oldest first, and what was done, newest first."""
-    items = [described(item) for item in dyn.get("tank", [])]
+    items = [described(item) for item in current(dyn.get("tank", []))]
     return {
         "waiting": [item for item in items if item["waiting"]],
         "done": [item for item in reversed(items) if not item["waiting"]],

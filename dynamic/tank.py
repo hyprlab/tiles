@@ -26,6 +26,11 @@ ACTIONS = {
 }
 
 
+def current(items: list) -> list:
+    """Without the kinds of item an earlier version of the bin had."""
+    return [item for item in items if item.get("kind") in ACTIONS]
+
+
 def kept(app: dict) -> dict:
     return {key: app[key] for key in KEPT if key in app}
 
@@ -33,6 +38,7 @@ def kept(app: dict) -> dict:
 class Tank:
     def __init__(self, known: dict, items: list, options: dict, now: float):
         self.known, self.items, self.options, self.now = known, items, options, now
+        self.items[:] = current(items)
         self.fresh = []  # what began waiting this round, for whoever is to be told
 
     # ————— Items —————

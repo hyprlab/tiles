@@ -20,6 +20,18 @@ from dynamic.tank import Tank
 from dynamic.writing import Writer
 
 EVERY = 60.0
+EARLIER = (
+    "views",
+    "sections",
+    "overrides",
+    "advised",
+    "advised_pairs",
+    "ai_key",
+    "offered",
+    "seen",
+    "homepage_sorted",
+    "ready",
+)
 log = logging.getLogger(__name__)
 
 
@@ -48,7 +60,8 @@ class Dynamic:
         return json.loads(json.dumps(found)) if found is not None else otherwise
 
     def options(self) -> dict:
-        return {**choices.DEFAULTS, **self.get("options", {})}
+        kept = {key: value for key, value in self.get("options", {}).items() if key in choices.DEFAULTS}
+        return {**choices.DEFAULTS, **kept}
 
     def by_id(self) -> dict:
         return {machine["id"]: machine for machine in self.get("machines", [])}
@@ -186,6 +199,8 @@ class Dynamic:
 
     def start(self):
         """Now and every minute, once there is a machine to ask."""
+        # What a dashboard that filled itself kept, before this, an AI model's key among it.
+        self.kept.set(**{key: None for key in EARLIER if self.kept.get(key) is not None})
 
         def rounds():
             while True:

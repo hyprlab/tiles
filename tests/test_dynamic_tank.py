@@ -186,3 +186,12 @@ def test_a_decision_is_made_once_and_only_as_offered():
         described(world.items[0])["outcome"] == "Kept as it was"
         and described(world.items[0])["actions"] == []
     )
+
+
+def test_what_an_earlier_bin_held_is_let_go():
+    world = World()
+    world.items.append(
+        {"id": "x", "kind": "added", "key": "c:m1:old", "name": "Old", "status": "done", "at": 1.0}
+    )
+    world.tank()
+    assert world.items == []
