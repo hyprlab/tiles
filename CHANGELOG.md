@@ -29,7 +29,8 @@ of these sections.
 - The Dynamic Dashboard works out far more apps' types by itself: by what an app's own
   page and image say, by the apps of its family, and by more words. Apps you build or
   publish yourself go in a type of their own, Your projects, and the label
-  `tiles.category` sets a type outright.
+  `tiles.category` sets a type outright. The setup says which types are guesses, and a
+  new type gets a section of its own.
 - An app that no section takes goes where you put the apps most like it, such as a new
   copy of a project beside the others you put by hand.
 - The connector, for machines Tiles isn't on: the same image, run with

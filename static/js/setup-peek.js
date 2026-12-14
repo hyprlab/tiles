@@ -3,6 +3,7 @@
  * does not say which app it is. Gone the moment a chip is picked up. */
 import { h, setChildren } from "./dom.js";
 import { paint } from "./icon-render.js";
+import { typeWords } from "./dynamic.js";
 import { data } from "./setup-data.js";
 
 const WAIT = 350;   // ms the pointer rests before it shows
@@ -25,7 +26,8 @@ function facts(found) {
   const file = found.static && `${found.static.kind}.yaml, under ${found.static.group}`;
   return [
     ["Address", found.href || "None"],
-    ["Type", nameOf(data.categories, found.category) || "Not known"],
+    ["Type", (found.pinned.category ? nameOf(data.categories, found.category) : typeWords(found, found.category))
+      || "Not known"],
     ["Machine", found.where || (found.container ? "" : "Not on a machine")],
     ["Container", found.container],
     ["Image", found.image],

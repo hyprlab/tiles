@@ -142,7 +142,30 @@ class Dynamic:
             begun = (set(self.get("begun", [])) | set(records)) & set(by_id)
             self.kept.set(**now_is, begun=sorted(begun))
         self.live, self.heard, self.at = live, {**got.heard}, now
+        self._new_types()
         return tank.fresh
+
+    def _new_types(self):
+        """A Type view that was changed gets a section for a type it hasn't had,
+        when an app of it would otherwise wait in Unassigned; once, so a section
+        removed stays removed."""
+        views = self.get("views", {})
+        if "type" not in views:
+            return
+        found, _ = self._apps()
+        waiting = {
+            app["category"]
+            for app in found
+            if view.on(app)
+            and app["category"]
+            and app["place"]["type"] == sections.BIN
+            and not app["pinned"].get("place", {}).get("type")
+        }
+        offered = set(self.get("offered", []))
+        new = waiting - offered - {kind for each in views["type"] for kind in each["takes"]}
+        if new:
+            views["type"] = layouts.with_types(views["type"], new)
+            self.kept.set(views=views, offered=sorted(offered | new))
 
     def round(self) -> list[dict]:
         """Ask every machine, and settle what follows. Returns what began to wait."""

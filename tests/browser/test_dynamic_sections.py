@@ -168,3 +168,15 @@ def test_new_apps_with_no_section_wait_to_be_sorted(site, lab):
     expect(page.locator("#bin-apps .app-chip-name")).to_have_text(["Garage", "Widget"])
     page.click("#dynamic-setup [data-close]")
     expect(page.locator("#tank-count")).to_be_hidden()
+
+
+def test_a_guessed_type_says_it_is_a_guess(site, lab):
+    lab.ready()
+    page = sorter(site)
+    page.click("#setup-next")
+    chip(page, "Router").hover()
+    expect(page.locator("#app-peek dd").nth(1)).to_have_text("Network, a guess: by the words in its name")
+    chip(page, "Router").click()
+    expect(page.locator("#da-category option").first).to_have_text(
+        "As found: Network, a guess: by the words in its name"
+    )

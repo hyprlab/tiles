@@ -13,6 +13,17 @@ const ON_IT = 30 * SECOND;
 const ELSEWHERE = 120 * SECOND;
 
 // Until the server has answered.
+// How a type that was not known for sure was worked out (dynamic/kinds.py).
+const GUESSED = {
+  page: "by its page", own: "one you built", family: "like others of its family", words: "by the words in its name",
+};
+
+// "Your projects, a guess: one you built"; a type known for sure, by name only.
+export function typeWords(found, kind) {
+  const name = (model.categories.find((each) => each.id === kind) || {}).name || "";
+  return name && GUESSED[found.typed] ? `${name}, a guess: ${GUESSED[found.typed]}` : name;
+}
+
 export let model = { ready: false, views: { type: [], machine: [] }, waiting: 0, unsorted: 0, machines: [], options: {} };
 // Which view the dashboard shows, kept in this browser.
 export let shownView = recall("hg-dynamic-view", "type") === "machine" ? "machine" : "type";

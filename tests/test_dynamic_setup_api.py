@@ -122,3 +122,15 @@ def test_a_new_app_no_section_takes_follows_the_one_most_like_it(lab, nas):
     lab.round()
     assert lab.names()["Smart home"] == ["Mine", "Mine Admin", "Printer"]
     assert lab.binned() == []
+
+
+def test_a_changed_type_view_gets_a_section_for_a_new_type_once(lab, nas):
+    lab.post("/sections", {"view": "type", "sections": nas["kept"]["type"]})
+    lab.running = [*lab.running, {**lab.running[1], "id": "g" * 12, "name": "minecraft", "image": "x/craft"}]
+    lab.round()
+    assert lab.names()["Games"] == ["Minecraft"]
+    # Removed, it is not offered again.
+    kept = lab.get("/setup")["kept"]["type"]
+    lab.post("/sections", {"view": "type", "sections": [each for each in kept if each["name"] != "Games"]})
+    lab.round()
+    assert "Games" not in lab.names() and "Minecraft" in lab.binned()

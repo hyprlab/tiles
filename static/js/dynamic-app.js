@@ -3,7 +3,7 @@
  * the machine again. */
 import { openChooser } from "./chooser.js";
 import { $, h, setText } from "./dom.js";
-import { model, open } from "./dynamic.js";
+import { model, open, typeWords } from "./dynamic.js";
 import { paint } from "./icon-render.js";
 import { isPlain } from "./kinds.js";
 import { send } from "./setup-data.js";
@@ -34,7 +34,7 @@ function draw(found) {
   setText($("#dynamic-app-title"), found.name);
   setText($("#da-source"), sourceOf(found));
   TEXTS.forEach((name) => { field(name).value = found[name] || ""; });
-  const kind = (model.categories.find((each) => each.id === found.auto.category) || {}).name;
+  const kind = typeWords(found, found.auto.category);
   field("category").replaceChildren(option("", kind ? `As found: ${kind}` : "Not known"), ...model.categories.map((each) => option(each.id, each.name)));
   field("category").value = found.pinned.category || "";
   VIEWS.forEach((view) => drawPlace(found, view));

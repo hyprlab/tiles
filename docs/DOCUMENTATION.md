@@ -387,8 +387,10 @@ they are, and Tiles tells you when they differ.
   or published by someone with two or more images nothing knows, is one of **Your
   projects**. Otherwise its type is that of the apps of its family (the same name
   elsewhere, names that begin the same, the same domain), else what the words in
-  its name, page and description say. What you choose with the pencil wins over all
-  of it.
+  its name, page and description say. Resting on an app in the setup, or its pencil,
+  says when its type is such a guess, and how it was made. What you choose with the
+  pencil wins over all of it. When you have changed the Type view, a type it has no
+  section for gets one the first time one of its apps would wait in Unassigned.
 - **Its section, in each view:** where you put it, else the section named by the
   label `tiles.section` or `homepage.group`, else the first section that takes it,
   else where you put the apps most like it (the same family of names, Compose
