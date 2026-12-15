@@ -11,7 +11,7 @@ import { setSidebar } from "./views.js";
 const dialog = $("#settings");
 const rail = $(".settings-rail");
 const narrow = window.matchMedia("(max-width: 700px)");
-const DRAW = { homepage: drawHomepage, dashboard: drawDashboardSettings, machines: drawFoundSettings, backups: drawBackups };
+const DRAW = { homepage: drawHomepage, dashboard: drawDashboardSettings, machines: drawFoundSettings, notifications: drawFoundSettings, backups: drawBackups };
 let last = "homepage";
 
 function showPane(id) {

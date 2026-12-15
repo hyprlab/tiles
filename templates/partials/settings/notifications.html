@@ -1,0 +1,25 @@
+{% from "partials/settings/choice.html" import choice %}
+<div class="setting">
+  <h4>When to ask</h4>
+  <p class="text">Tiles never takes an entry out of services.yaml by itself. When what an entry points to seems to be
+    gone, it waits this long, then asks you in Notifications whether to remove the entry or keep it.</p>
+  <label class="setting-row setting-control"><span>Its container is missing for</span>
+    <span class="with-unit"><input class="input" type="number" id="dyn-set-missing_minutes" min="1" max="1440"> minutes</span></label>
+  <p class="hint">This is also how long a machine can go without answering before you are told.</p>
+  <label class="setting-row setting-control"><span>Its container is stopped for</span>
+    <span class="with-unit"><input class="input" type="number" id="dyn-set-stopped_days" min="1" max="90"> days</span></label>
+  <label class="check setting-control"><input type="checkbox" id="dyn-set-links"> Check entries that aren't a container or device</label>
+  <p class="hint">Every five minutes, Tiles visits their address to see that it still answers. Only addresses on your
+    own network are visited, and those with a siteMonitor in services.yaml.</p>
+  <label class="setting-row setting-control"><span>Its address doesn't answer for</span>
+    <span class="with-unit"><input class="input" type="number" id="dyn-set-quiet_days" min="1" max="90"> days</span></label>
+</div>
+<div class="setting">
+  <label class="field">
+    <span class="label">Send notifications to another app</span>
+    <input class="input" id="dyn-set-notify_url" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://ntfy.sh/my-topic">
+    <span class="hint">Each new notification is also posted to this web address: an ntfy topic, or a Discord, Slack
+      or Gotify webhook. Leave it empty to see them only in Tiles.</span>
+  </label>
+  {{ choice("notify_format", (("json", "As JSON: Discord, Slack, Gotify"), ("text", "As text: ntfy"))) }}
+</div>

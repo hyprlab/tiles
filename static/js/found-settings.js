@@ -1,5 +1,6 @@
-/* Settings > Machines: the machines (machines.js), when to ask, and where else to
- * say so. Each choice is kept at once. */
+/* Settings > Machines, with the machines (machines.js), and Settings >
+ * Notifications: when to ask, and which other app to send them to. Both are drawn
+ * from what the server says of the machines; each choice is kept at once. */
 import { api } from "./api.js";
 import { $, $$, plural, setText } from "./dom.js";
 import { loadSetup, onData } from "./found-data.js";

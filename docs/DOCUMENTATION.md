@@ -480,7 +480,7 @@ is still waiting is first left as it is, as **Keep it** or **Leave it** would, a
 something found stays in Found services. **Clear all**, beside **Done**, takes away
 everything that was seen to.
 
-Settings > Machines has the times in that table, whether entries that are nothing
+Settings > Notifications has the times in that table, whether entries that are nothing
 found are checked, and an address to post to when something lands in Notifications: as
 JSON for Discord, Slack, Gotify or a webhook of your own, or as text for ntfy.
 

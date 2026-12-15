@@ -117,9 +117,9 @@ def carry(page, thing, onto):
     page.wait_for_timeout(60)
 
 
-def settings(page):
-    """Settings > Machines. Beside a dashboard the sidebar is a drawer."""
+def settings(page, pane="machines"):
+    """Settings > Machines, or another pane. Beside a dashboard the sidebar is a drawer."""
     if page.locator("#menu-open").is_visible():
         page.click("#menu-open")
     page.click("[data-settings]")
-    page.click("#tab-machines")
+    page.click(f"#tab-{pane}")

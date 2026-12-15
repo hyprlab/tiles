@@ -146,12 +146,18 @@ def test_settings_says_what_machines_are_for_and_how_many_are_connected(site, la
     expect(page.locator("#machine-rows .row")).to_contain_text("nas")
 
 
-def test_when_to_ask_says_what_it_does_and_the_address_wait_follows_its_check(site):
+def test_notifications_have_a_pane_of_their_own(site):
     page = site.open("/?view=dashboard")
     settings(page)
-    pane = page.locator("#pane-machines")
+    expect(page.locator("#pane-machines")).not_to_contain_text("When to ask")
+    expect(page.locator("#pane-machines")).not_to_contain_text("ntfy")
+    page.click("#tab-notifications")
+    pane = page.locator("#pane-notifications")
+    expect(page.locator("#pane-title")).to_have_text("Notifications")
     expect(pane).to_contain_text("Tiles never takes an entry out of services.yaml by itself.")
     expect(pane).not_to_contain_text("the bin")
+    expect(pane.locator(".label")).to_have_text("Send notifications to another app")
+    expect(pane).not_to_contain_text("Tell me somewhere else")
     check, wait = page.locator("#dyn-set-links"), page.locator("#dyn-set-quiet_days")
     expect(check).to_be_checked()
     expect(wait).to_be_enabled()
@@ -159,3 +165,9 @@ def test_when_to_ask_says_what_it_does_and_the_address_wait_follows_its_check(si
     expect(wait).to_be_disabled()
     check.check()
     expect(wait).to_be_enabled()
+    # Kept at once, and still there when the pane is opened again.
+    page.fill("#dyn-set-notify_url", "http://127.0.0.1:9/tiles-test")
+    page.locator("#dyn-set-notify_url").press("Tab")
+    page.keyboard.press("Escape")
+    settings(page, "notifications")
+    expect(page.locator("#dyn-set-notify_url")).to_have_value("http://127.0.0.1:9/tiles-test")
