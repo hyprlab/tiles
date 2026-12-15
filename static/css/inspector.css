@@ -72,3 +72,13 @@
   .inspector.is-open { inset: 0; }
   .has-panel.is-sliding .main { margin-right: 0; padding-right: 0; }
 }
+
+/* ————— The file as YAML, to be typed in (yaml-panel.js) ————— */
+.yaml-path { flex: none; margin: -8px 18px 10px; overflow-wrap: anywhere; }
+.yaml-text {
+  flex: 1; min-height: 0; width: auto; height: auto; margin: 0 14px 0 18px; padding: 10px 12px; resize: none;
+  white-space: pre; overflow: auto; font-size: 12.5px; line-height: 1.55; tab-size: 2;
+}
+.yaml-error { flex: none; margin: 8px 18px 0; }
+.yaml-error:empty { display: none; }
+.yaml-panel .inspector-foot { margin-top: 12px; }

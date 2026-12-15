@@ -101,7 +101,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `panel`, `sides` | Sliding either panel in and out, and the panels on the right taking turns |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
-| `topbar`, `save`, `review`, `diff` | Finding, saving, seeing the file and comparing versions of it |
+| `topbar`, `save`, `yaml-panel`, `review`, `diff` | Finding, saving, the file as YAML to type in, and comparing a backup with it |
 | `restart` | Restarting Homepage, and the tile that says when to |
 | `settings`, `homepage`, `backups`, `updates`, `finder`, `opening` | The settings window |
 | `api`, `dom`, `toast`, `menu`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `arrow` is the triangle from a menu or card to what it belongs to |

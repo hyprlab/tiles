@@ -1,8 +1,6 @@
-/* The whole file as it is, and what an older version had. */
-import { api } from "./api.js";
+/* A backup beside the file as it is now. */
 import { $, h, plural, setText } from "./dom.js";
 import { diffLines, shorten } from "./diff.js";
-import { doc } from "./store.js";
 
 const dialog = $("#review");
 const body = $("#review-body");
@@ -18,12 +16,6 @@ function open(title, path, content) {
   body.replaceChildren(h("p", { class: "review-file" }, path), content);
   dialog.showModal();
   body.scrollTo(0, 0);
-}
-
-export async function openYaml() {
-  const d = doc();
-  const { yaml } = await api(`${d.cfg.base}/preview`, { body: d.payload() });
-  open(d.cfg.file, d.path, h("div", { class: "diff" }, yaml.trimEnd().split("\n").map((line, i) => row("same", String(i + 1), line))));
 }
 
 // A backup beside the file as it is now.

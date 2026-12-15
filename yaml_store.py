@@ -67,6 +67,10 @@ class YamlStore:
         """The file's groups and nothing else done, for what only looks at it."""
         return self._parse(self.contents()["text"])
 
+    def parsed(self, text):
+        """Text in this file's format, as its groups. Nothing is read or written."""
+        return self._parse(text)
+
     def contents(self):
         """The file as it is now: its path, its text, and when it was written."""
         # The time first: a write in between then shows up as a change, where

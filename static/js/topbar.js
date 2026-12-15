@@ -3,11 +3,10 @@ import { addItem } from "./actions.js";
 import { $, $$, recall, setText } from "./dom.js";
 import { draftsLeft } from "./drafts.js";
 import { openMenu } from "./menu.js";
-import { openYaml } from "./review.js";
+import { toggleYaml } from "./yaml-panel.js";
 import { hasWork, isHeld, resolve } from "./save.js";
 import { app, changed, DASHBOARDS, doc, onChange, redo, show, undo } from "./store.js";
 import { setPreference } from "./preferences.js";
-import { toastError } from "./toast.js";
 
 const search = $("#search");
 const state = $("#save-state");
@@ -60,13 +59,13 @@ $("#search-clear").addEventListener("click", () => { setFilter(""); search.focus
 $("#undo").addEventListener("click", undo);
 $("#redo").addEventListener("click", redo);
 state.addEventListener("click", resolve);
-$("#show-yaml").addEventListener("click", () => openYaml().catch(toastError));
+$("#show-yaml").addEventListener("click", toggleYaml);
 $("#add-item").addEventListener("click", () => { if (app.filter) setFilter(""); addItem(); });
 // In a narrow bar, what has no room in it. Found services goes too on a phone.
 const crowded = (el) => !el.hidden && getComputedStyle(el).display === "none";
 $("#bar-more").addEventListener("click", (e) => openMenu(e.currentTarget, [
   { label: "Redo", icon: "redo", disabled: $("#redo").disabled, run: redo },
-  { label: "See the YAML", icon: "code", run: () => openYaml().catch(toastError) },
+  { label: "Edit the YAML", icon: "code", run: toggleYaml },
   ...(crowded($("#found-open")) ? [{ label: "Found services", icon: "server", run: () => $("#found-open").click() }] : []),
 ]));
 

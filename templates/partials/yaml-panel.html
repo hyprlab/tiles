@@ -1,0 +1,17 @@
+{# The file being edited, as YAML: what a save would write. What is typed here is
+   applied as one edit, undone with Undo and saved like any other. A panel on the
+   right, taking turns there with the others (sides.js). Filled by yaml-panel.js. #}
+<aside class="side-panel yaml-panel" id="yaml-panel" aria-labelledby="yaml-title" hidden>
+  <div class="side-bar">
+    <h2 class="quiet-title" id="yaml-title"></h2>
+    <button type="button" class="iconbtn" id="yaml-close" aria-label="Close" title="Close">{{ icon("close") }}</button>
+  </div>
+  <p class="note yaml-path" id="yaml-path"></p>
+  <textarea class="input input--code yaml-text" id="yaml-text" wrap="off" spellcheck="false" autocomplete="off"
+    aria-labelledby="yaml-title"></textarea>
+  <p class="error yaml-error" id="yaml-error" role="alert"></p>
+  <div class="inspector-foot">
+    <button type="button" class="btn btn--quiet" id="yaml-discard" disabled>Discard</button>
+    <button type="button" class="btn btn--main" id="yaml-apply" title="Apply (Ctrl+Enter)" disabled>Apply</button>
+  </div>
+</aside>

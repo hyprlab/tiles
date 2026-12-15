@@ -14,7 +14,7 @@ import { openMenu } from "./menu.js";
 import { groups, onLinked, placedKeys, placeFound } from "./place.js";
 import { openSettings } from "./settings.js";
 import { claim, side } from "./sides.js";
-import { app, onChange, show, undo } from "./store.js";
+import { app, onChange, undo } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
 const panel = $("#found-panel");
@@ -141,11 +141,6 @@ function setOpen(open) {
   else hide();
 }
 
-// From anywhere: services as they are being edited, with the panel beside them.
-export function openFound() {
-  if (!fits()) show("services");
-  setOpen(true);
-}
 
 const CARRIED = {
   group: { name: "items", pull: true, put: false }, sort: false, draggable: ".app-chip", ghostClass: "is-landing",

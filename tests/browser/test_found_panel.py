@@ -139,16 +139,6 @@ def test_it_is_only_beside_services_being_edited(site, lab):
     expect(page.locator("#found-open")).to_be_hidden()
 
 
-def test_the_bin_opens_it(site, lab):
-    lab.connect()
-    page = site.open("/?view=dashboard")
-    page.click("#tank-open")
-    page.click("#tank-found")
-    expect(page.locator("#found-panel")).to_be_visible()
-    expect(page.locator("#board")).to_be_visible()
-    expect(page.locator("#bin-found .app-chip-name")).to_have_text(["Garage"])
-
-
 def test_it_lists_one_kind_at_a_time(site, lab):
     from tests.test_dynamic_devices import FOUND
 

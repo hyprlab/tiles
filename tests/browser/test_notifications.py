@@ -62,7 +62,7 @@ def test_anything_can_be_dismissed_without_changing_the_file(site, lab):
     expect(page.locator("#tank-waiting")).to_have_count(0)
     expect(page.locator("#tank-body")).not_to_contain_text("Nothing is waiting")
     expect(page.locator("#tank-dot")).to_be_hidden()
-    page.click("#tank-found")
+    page.click("#found-open")
     expect(page.locator("#bin-found")).to_contain_text("Radarr")
 
 

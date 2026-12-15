@@ -1,9 +1,10 @@
-"""The routes for the two files this app edits: read, save, preview, backups.
+"""The routes for the two files this app edits: read, save, preview, parse, backups.
 
 services.yaml and bookmarks.yaml answer the same requests at different URLs,
 so each is a FileApi with its own store.
 """
 
+import yaml
 from flask import Blueprint, jsonify, request
 
 from yaml_store import FileChanged
@@ -29,6 +30,7 @@ class FileApi:
             (url, self.read, "GET"),
             (url, self.save, "POST"),
             (base + "/preview", self.preview, "POST"),
+            (base + "/parse", self.parse, "POST"),
             (base + "/backups", self.backups, "GET"),
             (base + "/backups/<name>", self.backup, "GET"),
             (base + "/backups/restore", self.restore, "POST"),
@@ -69,6 +71,24 @@ class FileApi:
             return jsonify({"yaml": self.serialize(request.get_json(silent=True) or {})})
         except Exception as exc:  # noqa: BLE001
             return refuse(exc, 400)
+
+    def parse(self):
+        """YAML typed in the page, as the groups it would be. Nothing is written:
+        the page takes them as an edit, saved like any other."""
+        text = (request.get_json(silent=True) or {}).get("yaml")
+        if not isinstance(text, str):
+            return refuse("Expected 'yaml'", 400)
+        try:
+            data = yaml.safe_load(text)
+        except yaml.YAMLError as exc:
+            mark = getattr(exc, "problem_mark", None)
+            where = "Line %d: " % (mark.line + 1) if mark else ""
+            return refuse(
+                "%s%s. Fix it and apply again." % (where, getattr(exc, "problem", None) or exc), 400
+            )
+        if data is not None and not isinstance(data, list):
+            return refuse("%s.yaml has to be a list of groups, each starting with a dash." % self.kind, 400)
+        return jsonify(self.get_store().parsed(text))
 
     def backups(self):
         store = self.get_store()

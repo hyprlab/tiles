@@ -6,7 +6,6 @@
  * takes (save.js, catchUp). */
 import { api } from "./api.js";
 import { $, h, svg } from "./dom.js";
-import { openFound } from "./found-panel.js";
 import { loadFound, model, open } from "./found.js";
 import { glide } from "./glide.js";
 import { openMenu } from "./menu.js";
@@ -115,4 +114,3 @@ side("notifications", () => setOpen(false));
 onChange(() => { if (app.selected && isOpen()) setOpen(false); });
 bell.addEventListener("click", () => setOpen(!isOpen()));
 $("#tank-close").addEventListener("click", () => setOpen(false));
-$("#tank-found").addEventListener("click", openFound);
