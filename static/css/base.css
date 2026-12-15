@@ -118,10 +118,11 @@ select.input {
 .swatch.is-unset::-moz-color-swatch { background: linear-gradient(to top right, transparent 46%, var(--faint) 47% 53%, transparent 54%) !important; }
 
 /* One choice out of a few, side by side. */
-.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--pressed); }
+/* The grey around is rounded 1px more than the white within, so the two corners line up. */
+.seg { --seg-r: 7px; display: inline-flex; gap: 2px; padding: 3px; border-radius: calc(var(--seg-r) + 1px); background: var(--pressed); }
 .seg button, .seg span {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  height: 28px; padding: 0 12px; border-radius: 7px;
+  height: 28px; padding: 0 12px; border-radius: var(--seg-r);
   font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
   transition: background .12s, color .12s;
 }

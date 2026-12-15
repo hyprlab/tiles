@@ -41,3 +41,16 @@ def test_a_card_points_at_its_chip(site, lab):
     tip = peek.evaluate(TIP)
     assert tip["side"] == "left" and tip["overflow"] == "visible"
     assert abs(tip["top"] + tip["at"] - middle(garage.bounding_box())[1]) < 1
+
+
+def test_a_segmented_control_is_rounded_one_pixel_more_than_its_choices(page):
+    page.click("[data-settings]")
+    page.click("#tab-appearance")
+    radii = page.evaluate(
+        """() => [...document.querySelectorAll('.seg')].filter((seg) => seg.offsetParent).map((seg) => {
+             const inner = seg.querySelector('button, span');
+             const r = (el) => parseFloat(getComputedStyle(el).borderTopLeftRadius);
+             return [r(seg), r(inner)];
+           })"""
+    )
+    assert radii and all(outer == inner + 1 for outer, inner in radii)
