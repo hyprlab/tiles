@@ -49,15 +49,15 @@ function fill(thing) {
   card.dataset.up = thing.state ? String(thing.state.up) : "null";
 }
 
-// Beside the chip, over the page, where it covers none of the others; under it
-// when there is no room there. Always on screen.
+// To the left of the chip, over the page, where it covers none of the others;
+// under it when there is no room there. Always on screen.
 function place(chip) {
   const at = chip.getBoundingClientRect();
   const { width, height } = card.getBoundingClientRect();
-  const beside = at.right + GAP + width <= innerWidth - GAP;
+  const beside = at.left - GAP - width >= GAP;
   const top = beside ? at.top : at.bottom + GAP;
   card.style.top = `${Math.max(GAP, Math.min(top, innerHeight - height - GAP))}px`;
-  card.style.left = `${beside ? at.right + GAP : Math.min(Math.max(GAP, at.left), innerWidth - width - GAP)}px`;
+  card.style.left = `${beside ? at.left - GAP - width : Math.min(Math.max(GAP, at.left), innerWidth - width - GAP)}px`;
 }
 
 export function hide() {

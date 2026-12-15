@@ -42,7 +42,7 @@
 <div class="setting">
   <h4>When to ask</h4>
   <p class="text">Tiles never takes an entry out of services.yaml by itself. When what an entry points to seems to be
-    gone, it waits this long, then asks you in Found and changed whether to remove the entry or keep it.</p>
+    gone, it waits this long, then asks you in Notifications whether to remove the entry or keep it.</p>
   <label class="setting-row setting-control"><span>Its container is missing for</span>
     <span class="with-unit"><input class="input" type="number" id="dyn-set-missing_minutes" min="1" max="1440"> minutes</span></label>
   <p class="hint">This is also how long a machine can go without answering before you are told.</p>
@@ -58,7 +58,7 @@
   <label class="field">
     <span class="label">Tell me somewhere else</span>
     <input class="input" id="dyn-set-notify_url" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://ntfy.sh/my-topic">
-    <span class="hint">When something new waits in Found and changed, it is also posted to this address. Leave it empty to see it only here.</span>
+    <span class="hint">When something new waits in Notifications, it is also posted to this address. Leave it empty to see it only here.</span>
   </label>
   {{ choice("notify_format", (("json", "As JSON: Discord, Slack, Gotify"), ("text", "As text: ntfy"))) }}
 </div>

@@ -13,15 +13,15 @@
   <button class="iconbtn wide-only change-only" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled>{{ icon("redo") }}</button>
   <span class="topbar-sep edit-only"></span>
   <button class="iconbtn wide-only edit-only" id="show-yaml" aria-label="See the YAML" title="See the YAML">{{ icon("code") }}</button>
-  <div class="seg seg--icons" role="group" aria-label="View">
-    <button data-layout="dashboard" aria-label="Dashboard" title="Dashboard">{{ icon("dashboard") }}</button>
-    <button data-layout="tiles" aria-label="Tiles" title="Tiles">{{ icon("tiles") }}</button>
-    <button data-layout="list" aria-label="List" title="List">{{ icon("list") }}</button>
+  <div class="seg seg--icons" role="group" aria-label="Mode">
+    <button data-mode="dashboard" aria-label="Dashboard Mode" title="Dashboard Mode">{{ icon("dashboard") }}</button>
+    <button data-mode="edit" aria-label="Edit Mode" title="Edit Mode">{{ icon("edit") }}</button>
   </div>
+  <button class="iconbtn bar-more edit-only" id="bar-more" aria-label="More" title="More" aria-haspopup="menu">{{ icon("more") }}</button>
   <button class="iconbtn edit-only" id="found-open" aria-label="Found services" aria-pressed="false"
     title="Found services">{{ icon("server") }}</button>
-  <button class="iconbtn tank-open" id="tank-open" aria-label="Found on your machines and network" title="Found on your machines and network">
-    {{ icon("inbox") }}<span class="tank-count" id="tank-count" hidden></span>
+  <button class="iconbtn tank-open" id="tank-open" aria-label="Notifications" title="Notifications">
+    {{ icon("bell") }}<span class="tank-dot" id="tank-dot" hidden></span>
   </button>
   <button class="iconbtn dash-only" id="customize" aria-label="Customize" title="Customize how it looks">{{ icon("palette") }}</button>
   <button class="iconbtn dash-only" id="fullscreen" aria-label="Full screen" title="Full screen (F)">

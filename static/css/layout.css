@@ -1,10 +1,10 @@
 /* The shell: the sidebar, the bar over the page, and how they fold up. */
 
-/* Four columns, each scrolling on its own: the sidebar; Found services, taking no
-   room until it is opened (found-panel.css); the page; and the panel, which waits
+/* Four columns, each scrolling on its own: the sidebar; the page; Found services,
+   taking no room until it is opened (found-panel.css); and the panel, which waits
    outside the window until something is selected. */
-.shell { display: grid; grid-template: 100dvh / var(--sidebar-w) auto minmax(0, 1fr) auto; overflow: clip; }
-.main { grid-column: -3; }
+.shell { display: grid; grid-template: 100dvh / var(--sidebar-w) minmax(0, 1fr) auto auto; overflow: clip; }
+.main { grid-area: 1 / -4; }
 
 /* ————— Sidebar ————— */
 .sidebar {
@@ -128,7 +128,7 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
 /* ————— Smaller screens ————— */
 /* A drawer in a narrow window, and beside the dashboard unless it is asked to
    stay (views.js). Going from one to the other, it slides. */
-.has-drawer .shell { grid-template-columns: auto minmax(0, 1fr) auto; }
+.has-drawer .shell { grid-template-columns: minmax(0, 1fr) auto auto; }
 .has-drawer .sidebar {
   position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w);
   transform: translateX(-102%); visibility: hidden; transition-delay: 0s, .28s;
@@ -138,11 +138,16 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
 .has-drawer :is(.sidebar-close, .topbar-menu) { display: inline-grid; }
 .topbar-menu { margin-left: -6px; }
 @media (max-width: 1000px) { .has-drawer .sidebar { width: min(296px, 86vw); } }
-/* By the room the bar has, not the window: the panel may be open beside it.
-   What goes still has its key, and the layout is in Settings. */
+/* By the room the bar has, not the window: the panels may be open beside it.
+   The two modes always show; what else goes is under More. */
+.bar-more { display: none; }
 @container main (max-width: 780px) {
   .search { flex: 1; }
   .search input { padding-right: 8px; }
-  .search kbd, .topbar-space, .topbar-sep, .topbar .seg, .topbar .wide-only { display: none; }
+  .search kbd, .topbar-space, .topbar-sep, .topbar .wide-only { display: none; }
+  .topbar .bar-more { display: inline-grid; }
 }
-@container main (max-width: 560px) { .save-state { min-width: 50px; padding: 0 4px; } }
+@container main (max-width: 560px) {
+  .save-state { min-width: 50px; padding: 0 4px; }
+  .topbar #found-open { display: none; }
+}

@@ -62,6 +62,11 @@ html:has(dialog[open]) { overflow: hidden; }
 .menu hr { margin: 5px 0; border: 0; border-top: 1px solid var(--line); }
 /* A long list, narrowed by typing: the field stays at its top. */
 .menu:has(.menu-find) { width: 300px; padding-top: 0; }
+.menu:has(.menu-detail) { width: 340px; max-width: calc(100vw - 16px); }
+/* An entry with a second line, to tell two of the same name apart. */
+.menu button:has(.menu-detail) { height: auto; min-height: 33px; padding: 6px 10px; }
+.menu-words { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.menu-detail { font-size: 12px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
 .menu-find { position: sticky; top: 0; z-index: 1; width: calc(100% + 10px); height: 38px; margin: 0 -5px 5px; border-width: 0 0 1px; border-radius: 0; background: var(--surface); }
 .menu-find:focus { box-shadow: none; }
 

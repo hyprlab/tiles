@@ -57,7 +57,9 @@ def test_drag_a_whole_section(site, layout, motion):
     groups = [{f"Section {g}": [{f"Service {g}-{n}": {"ping": "x"}} for n in range(9)]} for g in range(8)]
     site.write("services", yaml.safe_dump(groups))
     page = site.open(reduced_motion=motion)
-    page.click(f".topbar [data-layout={layout}]")
+    page.evaluate(
+        "(l) => import('/static/js/preferences.js').then((m) => m.setPreference('layout', l))", layout
+    )
     heads = page.locator(".board .group-head")
     heads.nth(6).evaluate("(el) => el.scrollIntoView({ block: 'center' })")
     box = heads.nth(6).bounding_box()

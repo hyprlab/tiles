@@ -207,8 +207,19 @@ def test_undo_stays_with_its_file(page):
     assert names(page) == START
 
 
-def test_tiles_or_a_list_is_remembered(page):
-    page.click(".topbar [data-layout=list]")
+def test_the_bar_has_two_modes_and_the_layout_is_chosen_in_settings(page):
+    modes = page.locator(".topbar [data-mode]")
+    expect(modes).to_have_count(2)
+    assert [modes.nth(i).get_attribute("title") for i in range(2)] == ["Dashboard Mode", "Edit Mode"]
+    expect(modes.nth(1).locator("use")).to_have_attribute("href", "#i-edit")
+    expect(modes.nth(1)).to_have_attribute("aria-pressed", "true")
+    page.click("[data-settings]")
+    page.click("#tab-appearance")
+    page.locator('#pane-appearance input[name="layout"][value="list"] + span').click()
+    page.keyboard.press("Escape")
     page.reload()
     page.wait_for_selector(".tile")
+    expect(page.locator("#board")).to_have_attribute("data-layout", "list")
+    page.click(".topbar [data-mode=dashboard]")
+    page.click(".topbar [data-mode=edit]")
     expect(page.locator("#board")).to_have_attribute("data-layout", "list")

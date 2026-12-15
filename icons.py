@@ -9,6 +9,7 @@ RAISED_CLOUD = '<path d="M7.5 14.5h9.3a3.9 3.9 0 0 0 .6-7.7 5.6 5.6 0 0 0-10.8-.
 PATHS = {
     "back": '<path d="M15 5l-7 7 7 7"/>',
     "backups": '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v3.5h3.5"/><path d="M12 8v4.3l2.8 1.7"/>',
+    "bell": '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
     "bookmarks": '<path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z"/>',
     "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     "chevron": '<path d="m9 5 7 7-7 7"/>',

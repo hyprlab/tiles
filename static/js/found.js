@@ -1,9 +1,9 @@
 /* What was found on the machines and the network, as the server has it: each
  * entry of services.yaml with the container or device it is and how that is
- * doing, and how much waits in the bin. Asked again now and then, so the bar can
- * say when something new waits. */
+ * doing, and how much waits in Notifications. Asked again now and then, so the bar
+ * can say when something new waits. */
 import { api } from "./api.js";
-import { $, plural, setText } from "./dom.js";
+import { $, plural } from "./dom.js";
 import { onLinked } from "./place.js";
 import { changed } from "./store.js";
 import { toast } from "./toast.js";
@@ -21,13 +21,14 @@ export const open = { tank: () => {} };
 // The entry of services.yaml in this group by this name, as the server last saw it.
 export const entryOf = (group, name) => model.entries.find((each) => each.group === group && each.name === name) || null;
 
-const waitingWords = (n) => `${plural(n, "thing")} found or changed, waiting for you`;
+const waitingWords = (n) => `${plural(n, "notification")} waiting for you`;
 
+// A dot on Notifications while anything waits for you.
 function drawBar() {
-  const count = $("#tank-count");
-  count.hidden = !model.waiting;
-  setText(count, String(model.waiting));
-  $("#tank-open").title = model.waiting ? waitingWords(model.waiting) : "Found on your machines and network";
+  const button = $("#tank-open");
+  $("#tank-dot").hidden = !model.waiting;
+  button.title = model.waiting ? `Notifications: ${waitingWords(model.waiting)}` : "Notifications";
+  button.setAttribute("aria-label", button.title);
 }
 
 // The newest answer wins. More waiting than before is said once.

@@ -11,6 +11,16 @@ const where = (found) => (found.source === "device" ? "on your network" : `on ${
 // What is worth offering first: what isn't hidden, then by name.
 const order = (a, b) => Number(a.background) - Number(b.background) || a.name.localeCompare(b.name);
 
+// What tells two of the same name apart: a device's addresses, a container's own
+// name, image and address.
+function detail(found) {
+  const page = found.href && found.href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const facts = found.source === "device"
+    ? [found.ip, found.mac, page !== found.ip && page]
+    : [String(found.container).toLowerCase() !== found.name.toLowerCase() && found.container, found.image, page];
+  return facts.filter(Boolean).join(" · ");
+}
+
 async function match(row, found) {
   try {
     await api("/api/dynamic/placed", { body: { entry: row.key, key: found.key } });
@@ -34,6 +44,6 @@ export async function matchMenu(anchor, row) {
     toast("Everything found is already an entry.");
     return;
   }
-  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${where(found)}`, run: () => match(row, found) }));
+  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${where(found)}`, detail: detail(found), run: () => match(row, found) }));
   openMenu(anchor, entries, { align: "start", find: "Find what it is" });
 }

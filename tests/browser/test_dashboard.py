@@ -16,7 +16,7 @@ NESTED = """---
 
 
 def engage(page):
-    page.click(".topbar [data-layout=dashboard]")
+    page.click(".topbar [data-mode=dashboard]")
     expect(page.locator("#dashboard")).to_be_visible()
 
 
@@ -80,7 +80,7 @@ def test_the_sidebar_makes_way_and_comes_back(page):
     expect(page.locator("#sidebar")).to_be_in_viewport()
     page.click("#sidebar-close")
     expect(page.locator("#sidebar")).to_be_hidden()
-    page.click(".topbar [data-layout=list]")
+    page.click(".topbar [data-mode=edit]")
     expect(page.locator("#sidebar")).to_be_in_viewport()
     expect(page.locator("#sidebar-close")).to_be_hidden()
 
@@ -112,7 +112,7 @@ def test_it_slides(site):
     page = site.open(reduced_motion="no-preference")
     seen = page.evaluate(
         """async () => {
-          document.querySelector(".topbar [data-layout=dashboard]").click();
+          document.querySelector(".topbar [data-mode=dashboard]").click();
           const seen = [];
           for (const start = performance.now(); performance.now() - start < 500;) {
             await new Promise(requestAnimationFrame);

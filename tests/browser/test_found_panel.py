@@ -15,9 +15,10 @@ def test_the_bar_opens_it_beside_the_sections_and_closes_it(site, lab):
     page = found(site)
     panel, button = page.locator("#found-panel"), page.locator("#found-open")
     expect(button).to_have_attribute("aria-pressed", "true")
-    # Between the sidebar and the sections, which it takes room from rather than covers.
-    side, box, board = (page.locator(s).bounding_box() for s in ("#sidebar", "#found-panel", "#board"))
-    assert abs(box["x"] - (side["x"] + side["width"])) < 1 and board["x"] >= box["x"] + box["width"] - 1
+    # On the right of the sections, which it takes room from rather than covers.
+    main, box = page.locator("#main").bounding_box(), panel.bounding_box()
+    assert abs(box["x"] - (main["x"] + main["width"])) < 1
+    assert abs(box["x"] + box["width"] - page.viewport_size["width"]) < 1
     expect(page.locator("#found-lists .found-lead")).to_have_text(
         "Not in services.yaml yet. Drag one into a section to add it, or click it to choose one."
     )
@@ -26,8 +27,17 @@ def test_the_bar_opens_it_beside_the_sections_and_closes_it(site, lab):
     expect(page.locator("#bin-hidden-count")).to_have_text("1")
     # Only with a machine that looks around its network is there more than containers.
     expect(page.locator("#found-kinds")).to_be_hidden()
-    page.locator("#bin-found .app-chip", has_text="Garage").hover()
-    expect(page.locator("#app-peek")).to_contain_text("nas")
+    garage = page.locator("#bin-found .app-chip", has_text="Garage")
+    garage.hover()
+    peek = page.locator("#app-peek")
+    expect(peek).to_contain_text("nas")
+    # Over the sections, to the left of the chip.
+    assert peek.bounding_box()["x"] + peek.bounding_box()["width"] <= garage.bounding_box()["x"]
+    # The panel a service is edited in opens beside it.
+    tile(page, "Films").click()
+    expect(page.locator("#inspector")).to_be_in_viewport()
+    assert page.locator("#inspector").bounding_box()["x"] >= panel.bounding_box()["x"] + box["width"] - 1
+    page.keyboard.press("Escape")
     page.click("#found-close")
     expect(panel).to_be_hidden()
     expect(button).to_have_attribute("aria-pressed", "false")
@@ -62,7 +72,7 @@ def test_something_found_is_dragged_into_a_section_where_it_is_let_go(site, lab)
 def test_one_let_go_over_a_section_in_the_sidebar_goes_at_its_end(site, lab):
     lab.connect()
     page = found(site, "services")
-    page.locator('.topbar [data-layout="list"]').click()
+    page.evaluate("import('/static/js/preferences.js').then((m) => m.setPreference('layout', 'list'))")
     network = page.locator(".sections .navrow", has_text="Network")
     garage = page.locator("#bin-found .app-chip", has_text="Garage")
     a = garage.bounding_box()
@@ -193,6 +203,11 @@ def test_the_panel_matches_an_entry_that_is_nothing_found(site, lab):
     tile(page, "Router").click()
     expect(page.locator("#found-none")).to_contain_text("Not matched to anything Tiles found")
     page.click("#found-match")
-    page.get_by_role("menuitem", name="Garage, on nas").click()
+    # Each says what tells it from another of the same name, and can be found by it.
+    garage = page.get_by_role("menuitem", name="Garage, on nas")
+    expect(garage.locator(".menu-detail")).to_have_text("acme/garage:dev · nas.test:5000")
+    page.keyboard.type("5000")
+    expect(page.get_by_role("menuitem", name="PostgreSQL, on nas")).to_be_hidden()
+    garage.click()
     expect(page.locator("#found-link")).to_contain_text("Garage, on nas")
     expect(page.locator("#found-none")).to_be_hidden()

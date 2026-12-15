@@ -182,7 +182,7 @@ def test_colors_and_words_stay_readable(styler):
     styler.click('[data-clear="page"]')
     assert style_of(styler, "#main", "backgroundColor") == teal
     assert style_of(styler, "#sidebar", "backgroundColor") == sidebar
-    styler.click(".topbar [data-layout=tiles]")
+    styler.click(".topbar [data-mode=edit]")
     assert style_of(styler, "#main", "backgroundColor") != teal
     expect(styler.locator("#styler")).to_be_hidden()
 

@@ -1,7 +1,7 @@
 /* The dashboard or the editor: which one shows, where the sidebar is while it
  * does, and full screen. */
 import { $, $$, recall } from "./dom.js";
-import { app, onChange, placeOf } from "./store.js";
+import { app, onChange } from "./store.js";
 import { toastError } from "./toast.js";
 
 const root = document.documentElement;
@@ -51,12 +51,11 @@ function wake() {
 // ————— Which one —————
 
 export function drawViews() {
-  const layout = app.dashboard ? placeOf() : board.dataset.layout;
   $("#shell").classList.toggle("is-dashboard", app.dashboard);
   board.hidden = app.dashboard;
   $("#dashboard").hidden = !app.dashboard;
   $("#dash-backdrop").hidden = !app.dashboard;
-  $$(".topbar [data-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === layout)));
+  $$(".topbar [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.mode === "dashboard") === app.dashboard)));
 }
 
 onChange((why) => {

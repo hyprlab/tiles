@@ -16,7 +16,7 @@ def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):
     lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
     lab.scan()
     page.reload()
-    expect(page.locator("#tank-count")).to_have_text("1")
+    expect(page.locator("#tank-dot")).to_be_visible()
     page.click("#tank-open")
     item = page.locator("#tank-waiting .tank-item")
     expect(item).to_contain_text("Radarr was found on nas")
@@ -26,7 +26,7 @@ def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):
     expect(page.locator("#f-name")).to_have_value("Radarr")
     saved(page)
     assert "Radarr:" in site.text() and "http://nas.test:7878" in site.text()
-    expect(page.locator("#tank-count")).to_be_hidden()
+    expect(page.locator("#tank-dot")).to_be_hidden()
     until(page, lambda: next(e for e in lab.setup()["entries"] if e["name"] == "Radarr")["keep"])
 
 
@@ -58,7 +58,7 @@ def test_what_goes_missing_waits_and_removing_it_takes_it_out_of_the_file(site, 
     page = site.open("/?view=dashboard")
     lab.gone("plex")
     page.reload()
-    expect(page.locator("#tank-count")).to_have_text("1")
+    expect(page.locator("#tank-dot")).to_be_visible()
     expect(page.locator(".dash-tile", has_text="Films")).to_have_class(re.compile("is-down"))
     page.click("#tank-open")
     item = page.locator("#tank-waiting .tank-item")

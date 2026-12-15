@@ -24,14 +24,15 @@ of these sections.
   its name and admin page. Turn on Find devices for a machine in Settings > Machines.
 - Settings > Machines lists the machines Tiles asks, and adds another with the command for
   its connector.
-- Found services, from its button in the bar while editing services as tiles or a list:
-  everything found that isn't in services.yaml yet, beside your sections. Drag something
+- Found services, from its button in the bar in Edit Mode: everything found that isn't in
+  services.yaml yet, on the right of your sections. Drag something
   into a section to add it where you let go, or onto a section in the sidebar, or click it
   to choose one; nothing is added by itself, and it is saved and undone like any other edit.
   Resting the pointer on anything shows everything known about it. The list can show
   containers, network infrastructure, end points or all of them, and its refresh button
   looks again at once. In the panel, Match to… says by hand which container or device an
-  entry is.
+  entry is, listing each with its addresses or image so two of the same name can be told
+  apart.
 - An entry made from something found is kept up to date with it: a container on a new port
   or a device on a new address is followed in services.yaml, with a way to put it back. A
   device's entry pings its IP address, so Homepage shows whether it answers.
@@ -39,17 +40,26 @@ of these sections.
   up to date the same way, from the panel.
 - The dashboard shows whether each entry's container is running, or its device is on the
   network.
-- The bin, in the bar: what is found later waits there to be added to a group or ignored,
+- Notifications, the bell in the bar, with a dot while something waits for you: what is
+  found later waits there to be added to a group or ignored,
   with changes made or waiting to be agreed to. An entry whose container is gone or stopped
   for days, or that no longer answers, waits there until you remove it or keep it. Nothing
   is removed without that, and changes to the file are saved, backed up and undone like any
   other edit.
 - Settings > Machines also has how long to wait before asking, and an address to post to when
-  something lands in the bin (Discord, Slack, Gotify, ntfy or
+  something lands in Notifications (Discord, Slack, Gotify, ntfy or
   a webhook).
 - Settings > Appearance > Opens on: the view the app shows after signing in, on every device.
   It is the dashboard, the editor as tiles or as a list, or, as before, wherever each browser
   left off.
+
+### Changed
+- The bar switches between two modes, Dashboard Mode and Edit Mode, instead of three
+  views. Whether Edit Mode shows tiles or a list is chosen at Settings > Appearance >
+  Layout. In a narrow window the two modes stay in the bar, and what has no room goes
+  under More.
+- As a list, every entry's description stays in sight, on up to two lines; with less room
+  it moves under the name rather than going.
 
 ### Fixed
 - Two parts of the page asking for the same icon in the same moment could leave one of them

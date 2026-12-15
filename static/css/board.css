@@ -76,7 +76,7 @@
 .board[data-layout="list"] .tiles { display: block; margin: 0 10px; border-top: 1px solid var(--line); }
 .board[data-layout="list"] .tiles:not(:has([data-iid])) { border: 1.5px dashed var(--line-strong); }
 .board[data-layout="list"] .tile {
-  grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.2fr) 112px;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, .9fr) 112px;
   gap: 14px; padding: 6px 8px; border-radius: 0; border-bottom: 1px solid var(--line);
 }
 .board[data-layout="list"] .tile.is-selected { border-radius: var(--r-sm); border-color: transparent; z-index: 1; }
@@ -84,9 +84,17 @@
 .board[data-layout="list"] .tile-sub { display: none; }
 .board[data-layout="list"] .tile-cell { display: block; }
 .board[data-layout="list"] .tile .fresh { left: 2px; top: 3px; }
+/* The description always shows, on up to two lines; with less room, the address
+   and the ping go first, and on a phone it moves under the name. */
+.board[data-layout="list"] .tile-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; line-height: 1.4; }
 @container (max-width: 760px) {
-  .board[data-layout="list"] .tile { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr); }
-  .board[data-layout="list"] .tile .tile-desc, .board[data-layout="list"] .tile .tile-ping { display: none; }
+  .board[data-layout="list"] .tile { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.6fr); }
+  .board[data-layout="list"] .tile .tile-host, .board[data-layout="list"] .tile .tile-ping { display: none; }
+}
+@container (max-width: 480px) {
+  .board[data-layout="list"] .tile { grid-template-columns: auto minmax(0, 1fr); }
+  .board[data-layout="list"] .tile .tile-desc { display: none; }
+  .board[data-layout="list"] .tile-sub { display: block; }
 }
 
 /* ————— Dragging ————— */

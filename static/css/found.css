@@ -1,15 +1,15 @@
-/* What was found on the machines and the network: the bin, the machines in
+/* What was found on the machines and the network: Notifications, the machines in
    Settings, and what the panel says of an entry that is one of them. */
 
 /* ————— In the bar ————— */
+/* A dot while something waits for you, like the one on the sidebar's button. */
 .tank-open { position: relative; }
-.tank-count {
-  position: absolute; top: 1px; right: -1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 9px;
-  font: 700 10.5px/16px var(--font); text-align: center; font-variant-numeric: tabular-nums;
-  color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+.tank-dot {
+  position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* ————— What changed ————— */
+/* ————— Notifications ————— */
 .tank { width: min(640px, calc(100vw - 32px)); }
 .tank[open] { display: flex; flex-direction: column; max-height: min(720px, calc(100dvh - 48px)); }
 .tank .window-head { gap: 8px; }

@@ -194,12 +194,13 @@ version to use. Yours is then behind Undo, or theirs in Backups.
 
 ## The dashboard
 
-Open it at the top of the sidebar, or with the first button of the three at the
-top right. The address `/?view=dashboard` opens it directly, and the app
-opens on it again if it was the last thing you looked at. To have the app
-always open on one view, on every device, choose it at Settings > Appearance >
-**Opens on**: the dashboard, or the editor as tiles or as a list. A link that
-names a view still opens that view.
+Open it at the top of the sidebar, or with **Dashboard Mode** at the top right;
+**Edit Mode** beside it goes back to editing, as tiles or as a list, whichever
+Settings > Appearance > **Layout** says. The address `/?view=dashboard` opens it
+directly, and the app opens on it again if it was the last thing you looked at.
+To have the app always open on one view, on every device, choose it at Settings >
+Appearance > **Opens on**: the dashboard, or the editor as tiles or as a list. A
+link that names a view still opens that view.
 
 - **Find:** press `/` and type. `Enter` opens the first match. With a search
   engine chosen in Settings > Dashboard, `Enter` searches the web when nothing
@@ -292,11 +293,11 @@ too: see [Devices on your network](#devices-on-your-network).
 
 ### Adding what was found
 
-The server button in the bar, while you edit services as tiles or a list, opens
-**Found services** between the sidebar and your sections: the containers on your
-machines, and the devices on their networks, that no entry is yet, under the
-machine they are on or **Your network**. The tray button beside it opens
-[the bin](#the-bin), which has a **Found services** button too.
+The server button in the bar, in Edit Mode on services, opens **Found services**
+on the right of your sections: the containers on your machines, and the devices
+on their networks, that no entry is yet, under the machine they are on or **Your
+network**. The bell beside it opens [Notifications](#notifications), which has a
+**Found services** button too.
 
 Drag something from the panel into a section, where you want it among the entries
 there, or onto a section's name in the sidebar to add it at the end. Or click it
@@ -307,7 +308,7 @@ kept up to date with what was found.
 
 **Hidden** has the databases and other services that only serve the rest; drag
 one into a section to add it all the same. **Ignore it**, on something you never
-want, takes it out of the list and keeps it out of the bin; it waits under
+want, takes it out of the list and keeps it out of Notifications; it waits under
 **Ignored**, where a click offers it again. Rest the pointer on anything to see
 everything known about it.
 
@@ -324,15 +325,15 @@ machine), or by its name, unless its address is plainly another machine's. It is
 taken to be a device as described under [Devices on your
 network](#devices-on-your-network). Once paired, they stay paired when either
 moves, until you say otherwise. When an entry isn't paired by itself, **Match
-to…** lists everything found that no entry is yet, narrowed as you type; the one
+to…** lists everything found that no entry is yet, each with what tells it from another of the same name (a device's IP and MAC address, a container's image and address), narrowed as you type; the one
 you pick is that entry, kept up to date from then on. Which entry is which is kept in `DATA_DIR`, not in
 `services.yaml`.
 
 ### Keeping an entry up to date
 
 When a container moves to another port, or a device to another address, an entry
-kept up to date follows it in `services.yaml` at once, and the bin says so, with
-**Put it back**. One that isn't waits in the bin for you to update it or leave
+kept up to date follows it in `services.yaml` at once, and Notifications says so, with
+**Put it back**. One that isn't waits in Notifications for you to update it or leave
 it. Only what the entry had from it changes: an address behind a proxy, such as
 `https://plex.example.com`, stays as it is, and so does an icon you chose. A
 device is followed by its address in numbers only, keeping the port and path the
@@ -420,7 +421,7 @@ something people use (phones, computers, TVs, speakers). **Show**, in Found
 services, lists one kind at a time: **Containers**,
 **Network Infrastructure** or **End points**, or **All** of them. It shows once a
 machine has **Find devices** on. A new end point is listed there but never put in
-the bin. The button beside the panel's title asks every machine now, and has those
+Notifications. The button beside the panel's title asks every machine now, and has those
 with **Find devices** on look around their networks at once rather than within
 ten minutes; it turns until they have answered. A device that is one of your machines isn't offered.
 
@@ -443,9 +444,9 @@ Looking around needs the machine's own network: a connector has it, with
 otherwise **Find devices** on this machine says it can't see the network, and a
 connector on a machine on that network finds the same devices.
 
-### The bin
+### Notifications
 
-The tray button in the bar, which counts what is waiting for you. Nothing is taken
+The bell in the bar, with a dot on it while something waits for you. Nothing is taken
 out of `services.yaml` without you:
 
 | What happened | What it does | What you can do |
@@ -459,7 +460,7 @@ out of `services.yaml` without you:
 | A machine stops answering | Shows its containers as they last were | Check its connector |
 
 What was there the first time a machine was asked, or first looked around, is
-where things start, not news: it is in Found services, not the bin. A container
+where things start, not news: it is in Found services, not Notifications. A container
 that is no entry and goes away is let go without a word. Something you keep isn't
 asked about again until it has come back and gone again, and what sorts itself
 out, such as a container that comes back, is cleared without you. Changes made
@@ -467,7 +468,7 @@ here to `services.yaml` are backed up like any other save, and the page takes th
 new version.
 
 Settings > Machines has the times in that table, whether entries that are nothing
-found are checked, and an address to post to when something lands in the bin: as
+found are checked, and an address to post to when something lands in Notifications: as
 JSON for Discord, Slack, Gotify or a webhook of your own, or as text for ntfy.
 
 ## Custom icon uploads

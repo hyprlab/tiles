@@ -12,12 +12,17 @@ export function closeMenu() {
   if (anchor) anchor.setAttribute("aria-expanded", "false");
 }
 
-// entries: [{ label, icon, run, danger, disabled }], null for a rule between.
+// What an entry says: its label, and under it, small, what tells it from another.
+const words = ({ label, detail }) => (detail
+  ? h("span", { class: "menu-words" }, h("span", {}, label), h("span", { class: "menu-detail" }, detail))
+  : label);
+
+// entries: [{ label, detail, icon, run, danger, disabled }], null for a rule between.
 const made = (entries) => h("div", { class: "menu", role: "menu" }, entries.map((entry) => entry === null ? h("hr") :
   h("button", {
     type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
     onclick: () => { closeMenu(); entry.run(); },
-  }, entry.icon && svg(entry.icon), entry.label)));
+  }, entry.icon && svg(entry.icon), words(entry))));
 
 const shown = (el) => $$("button:enabled", el).filter((button) => !button.hidden);
 

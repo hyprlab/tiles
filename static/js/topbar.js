@@ -2,6 +2,7 @@
 import { addItem } from "./actions.js";
 import { $, $$, recall, setText } from "./dom.js";
 import { draftsLeft } from "./drafts.js";
+import { openMenu } from "./menu.js";
 import { openYaml } from "./review.js";
 import { hasWork, isHeld, resolve } from "./save.js";
 import { app, changed, DASHBOARDS, doc, onChange, redo, show, undo } from "./store.js";
@@ -61,11 +62,18 @@ $("#redo").addEventListener("click", redo);
 state.addEventListener("click", resolve);
 $("#show-yaml").addEventListener("click", () => openYaml().catch(toastError));
 $("#add-item").addEventListener("click", () => { if (app.filter) setFilter(""); addItem(); });
-$$(".topbar [data-layout]").forEach((b) => b.addEventListener("click", () => {
-  const { layout } = b.dataset;
-  const dashboard = DASHBOARDS.includes(layout);
-  if (!dashboard) setPreference("layout", layout);
-  show(dashboard ? layout : app.kind);
+// In a narrow bar, what has no room in it. Found services goes too on a phone.
+const crowded = (el) => !el.hidden && getComputedStyle(el).display === "none";
+$("#bar-more").addEventListener("click", (e) => openMenu(e.currentTarget, [
+  { label: "Redo", icon: "redo", disabled: $("#redo").disabled, run: redo },
+  { label: "See the YAML", icon: "code", run: () => openYaml().catch(toastError) },
+  ...(crowded($("#found-open")) ? [{ label: "Found services", icon: "server", run: () => $("#found-open").click() }] : []),
+]));
+
+// Dashboard Mode, or Edit Mode: the file last edited, laid out as Settings >
+// Appearance says.
+$$(".topbar [data-mode]").forEach((b) => b.addEventListener("click", () => {
+  show(b.dataset.mode === "dashboard" ? DASHBOARDS[0] : app.kind);
 }));
 setPreference("layout", recall("hg-layout", "tiles"));
 
