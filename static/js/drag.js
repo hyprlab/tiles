@@ -1,5 +1,6 @@
 /* Dragging an item within the board, or onto a section in the sidebar, which
- * saves carrying it down a long page. And dragging whole sections. */
+ * saves carrying it down a long page; something found is carried the same way
+ * (found-panel.js). And dragging whole sections. */
 import { moveGroup, moveItem } from "./actions.js";
 import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
@@ -19,22 +20,29 @@ function track(e) {
   root.classList.toggle("is-dropping", !!over);
 }
 
-function start() {
+// Something carried over the page, which a section in the sidebar can take.
+// adding: it is something found, which is added there rather than moved.
+export function lift(adding = false) {
   root.classList.add("is-dragging");
+  root.classList.toggle("is-adding", adding);
   document.addEventListener("pointermove", track);
 }
 
-function end({ item, to }) {
-  root.classList.remove("is-dragging", "is-dropping");
+// Let go: the id of the section in the sidebar it was over, if any.
+export function letGo() {
+  root.classList.remove("is-dragging", "is-dropping", "is-adding");
   document.removeEventListener("pointermove", track);
-  const dropped = over;
+  const gid = over && over.dataset.gid;
   if (over) over.classList.remove("is-drop");
   over = null;
+  return gid || null;
+}
+
+function end({ item, to }) {
+  const gid = letGo();
   const id = item.dataset.iid;
   arranged(id);
-  const moved = dropped
-    ? moveItem(id, dropped.dataset.gid)
-    : moveItem(id, to.dataset.gid, $$("[data-iid]", to).indexOf(item));
+  const moved = gid ? moveItem(id, gid) : moveItem(id, to.dataset.gid, $$("[data-iid]", to).indexOf(item));
   if (!moved) changed("order");   // put the element back where the file has it
 }
 
@@ -80,7 +88,7 @@ export function makeSortable(list) {
     group: "items", draggable: "[data-iid]",
     // With some of them hidden, "between these two" has no one meaning.
     onMove: () => !app.filter,
-    onStart: start, onEnd: end,
+    onStart: () => lift(), onEnd: end,
   });
 }
 

@@ -1,8 +1,10 @@
-/* Settings > Machines: when to ask, and where
- * else to say so. Each choice is kept at once. */
+/* Settings > Machines: the machines (machines.js), when to ask, and where else to
+ * say so. Each choice is kept at once. */
 import { api } from "./api.js";
 import { $, $$, plural, setText } from "./dom.js";
-import { loadFound, model, open, setModel } from "./found.js";
+import { loadSetup, onData } from "./found-data.js";
+import { model, setModel } from "./found.js";
+import "./machines.js";
 import { toastError } from "./toast.js";
 
 const CHOICES = ["notify_format"];
@@ -24,10 +26,10 @@ const change = (body) => api("/api/dynamic/options", { body }).then(setModel).th
 
 export function drawFoundSettings() {
   draw();
-  loadFound().then(draw).catch(toastError);
+  loadSetup().catch(toastError);
 }
 
+onData(draw);
 CHOICES.forEach((key) => $$(`input[name="${key}"]`).forEach((radio) => radio.addEventListener("change", () => change({ [key]: radio.value }))));
 TYPED.forEach((key) => typed(key).addEventListener("change", () => change({ [key]: typed(key).value.trim() })));
 typed("links").addEventListener("change", (e) => change({ links: e.target.checked }));
-$("#dyn-set-open").addEventListener("click", () => { $("#settings").close(); open.setup(); });

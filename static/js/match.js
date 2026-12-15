@@ -1,10 +1,10 @@
 /* Saying by hand what an entry of services.yaml is, when it wasn't paired with
  * anything found by itself: a container or a device that no entry is yet, picked
  * from a list that narrows as you type. From then on the entry is kept up to
- * date with it, as one made from it in the setup is. */
+ * date with it, as one made from it in Found services is. */
 import { api } from "./api.js";
+import { loadSetup } from "./found-data.js";
 import { openMenu } from "./menu.js";
-import { loadSetup } from "./setup-data.js";
 import { toast, toastError } from "./toast.js";
 
 const where = (found) => (found.source === "device" ? "on your network" : `on ${found.where}`);

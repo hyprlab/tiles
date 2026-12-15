@@ -1,0 +1,102 @@
+/* Found services: what was found that isn't in services.yaml, in a column between
+   the sidebar and the board, and what is carried from it into a section. Filled by
+   found-panel.js and found-chips.js. */
+
+.found-panel {
+  grid-column: -4; z-index: 20; display: flex; flex-direction: column; width: var(--found-w); min-height: 0;
+  background: var(--panel); border-right: 1px solid var(--line);
+}
+.is-dashboard .found-panel { display: none; }
+.found-panel-bar { display: flex; align-items: center; gap: 2px; flex: none; height: var(--topbar-h); padding: 0 10px 0 18px; }
+.found-panel-bar h2 { flex: 1; }
+.found-panel-bar h2 .note { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.found-start { padding: 4px 18px; }
+.found-start .text { margin: 0 0 14px; }
+.found-lists:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0 12px 0 18px; }
+.found-lead { flex: none; margin: 0 0 12px; font-size: 12.5px; }
+/* Which kind is listed: one at a time. */
+.found-kinds { display: flex; align-items: center; gap: 10px; flex: none; margin: 0 0 10px; }
+.found-kinds select { flex: 1; min-width: 0; height: 34px; }
+.found-lists > .input { flex: none; height: 34px; margin-bottom: 10px; }
+.found-panel-body { flex: 1; min-height: 0; margin-right: -6px; padding: 0 6px 18px 0; }
+.found-empty { margin: 4px 2px; }
+.bin-where { margin: 12px 2px 2px; font-size: 12px; font-weight: 600; color: var(--faint); }
+.bin-where:first-child { margin-top: 0; }
+.found-more { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.found-more summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.found-more summary .note { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.found-more > .note { margin: 6px 0 8px; font-size: 12.5px; }
+.found-more summary + .chips { margin-top: 8px; }
+/* On a phone, over the board from its left edge. */
+@media (max-width: 700px) {
+  .found-panel { position: fixed; inset: 0 auto 0 0; z-index: 46; width: min(var(--found-w), 88vw); box-shadow: var(--shadow-2); }
+}
+
+/* On or off, at once. */
+.switch { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.switch input {
+  appearance: none; position: relative; flex: none; width: 34px; height: 20px; margin: 0; border-radius: 999px;
+  background: var(--line-strong); cursor: pointer; transition: background-color .2s var(--ease);
+}
+.switch input::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: var(--shadow-1); transition: translate .2s var(--ease);
+}
+.switch input:checked { background: var(--accent); }
+.switch input:checked::before { translate: 14px 0; }
+.switch--small { gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.switch input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-wash); }
+
+/* ————— Apps ————— */
+
+.chips { display: flex; flex-direction: column; gap: 6px; }
+.chips .app-chip { width: 100%; }
+.app-chip {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 34px; padding: 0 11px 0 5px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow-1);
+  font-size: 13.5px; text-align: left; cursor: grab; touch-action: none;
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+}
+.app-chip:hover { border-color: var(--line-strong); }
+.app-chip:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.app-chip .plate { --size: 24px; flex: none; border-radius: 6px; }
+.app-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Up or down, when that is known, at its end. The two weigh the same, so down is red. */
+.app-chip:is([data-up="true"], [data-up="false"])::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--fine); }
+.app-chip[data-up="false"]::after { background: var(--danger); }
+/* Carried, and where it will land: in a section, as wide as a tile there. */
+.app-chip.is-lifted { width: auto !important; box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
+.app-chip.is-landing { border: 1.5px dashed var(--accent); background: var(--accent-wash); box-shadow: none; }
+.app-chip.is-landing > * { opacity: .35; }
+.tiles > .app-chip { display: flex; width: 100%; height: auto; min-height: 54px; padding: 8px 10px; border-radius: var(--r-md); }
+.tiles > .app-chip .plate { --size: 38px; border-radius: 10px; }
+.board[data-layout="list"] .tiles > .app-chip { min-height: 41px; padding: 6px 8px; border-radius: var(--r-sm); }
+.board[data-layout="list"] .tiles > .app-chip .plate { --size: 28px; }
+.tiles > .app-chip.sortable-ghost { border-color: transparent; background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.tiles > .app-chip.sortable-ghost > *, .tiles > .app-chip.sortable-ghost::after { opacity: .25; }
+/* Over a section in the sidebar, it is added there rather than moved. */
+html.is-adding .sections .navrow.is-drop .navrow-count::after { content: "Add here"; }
+
+/* Everything known about an app, by its chip while the pointer rests there. */
+.peek {
+  position: fixed; inset: auto; width: min(320px, calc(100vw - 16px)); margin: 0; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-2); font-size: 13px; pointer-events: none;
+}
+.peek:popover-open { animation: peek-in .14s var(--ease); }
+@keyframes peek-in { from { opacity: 0; translate: 0 -3px; } }
+.peek-head { display: flex; gap: 10px; align-items: flex-start; }
+.peek-head .plate { --size: 36px; flex: none; border-radius: 9px; }
+.peek-head strong { display: block; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.peek-head p { margin: 2px 0 0; }
+.peek dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.peek dt { color: var(--faint); }
+.peek dd { margin: 0; overflow-wrap: anywhere; }
+.peek[data-up="true"] .peek-state { color: var(--fine); }
+.peek[data-up="false"] .peek-state { color: var(--danger); }
+.peek-hidden { margin: 10px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .peek:popover-open { animation: none; }
+  .switch input, .switch input::before { transition: none; }
+}

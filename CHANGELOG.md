@@ -17,25 +17,26 @@ of these sections.
   apps, or from the logo library. The machine Tiles is on is asked directly.
 - The connector, for machines Tiles isn't on: the same image, run with
   `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
-  passes on nothing that can hold a secret, and answers only with the token the setup makes
-  for it.
+  passes on nothing that can hold a secret, and answers only with the token Settings >
+  Machines makes for it.
 - Tiles finds the devices on your network too: the router, access points, servers, NAS,
   printers and cameras, and if you want them, phones, computers, TVs and speakers, each with
-  its name and admin page. Turn on Find devices for a machine in the setup.
-- A setup, from its button in the bar or Settings > Machines: first the machines to ask, then your
-  services.yaml groups, listed by name, beside everything found that isn't in the file yet.
-  Drag something into a group to add it at the end of it, or click it to choose one;
-  nothing is added by itself. Nothing is written to services.yaml until you press Done and
-  confirm, and closing the setup without that asks whether to discard the changes.
+  its name and admin page. Turn on Find devices for a machine in Settings > Machines.
+- Settings > Machines lists the machines Tiles asks, and adds another with the command for
+  its connector.
+- Found services, from its button in the bar while editing services as tiles or a list:
+  everything found that isn't in services.yaml yet, beside your sections. Drag something
+  into a section to add it where you let go, or onto a section in the sidebar, or click it
+  to choose one; nothing is added by itself, and it is saved and undone like any other edit.
   Resting the pointer on anything shows everything known about it. The list can show
   containers, network infrastructure, end points or all of them, and its refresh button
-  looks again at once. Click an entry to edit it in the panel without leaving the setup,
-  or to match it by hand to a container or device with Match to…, also in the panel.
+  looks again at once. In the panel, Match to… says by hand which container or device an
+  entry is.
 - An entry made from something found is kept up to date with it: a container on a new port
   or a device on a new address is followed in services.yaml, with a way to put it back. A
   device's entry pings its IP address, so Homepage shows whether it answers.
   Entries already in the file are matched to their containers and devices, and can be kept
-  up to date the same way, from the setup or the panel.
+  up to date the same way, from the panel.
 - The dashboard shows whether each entry's container is running, or its device is on the
   network.
 - The bin, in the bar: what is found later waits there to be added to a group or ignored,
@@ -43,7 +44,7 @@ of these sections.
   for days, or that no longer answers, waits there until you remove it or keep it. Nothing
   is removed without that, and changes to the file are saved, backed up and undone like any
   other edit.
-- Settings > Machines: how long to wait before asking, and an address to post to when
+- Settings > Machines also has how long to wait before asking, and an address to post to when
   something lands in the bin (Discord, Slack, Gotify, ntfy or
   a webhook).
 - Settings > Appearance > Opens on: the view the app shows after signing in, on every device.

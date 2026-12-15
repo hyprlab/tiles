@@ -1,5 +1,6 @@
-/* What the setup is showing: every change is sent at once, and
- * the answer is everything as it now is, which each step draws again. */
+/* Your machines and what was found on them, for Settings > Machines and Found
+ * services: every change is sent at once, and the answer is everything as it now
+ * is, which each draws again. */
 import { api } from "./api.js";
 import { setModel } from "./found.js";
 import { toastError } from "./toast.js";

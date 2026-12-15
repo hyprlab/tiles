@@ -5,10 +5,12 @@
  * takes (save.js, catchUp). */
 import { api } from "./api.js";
 import { $, h } from "./dom.js";
+import { openFound } from "./found-panel.js";
 import { loadFound, model, open } from "./found.js";
 import { openMenu } from "./menu.js";
 import { groups, placeFound } from "./place.js";
 import { catchUp } from "./save.js";
+import { openSettings } from "./settings.js";
 import { editItem } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
@@ -32,7 +34,7 @@ async function decide(item, action) {
 function placeIn(item, button) {
   const run = (group) => async () => {
     try {
-      const { item: made } = await placeFound(item.key, group.id);
+      const made = await placeFound(item.key, group.id);
       dialog.close();
       editItem("services", made.id);
       toast(`Added ${made.name} to ${group.name}`);
@@ -42,8 +44,8 @@ function placeIn(item, button) {
     loadFound().catch(toastError);
   };
   const into = groups();
-  if (!into.length) toast("services.yaml has no groups yet. Add one in the setup first.", { error: true });
-  else openMenu(button, into.map((group) => ({ label: group.name || "Untitled group", run: run(group) })));
+  if (!into.length) toast("services.yaml has no sections yet. Add one first.", { error: true });
+  else openMenu(button, into.map((group) => ({ label: group.name || "Untitled section", run: run(group) })));
 }
 
 const when = (at) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -72,7 +74,7 @@ function start() {
   return h("div", { class: "tank-item tank-start" },
     h("div", { class: "tank-words" }, h("strong", {}, "No machines yet"),
       h("p", {}, "Connect your machines to find the containers that run on them, and the devices on their networks.")),
-    h("div", { class: "tank-actions" }, h("button", { type: "button", class: "btn btn--small btn--main", onclick: () => { dialog.close(); open.setup(); } }, "Connect")));
+    h("div", { class: "tank-actions" }, h("button", { type: "button", class: "btn btn--small btn--main", onclick: () => { dialog.close(); openSettings("machines"); } }, "Connect")));
 }
 
 function draw({ waiting, done }) {
@@ -89,4 +91,4 @@ open.tank = () => {
   if (!dialog.open) dialog.showModal();
   api("/api/dynamic/tank").then(draw).catch(toastError);
 };
-$("#tank-setup").addEventListener("click", () => { dialog.close(); open.setup("services"); });
+$("#tank-found").addEventListener("click", () => { dialog.close(); openFound(); });

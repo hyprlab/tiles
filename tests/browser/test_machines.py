@@ -1,0 +1,161 @@
+"""Settings > Machines: the machines asked, the command for another machine's
+connector and the token in it, and when to ask about what goes missing."""
+
+import re
+
+from playwright.sync_api import expect
+
+from .lab import machines, settings
+
+
+def token_shown(page) -> str:
+    return re.search(r"TILES_TOKEN=([0-9a-f]{48})", page.locator("#connector-command").inner_text()).group(1)
+
+
+def test_the_command_says_everything_the_other_machine_needs(site, lab):
+    page = machines(site)
+    page.click("#machine-add")
+    command = page.locator("#connector-command")
+    token = token_shown(page)
+    lines = command.inner_text().splitlines()
+    assert lines[:2] == [
+        "docker rm -f tiles-connector 2>/dev/null",
+        "docker run -d --name tiles-connector --restart unless-stopped \\",
+    ]
+    assert [line.strip(" \\") for line in lines[2:]] == [
+        "--pull always --network host",
+        "-v /var/run/docker.sock:/var/run/docker.sock:ro",
+        f"-e TILES_TOKEN={token}",
+        "-e TILES_CONNECTOR_PORT=5599",
+        "-e TILES_DISCOVER=1",
+        "hyprlab/tiles:latest python -m dynamic.connector",
+    ]
+    # Without looking around its network, the command doesn't let it.
+    page.get_by_label("Also find the devices on its network").uncheck()
+    expect(command).not_to_contain_text("TILES_DISCOVER")
+    page.get_by_label("Also find the devices on its network").check()
+    page.get_by_text("Compose", exact=True).click()
+    for line in (
+        f"TILES_TOKEN: {token}",
+        'TILES_CONNECTOR_PORT: "5599"',
+        'TILES_DISCOVER: "1"',
+        "pull_policy: always",
+        "network_mode: host",
+    ):
+        expect(command).to_contain_text(line)
+    # Another port, typed beside the address, is in the command and is where it is asked.
+    page.fill("#connector-port", "5600")
+    expect(command).to_contain_text('TILES_CONNECTOR_PORT: "5600"')
+    page.click("text=docker run")
+    expect(command).to_contain_text("-e TILES_CONNECTOR_PORT=5600")
+    page.fill("#connector-url", "nowhere.test")
+    page.keyboard.press("Enter")
+    expect(page.locator("#connector-error")).to_contain_text("Nothing answers at http://nowhere.test:5600")
+    page.fill("#connector-port", "")
+    expect(command).to_contain_text("-e TILES_CONNECTOR_PORT=5599")
+
+
+def test_the_button_turns_while_a_machine_is_being_connected(site, lab):
+    page = machines(site)
+    page.click("#machine-add")
+    held = []
+    page.route("**/api/dynamic/machines", lambda route: held.append(route))
+    page.fill("#connector-url", "nas.test")
+    button = page.locator("#connector-connect")
+    button.click()
+    expect(button).to_have_text("Connecting")
+    expect(button).to_have_attribute("aria-busy", "true")
+    expect(button).to_be_disabled()
+    expect(button.locator("svg.spin")).to_be_visible()
+    held[0].continue_()
+    expect(page.locator("#machine-rows .row")).to_contain_text("nas")
+    expect(page.locator("#dyn-set-summary")).to_have_text("1 machine connected")
+    expect(page.get_by_role("status")).to_have_text(
+        "Connected. What it runs is in Found services, beside your services."
+    )
+    page.click("#machine-add")
+    expect(button).to_have_text("Connect")
+    expect(button).to_be_enabled()
+    expect(button.locator("svg")).to_have_count(0)
+
+
+def test_the_token_stays_until_a_machine_has_connected_with_it(site, lab):
+    page = machines(site)
+    page.click("#machine-add")
+    first = token_shown(page)
+    # Settings is closed and the page loaded again, with the command already pasted somewhere.
+    page.reload()
+    settings(page)
+    page.click("#machine-add")
+    assert token_shown(page) == first
+    page.fill("#connector-url", "nas.test")
+    page.click("#connector-connect")
+    expect(page.locator("#machine-rows .row")).to_contain_text("nas")
+    page.click("#machine-add")
+    assert token_shown(page) != first
+
+
+def test_connecting_works_on_a_plain_http_address(site, lab):
+    """There the browser gives a page neither the clipboard nor randomUUID."""
+    page = machines(site)
+    page.evaluate(
+        """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
+                   Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""
+    )
+    page.click("#machine-add")
+    # The button is in the corner of the command it copies.
+    box, copy = (
+        page.locator("#connector-command").bounding_box(),
+        page.locator("#connector-copy").bounding_box(),
+    )
+    assert copy["x"] + copy["width"] <= box["x"] + box["width"] and box["y"] <= copy["y"] < box["y"] + 20
+    page.evaluate("document.addEventListener('copy', () => { window.copied = getSelection().toString(); })")
+    page.get_by_role("button", name="Copy").click()
+    expect(page.get_by_role("status")).to_have_text("Copied")
+    assert page.evaluate("window.copied").startswith("docker rm -f tiles-connector")
+    assert page.evaluate("getSelection().toString()") == ""
+
+
+def test_a_machine_finds_the_devices_on_its_network_and_is_removed(site, lab):
+    from tests.test_dynamic_devices import FOUND
+
+    lab.connect()
+    lab.finds("nas.test", FOUND)
+    page = machines(site)
+    row = page.locator("#machine-rows .row")
+    row.get_by_role("switch", name="Find devices").check()
+    expect(row).to_contain_text("10 devices on its network")
+    row.get_by_role("button", name="Remove").click()
+    expect(page.locator("#machine-rows")).to_be_hidden()
+    expect(page.locator("#dyn-set-summary")).to_have_text("0 machines connected")
+
+
+def test_settings_says_what_machines_are_for_and_how_many_are_connected(site, lab):
+    page = machines(site)
+    pane = page.locator("#pane-machines")
+    expect(pane.locator(".setting").first.locator("p.text").first).to_have_text(
+        "Connect Tiles to your Docker servers so it can monitor them and their networks for changes. Each "
+        "machine runs a small connector used to communicate with Tiles. This connector is read-only."
+    )
+    expect(page.locator("#dyn-set-summary")).to_have_text("0 machines connected")
+    expect(pane).not_to_contain_text("Open the setup")
+    page.keyboard.press("Escape")
+    lab.connect()
+    settings(page)
+    expect(page.locator("#dyn-set-summary")).to_have_text("1 machine connected")
+    expect(page.locator("#machine-rows .row")).to_contain_text("nas")
+
+
+def test_when_to_ask_says_what_it_does_and_the_address_wait_follows_its_check(site):
+    page = site.open("/?view=dashboard")
+    settings(page)
+    pane = page.locator("#pane-machines")
+    expect(pane).to_contain_text("Tiles never takes an entry out of services.yaml by itself.")
+    expect(pane).not_to_contain_text("the bin")
+    check, wait = page.locator("#dyn-set-links"), page.locator("#dyn-set-quiet_days")
+    expect(check).to_be_checked()
+    expect(wait).to_be_enabled()
+    check.uncheck()
+    expect(wait).to_be_disabled()
+    check.check()
+    expect(wait).to_be_enabled()

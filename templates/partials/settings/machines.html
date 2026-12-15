@@ -2,12 +2,41 @@
 <div class="setting">
   <p class="text">Connect Tiles to your Docker servers so it can monitor them and their networks for changes. Each
     machine runs a small connector used to communicate with Tiles. This connector is read-only.</p>
-  <div class="setting-row setting-control">
-    <div>
-      <h4>Machines</h4>
-      <p class="text" id="dyn-set-summary"></p>
+  <h4 class="machines-head">Machines</h4>
+  <p class="text" id="dyn-set-summary"></p>
+  <div class="rows" id="machine-rows"></div>
+  <div class="machine-local" id="machine-local" hidden>
+    <label class="field">
+      <span class="label">This machine</span>
+      <span class="with-button">
+        <input class="input" id="machine-local-address" autocomplete="off" spellcheck="false" placeholder="10.0.0.2 or its name">
+        <button type="button" class="btn btn--main" id="machine-local-add">Add this machine</button>
+      </span>
+    </label>
+  </div>
+  <p class="hint" id="machine-no-docker" hidden>To show what runs on the machine Tiles is on, mount <code>/var/run/docker.sock</code> into its container.</p>
+  <button type="button" class="btn machine-add" id="machine-add">{{ icon("plus") }}Add a machine</button>
+  <div class="connector" id="connector" data-image="{{ connector_image }}" hidden>
+    <h4>1. Run the connector on the target machine</h4>
+    <label class="check connector-discover"><input type="checkbox" id="connector-discover" checked> Also find the devices on its
+      network: routers, access points, servers, printers</label>
+    <div class="seg" role="radiogroup" aria-label="How to run it">
+      <label><input type="radio" name="connector-how" value="run" checked><span>docker run</span></label>
+      <label><input type="radio" name="connector-how" value="compose"><span>Compose</span></label>
     </div>
-    <button type="button" class="btn" id="dyn-set-open">{{ icon("server") }}Open the setup</button>
+    <div class="connector-command">
+      <pre class="snippet" id="connector-command" tabindex="0"></pre>
+      <button type="button" class="iconbtn iconbtn--small" id="connector-copy" aria-label="Copy" title="Copy">{{ icon("copy") }}</button>
+    </div>
+    <h4>2. Target machine address</h4>
+    <span class="with-button">
+      <input class="input" id="connector-url" autocomplete="off" spellcheck="false" aria-label="The machine's address" placeholder="10.0.0.5 or nas.lan">
+      <input class="input connector-port" id="connector-port" type="number" min="1" max="65535" value="5599" aria-label="Port" title="The connector's port">
+      <button type="button" class="btn btn--main" id="connector-connect">Connect</button>
+    </span>
+    <p class="hint">The port is 5599 unless that machine already uses it. Change it here, and the command above
+      changes with it.</p>
+    <p class="error" id="connector-error" role="alert"></p>
   </div>
 </div>
 <div class="setting">

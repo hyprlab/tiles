@@ -12,7 +12,7 @@ import "./dashboard.js";
 import "./live.js";
 import "./styler.js";
 import "./tank.js";
-import "./setup-window.js";
+import "./found-panel.js";
 import "./link-field.js";
 import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";

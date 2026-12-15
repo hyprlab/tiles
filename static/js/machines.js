@@ -1,20 +1,20 @@
-/* The setup's first step: the machines that are asked what they run. */
+/* Settings > Machines: the machines that are asked what they run, and the
+ * connector that adds another. */
 import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
-import { data, onData, send } from "./setup-data.js";
+import { data, onData, send } from "./found-data.js";
 import { toast } from "./toast.js";
 
 const LOCAL = "local";
 const PORT = 5599;   // the connector's, unless another is typed beside its address
-const dialog = $("#setup-window");
-const form = $("#setup-connector");
-const address = $("#setup-url");
-const port = $("#setup-port");
+const form = $("#connector");
+const address = $("#connector-url");
+const port = $("#connector-port");
 const KEPT = "hg-connector-token";
 let token = "";
 
 // The token in the command stays the same until a machine has connected with it:
-// the command may be running there already when this window is closed, or the
-// page loaded again. It is kept for as long as the tab is.
+// the command may be running there already when Settings is closed, or the page
+// loaded again. It is kept for as long as the tab is.
 function tokenNow() {
   try {
     token ||= sessionStorage.getItem(KEPT) || randomHex(24);
@@ -40,10 +40,10 @@ function portNow() {
 // A connector there already, stopped or not, is taken away first, so the same
 // command can be run again with a new token.
 // With it, the connector may also look around its machine's network.
-const looks = () => $("#setup-discover").checked;
+const looks = () => $("#connector-discover").checked;
 
 function command(how) {
-  const image = dialog.dataset.image;
+  const image = form.dataset.image;
   if (how === "run") {
     return ["docker rm -f tiles-connector 2>/dev/null", "docker run -d --name tiles-connector --restart unless-stopped \\", "  --pull always --network host \\",
       "  -v /var/run/docker.sock:/var/run/docker.sock:ro \\", `  -e TILES_TOKEN=${token} \\`, `  -e TILES_CONNECTOR_PORT=${portNow()} \\`,
@@ -54,16 +54,16 @@ function command(how) {
     ...(looks() ? ['      TILES_DISCOVER: "1"'] : []), "    volumes:", "      - /var/run/docker.sock:/var/run/docker.sock:ro"].join("\n");
 }
 
-const drawCommand = () => setText($("#setup-command"), command($('input[name="setup-how"]:checked').value));
+const drawCommand = () => setText($("#connector-command"), command($('input[name="connector-how"]:checked').value));
 
 function showForm(on) {
   form.hidden = !on;
-  $("#setup-another").hidden = on;
+  $("#machine-add").hidden = on;
   if (!on) return;
   tokenNow();
   address.value = "";
   port.value = PORT;
-  setText($("#setup-connect-error"), "");
+  setText($("#connector-error"), "");
   drawCommand();
 }
 
@@ -88,18 +88,18 @@ function row(machine) {
     ? h("span", { class: "error" }, machine.error)
     : h("span", { class: "note" }, facts.filter(Boolean).join(", "));
   const looking = h("input", { type: "checkbox", role: "switch", checked: machine.discover, onchange: (e) => setLooks(machine, e.target.checked, e.target) });
-  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "setup-machine" }, h("strong", {}, machine.name), said, around(machine)),
+  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "machine-facts" }, h("strong", {}, machine.name), said, around(machine)),
     h("label", { class: "switch switch--small", title: "Find the devices on its network" }, looking, h("span", {}, "Find devices")),
     h("button", { type: "button", class: "btn btn--small", onclick: () => send(`/api/dynamic/machines/${machine.id}`, { method: "DELETE" }) }, "Remove"));
 }
 
 function draw() {
   const hasLocal = data.machines.some((machine) => machine.id === LOCAL);
-  setChildren($("#setup-machines"), data.machines.map(row));
-  $("#setup-machines").hidden = !data.machines.length;
-  $("#setup-local").hidden = hasLocal || !data.docker;
-  $("#setup-no-docker").hidden = hasLocal || data.docker;
-  const typed = $("#setup-local-address");
+  setChildren($("#machine-rows"), data.machines.map(row));
+  $("#machine-rows").hidden = !data.machines.length;
+  $("#machine-local").hidden = hasLocal || !data.docker;
+  $("#machine-no-docker").hidden = hasLocal || data.docker;
+  const typed = $("#machine-local-address");
   if (!typed.value) typed.value = location.hostname;
 }
 
@@ -112,8 +112,8 @@ function busy(button, label, on = true) {
 }
 
 async function connect() {
-  const button = $("#setup-connect");
-  const error = $("#setup-connect-error");
+  const button = $("#connector-connect");
+  const error = $("#connector-error");
   setText(error, "");
   busy(button, "Connecting");
   const body = { url: address.value, port: portNow(), token, discover: looks() };
@@ -122,23 +122,15 @@ async function connect() {
   if (!done) return;
   tokenUsed();
   showForm(false);
-  toast("Connected. Its apps are on the dashboard.");
+  toast("Connected. What it runs is in Found services, beside your services.");
 }
 
 async function addLocal(e) {
   busy(e.target, "Looking at its apps");
-  await send("/api/dynamic/machines", { body: { id: LOCAL, address: $("#setup-local-address").value.trim() } });
+  await send("/api/dynamic/machines", { body: { id: LOCAL, address: $("#machine-local-address").value.trim() } });
   busy(e.target, "Add this machine", false);
 }
 
-onData(draw);
-$("#setup-another").addEventListener("click", () => showForm(true));
-$("#setup-connect").addEventListener("click", connect);
-$("#setup-discover").addEventListener("change", drawCommand);
-$("#setup-local-add").addEventListener("click", addLocal);
-[address, port].forEach((field) => field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); connect(); } }));
-port.addEventListener("input", drawCommand);
-$$('input[name="setup-how"]').forEach((radio) => radio.addEventListener("change", drawCommand));
 // A page on a plain http:// address isn't given the clipboard. There the older
 // way still copies: what is selected, as if Ctrl+C had been pressed.
 function copySelected(el) {
@@ -151,9 +143,18 @@ function copySelected(el) {
 }
 
 async function copy() {
-  const command = $("#setup-command");
-  const asked = navigator.clipboard && await navigator.clipboard.writeText(command.textContent).then(() => true, () => false);
-  if (asked || copySelected(command)) toast("Copied");
+  const shown = $("#connector-command");
+  const asked = navigator.clipboard && await navigator.clipboard.writeText(shown.textContent).then(() => true, () => false);
+  if (asked || copySelected(shown)) toast("Copied");
   else toast("This browser won't copy it. It is selected: press Ctrl+C.", { error: true });
 }
-$("#setup-copy").addEventListener("click", copy);
+
+onData(draw);
+$("#machine-add").addEventListener("click", () => showForm(true));
+$("#connector-connect").addEventListener("click", connect);
+$("#connector-discover").addEventListener("change", drawCommand);
+$("#machine-local-add").addEventListener("click", addLocal);
+[address, port].forEach((field) => field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); connect(); } }));
+port.addEventListener("input", drawCommand);
+$$('input[name="connector-how"]').forEach((radio) => radio.addEventListener("change", drawCommand));
+$("#connector-copy").addEventListener("click", copy);

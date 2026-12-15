@@ -1,5 +1,5 @@
-/* What was found on the machines and the network: the bin, the setup, and what
-   the panel says of an entry that is one of them. */
+/* What was found on the machines and the network: the bin, the machines in
+   Settings, and what the panel says of an entry that is one of them. */
 
 /* ————— In the bar ————— */
 .tank-open { position: relative; }
@@ -35,56 +35,24 @@
 .found-dot[data-up="true"] { background: var(--fine); }
 .found-dot[data-up="false"] { background: var(--danger); }
 
-/* ————— Setup ————— */
-/* Bounded by its own width and height in either step, so the window grows to the
-   second step's size and back smoothly rather than at once. */
-@media (min-width: 701px) {
-  .setup {
-    width: min(820px, calc(100vw - 32px)); height: min(720px, calc(100dvh - 48px)); max-width: none; max-height: none;
-    transition: width .34s var(--ease), height .34s var(--ease);
-  }
-}
-.setup-step:not([hidden]) { animation: fade-in .26s ease both; }
-.setup[open] { display: flex; flex-direction: column; }
-.setup-head { display: flex; align-items: flex-start; justify-content: space-between; flex: none; padding: 18px 14px 16px 26px; border-bottom: 1px solid var(--line); }
-.setup-head h2 { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
-.setup-head .step-at { margin: 10px 0 0; }
-.setup-body { padding: 24px 26px 28px; }
-.setup-step h3 { font-size: 21px; font-weight: 760; letter-spacing: -.03em; text-wrap: balance; }
-.setup-step > h3 { margin-bottom: 18px; }
-.setup-step > .text { margin: 6px 0 18px; }
-.setup-step h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 650; }
-.setup-step > .btn { margin-top: 16px; }
-.setup-step .rows { margin-top: 0; }
-.setup .window-foot { flex: none; padding-top: 14px; border-top: 1px solid var(--line); }
-.setup-local { margin-top: 16px; }
+/* ————— Settings > Machines ————— */
+.setting .machines-head { margin-top: 18px; }
+#machine-rows { margin-top: 10px; }
+.machine-local, .machine-add { margin-top: 14px; }
 /* A machine: its name, how it answered, and how its look around its network went. */
-.setup-machine { display: flex; flex-direction: column; gap: 2px; }
-.setup-machine .note, .setup-machine .error { margin: 0; }
-.setup-discover { margin: 4px 0 12px; }
-.setup-connector { margin-top: 16px; padding: 2px 18px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.machine-facts { display: flex; flex-direction: column; gap: 2px; }
+.machine-facts .note, .machine-facts .error { margin: 0; }
+.connector { margin-top: 16px; padding: 2px 18px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.connector h4 { margin: 18px 0 8px; }
+.connector-discover { margin: 4px 0 12px; }
 /* The command, with the button that copies it in its corner, clear of the text. */
-.setup-command { position: relative; margin: 10px 0; }
-.setup-command .snippet { margin: 0; padding-right: 48px; white-space: pre; }
-.setup-command .iconbtn { position: absolute; top: 7px; right: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
-.setup-command .iconbtn:hover { color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
-.setup-connector .hint { max-width: 62ch; margin-top: 10px; }
-.with-button .setup-port { flex: none; width: 92px; }
-.setup-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-
-@media (max-width: 620px) {
-  .setup-body { padding: 20px 18px 26px; }
-}
+.connector-command { position: relative; margin: 10px 0; }
+.connector-command .snippet { margin: 0; padding-right: 48px; white-space: pre; }
+.connector-command .iconbtn { position: absolute; top: 7px; right: 7px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.connector-command .iconbtn:hover { color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
+.connector .hint { max-width: 62ch; margin-top: 10px; }
+.with-button .connector-port { flex: none; width: 92px; }
 
 /* A number and what it counts, in Settings. */
 .with-unit { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--muted); }
 .with-unit .input { width: 80px; }
-
-/* The panel, lent to the setup while an entry is edited: over its right side. */
-.setup:has(> .inspector) { overflow: hidden; }
-.setup > .inspector {
-  position: absolute; inset: 0 0 0 auto; z-index: 5; width: min(var(--inspector-w), 100%); margin: 0;
-  border-left: 1px solid var(--line); box-shadow: var(--shadow-2); translate: 100% 0; transition: translate .28s var(--ease);
-}
-.setup > .inspector.is-open { translate: 0; }
-@media (prefers-reduced-motion: reduce) { .setup > .inspector { transition: none; } }

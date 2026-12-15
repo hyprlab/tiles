@@ -1,10 +1,9 @@
-/* A card with everything known about an entry or something found, shown by its
- * chip in "Your services" while the pointer rests on it or the keyboard is on it,
- * for when the name alone does not say which it is. Gone the moment a chip is
- * picked up. */
+/* A card with everything known about something found, shown beside its chip in
+ * Found services while the pointer rests on it or the keyboard is on it, for when
+ * the name alone does not say which it is. Gone the moment a chip is picked up. */
 import { h, setChildren } from "./dom.js";
+import { isHidden } from "./found-kinds.js";
 import { paint } from "./icon-render.js";
-import { isHidden } from "./setup-offer.js";
 
 const WAIT = 350;   // ms the pointer rests before it shows
 const GAP = 8;
@@ -27,49 +26,38 @@ const device = (found) => (found.level ? [
   ["MAC", found.mac],
 ] : []);
 
-const ofFound = (found) => [
+// Label and value, for whatever is known.
+const facts = ({ found, state }) => [
   ["Address", found.href || "None"],
   ["On", found.where],
   ...device(found),
   ["Container", found.container],
   ["Image", found.image],
-];
-
-function ofEntry({ item, group, row }) {
-  const found = row && row.found;
-  return [
-    ["Address", (item.config && item.config.href) || "None"],
-    ["Group", group.name],
-    ["Is", found ? `${found.name}, on ${found.where}` : "Nothing found"],
-    ["Kept up to date", found ? (row.keep ? "Yes" : "No") : ""],
-    ...(found ? device(found) : []),
-  ];
-}
-
-// Label and value, for whatever is known.
-const facts = (thing) => [...(thing.found ? ofFound(thing.found) : ofEntry(thing)), ["Status", thing.state && thing.state.text]]
-  .filter(([, value]) => value);
+  ["Status", state && state.text],
+].filter(([, value]) => value);
 
 function fill(thing) {
   const plate = h("span", { class: "plate", "aria-hidden": "true" });
   paint(plate, thing.icon, thing.name.slice(0, 1));
-  const about = thing.found ? thing.found.description : thing.item.config && thing.item.config.description;
+  const about = thing.found.description;
   const rows = facts(thing).flatMap(([label, value]) => [h("dt", {}, label), h("dd", { class: label === "Status" ? "peek-state" : null }, value)]);
   setChildren(card, [
     h("div", { class: "peek-head" }, plate, h("div", {}, h("strong", {}, thing.name || "Untitled"), about && h("p", { class: "note" }, about))),
     h("dl", {}, ...rows),
-    thing.found && isHidden(thing.found) && h("p", { class: "note peek-hidden" }, "Hidden: it serves the others"),
+    isHidden(thing.found) && h("p", { class: "note peek-hidden" }, "Hidden: it serves the others"),
   ].filter(Boolean));
   card.dataset.up = thing.state ? String(thing.state.up) : "null";
 }
 
-// Under the chip, or over it when there is no room below, and always on screen.
+// Beside the chip, over the page, where it covers none of the others; under it
+// when there is no room there. Always on screen.
 function place(chip) {
   const at = chip.getBoundingClientRect();
   const { width, height } = card.getBoundingClientRect();
-  const below = at.bottom + GAP + height <= innerHeight - GAP;
-  card.style.top = `${below ? at.bottom + GAP : Math.max(GAP, at.top - GAP - height)}px`;
-  card.style.left = `${Math.min(Math.max(GAP, at.left), innerWidth - width - GAP)}px`;
+  const beside = at.right + GAP + width <= innerWidth - GAP;
+  const top = beside ? at.top : at.bottom + GAP;
+  card.style.top = `${Math.max(GAP, Math.min(top, innerHeight - height - GAP))}px`;
+  card.style.left = `${beside ? at.right + GAP : Math.min(Math.max(GAP, at.left), innerWidth - width - GAP)}px`;
 }
 
 export function hide() {
@@ -109,5 +97,4 @@ export function peeks(root, lookup) {
   });
   root.addEventListener("focusout", hide);
   root.addEventListener("scroll", hide, true);
-  root.addEventListener("close", hide);
 }

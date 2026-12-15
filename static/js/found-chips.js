@@ -1,7 +1,7 @@
-/* A chip in "Your services": an entry of services.yaml, or something found that
- * no entry is, with its icon, its name and how it is doing. Resting on it shows
- * the rest (setup-peek.js); clicking it opens what can be done with it. Each
- * thing has one chip, moved from list to list as it is put somewhere else. */
+/* A chip in Found services: something found that no entry is, with its icon, its
+ * name and how it is doing. Resting on it shows the rest (found-peek.js); clicking
+ * it opens what can be done with it. Each has one chip, kept from one drawing to
+ * the next. */
 import { h, setText } from "./dom.js";
 import { paint } from "./icon-render.js";
 
@@ -14,7 +14,7 @@ function make(id, data, onclick) {
   return el;
 }
 
-// thing: { id, data: { iid } or { key }, name, icon, state, linked, fixed, hint }.
+// thing: { id, data: { key }, name, icon, state, hint }.
 export function chip(thing, onclick) {
   const el = chips.get(thing.id) || make(thing.id, thing.data, onclick);
   const [plate, name] = el.children;
@@ -25,9 +25,6 @@ export function chip(thing, onclick) {
   }
   setText(name, thing.name || "Untitled");
   el.dataset.up = thing.state && thing.state.up !== null ? String(thing.state.up) : "";
-  el.classList.toggle("is-linked", !!thing.linked);
-  // A group inside a group stays where the file has it.
-  el.classList.toggle("is-fixed", !!thing.fixed);
   el.setAttribute("aria-label", `${thing.name}. ${thing.hint}`);
   return el;
 }

@@ -1,8 +1,8 @@
-/* The setup's second step, above what was found: which kind is listed, one at a
- * time (the containers, the devices that run the network, the end points people
- * use, or all of them), and a way to look again now rather than at the next round. */
+/* Found services, over what was found: which kind is listed, one at a time (the
+ * containers, the devices that run the network, the end points people use, or all
+ * of them), and a way to look again now rather than at the next round. */
 import { $ } from "./dom.js";
-import { data, onData, send } from "./setup-data.js";
+import { data, onData, send } from "./found-data.js";
 
 const KINDS = {
   containers: (found) => found.source !== "device",
@@ -22,8 +22,8 @@ export const isHidden = (found) => found.source !== "device" && found.background
 
 // Only with a machine that looks around its network is there more than containers.
 onData(() => {
-  $("#sort-show").hidden = !data.machines.some((machine) => machine.discover);
-  if ($("#sort-show").hidden) kind = "containers";
+  $("#found-kinds").hidden = !data.machines.some((machine) => machine.discover);
+  if ($("#found-kinds").hidden) kind = "containers";
   choice.value = kind;
 });
 choice.addEventListener("change", () => {

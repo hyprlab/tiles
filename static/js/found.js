@@ -4,7 +4,8 @@
  * say when something new waits. */
 import { api } from "./api.js";
 import { $, plural, setText } from "./dom.js";
-import { changed, onChange } from "./store.js";
+import { onLinked } from "./place.js";
+import { changed } from "./store.js";
 import { toast } from "./toast.js";
 
 const SECOND = 1000;
@@ -15,7 +16,7 @@ let asked = 0;
 let heard = false;
 
 // What other parts do when asked from here: each puts its own in.
-export const open = { setup: () => {}, tank: () => {} };
+export const open = { tank: () => {} };
 
 // The entry of services.yaml in this group by this name, as the server last saw it.
 export const entryOf = (group, name) => model.entries.find((each) => each.group === group && each.name === name) || null;
@@ -36,7 +37,7 @@ export function setModel(found) {
   heard = true;
   drawBar();
   changed("found");
-  if (more && !$("#tank[open], #setup-window[open]")) toast(waitingWords(found.waiting), { action: "See", run: () => open.tank() });
+  if (more && !$("#tank[open]")) toast(waitingWords(found.waiting), { action: "See", run: () => open.tank() });
   return found;
 }
 
@@ -56,8 +57,9 @@ function tick() {
 
 setInterval(tick, 5 * SECOND);
 document.addEventListener("visibilitychange", tick);
-// What is saved in the file may now be one of the things found.
-onChange((why) => { if (why === "saved") { last = 0; tick(); } });
+// What is saved in the file may now be one of the things found, once the server
+// has been told which (place.js).
+onLinked(() => { last = 0; tick(); });
 $("#tank-open").addEventListener("click", () => open.tank());
 last = Date.now();
 loadFound().catch(() => { /* the next round asks again */ });

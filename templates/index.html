@@ -44,6 +44,7 @@
   <div class="shell" id="shell">
     {% include "partials/sidebar.html" %}
     <div class="scrim" id="scrim" hidden></div>
+    {% include "partials/found-panel.html" %}
     <main class="main" id="main">
       {% include "partials/topbar.html" %}
       <div class="board" id="board" data-layout="tiles"></div>
@@ -56,6 +57,5 @@
   {% include "partials/settings.html" %}
   {% include "partials/windows.html" %}
   {% include "partials/tank.html" %}
-  {% include "partials/setup-window.html" %}
   {% include "partials/ask.html" %}
 {% endblock %}

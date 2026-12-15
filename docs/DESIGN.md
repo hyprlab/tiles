@@ -78,7 +78,7 @@ before it.
 | `inspector`, `styler` | The panels: a service's, and Customize |
 | `overlays` | Windows, the review, menus, messages |
 | `chooser`, `settings` | The icon chooser; settings and the file finder |
-| `found`, `sort` | What was found: the bin, the setup and its second step, and what the panel says of an entry |
+| `found`, `found-panel` | What was found: the bin, the machines in Settings, what the panel says of an entry, and Found services beside the board with its chips |
 | `pages` | Sign-in and setup |
 
 ## JavaScript
@@ -95,8 +95,9 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
 | `dashboard-config`, `dashboard`, `dash-tile`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it and each link on it, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
-| `found`, `tank`, `place`, `link-field`, `found-settings` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, and Settings > Machines |
-| `setup-window`, `setup-data`, `setup-machines`, `setup-services`, `setup-chips`, `setup-peek` | The setup: the window, what it is showing, the machines, and services.yaml beside what was found, with its chips and the card shown by one |
+| `found`, `tank`, `place`, `link-field`, `match` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, and saying by hand what one is |
+| `found-panel`, `found-data`, `found-kinds`, `found-chips`, `found-peek` | Found services beside the board: what it is showing, the kind it lists, its chips and the card shown by one |
+| `found-settings`, `machines` | Settings > Machines: the machines asked, the connector for another, and when to ask |
 | `panel` | Sliding either panel in and out |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |

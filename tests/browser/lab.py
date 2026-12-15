@@ -1,5 +1,5 @@
 """The machines as the browser tests say they are (served.py reads the same
-files), and getting to the setup, the bin and Settings > Machines."""
+files), and getting to Found services, the bin and Settings > Machines."""
 
 import json
 import shutil
@@ -72,9 +72,10 @@ class Lab:
         assert answer.ok, answer.text
         return answer.json()
 
-    def connect(self):
-        """nas.test connected, as the setup would leave it."""
-        self.post("/machines", {"url": "nas.test", "token": TOKEN})
+    def connect(self, discover=False):
+        """nas.test connected, as Settings > Machines would leave it; discover:
+        with Find devices on."""
+        self.post("/machines", {"url": "nas.test", "token": TOKEN, "discover": discover})
 
     def setup(self):
         return self.http.get(self.url + "/setup").json()
@@ -86,23 +87,19 @@ class Lab:
         self.later(11)
 
 
-def setup(site, view="services"):
-    """The setup's first step, from the bin."""
+def machines(site, view="dashboard"):
+    """Settings > Machines, on a page just opened."""
     page = site.open(f"/?view={view}")
-    page.click("#tank-open")
-    page.click("#tank-setup")
-    expect(page.locator("#setup-window")).to_be_visible()
-    page.click("#setup-back")
-    expect(page.locator(".setup-step:visible h3")).to_have_text("Add machines")
+    settings(page)
+    expect(page.locator("#pane-machines")).to_be_visible()
     return page
 
 
-def services(site, view="services"):
-    """The setup's second step: services.yaml beside what was found."""
+def found(site, view="services"):
+    """Found services, beside services.yaml's sections."""
     page = site.open(f"/?view={view}")
-    page.click("#tank-open")
-    page.click("#tank-setup")
-    expect(page.locator(".setup-step:visible h3")).to_have_text("Your services")
+    page.click("#found-open")
+    expect(page.locator("#found-panel")).to_be_visible()
     return page
 
 
@@ -122,6 +119,7 @@ def carry(page, thing, onto):
 
 def settings(page):
     """Settings > Machines. Beside a dashboard the sidebar is a drawer."""
-    page.click("#menu-open")
+    if page.locator("#menu-open").is_visible():
+        page.click("#menu-open")
     page.click("[data-settings]")
     page.click("#tab-machines")

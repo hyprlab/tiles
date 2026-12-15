@@ -276,50 +276,43 @@ The dashboard is behind the same sign-in as the editor.
 Tiles can ask Docker on each of your machines what is running, and look around
 their networks for routers, access points, NAS, printers and the like. What it
 finds is offered for `services.yaml`, and never put there by itself: you choose
-what goes in, and in which group. An entry made from something found can then be
+what goes in, and in which section. An entry made from something found can then be
 kept up to date with it, and the dashboard shows whether it is running.
 
-The server button in the bar opens the setup, at your services once a machine
-is connected; the tray button beside it opens [the bin](#the-bin). The setup is
-also at Settings > Machines > **Open the setup**. Everything is kept as you change it, so you can leave at any step.
+### Connecting your machines
 
-### Setting it up
+Settings > Machines lists the machines Tiles asks, with **Remove** beside each.
+The machine Tiles is on is asked through the Docker socket that `compose.yaml`
+already mounts: give the address its apps are opened at from your other computers,
+since Tiles can't tell that from inside its container, and press **Add this
+machine**. Every other machine runs [the connector](#the-connector): **Add a
+machine** gives you the command, with a token made for that machine, and then asks
+for its address. **Find devices** on a machine has it look around its network
+too: see [Devices on your network](#devices-on-your-network).
 
-1. **Machines.** The machine Tiles is on is asked through the Docker socket that
-   `compose.yaml` already mounts. Give the address its apps are opened at from your
-   other computers, since Tiles can't tell that from inside its container. Every
-   other machine runs [the connector](#the-connector): the setup gives you the
-   command, with a token made for that machine, and then asks for its address.
-   **Find devices** on a machine has it look around its network too: see
-   [Devices on your network](#devices-on-your-network).
-2. **Your services.** The setup takes the whole screen. On the right are the
-   groups of `services.yaml` with their entries, listed by name; on the left, **Not in
-   services.yaml**: the containers on your machines, and the devices on their
-   networks, that no entry is yet, under the machine they are on or **Your
-   network**.
+### Adding what was found
 
-   Drag something from the left into a group to add it there, or click it and
-   choose the group. It goes at the end of the group, so it is at the foot of its
-   section on the dashboard. The entry gets the name, address and icon that were found,
-   and a device its IP address as **Ping**, so Homepage shows whether it answers.
-   It is kept up to date from then on. Drag an entry to move it to the end of another group,
-   and click it to keep it up to date or not, to say it isn't what it was taken
-   for, to say what it is with **Match to…**, or to edit it. Editing opens the
-   panel over the setup; **Esc** closes the panel, and what you change there is
-   written at **Done** with the rest. **Add a group** adds one; click a group's name to rename it.
-   Each of these can be undone with **Undo**, and none is written to `services.yaml`
-   until you press **Done** and confirm; the file as it was goes to the backups.
-   Closing the setup any other way asks whether to discard what wasn't written.
-   What was found and added is kept up to date once it is in the file.
+The server button in the bar, while you edit services as tiles or a list, opens
+**Found services** between the sidebar and your sections: the containers on your
+machines, and the devices on their networks, that no entry is yet, under the
+machine they are on or **Your network**. The tray button beside it opens
+[the bin](#the-bin), which has a **Found services** button too.
 
-   **Hidden** has the databases and other services that only serve the rest; drag
-   one into a group to add it all the same.
-   **Ignore it**, on something you never want, takes it out of the list and keeps
-   it out of the bin; it waits under **Ignored**, where a click offers it again.
-   Rest the pointer on anything to see everything known about it.
+Drag something from the panel into a section, where you want it among the entries
+there, or onto a section's name in the sidebar to add it at the end. Or click it
+and choose the section. The entry gets the name, address and icon that were found,
+and a device its IP address as **Ping**, so Homepage shows whether it answers. It
+is saved like any other edit and undone with **Undo**, and once it is saved it is
+kept up to date with what was found.
 
-An entry that is a container or device shows it by a ring round its icon. In the
-panel, the same entry says what it is and how it is doing, with a switch to keep
+**Hidden** has the databases and other services that only serve the rest; drag
+one into a section to add it all the same. **Ignore it**, on something you never
+want, takes it out of the list and keeps it out of the bin; it waits under
+**Ignored**, where a click offers it again. Rest the pointer on anything to see
+everything known about it.
+
+In the panel beside the page, an entry that is a container or device says what
+it is and how it is doing, with a switch to keep
 it up to date and a way to say it isn't that. An entry that is nothing found has
 **Match to…** there instead, once a machine is connected.
 
@@ -357,7 +350,7 @@ docker rm -f tiles-connector 2>/dev/null
 docker run -d --name tiles-connector --restart unless-stopped \
   --pull always --network host \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -e TILES_TOKEN=the-token-from-the-setup \
+  -e TILES_TOKEN=the-token-from-settings \
   -e TILES_CONNECTOR_PORT=5599 \
   -e TILES_DISCOVER=1 \
   hyprlab/tiles:latest python -m dynamic.connector
@@ -365,7 +358,7 @@ docker run -d --name tiles-connector --restart unless-stopped \
 
 The first line takes away a connector that is there already, so the command can be
 run again, with a new token, on a machine that has one. `--pull always` fetches the image even when the machine has an older one, which may
-be from before the connector existed and would not start. The setup also gives this
+be from before the connector existed and would not start. Settings > Machines also gives this
 as Compose YAML. On TrueNAS SCALE, paste that at Apps >
 Discover Apps > **Install via YAML**.
 
@@ -379,15 +372,15 @@ passwords. Nothing is answered without the token, which only Tiles has.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `TILES_TOKEN` | none | The token from the setup. The connector doesn't start without one |
-| `TILES_CONNECTOR_PORT` | `5599` | The port it listens on. If something on the machine has that port, type another beside the address in the setup, and the command there is written with it |
-| `TILES_DISCOVER` | off | `1` lets it look around its network for devices, when Tiles asks. The setup's command has it unless you untick **Also find the devices on its network** |
+| `TILES_TOKEN` | none | The token from Settings > Machines. The connector doesn't start without one |
+| `TILES_CONNECTOR_PORT` | `5599` | The port it listens on. If something on the machine has that port, type another beside the address in Settings > Machines, and the command there is written with it |
+| `TILES_DISCOVER` | off | `1` lets it look around its network for devices, when Tiles asks. The command in Settings has it unless you untick **Also find the devices on its network** |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | The Docker socket it reads |
 
 `--network host` lets it reach each app the way your browser does, to find its
 icon. Without it, publish the port (`-p 5599:5599`); apps published only to
 `127.0.0.1` then can't be looked at. Tiles asks it over plain HTTP, so keep it on
-your own network, or put it behind a proxy with a certificate and give the setup
+your own network, or put it behind a proxy with a certificate and give Settings
 an `https://` address. Update it when you update Tiles: the two say which version
 they are, and Tiles tells you when they differ.
 
@@ -399,7 +392,7 @@ they are, and Tiles tells you when they differ.
   Traefik or Caddy label, else the machine's address and the published port that
   shows a page.
 - **Its icon:** the label `tiles.icon` or `homepage.icon`, else the logo by its name
-  in Dashboard Icons. In the setup, an app with neither shows the icon its own page
+  in Dashboard Icons. In Found services, an app with neither shows the icon its own page
   names; an entry made from it has no icon until you choose one.
 - **Whether it is hidden:** apps with no page, and those that only serve the others
   (databases, proxies, build tools), wait under **Hidden**. The label `tiles.hide`
@@ -423,11 +416,11 @@ computers, TVs and speakers. It looks the way a quiet tool does:
 From that, each device gets a name (what it calls itself, else its name in your
 DNS), a logo when its maker is known, and its admin page. A device is either part
 of the network (routers, access points, servers, NAS, printers, cameras) or
-something people use (phones, computers, TVs, speakers). **Show**, in the setup's
-list of what isn't in `services.yaml`, lists one kind at a time: **Containers**,
+something people use (phones, computers, TVs, speakers). **Show**, in Found
+services, lists one kind at a time: **Containers**,
 **Network Infrastructure** or **End points**, or **All** of them. It shows once a
 machine has **Find devices** on. A new end point is listed there but never put in
-the bin. The button beside the list's title asks every machine now, and has those
+the bin. The button beside the panel's title asks every machine now, and has those
 with **Find devices** on look around their networks at once rather than within
 ten minutes; it turns until they have answered. A device that is one of your machines isn't offered.
 
@@ -457,7 +450,7 @@ out of `services.yaml` without you:
 
 | What happened | What it does | What you can do |
 | --- | --- | --- |
-| A container or device is found that isn't in `services.yaml` | Waits | Add it to a group, which opens it in the panel, or ignore it |
+| A container or device is found that isn't in `services.yaml` | Waits | Add it to a section, which opens it in the panel, or ignore it |
 | An entry kept up to date moved | Changes the entry | Put it back |
 | An entry not kept up to date moved | Waits | Update the entry or leave it |
 | An entry's container is gone for 10 minutes | Marks it down on the dashboard | Remove the entry or keep it |
@@ -466,7 +459,7 @@ out of `services.yaml` without you:
 | A machine stops answering | Shows its containers as they last were | Check its connector |
 
 What was there the first time a machine was asked, or first looked around, is
-where things start, not news: it is in the setup's list, not the bin. A container
+where things start, not news: it is in Found services, not the bin. A container
 that is no entry and goes away is let go without a word. Something you keep isn't
 asked about again until it has come back and gone again, and what sorts itself
 out, such as a container that comes back, is cleared without you. Changes made

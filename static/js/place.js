@@ -1,24 +1,44 @@
 /* Putting something found in a group of services.yaml. The server says what the
  * entry is to be (its name, address and icon); the page adds it like any other
- * edit, undone with Undo, and once it is in the file the server keeps it up to
- * date (setup-commit.js waits for the setup's Done to say so). */
+ * edit, undone with Undo, and once it is saved in the file the server is told,
+ * and keeps it up to date from then on. */
 import { api } from "./api.js";
 import { newId } from "./doc.js";
-import { app, editFile } from "./store.js";
+import { app, editFile, onChange } from "./store.js";
+
+const waiting = new Map();   // item id -> { key, entry }: put in a group, told once saved
+const listeners = [];
 
 // The groups an entry can be put in: services.yaml's own, not one kept as it was written.
 export const groups = () => app.docs.services.groups.filter((group) => group.type !== "raw");
 
-// Resolves to the new item, at the end of the group with this id, and { key, entry }
-// to tell the server once it is written: what is new to a group is at its foot
-// on the dashboard. kept: written by itself in a moment, so told at once.
-export async function placeFound(key, gid, { kept = true } = {}) {
+// Resolves to the new item, in the group with this id: at `at` among its items,
+// else at its end, so at its foot on the dashboard.
+export async function placeFound(key, gid, at) {
   const made = await api("/api/dynamic/place", { body: { key } });
   const item = { id: newId(), name: made.name, config: made.config };
   editFile("services", () => {
-    app.docs.services.group(gid).items.push(item);
+    const { items } = app.docs.services.group(gid);
+    items.splice(at ?? items.length, 0, item);
   });
-  const link = { key, entry: made.entry };
-  if (kept) await api("/api/dynamic/placed", { body: link });
-  return { item, link };
+  waiting.set(item.id, { key, entry: made.entry });
+  return item;
 }
+
+// The found keys whose entries are still among the groups, saved or not.
+export const placedKeys = () => new Set([...waiting].filter(([id]) => app.docs.services.find(id)).map(([, link]) => link.key));
+
+// After each save, once the server knows what is in the file now.
+export const onLinked = (fn) => listeners.push(fn);
+
+// What was saved is what was found. What was undone first is never told.
+async function linkSaved() {
+  const d = app.docs.services;
+  const unsaved = d.changes().items;
+  const written = [...waiting].filter(([id]) => d.find(id) && !unsaved.has(id));
+  written.forEach(([id]) => waiting.delete(id));
+  await Promise.all(written.map(([, body]) => api("/api/dynamic/placed", { body }).catch(() => null)));
+  listeners.forEach((fn) => fn());
+}
+
+onChange((why) => { if (why === "saved") linkSaved(); });
