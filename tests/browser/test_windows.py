@@ -1,6 +1,7 @@
 """The icon chooser, settings, the first run, and the page on a phone."""
 
 import re
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
@@ -73,9 +74,20 @@ def test_compare_and_restore_a_backup(site, page):
     keep(page)
     page.click(".sidebar [data-settings]")
     page.click("#tab-backups")
+    expect(page.locator("#backups-text")).to_have_text(
+        "Before Tiles saves your changes to services.yaml, it keeps a copy of the file as it was. "
+        "Each copy is kept here for 14 days."
+    )
     page.locator("#backups-list").get_by_text("Compare").first.click()
     expect(page.locator("#review .add")).to_contain_text("Plex Media Server")
     page.keyboard.press("Escape")
+    # Downloaded as the file it is, under its own name.
+    with page.expect_download() as got:
+        page.locator("#backups-list").get_by_text("Download").first.click()
+    download = got.value
+    assert re.fullmatch(r"services-\d{8}-\d{6}\.yaml", download.suggested_filename)
+    saved_copy = Path(download.path()).read_text(encoding="utf-8")
+    assert "- Plex:" in saved_copy and "Plex Media Server" not in saved_copy
     page.locator("#backups-list").get_by_text("Restore").first.click()
     page.click("#ask-yes")
     expect(tile(page, "Plex")).to_be_visible()

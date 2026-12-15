@@ -21,12 +21,25 @@ function backupRow(d, backup) {
   return h("div", { class: "row" },
     h("div", {}, h("strong", {}, when(backup.mtime)), h("span", { class: "note" }, `${(backup.size / 1024).toFixed(1)} KB`)),
     h("button", { class: "btn btn--small btn--quiet", onclick: () => see(d, backup).catch(toastError) }, "Compare"),
+    h("button", { class: "btn btn--small btn--quiet", onclick: () => download(d, backup).catch(toastError) }, "Download"),
     h("button", { class: "btn btn--small", onclick: () => restore(d, backup).catch(toastError) }, "Restore"));
 }
 
+const textOf = async (d, backup) => (await api(`${d.cfg.base}/backups/${encodeURIComponent(backup.name)}`)).yaml;
+
 async function see(d, backup) {
-  const { yaml } = await api(`${d.cfg.base}/backups/${encodeURIComponent(backup.name)}`);
-  openComparison(`Changed since ${when(backup.mtime)}`, d.path, yaml, d.text);
+  openComparison(`Changed since ${when(backup.mtime)}`, d.path, await textOf(d, backup), d.text);
+}
+
+// Saved by the browser, under the name the backup has here, such as
+// services-20261214-123000.yaml.
+async function download(d, backup) {
+  const url = URL.createObjectURL(new Blob([await textOf(d, backup)], { type: "application/yaml" }));
+  const link = h("a", { href: url, download: backup.name, hidden: true });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function restore(d, backup) {
@@ -50,7 +63,8 @@ export async function drawBackups() {
   const d = app.docs[kind];
   $$("[data-backups]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.backups === kind)));
   const data = await api(`${d.cfg.base}/backups`).catch((err) => { toastError(err); return { backups: [] }; });
-  setText($("#backups-text"), `Changes are saved as you make them. The version before each round of them is kept${data.keep_days ? ` for ${plural(data.keep_days, "day")}` : ""}.`);
+  const kept = data.keep_days ? ` for ${plural(data.keep_days, "day")}` : "";
+  setText($("#backups-text"), `Before Tiles saves your changes to ${d.cfg.file}, it keeps a copy of the file as it was. Each copy is kept here${kept}.`);
   $("#backups-list").replaceChildren(...(data.backups.length ? data.backups.map((b) => backupRow(d, b))
     : [h("div", { class: "row" }, h("span", { class: "text" }, `No backups of ${d.cfg.file} yet. The next change makes one.`))]));
 }

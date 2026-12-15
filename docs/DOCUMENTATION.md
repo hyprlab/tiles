@@ -556,7 +556,7 @@ hour and whether or not anyone opens the app. `KEEP_BACKUP_DAYS` changes that, a
 
 `services.yaml` and `bookmarks.yaml` backups share that folder but are named
 `services-<timestamp>.yaml` and `bookmarks-<timestamp>.yaml`, so the two never
-mix: Settings > Backups lists, compares and restores each file's own, and
+mix: Settings > Backups lists, compares, downloads and restores each file's own, and
 `KEEP_BACKUPS`/`KEEP_BACKUP_DAYS` are enforced separately for each.
 
 ## How icons render

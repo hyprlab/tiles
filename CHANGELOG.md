@@ -10,6 +10,7 @@ of these sections.
 ## Unreleased
 
 ### Added
+- Settings > Backups can download any backup as a file.
 - Choose which bookmarks.yaml is edited, as for services.yaml: Settings > Homepage has a
   Change button beside each file.
 - Tiles finds what runs on your machines: every minute it asks Docker on each one, and works
