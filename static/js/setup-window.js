@@ -6,10 +6,12 @@ import { $, $$, setText } from "./dom.js";
 import { model, open } from "./found.js";
 import { commit, discard, holdChanges, letChangesGo } from "./setup-commit.js";
 import { loadSetup } from "./setup-data.js";
+import { editing, stopEditing } from "./setup-edit.js";
 import "./setup-machines.js";
 import "./setup-offer.js";
 import { peeks } from "./setup-peek.js";
 import { showServices, things } from "./setup-services.js";
+import { select } from "./store.js";
 import { toastError } from "./toast.js";
 import { setSidebar } from "./views.js";
 
@@ -29,7 +31,10 @@ function showStep(step) {
   $("#setup-at").setAttribute("aria-label", `Step ${step + 1} of ${STEPS.length}`);
   $("#setup-back").hidden = step === 0;
   setText($("#setup-next"), step === STEPS.length - 1 ? "Done" : "Next");
-  if (!services) setText($("#setup-note"), "");
+  if (!services) {
+    stopEditing();
+    setText($("#setup-note"), "");
+  }
   $("#setup-body").scrollTo(0, 0);
 }
 
@@ -54,14 +59,17 @@ open.setup = async (step = "machines") => {
 };
 
 // Closed any other way, what wasn't written is let go, once that is confirmed.
+// Esc with an entry open in the panel closes only the panel.
 function closing(e) {
   if (e.target !== dialog) return;
   e.preventDefault();
-  discard().then((gone) => gone && dialog.close());
+  if (e.type === "cancel" && editing()) select(null);
+  else discard().then((gone) => gone && dialog.close());
 }
 dialog.addEventListener("cancel", closing);
 dialog.addEventListener("closing", closing);
 dialog.addEventListener("close", () => {
+  stopEditing();
   showServices(false);
   letChangesGo();
 });

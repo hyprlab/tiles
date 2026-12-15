@@ -79,3 +79,12 @@
 /* A number and what it counts, in Settings. */
 .with-unit { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--muted); }
 .with-unit .input { width: 80px; }
+
+/* The panel, lent to the setup while an entry is edited: over its right side. */
+.setup:has(> .inspector) { overflow: hidden; }
+.setup > .inspector {
+  position: absolute; inset: 0 0 0 auto; z-index: 5; width: min(var(--inspector-w), 100%); margin: 0;
+  border-left: 1px solid var(--line); box-shadow: var(--shadow-2); translate: 100% 0; transition: translate .28s var(--ease);
+}
+.setup > .inspector.is-open { translate: 0; }
+@media (prefers-reduced-motion: reduce) { .setup > .inspector { transition: none; } }

@@ -304,7 +304,9 @@ also at Settings > Machines > **Open the setup**. Everything is kept as you chan
    and a device its IP address as **Ping**, so Homepage shows whether it answers.
    It is kept up to date from then on. Drag an entry to move it to the end of another group,
    and click it to keep it up to date or not, to say it isn't what it was taken
-   for, or to edit it. **Add a group** adds one; click a group's name to rename it.
+   for, to say what it is with **Match to…**, or to edit it. Editing opens the
+   panel over the setup; **Esc** closes the panel, and what you change there is
+   written at **Done** with the rest. **Add a group** adds one; click a group's name to rename it.
    Each of these can be undone with **Undo**, and none is written to `services.yaml`
    until you press **Done** and confirm; the file as it was goes to the backups.
    Closing the setup any other way asks whether to discard what wasn't written.
@@ -318,7 +320,8 @@ also at Settings > Machines > **Open the setup**. Everything is kept as you chan
 
 An entry that is a container or device shows it by a ring round its icon. In the
 panel, the same entry says what it is and how it is doing, with a switch to keep
-it up to date and a way to say it isn't that.
+it up to date and a way to say it isn't that. An entry that is nothing found has
+**Match to…** there instead, once a machine is connected.
 
 ### Which entry is which
 
@@ -327,7 +330,9 @@ An entry in `services.yaml` is taken to be one of the containers by the
 machine), or by its name, unless its address is plainly another machine's. It is
 taken to be a device as described under [Devices on your
 network](#devices-on-your-network). Once paired, they stay paired when either
-moves, until you say otherwise. Which entry is which is kept in `DATA_DIR`, not in
+moves, until you say otherwise. When an entry isn't paired by itself, **Match
+to…** lists everything found that no entry is yet, narrowed as you type; the one
+you pick is that entry, kept up to date from then on. Which entry is which is kept in `DATA_DIR`, not in
 `services.yaml`.
 
 ### Keeping an entry up to date

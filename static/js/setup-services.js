@@ -8,16 +8,17 @@ import { $, h, plural, setChildren, setText } from "./dom.js";
 import { newId } from "./doc.js";
 import { settleClick, sortable } from "./drag.js";
 import { isPlain } from "./kinds.js";
+import { matchMenu } from "./match.js";
 import { openMenu } from "./menu.js";
 import { groups, placeFound } from "./place.js";
 import { chip, forgetChips } from "./setup-chips.js";
-import { commit, pending, placedAs, placedKeys } from "./setup-commit.js";
+import { pending, placedAs, placedKeys } from "./setup-commit.js";
 import { data, loadSetup, onData, send } from "./setup-data.js";
+import { editHere } from "./setup-edit.js";
 import { inView, isHidden, onShow } from "./setup-offer.js";
-import { app, editFile, editItem, onChange, undo } from "./store.js";
+import { app, editFile, onChange, undo } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
-const dialog = $("#setup-window");
 const cards = new Map();     // group id -> its card
 export const things = new Map();   // chip id -> what it is, for its menu and setup-peek.js
 const asking = new Set();    // found keys being put in a group, until the server has said how
@@ -93,13 +94,19 @@ function dropped(e) {
 
 const ignore = (key, ignored) => send("/api/dynamic/ignore", { body: { key, ignored } });
 
-// In the panel, once what the setup changed is written.
-async function edit(item) {
-  if (!(await commit())) return;
-  dialog.close();
-  editItem("services", item.id);
+// What it is: kept up to date with it, or not; not that at all; or, for one that
+// is nothing found, what it is after all (match.js).
+function tracking(el, row) {
+  if (!row) return [];
+  if (!row.found) return [{ label: "Match to…", run: () => matchMenu(el, row) }, null];
+  return [
+    { label: row.keep ? "Stop keeping it up to date" : "Keep it up to date", run: () => send("/api/dynamic/keep", { body: { entry: row.key, keep: !row.keep } }) },
+    { label: `It isn't ${row.found.name}`, run: () => send("/api/dynamic/unlink", { body: { entry: row.key } }) },
+    null,
+  ];
 }
 
+// Under the chip, from its left edge.
 function menuFor(el, thing) {
   if (thing.found && thing.found.ignored) {
     ignore(thing.found.key, false);
@@ -107,16 +114,11 @@ function menuFor(el, thing) {
   }
   if (thing.found) {
     const into = groups().map((group) => ({ label: `Add to ${group.name || "an untitled group"}`, run: () => place(thing.found.key, group.id) }));
-    openMenu(el, [...into, null, { label: "Ignore it", run: () => ignore(thing.found.key, true) }]);
+    openMenu(el, [...into, null, { label: "Ignore it", run: () => ignore(thing.found.key, true) }], { align: "start" });
     return;
   }
-  const { row, item } = thing;
-  const linked = row && row.found ? [
-    { label: row.keep ? "Stop keeping it up to date" : "Keep it up to date", run: () => send("/api/dynamic/keep", { body: { entry: row.key, keep: !row.keep } }) },
-    { label: `It isn't ${row.found.name}`, run: () => send("/api/dynamic/unlink", { body: { entry: row.key } }) },
-    null,
-  ] : [];
-  openMenu(el, [...linked, { label: "Edit it", icon: "edit", run: () => edit(item), disabled: thing.fixed }]);
+  const edit = { label: "Edit it", icon: "edit", run: () => editHere(thing.item), disabled: thing.fixed };
+  openMenu(el, [...tracking(el, thing.row), edit], { align: "start" });
 }
 
 function addGroup() {

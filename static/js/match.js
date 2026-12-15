@@ -1,0 +1,39 @@
+/* Saying by hand what an entry of services.yaml is, when it wasn't paired with
+ * anything found by itself: a container or a device that no entry is yet, picked
+ * from a list that narrows as you type. From then on the entry is kept up to
+ * date with it, as one made from it in the setup is. */
+import { api } from "./api.js";
+import { openMenu } from "./menu.js";
+import { loadSetup } from "./setup-data.js";
+import { toast, toastError } from "./toast.js";
+
+const where = (found) => (found.source === "device" ? "on your network" : `on ${found.where}`);
+// What is worth offering first: what isn't hidden, then by name.
+const order = (a, b) => Number(a.background) - Number(b.background) || a.name.localeCompare(b.name);
+
+async function match(row, found) {
+  try {
+    await api("/api/dynamic/placed", { body: { entry: row.key, key: found.key } });
+    await loadSetup();
+    toast(`${row.name} is ${found.name}, ${where(found)}`);
+  } catch (err) {
+    toastError(err);
+  }
+}
+
+// row: the entry, as the server lists it (found.js, entryOf).
+export async function matchMenu(anchor, row) {
+  let free;
+  try {
+    free = (await api("/api/dynamic/setup")).unplaced;
+  } catch (err) {
+    toastError(err);
+    return;
+  }
+  if (!free.length) {
+    toast("Everything found is already an entry.");
+    return;
+  }
+  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${where(found)}`, run: () => match(row, found) }));
+  openMenu(anchor, entries, { align: "start", find: "Find what it is" });
+}

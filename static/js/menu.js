@@ -13,29 +13,54 @@ export function closeMenu() {
 }
 
 // entries: [{ label, icon, run, danger, disabled }], null for a rule between.
-// at: the button it belongs to, or { x, y }.
 const made = (entries) => h("div", { class: "menu", role: "menu" }, entries.map((entry) => entry === null ? h("hr") :
   h("button", {
     type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
     onclick: () => { closeMenu(); entry.run(); },
   }, entry.icon && svg(entry.icon), entry.label)));
 
-export function openMenu(at, entries) {
+const shown = (el) => $$("button:enabled", el).filter((button) => !button.hidden);
+
+// A field above a long list keeps only what has every word typed in it, and
+// Enter picks the first of those.
+function finder(el, placeholder) {
+  const input = h("input", { class: "input menu-find", type: "search", placeholder, "aria-label": placeholder, autocomplete: "off" });
+  input.addEventListener("input", () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    $$("button", el).forEach((button) => { button.hidden = !words.every((word) => button.textContent.toLowerCase().includes(word)); });
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && shown(el)[0]) { e.preventDefault(); shown(el)[0].click(); }
+  });
+  el.prepend(input);
+  return input;
+}
+
+// Under what it belongs to, or over it when there is no room below, and always
+// on screen. Its right edge is the anchor's, or with align "start" its left.
+function place(el, at, align) {
+  const box = at instanceof Element ? at.getBoundingClientRect() : { left: at.x, right: at.x + el.offsetWidth, bottom: at.y, top: at.y };
+  const wanted = align === "start" ? box.left : box.right - el.offsetWidth;
+  const below = box.bottom + 4 + el.offsetHeight < innerHeight;
+  el.style.left = `${Math.max(8, Math.min(wanted, innerWidth - el.offsetWidth - 8))}px`;
+  el.style.top = `${below ? box.bottom + 4 : Math.max(8, box.top - el.offsetHeight - 4)}px`;
+}
+
+// at: the button it belongs to, or { x, y }. find: a placeholder, for a field
+// that narrows the list.
+export function openMenu(at, entries, { align = "end", find = "" } = {}) {
   const again = open && open.anchor === at;
   closeMenu();
   if (again) return;
   const el = made(entries);
   const anchor = at instanceof Element ? at : null;
+  const input = find && finder(el, find);
   // Inside a window that is open, or it would be drawn under it.
   ((anchor && anchor.closest("dialog[open]")) || document.body).append(el);
-  const box = anchor ? anchor.getBoundingClientRect() : { right: at.x + el.offsetWidth, bottom: at.y, top: at.y };
-  const left = Math.max(8, Math.min(box.right - el.offsetWidth, innerWidth - el.offsetWidth - 8));
-  const below = box.bottom + 4 + el.offsetHeight < innerHeight;
-  el.style.left = `${left}px`;
-  el.style.top = `${below ? box.bottom + 4 : Math.max(8, box.top - el.offsetHeight - 4)}px`;
+  place(el, at, align);
   if (anchor) anchor.setAttribute("aria-expanded", "true");
   open = { el, anchor };
-  const first = el.querySelector("button:enabled");
+  const first = input || el.querySelector("button:enabled");
   if (first) first.focus();
 }
 
@@ -51,12 +76,13 @@ function onKey(e) {
   if (!step) return;
   e.preventDefault();
   e.stopPropagation();
-  const choices = $$("button:enabled", open.el);
-  choices[(choices.indexOf(document.activeElement) + step + choices.length) % choices.length].focus();
+  const choices = shown(open.el);
+  if (choices.length) choices[(choices.indexOf(document.activeElement) + step + choices.length) % choices.length].focus();
 }
 
 document.addEventListener("keydown", onKey, true);
 document.addEventListener("pointerdown", (e) => {
   if (open && !open.el.contains(e.target) && !(open.anchor && open.anchor.contains(e.target))) closeMenu();
 });
-window.addEventListener("scroll", closeMenu, { passive: true, capture: true });
+// The page moving leaves it behind; its own list scrolling does not.
+window.addEventListener("scroll", (e) => { if (open && !open.el.contains(e.target)) closeMenu(); }, { passive: true, capture: true });

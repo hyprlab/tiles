@@ -185,7 +185,7 @@ FIELDS.forEach((key) => {
 more.addEventListener("input", onMore);
 $("#f-section").addEventListener("change", (e) => {
   moveDraft(() => moveItem(app.selected, e.target.value));
-  tileOf(app.selected).scrollIntoView({ block: "center", behavior: "smooth" });
+  tileOf(app.selected)?.scrollIntoView({ block: "center", behavior: "smooth" });
 });
 $("#ping-fill").addEventListener("click", (e) => {
   e.preventDefault();

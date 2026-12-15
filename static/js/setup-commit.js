@@ -4,6 +4,8 @@
  * once it is in the file. */
 import { api } from "./api.js";
 import { plural } from "./dom.js";
+import { commitDraft, docOf, draftIds } from "./drafts.js";
+import { problemWith } from "./inspector.js";
 import { pauseSaving, save } from "./save.js";
 import { app, changed } from "./store.js";
 import { toast } from "./toast.js";
@@ -40,8 +42,18 @@ async function keepPlaced() {
   await Promise.all(written.map(([, body]) => api("/api/dynamic/placed", { body }).catch(() => null)));
 }
 
+// What the panel changed in the setup is kept with the rest, unless Homepage
+// would refuse it: that stays unwritten, and Done says what is in the way.
+function keepDrafts() {
+  for (const id of draftIds()) {
+    const d = docOf(id);
+    if (!problemWith(d.find(id).item, d.cfg)) commitDraft(id);
+  }
+}
+
 // Done: resolves to whether the setup may close, with everything written.
 export async function commit() {
+  keepDrafts();
   const count = pending();
   if (!count) return true;
   const yes = await ask({
