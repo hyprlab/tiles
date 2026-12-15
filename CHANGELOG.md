@@ -54,6 +54,10 @@ of these sections.
 ### Fixed
 - Two parts of the page asking for the same icon in the same moment could leave one of them
   without it until a reload.
+- The dashboard could turn all black, its text and cards gone, after the browser put the
+  page's fields back as they were: Customize kept every color it showed as if it had been
+  chosen. Its fields now count only while the panel is open, and a color you didn't pick
+  is never kept.
 
 ## [2.5.0] - 2026-12-13
 

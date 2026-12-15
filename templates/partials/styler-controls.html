@@ -3,7 +3,7 @@
 {% macro slider(name, label, low, high, unit="", when="", step=1) %}
 <label class="slide"{% if when %} data-when="{{ when }}"{% endif %}>
   <span>{{ label }}</span><output></output>
-  <input type="range" data-style="{{ name }}" data-unit="{{ unit }}" min="{{ low }}" max="{{ high }}" step="{{ step }}">
+  <input type="range" autocomplete="off" data-style="{{ name }}" data-unit="{{ unit }}" min="{{ low }}" max="{{ high }}" step="{{ step }}">
 </label>
 {% endmacro %}
 
@@ -12,19 +12,19 @@
   <span class="pick-label" id="style-{{ name }}">{{ label }}</span>
   <div class="seg" role="radiogroup" aria-labelledby="style-{{ name }}">
     {% for value, words in options %}
-    <label><input type="radio" name="style-{{ name }}" data-style="{{ name }}" value="{{ value }}"><span>{{ words }}</span></label>
+    <label><input type="radio" autocomplete="off" name="style-{{ name }}" data-style="{{ name }}" value="{{ value }}"><span>{{ words }}</span></label>
     {% endfor %}
   </div>
 </div>
 {% endmacro %}
 
 {% macro switch(name, label, when="") %}
-<label class="check"{% if when %} data-when="{{ when }}"{% endif %}><input type="checkbox" data-style="{{ name }}"> {{ label }}</label>
+<label class="check"{% if when %} data-when="{{ when }}"{% endif %}><input type="checkbox" autocomplete="off" data-style="{{ name }}"> {{ label }}</label>
 {% endmacro %}
 
 {% macro color(name, label, when="") %}
 <div class="hue"{% if when %} data-when="{{ when }}"{% endif %}>
-  <label><input type="color" class="swatch" data-style="{{ name }}"> {{ label }}</label>
+  <label><input type="color" class="swatch" autocomplete="off" data-style="{{ name }}"> {{ label }}</label>
   <button type="button" class="textlink note" data-clear="{{ name }}" hidden>Clear</button>
 </div>
 {% endmacro %}

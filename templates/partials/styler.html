@@ -73,7 +73,7 @@
       <h3>Type and top</h3>
       <label class="field">
         <span class="label">Font</span>
-        <select class="input" data-style="font">
+        <select class="input" data-style="font" autocomplete="off">
           {% for value, label in (("inter", "Inter"), ("system", "Your system's"), ("rounded", "Rounded"), ("serif", "Serif"), ("mono", "Monospace"), ("data", "Monospace figures")) %}
           <option value="{{ value }}">{{ label }}</option>
           {% endfor %}
@@ -85,7 +85,7 @@
     <section>
       <h3>Your own CSS</h3>
       <div id="style-homepage-css">{{ switch("homepageCss", "Use Homepage's custom.css too") }}</div>
-      <textarea class="input input--code" data-style="css" rows="6" spellcheck="false" aria-label="Your own CSS" placeholder=".service-card { border-radius: 0 }"></textarea>
+      <textarea class="input input--code" data-style="css" rows="6" autocomplete="off" spellcheck="false" aria-label="Your own CSS" placeholder=".service-card { border-radius: 0 }"></textarea>
       <p class="hint">Only for the dashboard. Homepage's class names work here.</p>
     </section>
   </div>

@@ -41,17 +41,23 @@ const valueOf = (el) => {
   return el.type === "range" ? Number(el.value) : el.value;
 };
 
+// A computed color, rgb() or color(srgb), as #rrggbb.
+function hexOf(css) {
+  const srgb = css.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/);
+  const parts = srgb ? srgb.slice(1).map((n) => Number(n) * 255) : (css.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  return `#${parts.map((n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, "0")).join("")}`;
+}
+
 // What a color is while none has been chosen, as a color input needs to have it.
+// Read from the style, not drawn and read back: a browser that guards against
+// fingerprinting answers a canvas with noise, or with black.
 function currentColor(key) {
   const token = { page: "--bg", text: "--ink", accent: "--accent", card: "--surface", group: "--surface" }[key];
   const probe = $("#dashboard").appendChild(h("i"));
   probe.style.color = `var(${token})`;
-  const context = document.createElement("canvas").getContext("2d");
-  context.fillStyle = getComputedStyle(probe).color;
-  context.fillRect(0, 0, 1, 1);
+  const color = hexOf(getComputedStyle(probe).color);
   probe.remove();
-  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+  return color;
 }
 
 function fillControl(el) {
@@ -61,6 +67,7 @@ function fillControl(el) {
   else if (el.type === "radio") el.checked = el.value === value;
   else if (el.type === "color") {
     el.value = value || currentColor(key);
+    el.dataset.shown = el.value;
     el.classList.toggle("is-unset", !value);
     $(`[data-clear="${key}"]`, panel).hidden = !value;
   } else if (el !== document.activeElement || el.type === "range") el.value = value;
@@ -86,7 +93,15 @@ function fill() {
   fitControls();
 }
 
-controls.forEach((el) => el.addEventListener("input", () => change({ [el.dataset.style]: valueOf(el) })));
+// Only what someone does in the open panel counts. A browser that puts the page's
+// fields back as they were (Firefox restoring a tab, a password manager) says so
+// with the same events, and an unchosen color's field holds no choice: kept, it
+// would paint the whole dashboard one color.
+function picked(el) {
+  if (panel.inert) return false;
+  return !(el.type === "color" && el.classList.contains("is-unset") && el.value === el.dataset.shown);
+}
+controls.forEach((el) => el.addEventListener("input", () => { if (picked(el)) change({ [el.dataset.style]: valueOf(el) }); }));
 $$("[data-clear]", panel).forEach((b) => b.addEventListener("click", () => change({ [b.dataset.clear]: "" })));
 
 $("#style-palettes").replaceChildren(...["", ...Object.keys(PALETTES)].map((name) => h("button", {
