@@ -13,7 +13,7 @@ import { glide } from "./glide.js";
 import { openMenu } from "./menu.js";
 import { groups, onLinked, placedKeys, placeFound } from "./place.js";
 import { openSettings } from "./settings.js";
-import { app, onChange, show, undo } from "./store.js";
+import { app, onChange, select, show, undo } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
 const panel = $("#found-panel");
@@ -129,8 +129,11 @@ function draw() {
 
 // ————— Open or not —————
 
+// One panel on the right at a time: opening this one closes a service's, and
+// choosing a service to edit closes this one.
 function setOpen(open) {
   if (open === isOpen()) return;
+  if (open && app.selected) select(null);
   glide(() => { panel.hidden = !open; });
   button.setAttribute("aria-pressed", String(open));
   if (open) loadSetup().catch(toastError);
@@ -154,6 +157,7 @@ onData(draw);
 onShow(draw);
 onLinked(() => { if (isOpen()) loadSetup().catch(toastError); });
 onChange((why) => {
+  if (app.selected && isOpen()) setOpen(false);
   if (why === "load") {
     button.hidden = app.kind !== "services";
     if (!fits()) setOpen(false);

@@ -24,16 +24,19 @@ def test_a_narrow_bar_keeps_both_modes_and_has_the_rest_under_more(site, lab):
     expect(page.locator("#found-panel")).to_be_visible()
 
 
-def test_descriptions_show_as_a_list_beside_both_panels(site, lab):
+def test_descriptions_show_as_a_list_beside_a_panel(site, lab):
     lab.connect()
     page = site.open("/?view=services", viewport={"width": 1352, "height": 800})
     page.evaluate(LIST)
     films = tile(page, "Films")
     expect(films.locator(".tile-desc")).to_have_text("Films and series")
-    expect(films.locator(".tile-desc")).to_be_visible()
-    page.click("#found-open")
     films.click()
     expect(page.locator("#inspector")).to_be_in_viewport()
-    # With little room, the description moves under the name rather than going.
+    # With less room, the address and the ping go first.
+    expect(films.locator(".tile-desc")).to_be_visible()
+    expect(films.locator(".tile-host")).to_be_hidden()
+    # On a phone, the description moves under the name rather than going.
+    page.keyboard.press("Escape")
+    page.set_viewport_size(PHONE)
     expect(films.locator(".tile-sub")).to_have_text("Films and series")
     expect(films.locator(".tile-sub")).to_be_visible()

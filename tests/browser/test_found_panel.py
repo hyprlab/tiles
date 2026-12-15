@@ -33,16 +33,29 @@ def test_the_bar_opens_it_beside_the_sections_and_closes_it(site, lab):
     expect(peek).to_contain_text("nas")
     # Over the sections, to the left of the chip.
     assert peek.bounding_box()["x"] + peek.bounding_box()["width"] <= garage.bounding_box()["x"]
-    # The panel a service is edited in opens beside it.
-    tile(page, "Films").click()
-    expect(page.locator("#inspector")).to_be_in_viewport()
-    assert page.locator("#inspector").bounding_box()["x"] >= panel.bounding_box()["x"] + box["width"] - 1
-    page.keyboard.press("Escape")
     page.click("#found-close")
     expect(panel).to_be_hidden()
     expect(button).to_have_attribute("aria-pressed", "false")
     button.click()
     expect(panel).to_be_visible()
+
+
+def test_it_takes_turns_with_the_panel_a_service_is_edited_in(site, lab):
+    lab.connect()
+    page = found(site)
+    panel, inspector = page.locator("#found-panel"), page.locator("#inspector")
+    width = panel.bounding_box()["width"]
+    # Choosing a service to edit closes it, and the panel stands where it was, as wide.
+    tile(page, "Films").click()
+    expect(panel).to_be_hidden()
+    expect(page.locator("#found-open")).to_have_attribute("aria-pressed", "false")
+    expect(inspector).to_be_in_viewport()
+    assert inspector.bounding_box()["width"] == width
+    # Opened again, it closes the service's panel.
+    page.click("#found-open")
+    expect(panel).to_be_visible()
+    expect(inspector).not_to_be_in_viewport()
+    expect(tile(page, "Films")).not_to_have_class(re.compile("is-selected"))
 
 
 def test_something_found_is_dragged_into_a_section_where_it_is_let_go(site, lab):

@@ -1,5 +1,5 @@
 /* Found services: what was found that isn't in services.yaml, in a column on the
-   right of the board, beside the panel when that is open too, and what is carried
+   right of the board, taking turns there with the panel, and what is carried
    from it into a section. Filled by found-panel.js and found-chips.js. */
 
 .found-panel {

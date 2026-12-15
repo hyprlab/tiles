@@ -294,7 +294,7 @@ too: see [Devices on your network](#devices-on-your-network).
 ### Adding what was found
 
 The server button in the bar, in Edit Mode on services, opens **Found services**
-on the right of your sections: the containers on your machines, and the devices
+on the right of your sections, where the panel a service is edited in opens too: the two take turns. The containers on your machines, and the devices
 on their networks, that no entry is yet, under the machine they are on or **Your
 network**. The bell beside it opens [Notifications](#notifications), which has a
 **Found services** button too.
