@@ -90,6 +90,13 @@ def test_the_sidebar_can_be_kept(page):
     page.click("#menu-open")
     page.click(".sidebar [data-settings]")
     page.click("#tab-dashboard")
+    # Its headings say enough; one with a button beside it is level with it.
+    pane = page.locator("#pane-dashboard")
+    expect(pane.locator(".setting", has_text="Sidebar").locator("p.text")).to_have_count(0)
+    expect(pane.locator(".setting", has_text="Weather").locator("p.text")).to_have_text("From Open-Meteo")
+    heading = pane.locator("h4", has_text="Appearance").bounding_box()
+    button = page.locator("#dash-set-customize").bounding_box()
+    assert heading["y"] + heading["height"] / 2 == button["y"] + button["height"] / 2
     page.check("#sidebar-always")
     page.keyboard.press("Escape")
     for _ in range(2):
