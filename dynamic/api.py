@@ -66,6 +66,7 @@ def _for_the_setup(bp: Blueprint, dyn):
         ("POST", "/api/dynamic/keep", "keep", lambda: edits.keep(dyn, _sent())),
         ("POST", "/api/dynamic/unlink", "unlink", lambda: edits.unlink(dyn, _sent())),
         ("POST", "/api/dynamic/ignore", "ignore", lambda: edits.ignore(dyn, _sent())),
+        ("POST", "/api/dynamic/setup/options", "setup_options", lambda: edits.set_options(dyn, _sent())),
     )
     for method, rule, name, change in routes:
         bp.add_url_rule(rule, name, then_show(change), methods=[method])

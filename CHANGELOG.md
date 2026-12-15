@@ -40,8 +40,8 @@ of these sections.
   for days, or that no longer answers, waits there until you remove it or keep it. Nothing
   is removed without that, and changes to the file are saved, backed up and undone like any
   other edit.
-- Settings > Machines: how much of the network is offered, how long to wait before asking,
-  and an address to post to when something lands in the bin (Discord, Slack, Gotify, ntfy or
+- Settings > Machines: how long to wait before asking, and an address to post to when
+  something lands in the bin (Discord, Slack, Gotify, ntfy or
   a webhook).
 - Settings > Appearance > Opens on: the view the app shows after signing in, on every device.
   It is the dashboard, the editor as tiles or as a list, or, as before, wherever each browser

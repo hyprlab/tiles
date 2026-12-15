@@ -131,13 +131,31 @@ def test_a_machine_finds_the_devices_on_its_network(site, lab):
     expect(page.locator("#bin-hidden .app-chip", has_text="Living Room")).to_be_visible()
     page.locator(".app-chip", has_text="pfSense").hover()
     expect(page.locator("#app-peek")).to_contain_text("Part of the network")
+    # Offering everything found moves it out of Hidden at once, and is kept.
+    page.locator("#sort-offer").get_by_text("Everything found", exact=True).click()
+    expect(page.locator("#bin-found .app-chip", has_text="Living Room")).to_be_visible()
     page.click("#setup-window [data-close]")
-    settings(page)
-    page.get_by_text("Everything found", exact=True).click()
-    page.keyboard.press("Escape")
     page.click("#tank-open")
     page.click("#tank-setup")
+    expect(page.locator("#sort-offer input[value='everything']")).to_be_checked()
     expect(page.locator("#bin-found .app-chip", has_text="Living Room")).to_be_visible()
+    # On a phone it fits the window.
+    page.set_viewport_size({"width": 390, "height": 844})
+    offer, window = (
+        page.locator("#sort-offer .seg").bounding_box(),
+        page.locator("#setup-window").bounding_box(),
+    )
+    assert offer["x"] + offer["width"] <= window["x"] + window["width"] - 16
+
+
+def test_what_is_offered_is_chosen_only_once_a_machine_looks_around(site, lab):
+    lab.connect()
+    page = setup(site, "dashboard")
+    page.click("#setup-next")
+    expect(page.locator("#sort-offer")).to_be_hidden()
+    page.click("#setup-window [data-close]")
+    settings(page)
+    expect(page.locator("#pane-machines")).not_to_contain_text("From the network")
 
 
 def test_settings_says_what_machines_are_for_and_how_many_are_connected(site, lab):
@@ -159,7 +177,6 @@ def test_when_to_ask_says_what_it_does_and_the_address_wait_follows_its_check(si
     settings(page)
     pane = page.locator("#pane-machines")
     expect(pane).to_contain_text("Tiles never takes an entry out of services.yaml by itself.")
-    expect(pane).to_contain_text("A machine with Find devices turned on in the setup also looks for devices")
     expect(pane).not_to_contain_text("the bin")
     check, wait = page.locator("#dyn-set-links"), page.locator("#dyn-set-quiet_days")
     expect(check).to_be_checked()

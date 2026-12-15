@@ -418,10 +418,10 @@ computers, TVs and speakers. It looks the way a quiet tool does:
 From that, each device gets a name (what it calls itself, else its name in your
 DNS), a logo when its maker is known, and its admin page. A device is either part
 of the network (routers, access points, servers, NAS, printers, cameras) or
-something people use (phones, computers, TVs, speakers). Settings > Machines >
-**From the network** chooses what is offered: **Containers only**, **And the
+something people use (phones, computers, TVs, speakers). **Offer**, above the
+services in the setup, chooses what is offered: **Containers only**, **And the
 network's devices** (the usual), or **Everything found**. What is left out waits
-under Hidden in the setup. A device that is one of your machines isn't offered.
+under Hidden. It shows once a machine has **Find devices** on. A device that is one of your machines isn't offered.
 
 An entry is taken to be a device by what the two share, the strongest first:
 

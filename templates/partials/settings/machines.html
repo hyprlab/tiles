@@ -11,14 +11,6 @@
   </div>
 </div>
 <div class="setting">
-  <h4>From the network</h4>
-  <p class="text">A machine with Find devices turned on in the setup also looks for devices on its network. Choose
-    which of them are offered to add to services.yaml. The rest wait under Hidden in the setup.</p>
-  {{ choice("detail", (("apps", "Containers only"), ("infrastructure", "And the network's devices"), ("everything", "Everything found"))) }}
-  <p class="hint">The network's devices are routers, access points, switches, servers, NAS, printers and cameras.
-    Everything found also offers phones, computers, TVs and speakers.</p>
-</div>
-<div class="setting">
   <h4>When to ask</h4>
   <p class="text">Tiles never takes an entry out of services.yaml by itself. When what an entry points to seems to be
     gone, it waits this long, then asks you in Found and changed whether to remove the entry or keep it.</p>

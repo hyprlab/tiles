@@ -7,6 +7,7 @@ import { model, open } from "./found.js";
 import { commit, discard, holdChanges, letChangesGo } from "./setup-commit.js";
 import { loadSetup } from "./setup-data.js";
 import "./setup-machines.js";
+import "./setup-offer.js";
 import { peeks } from "./setup-peek.js";
 import { showServices, things } from "./setup-services.js";
 import { toastError } from "./toast.js";

@@ -1,11 +1,11 @@
-/* Settings > Machines: what is offered from the network, when to ask, and where
+/* Settings > Machines: when to ask, and where
  * else to say so. Each choice is kept at once. */
 import { api } from "./api.js";
 import { $, $$, plural, setText } from "./dom.js";
 import { loadFound, model, open, setModel } from "./found.js";
 import { toastError } from "./toast.js";
 
-const CHOICES = ["notify_format", "detail"];
+const CHOICES = ["notify_format"];
 const TYPED = ["missing_minutes", "stopped_days", "quiet_days", "notify_url"];
 const typed = (key) => $(`#dyn-set-${key}`);
 

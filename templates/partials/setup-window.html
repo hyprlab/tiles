@@ -59,6 +59,14 @@
           <p class="note sort-key"><span class="sort-key-ring" aria-hidden="true"></span>A ring means the entry is
             matched to a container or device Tiles found, so it can be monitored and kept up to date.</p>
         </div>
+        <div class="sort-offer" id="sort-offer" hidden>
+          <span class="note" id="sort-offer-title">Offer</span>
+          <div class="seg" role="radiogroup" aria-labelledby="sort-offer-title">
+            <label title="What runs in Docker on your machines"><input type="radio" name="setup-detail" value="apps"><span>Containers only</span></label>
+            <label title="Also routers, access points, switches, servers, NAS, printers and cameras"><input type="radio" name="setup-detail" value="infrastructure"><span>And the network's devices</span></label>
+            <label title="Also phones, computers, TVs and speakers"><input type="radio" name="setup-detail" value="everything"><span>Everything found</span></label>
+          </div>
+        </div>
       </div>
       <div class="sort-panes">
         <aside class="sort-bin" aria-labelledby="bin-title">
