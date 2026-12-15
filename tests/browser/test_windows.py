@@ -113,6 +113,9 @@ def test_bookmarks_can_be_kept_elsewhere(site, page):
     )
     bookmarks = page.locator("#files-now .row", has_text="Bookmarks")
     expect(bookmarks).to_contain_text("Beside services.yaml, where Homepage reads it.")
+    # Each thing said on its own line; the next setting's rule is the only one below.
+    expect(bookmarks.locator(".note").first).to_have_css("display", "block")
+    expect(bookmarks).to_have_css("border-bottom-width", "0px")
     page.click("#files-change-bookmarks")
     expect(page.locator("#files-finding")).to_contain_text("same folder as services.yaml")
     page.locator(".place", has_text="Somewhere else").locator("input.input").fill(chosen)
