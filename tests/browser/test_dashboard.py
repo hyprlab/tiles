@@ -204,7 +204,13 @@ def test_its_options(page):
     page.click("#dash-set-look")
     page.get_by_role("button", name="Oslo, Norway").click()
     expect(page.locator("#dash-set-place-name")).to_have_text("Oslo, Norway")
-    page.select_option("#dash-set-search", "brave")
+    search = page.locator("#pane-dashboard .setting", has_text="Web search")
+    expect(search.locator("p.text")).to_have_text(
+        "When nothing on the dashboard matches what you type, pressing Enter searches here instead."
+    )
+    assert search.locator("p.text").bounding_box()["y"] < search.locator("select").bounding_box()["y"]
+    expect(search.locator("h4")).to_have_css("font-size", "14px")
+    page.get_by_role("combobox", name="Web search").select_option("brave")
     expect(page.locator("#search")).to_have_attribute("placeholder", "Find, or search Brave")
     page.keyboard.press("Escape")
     expect(page.locator("#dash-title")).to_have_text("Home")
