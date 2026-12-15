@@ -12,6 +12,8 @@ import { toastError } from "./toast.js";
 const CHOICES = ["notify_format", "smtp_security"];
 const SMTP = ["smtp_host", "smtp_port", "smtp_user", "smtp_password", "smtp_from", "smtp_to"];
 const TYPED = ["missing_minutes", "stopped_days", "quiet_days", "notify_url", ...SMTP];
+// On or off; with each way of telling, what it needs shows only while it is on.
+const SWITCHES = { links: null, notify_app: "#notify-app-more", notify_email: "#notify-email-more" };
 const typed = (key) => $(`#dyn-set-${key}`);
 
 function draw() {
@@ -20,7 +22,10 @@ function draw() {
   TYPED.forEach((key) => { if (document.activeElement !== typed(key)) typed(key).value = options[key] ?? ""; });
   // The mail server's password never comes back from the server; only whether it has one.
   typed("smtp_password").placeholder = options.smtp_password_set ? "Saved" : "";
-  typed("links").checked = !!options.links;
+  Object.entries(SWITCHES).forEach(([key, more]) => {
+    typed(key).checked = !!options[key];
+    if (more) $(more).hidden = !options[key];
+  });
   typed("quiet_days").disabled = !options.links;
   const silent = machines.filter((each) => each.ok === false).length;
   const said = `${plural(machines.length, "machine")} connected${silent ? `, ${silent} not answering` : ""}`;
@@ -39,7 +44,7 @@ CHOICES.forEach((key) => $$(`input[name="${key}"]`).forEach((radio) => radio.add
 // A password is kept as typed, spaces and all.
 const valueOf = (key) => (key === "smtp_password" ? typed(key).value : typed(key).value.trim());
 TYPED.forEach((key) => typed(key).addEventListener("change", () => change({ [key]: valueOf(key) })));
-typed("links").addEventListener("change", (e) => change({ links: e.target.checked }));
+Object.keys(SWITCHES).forEach((key) => typed(key).addEventListener("change", (e) => change({ [key]: e.target.checked })));
 
 // Whether email works, now, rather than at the next notification.
 async function testEmail(e) {

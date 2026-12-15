@@ -34,6 +34,7 @@ def send(options: dict, items: list[dict]) -> bool:
     told = [described(item) for item in items]
     title = told[0]["title"] if len(told) == 1 else f"{len(told)} things changed on your machines"
     message = "\n".join(f"{each['title']}. {each['text']}" for each in told)
-    mail.send(options, title, message)
+    if options.get("notify_email"):
+        mail.send(options, title, message)
     url = options.get("notify_url")
-    return bool(url) and _post(url, options, title, message)
+    return bool(options.get("notify_app") and url) and _post(url, options, title, message)

@@ -69,3 +69,9 @@
 .smtp-test .note.is-error { color: var(--danger); }
 @media (max-width: 560px) { .smtp { grid-template-columns: minmax(0, 1fr); } }
 .smtp .hint { display: block; margin-top: 6px; }
+
+/* A way of telling, at the head of its part of Settings, and what it needs below
+   while it is on. */
+.setting-head { font-size: 14px; font-weight: 650; color: var(--ink); }
+.setting-more { margin-top: 14px; }
+.setting-more > .text { margin: 0; }

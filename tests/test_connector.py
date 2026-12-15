@@ -166,16 +166,25 @@ def test_what_begins_to_wait_is_posted_where_asked(monkeypatch):
     }
     assert (
         notify.send({"notify_url": ""}, [item]) is False
-        and notify.send({"notify_url": "http://x"}, []) is False
+        and notify.send({"notify_app": True, "notify_url": "http://x"}, []) is False
+        and notify.send({"notify_url": "http://hook"}, [item]) is False  # switched off
     )
-    assert notify.send({"notify_url": "http://hook", "notify_format": "json"}, [item]) is True
+    assert (
+        notify.send({"notify_app": True, "notify_url": "http://hook", "notify_format": "json"}, [item])
+        is True
+    )
     assert sent[0][1]["json"]["title"] == "Tiles: Plex is gone from nas"
     assert sent[0][1]["json"]["content"] == sent[0][1]["json"]["message"]
-    assert notify.send({"notify_url": "http://ntfy/topic", "notify_format": "text"}, [item, item]) is True
+    assert (
+        notify.send(
+            {"notify_app": True, "notify_url": "http://ntfy/topic", "notify_format": "text"}, [item, item]
+        )
+        is True
+    )
     assert sent[1][1]["headers"]["Title"] == "2 things changed on your machines"
 
     def fails(url, **more):
         raise requests.ConnectionError
 
     monkeypatch.setattr(requests, "post", fails)
-    assert notify.send({"notify_url": "http://hook"}, [item]) is False
+    assert notify.send({"notify_app": True, "notify_url": "http://hook"}, [item]) is False

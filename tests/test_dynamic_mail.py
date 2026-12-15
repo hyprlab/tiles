@@ -87,7 +87,7 @@ def test_starttls_comes_before_signing_in(server):
 
 
 def test_each_new_notification_is_emailed(lab, nas, server):
-    lab.post("/options", SERVER)
+    lab.post("/options", {**SERVER, "notify_email": True})
     lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
     lab.round()
     ((_, _, message),) = server.sent
@@ -110,4 +110,12 @@ def test_without_a_mail_server_nothing_is_emailed(server):
             }
         ],
     )
+    assert server.sent == []
+
+
+def test_a_mail_server_that_is_switched_off_sends_nothing(lab, nas, server):
+    lab.post("/options", SERVER)
+    assert lab.get()["options"]["notify_email"] is False
+    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
+    lab.round()
     assert server.sent == []

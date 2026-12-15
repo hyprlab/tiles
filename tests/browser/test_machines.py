@@ -157,8 +157,17 @@ def test_notifications_have_a_pane_of_their_own(site):
     expect(pane).to_contain_text("Tiles never takes an entry out of services.yaml by itself.")
     expect(pane).not_to_contain_text("the bin")
     expect(pane.locator("h4").first).to_have_text("When to notify")
-    expect(pane.locator(".label").first).to_have_text("Send notifications to another app")
     expect(pane).not_to_contain_text("Tell me somewhere else")
+    # Both other ways of telling are off at first, and show nothing until turned on.
+    app, email = (
+        page.get_by_role("switch", name="Send notifications to another app"),
+        page.get_by_role("switch", name="Email notifications"),
+    )
+    expect(app).not_to_be_checked()
+    expect(email).not_to_be_checked()
+    expect(page.locator("#dyn-set-notify_url")).to_be_hidden()
+    expect(page.locator("#dyn-set-smtp_host")).to_be_hidden()
+    expect(page.locator("#dyn-set-test-email")).to_be_hidden()
     # The three numbers stand in one column, whatever their units.
     lefts = {round(field.bounding_box()["x"]) for field in pane.locator(".with-unit .input").all()}
     assert len(lefts) == 1
@@ -170,16 +179,24 @@ def test_notifications_have_a_pane_of_their_own(site):
     check.check()
     expect(wait).to_be_enabled()
     # Kept at once, and still there when the pane is opened again.
+    app.check()
     page.fill("#dyn-set-notify_url", "http://127.0.0.1:9/tiles-test")
     page.locator("#dyn-set-notify_url").press("Tab")
     page.keyboard.press("Escape")
     settings(page, "notifications")
+    expect(app).to_be_checked()
+    expect(page.locator("#dyn-set-notify_url")).to_have_value("http://127.0.0.1:9/tiles-test")
+    # Off again, what it needs goes, and is still there for the next time.
+    app.uncheck()
+    expect(page.locator("#dyn-set-notify_url")).to_be_hidden()
+    app.check()
     expect(page.locator("#dyn-set-notify_url")).to_have_value("http://127.0.0.1:9/tiles-test")
 
 
 def test_notifications_can_be_emailed_through_a_mail_server(site):
     page = site.open("/?view=dashboard")
     settings(page, "notifications")
+    page.get_by_role("switch", name="Email notifications").check()
     test, said = page.locator("#dyn-set-test-email"), page.locator("#dyn-set-test-said")
     test.click()
     expect(said).to_contain_text("Fill in the mail server")

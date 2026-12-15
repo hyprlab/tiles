@@ -50,7 +50,7 @@ of these sections.
   dismissed without changing the file; Clear all takes away what was seen to.
 - Settings > Notifications: how long to wait before asking, another app to send each one to
   (Discord, Slack, Gotify, ntfy or a webhook), and email through your own mail server
-  (SMTP), with a button that sends a test email.
+  (SMTP), with a button that sends a test email. Both are switched off until you turn them on.
 - Settings > Appearance > Opens on: the view the app shows after signing in, on every device.
   It is the dashboard, the editor as tiles or as a list, or, as before, wherever each browser
   left off.

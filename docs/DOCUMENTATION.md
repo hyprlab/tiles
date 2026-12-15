@@ -480,16 +480,19 @@ is still waiting is first left as it is, as **Keep it** or **Leave it** would, a
 something found stays in Found services. **Clear all**, beside **Done**, takes away
 everything that was seen to.
 
-Settings > Notifications has the times in that table, whether entries that are nothing
-found are checked, and an address to post to when something lands in Notifications: as
-JSON for Discord, Slack, Gotify or a webhook of your own, or as text for ntfy.
+Settings > Notifications has the times in that table and whether entries that are
+nothing found are checked. Two switches, both off until you turn them on, send each
+new notification somewhere else too; turned off, each keeps what was filled in for
+the next time.
 
-It can email each new notification too, through your own mail server: give its
-name, port and security (STARTTLS, usually port 587, SSL/TLS, usually 465, or
-none), a user name and password if it asks for one, the address to send from and
-the addresses to send to. **Send a test email** sends one at once and says what
-went wrong if it didn't arrive. The password is kept in `DATA_DIR` with the other
-choices and is never sent back to the page; leave the server empty to send no email.
+- **Send notifications to another app:** posted to a web address, as JSON for
+  Discord, Slack, Gotify or a webhook of your own, or as text for ntfy.
+- **Email notifications:** through your own mail server. Give its name, port and
+  security (STARTTLS, usually port 587, SSL/TLS, usually 465, or none), a user name
+  and password if it asks for one, the address to send from and the addresses to
+  send to. **Send a test email** sends one at once and says what went wrong if it
+  didn't arrive. The password is kept in `DATA_DIR` with the other choices and is
+  never sent back to the page.
 
 ## Custom icon uploads
 
