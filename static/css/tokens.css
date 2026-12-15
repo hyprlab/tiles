@@ -26,7 +26,6 @@
   --topbar-h: 60px;
   --sidebar-w: 256px;
   --inspector-w: 372px;
-  --found-w: var(--inspector-w);   /* the same as the panel it takes turns with */
   --gutter: 12px;               /* from a rail's edge to its rows */
   --ease: cubic-bezier(.2, .8, .3, 1);
 }

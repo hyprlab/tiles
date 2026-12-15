@@ -29,6 +29,16 @@ def _for_the_page(bp: Blueprint, dyn):
         item = edits.decide(dyn, ident, str(_sent().get("action") or ""))
         return jsonify(item=item, **edits.tank_shown(dyn))
 
+    @bp.delete("/api/dynamic/tank/<ident>")
+    def dismiss(ident):
+        edits.dismiss(dyn, ident)
+        return jsonify(edits.tank_shown(dyn))
+
+    @bp.delete("/api/dynamic/tank")
+    def clear_done():
+        edits.clear_done(dyn)
+        return jsonify(edits.tank_shown(dyn))
+
     @bp.post("/api/dynamic/place")
     def place():
         return jsonify(edits.place(dyn, _sent()))

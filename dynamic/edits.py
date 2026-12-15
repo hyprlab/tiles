@@ -1,9 +1,9 @@
 """What can be changed from the page: the machines, the options, which entry is
 which container or device and whether it is kept up to date, what is ignored,
-and what is decided in the bin."""
+and what is decided in Notifications."""
 
 from dynamic import choices, follow, machines
-from dynamic.tank import Tank, current
+from dynamic.tank import SET_ASIDE, Tank, current
 from dynamic.tank_words import described
 
 NO_SOCKET = (
@@ -161,6 +161,27 @@ def decide(dyn, ident: str, action: str) -> dict:
             ignored=sorted(ignored),
         )
         return described(item)
+
+
+def dismiss(dyn, ident: str):
+    """Take something off the list. What still waits is set aside first, so no
+    entry is changed or removed (SET_ASIDE). Raises ValueError."""
+    with dyn.lock:
+        tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
+        item = next((i for i in tank.items if i["id"] == ident), None)
+        if item is None:
+            raise ValueError("That is gone already. Reload the list.")
+        aside = SET_ASIDE[item["kind"]] if item["status"] == "waiting" else ""
+        if aside:
+            tank.decide(ident, aside)
+        tank.items.remove(item)
+        dyn.kept.set(known=tank.known, tank=tank.items, links=_links_after(dyn.get("links", {}), item, aside))
+
+
+def clear_done(dyn):
+    """Everything that was seen to off the list; what waits stays."""
+    with dyn.lock:
+        dyn.kept.set(tank=[item for item in current(dyn.get("tank", [])) if item["status"] == "waiting"])
 
 
 def tank_shown(dyn) -> dict:

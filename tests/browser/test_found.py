@@ -66,7 +66,7 @@ def test_what_goes_missing_waits_and_removing_it_takes_it_out_of_the_file(site, 
     item.get_by_role("button", name="Remove the entry").click()
     expect(page.locator("#tank-body")).to_contain_text("Nothing is waiting")
     assert "Films" not in site.text() and "Sonarr" in site.text()
-    page.click("#tank [data-close]")
+    page.click("#tank-close")
     expect(page.locator(".dash-tile", has_text="Films")).to_have_count(0)
 
 

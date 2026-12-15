@@ -7,7 +7,8 @@ import { $, $$, h, setText } from "./dom.js";
 import { PALETTES } from "./palettes.js";
 import { slidePanel } from "./panel.js";
 import { PRESETS } from "./presets.js";
-import { app, onChange, select, show } from "./store.js";
+import { claim, side } from "./sides.js";
+import { app, onChange, show } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
 const panel = $("#styler");
@@ -158,7 +159,7 @@ file.addEventListener("change", sendPicture);
 
 export function openStyler(open = true) {
   if (open && !app.dashboard) show("dashboard");
-  if (open && app.selected) select(null);
+  if (open) claim("styler");
   if (!open) keepNow();
   slidePanel(panel, open, null);
   button.setAttribute("aria-expanded", String(open));
@@ -180,3 +181,4 @@ window.addEventListener("pagehide", () => keepNow(true));
 onStyle(fill);
 // Both panels stand in the same place.
 onChange(() => { if ((app.selected || !app.dashboard) && !panel.inert) openStyler(false); });
+side("styler", () => { if (!panel.inert) openStyler(false); });

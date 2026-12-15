@@ -1,0 +1,79 @@
+"""Notifications: a panel on the right, taking turns there with the others, where
+anything can be dismissed without changing services.yaml."""
+
+from playwright.sync_api import expect
+
+from .conftest import tile
+from .lab import NAS, running
+
+
+def test_it_opens_on_the_right_and_takes_turns_with_the_other_panels(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    panel, bell = page.locator("#tank"), page.locator("#tank-open")
+    bell.click()
+    expect(panel).to_be_visible()
+    expect(bell).to_have_attribute("aria-pressed", "true")
+    box, main = panel.bounding_box(), page.locator("#main").bounding_box()
+    assert abs(box["x"] - (main["x"] + main["width"])) < 1
+    assert abs(box["x"] + box["width"] - page.viewport_size["width"]) < 1
+    # Not a window over the page: the sections can still be used.
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    page.click("#found-open")
+    expect(panel).to_be_hidden()
+    expect(page.locator("#found-panel")).to_be_visible()
+    bell.click()
+    expect(page.locator("#found-panel")).to_be_hidden()
+    tile(page, "Films").click()
+    expect(panel).to_be_hidden()
+    expect(page.locator("#inspector")).to_be_in_viewport()
+    bell.click()
+    expect(page.locator("#inspector")).not_to_be_in_viewport()
+    page.click("#tank-close")
+    expect(panel).to_be_hidden()
+    # On the dashboard too, in turn with Customize.
+    page.click(".topbar [data-mode=dashboard]")
+    bell.click()
+    expect(panel).to_be_visible()
+    page.click("#customize")
+    expect(panel).to_be_hidden()
+    expect(page.locator("#styler")).to_be_in_viewport()
+
+
+def test_anything_can_be_dismissed_without_changing_the_file(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    before = site.text()
+    lab.gone("plex")
+    others = [each for each in NAS if each["name"] != "plex"]
+    lab.has("nas.test", [*others, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
+    lab.scan()
+    page.reload()
+    expect(page.locator("#tank-dot")).to_be_visible()
+    page.click("#tank-open")
+    waiting = page.locator("#tank-waiting .tank-item")
+    expect(waiting).to_have_count(2)
+    gone = waiting.filter(has_text="Films is gone from nas")
+    gone.get_by_role("button", name="Dismiss: Films is gone from nas").click()
+    expect(waiting).to_have_count(1)
+    assert site.text() == before
+    # One found is no news any more, but is still in Found services.
+    waiting.get_by_role("button", name="Dismiss").click()
+    expect(page.locator("#tank-body")).to_contain_text("Nothing is waiting")
+    expect(page.locator("#tank-dot")).to_be_hidden()
+    page.click("#tank-found")
+    expect(page.locator("#bin-found")).to_contain_text("Radarr")
+
+
+def test_what_was_seen_to_can_be_cleared(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
+    lab.scan()
+    page.click("#tank-open")
+    page.locator("#tank-waiting .tank-item").get_by_role("button", name="Ignore").click()
+    done = page.locator("#tank-done .tank-item")
+    expect(done).to_have_count(1)
+    page.click("#tank-clear")
+    expect(done).to_have_count(0)
+    expect(page.locator("#tank-clear")).to_have_count(0)

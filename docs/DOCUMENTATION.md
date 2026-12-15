@@ -446,7 +446,9 @@ connector on a machine on that network finds the same devices.
 
 ### Notifications
 
-The bell in the bar, with a dot on it while something waits for you. Nothing is taken
+The bell in the bar, with a dot on it while something waits for you. It opens a
+panel on the right, in Dashboard Mode or Edit Mode, which takes turns there with
+Found services, Customize and the panel a service is edited in. Nothing is taken
 out of `services.yaml` without you:
 
 | What happened | What it does | What you can do |
@@ -466,6 +468,11 @@ asked about again until it has come back and gone again, and what sorts itself
 out, such as a container that comes back, is cleared without you. Changes made
 here to `services.yaml` are backed up like any other save, and the page takes the
 new version.
+
+The × on any notification dismisses it, and never changes `services.yaml`: one that
+is still waiting is first left as it is, as **Keep it** or **Leave it** would, and
+something found stays in Found services. **Clear all**, beside **Done**, takes away
+everything that was seen to.
 
 Settings > Machines has the times in that table, whether entries that are nothing
 found are checked, and an address to post to when something lands in Notifications: as

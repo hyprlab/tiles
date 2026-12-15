@@ -207,3 +207,35 @@ def test_removing_a_machine_removes_what_it_had(lab, nas):
     assert removed["machines"] == [] and removed["unplaced"] == []
     assert all(each["found"] is None for each in removed["entries"])
     assert lab.get("/tank") == {"waiting": [], "done": []}
+
+
+def test_dismissing_takes_it_off_the_list_and_never_changes_the_file(lab, nas, config):
+    services = config / "services.yaml"
+    before = services.read_text()
+    lab.running = [each for each in lab.running if each["name"] != "plex"]
+    lab.round()
+    lab.round(later=11 * 60)
+    (gone,) = lab.get("/tank")["waiting"]
+    # Set aside as kept: the entry stays, and it isn't asked about again.
+    assert lab.delete(f"/tank/{gone['id']}") == {"waiting": [], "done": []}
+    assert lab.get()["waiting"] == 0 and services.read_text() == before
+    lab.round(later=11 * 60)
+    assert lab.get("/tank")["waiting"] == []
+    # One found stays in what isn't in services.yaml; it just isn't news any more.
+    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
+    lab.round()
+    (found,) = lab.get("/tank")["waiting"]
+    lab.delete(f"/tank/{found['id']}")
+    lab.round()
+    assert lab.get("/tank")["waiting"] == [] and "Sonarr" in lab.unplaced()
+    assert lab.client.delete(f"/api/dynamic/tank/{found['id']}").status_code == 400
+
+
+def test_what_was_seen_to_is_cleared_and_what_waits_stays(lab, nas):
+    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989), listed("radarr", "radarr", 7878)]
+    lab.round()
+    first, _ = lab.get("/tank")["waiting"]
+    lab.post(f"/tank/{first['id']}", {"action": "ignore"})
+    assert len(lab.get("/tank")["done"]) == 1
+    shown = lab.delete("/tank")
+    assert shown["done"] == [] and len(shown["waiting"]) == 1

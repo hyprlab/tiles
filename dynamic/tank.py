@@ -24,6 +24,16 @@ ACTIONS = {
     "quiet": ("remove", "keep"),
     "machine": ("dismiss",),
 }
+# What a waiting item becomes when it is dismissed: whatever leaves services.yaml as
+# it is, so dismissing never changes or removes an entry. Nothing, for one found.
+SET_ASIDE = {
+    "found": "",
+    "fix": "keep",
+    "missing": "keep",
+    "stopped": "keep",
+    "quiet": "keep",
+    "machine": "dismiss",
+}
 
 
 def current(items: list) -> list:

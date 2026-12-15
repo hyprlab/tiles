@@ -1,10 +1,24 @@
 /* The shell: the sidebar, the bar over the page, and how they fold up. */
 
-/* Four columns, each scrolling on its own: the sidebar; the page; Found services,
-   taking no room until it is opened (found-panel.css); and the panel, which waits
-   outside the window until something is selected. */
+/* Four columns, each scrolling on its own: the sidebar; the page; Found services
+   or Notifications, taking no room until one is opened; and the panel, which
+   waits outside the window until something is selected. Only one of the three on
+   the right is open at a time (sides.js). */
 .shell { display: grid; grid-template: 100dvh / var(--sidebar-w) minmax(0, 1fr) auto auto; overflow: clip; }
 .main { grid-area: 1 / -4; }
+
+/* ————— A panel on the right that opens from the bar ————— */
+/* As wide as the panel a service is edited in, and the same color. */
+.side-panel {
+  grid-area: 1 / -3; z-index: 20; display: flex; flex-direction: column; width: var(--inspector-w); min-height: 0;
+  background: var(--surface); border-left: 1px solid var(--line);
+}
+.side-bar { display: flex; align-items: center; gap: 2px; flex: none; height: var(--topbar-h); padding: 0 10px 0 18px; }
+.side-bar h2 { flex: 1; }
+/* On a phone, over the page from its right edge. */
+@media (max-width: 700px) {
+  .side-panel { position: fixed; inset: 0 0 0 auto; z-index: 46; width: min(var(--inspector-w), 88vw); box-shadow: var(--shadow-2); }
+}
 
 /* ————— Sidebar ————— */
 .sidebar {

@@ -46,7 +46,8 @@ of these sections.
   with changes made or waiting to be agreed to. An entry whose container is gone or stopped
   for days, or that no longer answers, waits there until you remove it or keep it. Nothing
   is removed without that, and changes to the file are saved, backed up and undone like any
-  other edit.
+  other edit. It opens as a panel on the right, in either mode, and any notification can be
+  dismissed without changing the file; Clear all takes away what was seen to.
 - Settings > Machines also has how long to wait before asking, and an address to post to when
   something lands in Notifications (Discord, Slack, Gotify, ntfy or
   a webhook).

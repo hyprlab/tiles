@@ -10,23 +10,22 @@
 }
 
 /* ————— Notifications ————— */
-.tank { width: min(640px, calc(100vw - 32px)); }
-.tank[open] { display: flex; flex-direction: column; max-height: min(720px, calc(100dvh - 48px)); }
-.tank .window-head { gap: 8px; }
-.tank .window-head h2 { margin-right: auto; }
-.tank-body { padding: 6px 22px 24px; }
-.tank-start { border-bottom: 0; }
-.tank-body .quiet-title { margin: 16px 0 8px; }
+/* A panel on the right (layout.css, .side-panel). Each item: what happened, with
+   a button to dismiss it in its corner and what can be done under it. */
+.tank .side-bar { gap: 6px; }
+.tank-body { flex: 1; min-height: 0; padding: 0 18px 24px; }
+.tank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
+.tank-head:first-child { margin-top: 4px; }
+.tank-head .quiet-title { margin: 0; }
 .tank-list { border-top: 1px solid var(--line); }
-.tank-item { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.tank-words { flex: 1; min-width: 0; }
+.tank-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.tank-start { border-bottom: 0; }
+.tank-words { min-width: 0; }
 .tank-words strong { display: block; font-weight: 650; text-wrap: balance; }
 .tank-words p { margin: 2px 0 3px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
-.tank-actions { display: flex; flex: none; gap: 6px; }
+.tank-dismiss { margin: -4px -6px 0 0; }
+.tank-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 #tank-done strong { font-weight: 550; }
-@media (max-width: 560px) {
-  .tank-item { flex-direction: column; align-items: stretch; gap: 10px; }
-}
 
 /* ————— In the panel ————— */
 .found-link { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 4px 0 18px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); }
