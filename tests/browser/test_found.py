@@ -17,6 +17,7 @@ def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
     # Films and Sonarr are in the file already; the database only serves the others.
     expect(found.locator(".app-chip-name")).to_have_text(["Garage"])
     expect(page.locator("#bin-hidden-count")).to_have_text("1")
+    expect(page.locator("#bin-hidden-box > .note")).to_have_count(0)
     films = page.locator(".setup-section[data-name=Media]").locator(".app-chip", has_text="Films")
     expect(films).to_have_class(re.compile("is-linked"))
     films.hover()

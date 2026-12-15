@@ -49,6 +49,7 @@
 .sort-hidden { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .sort-hidden summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .sort-hidden > .note { margin: 6px 0 8px; font-size: 12.5px; }
+.sort-hidden summary + .chips { margin-top: 8px; }
 
 /* ————— Apps ————— */
 
