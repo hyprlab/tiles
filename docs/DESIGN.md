@@ -98,7 +98,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `found`, `tank`, `place`, `link-field`, `match` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, and saying by hand what one is |
 | `found-panel`, `found-data`, `found-kinds`, `found-chips`, `found-peek` | Found services beside the board: what it is showing, the kind it lists, its chips and the card shown by one |
 | `found-settings`, `machines` | Settings > Machines: the machines asked, the connector for another, and when to ask |
-| `panel`, `sides` | Sliding either panel in and out, and the panels on the right taking turns |
+| `panel`, `sides`, `grip` | Sliding either panel in and out, the panels on the right taking turns, and dragging one wider |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `yaml-panel`, `review`, `diff` | Finding, saving, the file as YAML to type in, and comparing a backup with it |

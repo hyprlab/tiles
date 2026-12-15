@@ -5,6 +5,7 @@
 import { api } from "./api.js";
 import { $, setText } from "./dom.js";
 import { glide } from "./glide.js";
+import { widens } from "./grip.js";
 import { claim, side } from "./sides.js";
 import { app, doc, edit, onChange } from "./store.js";
 
@@ -104,6 +105,7 @@ function onKey(e) {
 }
 
 side("yaml", () => setOpen(false));
+widens(panel, $("#yaml-grip"), "hg-yaml-width");
 onChange((why) => {
   if (isOpen() && (app.selected || app.dashboard)) setOpen(false);
   else if (["edit", "history", "load", "saved", "kept"].includes(why)) fill().catch(() => { /* said when applied */ });

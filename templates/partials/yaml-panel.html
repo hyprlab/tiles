@@ -2,6 +2,8 @@
    applied as one edit, undone with Undo and saved like any other. A panel on the
    right, taking turns there with the others (sides.js). Filled by yaml-panel.js. #}
 <aside class="side-panel yaml-panel" id="yaml-panel" aria-labelledby="yaml-title" hidden>
+  <div class="side-grip" id="yaml-grip" role="separator" aria-orientation="vertical" aria-label="Panel width"
+    title="Drag to make it wider (double-click for the usual width)" tabindex="0"></div>
   <div class="side-bar">
     <h2 class="quiet-title" id="yaml-title"></h2>
     <button type="button" class="iconbtn" id="yaml-close" aria-label="Close" title="Close">{{ icon("close") }}</button>

@@ -65,7 +65,8 @@ of these sections.
 - Menus and the card shown by something found have a small triangle pointing at what they
   belong to.
 - The whole file as YAML opens in a panel on the right instead of a window, and can be
-  typed in: Apply makes it one edit, undone with Undo and saved like any other.
+  typed in: Apply makes it one edit, undone with Undo and saved like any other. Drag its
+  left edge to make it wider.
 
 ### Fixed
 - Two parts of the page asking for the same icon in the same moment could leave one of them

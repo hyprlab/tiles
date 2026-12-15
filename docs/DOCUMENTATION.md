@@ -186,7 +186,8 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   right, as a save would write it. Type in it and press **Apply** (or
   `Ctrl/Cmd+Enter`): it becomes one edit, undone with Undo and saved a moment later
   like any other. YAML that can't be read says which line, and changes nothing;
-  **Discard** puts back what the file has.
+  **Discard** puts back what the file has. Drag its left edge to make it wider; this
+  browser keeps the width, and a double click on the edge puts it back.
 - **Settings**, at the foot of the sidebar: which files are edited, restarting
   Homepage, backups, light or dark, the keyboard shortcuts, and checking for
   updates. GitHub is asked only when you press the button.

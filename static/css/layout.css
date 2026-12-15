@@ -10,7 +10,7 @@
 /* ————— A panel on the right that opens from the bar ————— */
 /* As wide as the panel a service is edited in, and the same color. */
 .side-panel {
-  grid-area: 1 / -3; z-index: 20; display: flex; flex-direction: column; width: var(--inspector-w); min-height: 0;
+  position: relative; grid-area: 1 / -3; z-index: 20; display: flex; flex-direction: column; width: var(--inspector-w); min-height: 0;
   background: var(--surface); border-left: 1px solid var(--line);
 }
 .side-bar { display: flex; align-items: center; gap: 2px; flex: none; height: var(--topbar-h); padding: 0 10px 0 18px; }
