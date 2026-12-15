@@ -20,7 +20,6 @@ import { toast, toastError } from "./toast.js";
 const panel = $("#tank");
 const bell = $("#tank-open");
 const body = $("#tank-body");
-const NOTHING = "What is found on your machines and their networks, and what changes there, waits here until you say what to do about it.";
 
 const isOpen = () => !panel.hidden;
 const changesFile = (action) => ["fix", "undo", "remove"].includes(action);
@@ -91,8 +90,9 @@ function start() {
 function draw({ waiting, done }) {
   body.replaceChildren(...[
     start(),
-    h("div", { class: "tank-head" }, h("h3", { class: "quiet-title" }, waiting.length ? "Waiting for you" : "Nothing is waiting")),
-    waiting.length ? h("ul", { class: "tank-list", id: "tank-waiting" }, waiting.map(row)) : h("p", { class: "text" }, NOTHING),
+    // With nothing waiting, nothing is said about it.
+    waiting.length > 0 && h("div", { class: "tank-head" }, h("h3", { class: "quiet-title" }, "Waiting for you")),
+    waiting.length > 0 && h("ul", { class: "tank-list", id: "tank-waiting" }, waiting.map(row)),
     done.length > 0 && h("div", { class: "tank-head" }, h("h3", { class: "quiet-title" }, "Done"),
       h("button", { type: "button", class: "textlink note", id: "tank-clear", onclick: clearDone }, "Clear all")),
     done.length > 0 && h("ul", { class: "tank-list", id: "tank-done" }, done.map(row)),
