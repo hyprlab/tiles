@@ -164,7 +164,8 @@ def test_looking_again_finds_what_is_new_on_the_network_at_once(site, lab):
     lab.finds("nas.test", FOUND)
     held = []
     page.route("**/api/dynamic/refresh", lambda route: held.append(route))
-    button = page.locator("#bin-refresh")
+    button = page.get_by_role("button", name="Re-scan machines and networks")
+    expect(button).to_have_attribute("title", "Re-scan machines and networks")
     button.click()
     expect(button).to_have_attribute("aria-busy", "true")
     expect(button).to_be_disabled()
