@@ -103,6 +103,11 @@ def test_bookmarks_can_be_kept_elsewhere(site, page):
     chosen = str(site.config / "links" / "bookmarks.yaml")
     page.click(".sidebar [data-settings]")
     page.click("#tab-homepage")
+    intro = page.locator("#pane-homepage .setting").first
+    expect(intro).to_contain_text("Use this panel to change their location from the one set during setup.")
+    expect(intro.get_by_role("link", name="Homepage's")).to_have_attribute(
+        "href", "https://github.com/gethomepage/homepage"
+    )
     bookmarks = page.locator("#files-now .row", has_text="Bookmarks")
     expect(bookmarks).to_contain_text("Beside services.yaml, where Homepage reads it.")
     page.click("#files-change-bookmarks")
