@@ -1,10 +1,14 @@
 {% from "partials/settings/choice.html" import choice %}
-<div class="setting setting-row">
-  <div>
-    <h4>Machines</h4>
-    <p class="text" id="dyn-set-summary">The machines asked what they run, and which of them look around their networks.</p>
+<div class="setting">
+  <p class="text">Connect Tiles to your Docker servers so it can monitor them and their networks for changes. Each
+    machine runs a small connector used to communicate with Tiles. This connector is read-only.</p>
+  <div class="setting-row setting-control">
+    <div>
+      <h4>Machines</h4>
+      <p class="text" id="dyn-set-summary"></p>
+    </div>
+    <button type="button" class="btn" id="dyn-set-open">{{ icon("server") }}Open the setup</button>
   </div>
-  <button type="button" class="btn" id="dyn-set-open">{{ icon("server") }}Open the setup</button>
 </div>
 <div class="setting">
   <h4>From the network</h4>

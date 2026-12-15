@@ -15,8 +15,8 @@ function draw() {
   TYPED.forEach((key) => { if (document.activeElement !== typed(key)) typed(key).value = options[key] ?? ""; });
   typed("links").checked = !!options.links;
   const silent = machines.filter((each) => each.ok === false).length;
-  const said = `${plural(machines.length, "machine")} asked every minute${silent ? `, ${silent} not answering` : ""}.`;
-  setText($("#dyn-set-summary"), machines.length ? said : "None yet. Connect your machines to find what runs on them and on their networks.");
+  const said = `${plural(machines.length, "machine")} connected${silent ? `, ${silent} not answering` : ""}`;
+  setText($("#dyn-set-summary"), said);
 }
 
 const change = (body) => api("/api/dynamic/options", { body }).then(setModel).then(draw).catch((err) => { toastError(err); draw(); });

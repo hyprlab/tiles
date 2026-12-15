@@ -138,3 +138,17 @@ def test_a_machine_finds_the_devices_on_its_network(site, lab):
     page.click("#tank-open")
     page.click("#tank-setup")
     expect(page.locator("#bin-found .app-chip", has_text="Living Room")).to_be_visible()
+
+
+def test_settings_says_what_machines_are_for_and_how_many_are_connected(site, lab):
+    page = site.open("/?view=dashboard")
+    settings(page)
+    expect(page.locator("#pane-machines .setting").first.locator("p.text").first).to_have_text(
+        "Connect Tiles to your Docker servers so it can monitor them and their networks for changes. Each "
+        "machine runs a small connector used to communicate with Tiles. This connector is read-only."
+    )
+    expect(page.locator("#dyn-set-summary")).to_have_text("0 machines connected")
+    page.keyboard.press("Escape")
+    lab.connect()
+    settings(page)
+    expect(page.locator("#dyn-set-summary")).to_have_text("1 machine connected")
