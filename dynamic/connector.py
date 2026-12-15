@@ -13,6 +13,10 @@ It answers three questions, to whoever has the token: is it there, what is runni
 on its network (discover.py), only when its machine says so, with
 -e TILES_DISCOVER=1. It never changes anything: of Docker it only ever asks to
 read, and there is no route here that takes a command.
+
+It speaks HTTPS, with a certificate made from its token (tls.py), which Tiles
+expects and accepts no other. -e TILES_CONNECTOR_TLS=0 has it speak plain HTTP,
+for a proxy in front of it that has a certificate of its own.
 """
 
 import base64
@@ -20,17 +24,19 @@ import hmac
 import os
 import re
 import sys
+import tempfile
 
 from flask import Flask, jsonify, request
 
 from discovery import Docker, DockerError
-from dynamic import discover, look, scan
+from dynamic import discover, look, scan, tls
 
 TOKEN = os.environ.get("TILES_TOKEN", "")
 PORT = int(os.environ.get("TILES_CONNECTOR_PORT") or "5599")
+SECURE = os.environ.get("TILES_CONNECTOR_TLS", "1") != "0"
 OFF = (
     "This machine's connector doesn't look around its network. "
-    "Run it again with -e TILES_DISCOVER=1, as the setup's command has it."
+    "Run it again with -e TILES_DISCOVER=1, as the command in Settings > Machines has it."
 )
 MIN_TOKEN = 24
 IDENT = re.compile(r"[0-9a-f]{12,64}")
@@ -85,6 +91,9 @@ def main():
             "Set TILES_TOKEN to the token Tiles gives for this machine, at Settings > Machines > Add a machine."
         )
     serve = ["--bind", f"0.0.0.0:{PORT}", "--workers", "1", "--threads", "4", "--timeout", "60"]
+    if SECURE:
+        cert, key = tls.write(TOKEN, tempfile.mkdtemp(prefix="tiles-connector-"))
+        serve += ["--certfile", cert, "--keyfile", key]
     os.execvp(sys.executable, [sys.executable, "-m", "gunicorn", *serve, "dynamic.connector:app"])
 
 

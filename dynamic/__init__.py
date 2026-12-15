@@ -2,7 +2,7 @@
 up to date with it.
 
 scan, look, connector   beside Docker: what is running, and what each app looks like
-machines                asking each machine, from here
+machines, tls           asking each machine, from here, over HTTPS with a certificate made from its token
 catalog, apps, icons    what a container is: its name, its address, its icon
 discover, announce      beside a machine: the devices on its network, and what they say
 devices, network        those devices, and kept between rounds

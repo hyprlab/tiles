@@ -50,7 +50,7 @@ def test_the_command_says_everything_the_other_machine_needs(site, lab):
     expect(command).to_contain_text("-e TILES_CONNECTOR_PORT=5600")
     page.fill("#connector-url", "nowhere.test")
     page.keyboard.press("Enter")
-    expect(page.locator("#connector-error")).to_contain_text("Nothing answers at http://nowhere.test:5600")
+    expect(page.locator("#connector-error")).to_contain_text("Nothing answers at https://nowhere.test:5600")
     page.fill("#connector-port", "")
     expect(command).to_contain_text("-e TILES_CONNECTOR_PORT=5599")
 
@@ -221,3 +221,17 @@ def test_notifications_can_be_emailed_through_a_mail_server(site):
     page.fill("#dyn-set-smtp_from", "nobody")
     page.locator("#dyn-set-smtp_from").press("Tab")
     expect(page.locator(".toast")).to_contain_text("That isn't an email address to send from.")
+
+
+def test_a_machine_asked_without_encryption_says_so(site, lab):
+    lab.post("/machines", {"url": "http://nas.test", "token": "t" * 48})
+    page = machines(site)
+    row = page.locator("#machine-rows .row")
+    expect(row.locator(".machine-plain")).to_contain_text("Not encrypted.")
+    # Connected again the usual way, it is the same machine, over HTTPS.
+    page.click("#machine-add")
+    page.fill("#connector-url", "nas.test")
+    page.click("#connector-connect")
+    expect(page.locator("#machine-rows .row")).to_have_count(1)
+    expect(row).to_contain_text("https://nas.test:5599")
+    expect(row.locator(".machine-plain")).to_have_count(0)

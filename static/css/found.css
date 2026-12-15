@@ -75,3 +75,5 @@
 .setting-head { font-size: 14px; font-weight: 650; color: var(--ink); }
 .setting-more { margin-top: 14px; }
 .setting-more > .text { margin: 0; }
+/* A connector from before they spoke HTTPS. */
+.machine-facts .machine-plain { color: var(--danger); }

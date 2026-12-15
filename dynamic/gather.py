@@ -31,7 +31,9 @@ def survey(wanted: list[dict], docker, before: dict) -> tuple[dict, dict]:
     def one(machine):
         try:
             found = machines.scan(machine, docker)
-            return found, {"ok": True, "error": "", "count": len(found["containers"])}
+            said = {"ok": True, "error": "", "count": len(found["containers"])}
+            # The machine Tiles is on is asked through its own socket, never the network.
+            return found, {**said, "encrypted": found.get("encrypted", True)}
         except machines.Unreachable as err:
             return None, {
                 "ok": False,

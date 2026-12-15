@@ -16,7 +16,10 @@ NOT_IN_FILE = "That entry isn't in services.yaml as it was any more. Reload the 
 def save_machine(dyn, choice: dict):
     """Add a machine, or change one, once it has answered. Raises ValueError or
     machines.Unreachable."""
-    before = next((each for each in dyn.get("machines", []) if each["id"] == choice.get("id")), None)
+    listed = dyn.get("machines", [])
+    before = next((each for each in listed if each["id"] == choice.get("id")), None)
+    # Connected again where one is kept: that one, so what was found there stays it.
+    before = before or (None if choice.get("id") else machines.again(listed, choice))
     machine = machines.cleaned(choice, before)
     if machine["id"] == machines.LOCAL and not dyn.docker.available:
         raise ValueError(NO_SOCKET)

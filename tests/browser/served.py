@@ -35,6 +35,7 @@ def _survey(machine, docker):
         "version": scan.VERSION,
         "host": {"name": told.stem.split(".")[0]},
         "containers": json.loads(told.read_text()),
+        "encrypted": machine["url"].startswith("https://"),
     }
 
 

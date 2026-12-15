@@ -383,13 +383,29 @@ passwords. Nothing is answered without the token, which only Tiles has.
 | `TILES_CONNECTOR_PORT` | `5599` | The port it listens on. If something on the machine has that port, type another beside the address in Settings > Machines, and the command there is written with it |
 | `TILES_DISCOVER` | off | `1` lets it look around its network for devices, when Tiles asks. The command in Settings has it unless you untick **Also find the devices on its network** |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | The Docker socket it reads |
+| `TILES_CONNECTOR_TLS` | on | `0` has it speak plain HTTP, for a proxy in front of it with a certificate of its own. Give Settings > Machines that proxy's whole `https://` address |
 
 `--network host` lets it reach each app the way your browser does, to find its
 icon. Without it, publish the port (`-p 5599:5599`); apps published only to
-`127.0.0.1` then can't be looked at. Tiles asks it over plain HTTP, so keep it on
-your own network, or put it behind a proxy with a certificate and give Settings
-an `https://` address. Update it when you update Tiles: the two say which version
-they are, and Tiles tells you when they differ.
+`127.0.0.1` then can't be looked at. Update it when you update Tiles: the two say
+which version they are, and Tiles tells you when they differ.
+
+#### Encryption
+
+The connector speaks HTTPS, with a certificate it makes from its token. Tiles has
+the same token, so it knows which certificate to expect and talks to nothing
+else: what the connector says, and the token itself, never cross the network in
+the clear, and no other machine can pass itself off as that connector. A connector
+showing another certificate is told nothing and shows as having a different token.
+The certificate needs no domain name or authority, and stays the same when the
+connector is started again with the same token.
+
+A machine added before connectors spoke HTTPS is asked over HTTPS first, and as
+before only if its connector is older; Settings > Machines then marks it **Not
+encrypted**. Run the command from **Add a machine** on it and connect it again: the
+same machine is kept, with its new token, over HTTPS. Typing a whole `http://`
+address asks over plain HTTP, and a whole `https://` address is taken to be a proxy
+whose certificate an authority vouches for.
 
 ### What is worked out for each container
 

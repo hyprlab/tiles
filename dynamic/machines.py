@@ -2,7 +2,8 @@
 
 The machine Tiles is on is asked through the Docker socket it already has. Every
 other one runs the connector (connector.py), which is asked over the network with
-the token that machine was given.
+the token that machine was given, over HTTPS with the certificate that token
+makes (tls.py).
 """
 
 import base64
@@ -11,11 +12,13 @@ import secrets
 from urllib.parse import urlsplit
 
 import requests
+from requests.adapters import HTTPAdapter
 
 from discovery import DockerError
 from dynamic import discover as finding
 from dynamic import look as looking
 from dynamic import scan as scanning
+from dynamic import tls
 
 LOCAL = "local"
 PORT = 5599
@@ -42,20 +45,43 @@ def _port(given) -> int:
     return port
 
 
-def _url(typed: str, port: int = PORT) -> str:
-    """ "nas.lan" -> "http://nas.lan:5599"."""
+def _url(typed: str, port: int = PORT) -> tuple[str, bool]:
+    """ "nas.lan" -> ("https://nas.lan:5599", False): the connector's own HTTPS, with
+    the certificate its token makes (tls.py). A whole https:// address is a proxy in
+    front of it, with a certificate an authority vouches for (True); http:// is plain."""
     typed = typed.strip().rstrip("/")
     if not typed:
         raise ValueError("Give the machine's address, such as 10.0.0.5 or nas.lan.")
-    parts = urlsplit(typed if "://" in typed else f"http://{typed}")
+    given = "://" in typed
+    parts = urlsplit(typed if given else f"https://{typed}")
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ValueError("That isn't an address this can call. Use one like 10.0.0.5 or https://nas.lan.")
+    proxy = given and parts.scheme == "https"
     try:
-        port = parts.port or (443 if parts.scheme == "https" else port)
+        port = parts.port or (443 if proxy else port)
     except ValueError as err:
         raise ValueError("The port in that address isn't a number.") from err
     host = f"[{parts.hostname}]" if ":" in parts.hostname else parts.hostname
-    return f"{parts.scheme}://{host}:{port}"
+    return f"{parts.scheme}://{host}:{port}", proxy
+
+
+def _place(url: str) -> tuple[str, int | None]:
+    parts = urlsplit(url)
+    return parts.hostname or "", parts.port
+
+
+def again(listed: list[dict], choice: dict) -> dict | None:
+    """The machine a connect is for once more, with a new token or a new connector:
+    the one kept at the same address and port."""
+    if not choice.get("url"):
+        return None
+    try:
+        url, _ = _url(str(choice["url"]), _port(choice.get("port")))
+    except ValueError:
+        return None
+    return next(
+        (each for each in listed if each["id"] != LOCAL and _place(each.get("url", "")) == _place(url)), None
+    )
 
 
 def cleaned(choice: dict, before: dict | None = None) -> dict:
@@ -69,27 +95,71 @@ def cleaned(choice: dict, before: dict | None = None) -> dict:
     discover = bool(choice.get("discover", before.get("discover", False)))
     if local:
         return {"id": LOCAL, "name": name or "This machine", "address": address, "discover": discover}
-    url = _url(str(choice.get("url") or before.get("url") or ""), _port(choice.get("port")))
+    if choice.get("url") or not before.get("url"):
+        url, proxy = _url(str(choice.get("url") or ""), _port(choice.get("port")))
+    else:
+        url, proxy = before["url"], bool(before.get("proxy"))
     token = str(choice.get("token") or before.get("token") or "").strip()
     if len(token) < 24:
         raise ValueError("The token is missing. Copy the command again and run it on the machine.")
     ident = before.get("id") or secrets.token_hex(4)
     found = {"id": ident, "name": name, "url": url, "token": token, "address": address or address_of(url)}
-    return {**found, "discover": discover}
+    return {**found, "proxy": proxy, "discover": discover}
+
+
+class _Pinned(HTTPAdapter):
+    """Talks only to a server showing this certificate, before anything is sent."""
+
+    def __init__(self, fingerprint: str):
+        self.fingerprint = fingerprint
+        super().__init__()
+
+    def init_poolmanager(self, *args, **kwargs):
+        super().init_poolmanager(*args, assert_fingerprint=self.fingerprint, **kwargs)
+
+
+def _get(url: str, token: str, pinned: bool, wait):
+    headers = {"Authorization": f"Bearer {token}"}
+    if not pinned:
+        return requests.get(url, headers=headers, timeout=wait)
+    with requests.Session() as session:
+        session.mount("https://", _Pinned(tls.fingerprint(token)))
+        return session.get(url, headers=headers, timeout=wait, verify=False)
+
+
+def _ways(machine: dict) -> list[tuple[str, bool]]:
+    """(address, pinned) to try in turn. A machine kept from before connectors spoke
+    HTTPS is asked that way first, and as it was only if nothing answers so."""
+    url = machine["url"]
+    if url.startswith("https://"):
+        return [(url, not machine.get("proxy"))]
+    return [("https://" + url.removeprefix("http://"), True), (url, False)]
+
+
+def _reply(machine: dict, path: str, wait):
+    """The connector's reply, and whether it came encrypted. Raises Unreachable."""
+    where, failed = machine["url"], None
+    for url, pinned in _ways(machine):
+        try:
+            return _get(url + path, machine["token"], pinned, wait), url.startswith("https://")
+        except requests.RequestException as err:
+            # Another certificate is another token: never fall back from that.
+            if "Fingerprints did not match" in str(err):
+                raise Unreachable(ANOTHER_TOKEN % where) from err
+            failed = err
+    raise Unreachable(
+        f"Nothing answers at {where}. Check that the connector is running on that machine."
+    ) from failed
+
+
+ANOTHER_TOKEN = "The connector at %s has a different token. Run the command from here again."
 
 
 def _ask(machine: dict, path: str, wait=WAIT) -> dict:
     where = machine["url"]
-    try:
-        resp = requests.get(
-            where + path, headers={"Authorization": f"Bearer {machine['token']}"}, timeout=wait
-        )
-    except requests.RequestException as err:
-        raise Unreachable(
-            f"Nothing answers at {where}. Check that the connector is running on that machine."
-        ) from err
+    resp, encrypted = _reply(machine, path, wait)
     if resp.status_code == 401:
-        raise Unreachable(f"The connector at {where} has a different token. Run the command from here again.")
+        raise Unreachable(ANOTHER_TOKEN % where)
     try:
         found = resp.json()
     except ValueError as err:
@@ -98,7 +168,7 @@ def _ask(machine: dict, path: str, wait=WAIT) -> dict:
         raise Unreachable(
             str((found or {}).get("error") or f"The connector at {where} answered with an error.")
         )
-    return found
+    return {**found, "encrypted": encrypted}
 
 
 NOT_ON_THE_NETWORK = (

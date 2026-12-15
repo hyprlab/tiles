@@ -67,6 +67,13 @@ function showForm(on) {
   drawCommand();
 }
 
+// A connector from before they spoke HTTPS: what it says, and its token, cross
+// the network as they are until it is started again with today's command.
+function plain(machine) {
+  if (machine.ok !== true || machine.encrypted !== false) return null;
+  return h("span", { class: "note machine-plain" }, "Not encrypted. Add it again with the command from Add a machine to update its connector.");
+}
+
 // Whether it looks around its network, and how that went.
 function around(machine) {
   if (!machine.discover) return null;
@@ -88,7 +95,7 @@ function row(machine) {
     ? h("span", { class: "error" }, machine.error)
     : h("span", { class: "note" }, facts.filter(Boolean).join(", "));
   const looking = h("input", { type: "checkbox", role: "switch", checked: machine.discover, onchange: (e) => setLooks(machine, e.target.checked, e.target) });
-  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "machine-facts" }, h("strong", {}, machine.name), said, around(machine)),
+  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "machine-facts" }, h("strong", {}, machine.name), said, plain(machine), around(machine)),
     h("label", { class: "switch switch--small", title: "Find the devices on its network" }, looking, h("span", {}, "Find devices")),
     h("button", { type: "button", class: "btn btn--small", onclick: () => send(`/api/dynamic/machines/${machine.id}`, { method: "DELETE" }) }, "Remove"));
 }

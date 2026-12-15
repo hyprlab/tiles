@@ -19,7 +19,9 @@ of these sections.
 - The connector, for machines Tiles isn't on: the same image, run with
   `python -m dynamic.connector`, on Linux and TrueNAS SCALE 24.10 or later. It only reads,
   passes on nothing that can hold a secret, and answers only with the token Settings >
-  Machines makes for it.
+  Machines makes for it. It speaks HTTPS with a certificate made from that token, which
+  Tiles expects and accepts no other, so nothing it says crosses the network in the
+  clear and no other machine can pass itself off as it.
 - Tiles finds the devices on your network too: the router, access points, servers, NAS,
   printers and cameras, and if you want them, phones, computers, TVs and speakers, each with
   its name and admin page. Turn on Find devices for a machine in Settings > Machines.

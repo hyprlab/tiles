@@ -82,38 +82,46 @@ class Answer:
         return self.body
 
 
-def test_tiles_asks_with_the_token_and_says_what_went_wrong(monkeypatch):
+def test_an_address_is_the_connectors_own_https_unless_it_says_otherwise():
     nas = machines.cleaned({"url": "nas.lan", "token": TOKEN})
-    assert nas["url"] == "http://nas.lan:5599" and nas["address"] == "nas.lan"
-    assert machines.cleaned({"url": "https://nas.lan/", "token": TOKEN})["url"] == "https://nas.lan:443"
+    # The connector's own HTTPS, with the certificate its token makes.
+    assert nas["url"] == "https://nas.lan:5599" and nas["address"] == "nas.lan" and nas["proxy"] is False
+    # A whole https:// address is a proxy with a certificate of its own; http:// is plain.
+    proxy = machines.cleaned({"url": "https://nas.lan/", "token": TOKEN})
+    assert proxy["url"] == "https://nas.lan:443" and proxy["proxy"] is True
+    assert machines.cleaned({"url": "http://nas.lan", "token": TOKEN})["url"] == "http://nas.lan:5599"
     # A port typed beside the address, unless the address has one of its own.
-    assert machines.cleaned({"url": "nas.lan", "port": 5600, "token": TOKEN})["url"] == "http://nas.lan:5600"
+    assert machines.cleaned({"url": "nas.lan", "port": 5600, "token": TOKEN})["url"] == "https://nas.lan:5600"
     assert (
         machines.cleaned({"url": "nas.lan:7000", "port": "5600", "token": TOKEN})["url"]
-        == "http://nas.lan:7000"
+        == "https://nas.lan:7000"
     )
     for bad in ("many", 0, 70000):
         with pytest.raises(ValueError, match="The port is a number"):
             machines.cleaned({"url": "nas.lan", "port": bad, "token": TOKEN})
+
+
+def test_tiles_asks_with_the_token_and_says_what_went_wrong(monkeypatch):
+    nas = machines.cleaned({"url": "nas.lan", "token": TOKEN})
     asked = []
 
-    def get(url, headers, timeout):
-        asked.append((url, headers["Authorization"]))
+    def get(url, token, pinned, wait):
+        asked.append((url, token, pinned))
         return answers.pop(0)
 
-    monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(machines, "_get", get)
     icon = {"kind": "png", "data": base64.b64encode(PNG).decode()}
     answers = [
         Answer(body={"version": scan.VERSION, "containers": []}),
         Answer(body={"web": None, "icon": icon, "page": {"name": " Garage\n Logbook ", "x": 1}}),
     ]
-    assert machines.scan(nas, None)["containers"] == []
+    assert machines.scan(nas, None)["encrypted"] is True
     # What a page says of itself comes as plain text, and only that.
     page = {"name": "Garage Logbook", "description": ""}
     assert machines.look(nas, None, "abc", 80) == {"web": None, "icon": ("png", PNG), "page": page}
     assert asked == [
-        ("http://nas.lan:5599/v1/scan", f"Bearer {TOKEN}"),
-        ("http://nas.lan:5599/v1/look/abc?port=80", f"Bearer {TOKEN}"),
+        ("https://nas.lan:5599/v1/scan", TOKEN, True),
+        ("https://nas.lan:5599/v1/look/abc?port=80", TOKEN, True),
     ]
     answers = [
         Answer(401, {}),
@@ -125,11 +133,11 @@ def test_tiles_asks_with_the_token_and_says_what_went_wrong(monkeypatch):
         with pytest.raises(machines.Unreachable, match=words):
             machines.scan(nas, None)
 
-    def nobody(url, headers, timeout):
+    def nobody(url, token, pinned, wait):
         raise requests.ConnectionError
 
-    monkeypatch.setattr(requests, "get", nobody)
-    with pytest.raises(machines.Unreachable, match="Nothing answers at http://nas.lan:5599"):
+    monkeypatch.setattr(machines, "_get", nobody)
+    with pytest.raises(machines.Unreachable, match="Nothing answers at https://nas.lan:5599"):
         machines.scan(nas, None)
 
 

@@ -20,7 +20,7 @@ def test_a_machine_is_added_once_it_answers(lab, nas):
     (machine,) = nas["machines"]
     assert (machine["name"], machine["url"], machine["address"]) == (
         "nas",
-        "http://10.0.0.5:5599",
+        "https://10.0.0.5:5599",
         "10.0.0.5",
     )
     assert machine["ok"] is True and machine["count"] == 3 and "token" not in machine
@@ -239,3 +239,14 @@ def test_what_was_seen_to_is_cleared_and_what_waits_stays(lab, nas):
     assert len(lab.get("/tank")["done"]) == 1
     shown = lab.delete("/tank")
     assert shown["done"] == [] and len(shown["waiting"]) == 1
+
+
+def test_connecting_a_machine_again_keeps_it_with_its_new_token(lab, nas):
+    (before,) = nas["machines"]
+    again = lab.post("/machines", {"url": "10.0.0.5", "token": "n" * 48}).get_json()
+    (machine,) = again["machines"]
+    assert machine["id"] == before["id"] and machine["name"] == "nas"
+    assert lab.dyn.get("machines", [])[0]["token"] == "n" * 48
+    # Another port is another machine.
+    lab.post("/machines", {"url": "10.0.0.5", "port": 5600, "token": "m" * 48})
+    assert len(lab.get()["machines"]) == 2
