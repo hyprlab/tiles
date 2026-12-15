@@ -66,6 +66,41 @@ def test_bookmarks_path_wins_when_set(app, monkeypatch):
     assert app.bookmarks_path() == "/elsewhere/bookmarks.yaml"
 
 
+def test_a_bookmarks_file_can_be_chosen_and_let_go(client, config):
+    (config / "links").mkdir()
+    chosen = str(config / "links" / "bookmarks.yaml")
+    refused = client.post("/api/connection", json={"bookmarks_path": chosen})
+    assert refused.status_code == 400 and refused.get_json()["can_create"] is True
+    state = client.post("/api/connection", json={"bookmarks_path": chosen, "create": True}).get_json()
+    assert (
+        state["bookmarks_path"] == chosen
+        and "configs/bookmarks" in (config / "links" / "bookmarks.yaml").read_text()
+    )
+    # Saved there; services.yaml stays where it was.
+    client.post("/api/bookmarks", json=model("bookmarks"))
+    assert "Plex" in (config / "links" / "bookmarks.yaml").read_text()
+    assert state["services_path"] == str(config / "services.yaml")
+    # It is offered first, then the one beside services.yaml.
+    offered = [c["path"] for c in client.get("/api/connection/detect/bookmarks").get_json()["candidates"]]
+    assert offered[:2] == [chosen, str(config / "bookmarks.yaml")]
+    # Choosing the one beside services.yaml lets go: it follows that file again.
+    beside = client.post(
+        "/api/connection", json={"bookmarks_path": str(config / "bookmarks.yaml"), "create": True}
+    )
+    assert beside.get_json()["bookmarks_path"] == beside.get_json()["bookmarks_beside"]
+    (config / "homepage").mkdir()
+    (config / "homepage" / "services.yaml").write_text("---\n")
+    moved = client.post(
+        "/api/connection", json={"path": str(config / "homepage" / "services.yaml")}
+    ).get_json()
+    assert moved["bookmarks_path"] == str(config / "homepage" / "bookmarks.yaml")
+
+
+def test_a_bookmarks_path_must_be_a_yaml_file(client):
+    said = client.post("/api/connection", json={"bookmarks_path": "links.txt"}).get_json()["error"]
+    assert "bookmarks.yaml" in said
+
+
 def test_signing_in_returns_to_the_tab(app):
     resp = app.app.test_client().get("/?view=bookmarks")
     assert resp.status_code == 302 and resp.location == "/login?next=/?view%3Dbookmarks"

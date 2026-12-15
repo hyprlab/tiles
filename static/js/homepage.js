@@ -1,4 +1,5 @@
-/* Settings > Homepage: which files are edited, and which container restarts. */
+/* Settings > Homepage: which services.yaml and bookmarks.yaml are edited, and
+ * which container restarts. */
 import { api } from "./api.js";
 import { $, h, setText } from "./dom.js";
 import { Finder } from "./finder.js";
@@ -10,20 +11,36 @@ import { ask } from "./windows.js";
 
 const container = $("#container");
 let finder = null;
+let finding = null;   // which file is being looked for
 let savedContainer = "";
 
-function fileRow(label, path, host, problem) {
+// Each file, looked for in its own way (finder.js).
+const FILES = {
+  services: { url: "/api/connection/detect", asks: "Where is the services.yaml Homepage uses?", now: "services_path" },
+  bookmarks: {
+    url: "/api/connection/detect/bookmarks", file: { name: "bookmarks.yaml", field: "bookmarks_path", now: "bookmarks_path" },
+    asks: "Homepage reads bookmarks.yaml from the same folder as services.yaml, so the one there is usually right.", now: "bookmarks_path",
+  },
+};
+
+function fileRow(kind, label, { path, host, problem, note }) {
   return h("div", { class: "row" }, h("div", {}, h("strong", {}, label), h("span", { class: "path" }, path),
     host && host !== path && h("span", { class: "note" }, `On the host: ${host}`),
-    problem && h("span", { class: "error" }, problem)));
+    note && h("span", { class: "note" }, note),
+    problem && h("span", { class: "error" }, problem)),
+  h("button", { type: "button", class: "btn btn--small", id: `files-change-${kind}`, onclick: () => setFinding(kind) }, "Change"));
 }
 
 const trouble = (exists, writable) => (writable ? "" : exists ? "This container isn't allowed to write to it." : "This container can't create it.");
 
 function draw(state) {
+  const beside = state.bookmarks_path === state.bookmarks_beside;
   $("#files-now").replaceChildren(
-    fileRow("Services", state.services_path, state.host_path, trouble(state.exists, state.writable)),
-    fileRow("Bookmarks", state.bookmarks_path, null, trouble(state.bookmarks_exists, state.bookmarks_writable)));
+    fileRow("services", "Services", { path: state.services_path, host: state.host_path, problem: trouble(state.exists, state.writable) }),
+    fileRow("bookmarks", "Bookmarks", {
+      path: state.bookmarks_path, host: state.bookmarks_host_path, problem: trouble(state.bookmarks_exists, state.bookmarks_writable),
+      note: beside ? "Beside services.yaml, where Homepage reads it." : "Chosen here. Homepage only reads the bookmarks.yaml beside its services.yaml.",
+    }));
   savedContainer = state.homepage_container || "";
   container.value = savedContainer;
   $("#container-save").disabled = true;
@@ -32,21 +49,23 @@ function draw(state) {
 }
 
 export function drawHomepage() {
-  setFinding(false);
+  setFinding(null);
   api("/api/connection").then(draw).catch(toastError);
 }
 
-function setFinding(on) {
-  $("#files-finder").hidden = !on;
-  $("#files-change").hidden = on;
-  $("#files-now").hidden = on;
-  if (!on) return;
-  finder ||= new Finder($("#finder"), "/api/connection/detect");
+// kind: the file to look for, or nothing to stop looking.
+function setFinding(kind) {
+  finding = kind;
+  $("#files-finder").hidden = !kind;
+  $("#files-now").hidden = !!kind;
+  if (!kind) return;
+  setText($("#files-finding"), FILES[kind].asks);
+  finder = new Finder($("#finder"), FILES[kind].url, FILES[kind].file);
   finder.look();
 }
 
 // With no services.yaml where it should be, start by finding it.
-export const findFile = () => setFinding(true);
+export const findFile = () => setFinding("services");
 
 async function useFile() {
   if (!await saveAll()) {
@@ -59,11 +78,10 @@ async function useFile() {
   await Promise.all(Object.values(app.docs).map((d) => d.load())).catch(toastError);
   changed("load");
   $("#settings").close();
-  toast(`Now editing ${state.services_path}`);
+  toast(`Now editing ${state[FILES[finding].now]}`);
 }
 
-$("#files-change").addEventListener("click", () => setFinding(true));
-$("#files-cancel").addEventListener("click", () => setFinding(false));
+$("#files-cancel").addEventListener("click", () => setFinding(null));
 $("#files-use").addEventListener("click", useFile);
 $("#restart").addEventListener("click", async (e) => {
   e.target.disabled = true;

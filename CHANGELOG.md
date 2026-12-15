@@ -10,6 +10,8 @@ of these sections.
 ## Unreleased
 
 ### Added
+- Choose which bookmarks.yaml is edited, as for services.yaml: Settings > Homepage has a
+  Change button beside each file.
 - Tiles finds what runs on your machines: every minute it asks Docker on each one, and works
   out a name, an address and an icon for each app, from its labels, from about 230 known
   apps, or from the logo library. The machine Tiles is on is asked directly.

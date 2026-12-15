@@ -25,6 +25,7 @@ import app_settings
 import auth
 import dashboard_style
 import discovery
+import file_choice
 import opening
 import setup_wizard
 import updates
@@ -39,7 +40,7 @@ from icon_cache import IconCache, RateLimited
 from icons import icon, icon_sprite
 from models import User, db
 from static_urls import import_map, static_url
-from yaml_model import HEADER, serialize, serialize_bookmarks
+from yaml_model import serialize, serialize_bookmarks
 from yaml_store import BookmarksStore, ServicesStore
 
 CONFIG_DIR = os.environ.get("HOMEPAGE_CONFIG_DIR", "/config")
@@ -47,8 +48,9 @@ CONFIG_DIR = os.environ.get("HOMEPAGE_CONFIG_DIR", "/config")
 # setup wizard finds the real file (see discovery.py) and records it, so a new
 # install never has to get this right in compose first — see services_path().
 DEFAULT_SERVICES_PATH = os.environ.get("SERVICES_PATH", os.path.join(CONFIG_DIR, "services.yaml"))
-# Pins bookmarks.yaml to one path; otherwise it's the one next to services.yaml,
-# where Homepage itself expects it — see bookmarks_path().
+# Pins bookmarks.yaml to one path, unless one is chosen in the app; otherwise
+# it's the one next to services.yaml, where Homepage itself expects it — see
+# bookmarks_path().
 BOOKMARKS_PATH = os.environ.get("BOOKMARKS_PATH")
 # An explicit BACKUP_DIR pins backups; otherwise they sit in a dot-folder next
 # to services.yaml, so they follow the file if the configured path changes.
@@ -98,14 +100,19 @@ def services_path():
     return settings.get("services_path") or DEFAULT_SERVICES_PATH
 
 
+def bookmarks_beside():
+    """The bookmarks.yaml beside the services.yaml in use: where Homepage reads it."""
+    return os.path.join(os.path.dirname(services_path()) or CONFIG_DIR, "bookmarks.yaml")
+
+
 def bookmarks_path():
     """The bookmarks.yaml this app reads and writes.
 
-    There's no in-app picker for this one: it sits beside whichever
-    services.yaml is in use, so it follows the file chosen in the app, unless
-    BOOKMARKS_PATH says otherwise.
+    One chosen in the app comes first, as for services.yaml, then
+    BOOKMARKS_PATH; otherwise the one beside the services.yaml in use, so it
+    follows that file.
     """
-    return BOOKMARKS_PATH or os.path.join(os.path.dirname(services_path()) or CONFIG_DIR, "bookmarks.yaml")
+    return settings.get("bookmarks_path") or BOOKMARKS_PATH or bookmarks_beside()
 
 
 def backup_dir_for(path):
@@ -397,56 +404,12 @@ def connection_state():
         # back to HOMEPAGE_CONFIG_DIR/SERVICES_PATH from the environment.
         "chosen_in_app": bool(settings.get("services_path")),
         "default_path": DEFAULT_SERVICES_PATH,
-        # Shown alongside the above in the setup wizard's last step — no
-        # picker of its own, just what bookmarks_path() currently resolves to.
         "bookmarks_path": b_path,
+        "bookmarks_host_path": discovery.local_to_host(b_path, self_mounts()),
+        "bookmarks_beside": bookmarks_beside(),
         "bookmarks_exists": b_exists,
         "bookmarks_writable": os.access(b_path, os.W_OK) if b_exists else os.access(b_parent, os.W_OK),
     }
-
-
-class PathProblem(ValueError):
-    """A rejected path, with a message meant to be read by whoever typed it.
-
-    `can_create` marks the one case the UI can resolve by itself: the folder is
-    there, the file simply isn't, so it can offer to make an empty one.
-    """
-
-    def __init__(self, message, can_create=False):
-        super().__init__(message)
-        self.can_create = can_create
-
-
-def _resolve_target(raw, create):
-    """Validate a user-supplied path, optionally creating an empty file."""
-    if not raw.startswith("/"):
-        raise PathProblem("Use an absolute path as this container sees it, e.g. /config/services.yaml.")
-    path = os.path.normpath(raw)
-    if os.path.isdir(path):
-        path = os.path.join(path, "services.yaml")
-    if os.path.splitext(path)[1].lower() not in (".yaml", ".yml"):
-        raise PathProblem("Pick a .yaml file — Homepage's is called services.yaml.")
-
-    if os.path.exists(path):
-        if not os.path.isfile(path):
-            raise PathProblem("%s isn't a file." % path)
-        if not os.access(path, os.R_OK):
-            raise PathProblem("Can't read %s — check the file's permissions." % path)
-        return path
-
-    parent = os.path.dirname(path) or "/"
-    if not os.path.isdir(parent):
-        raise PathProblem(
-            "This container can't see %s. Mount your Homepage config directory "
-            "into it and try again." % parent
-        )
-    if not create:
-        raise PathProblem("There's no file at %s yet." % path, can_create=True)
-    if not os.access(parent, os.W_OK):
-        raise PathProblem("%s is read-only for this container, so nothing can be created there." % parent)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(HEADER)
-    return path
 
 
 @app.route("/api/connection", methods=["GET"])
@@ -480,21 +443,43 @@ def detect_connection():
     return jsonify(run_detect(request.args.get("refresh") == "1"))
 
 
+@app.route("/api/connection/detect/bookmarks", methods=["GET"])
+def detect_bookmarks():
+    """The bookmarks.yaml files to choose from, by where services.yaml was looked for."""
+    found = run_detect(request.args.get("refresh") == "1")
+    to_host = lambda path: discovery.local_to_host(path, self_mounts())  # noqa: E731
+    offered = file_choice.bookmarks_candidates(
+        found["candidates"], bookmarks_path(), bookmarks_beside(), to_host
+    )
+    return jsonify(candidates=offered, current=found["current"])
+
+
+def _files_chosen(payload):
+    """The settings for the files a request names. Raises PathProblem or OSError."""
+    updates, create = {}, bool(payload.get("create"))
+    raw = (payload.get("path") or "").strip()
+    if raw:
+        updates["services_path"] = file_choice.resolve(raw, create)
+    if "bookmarks_path" in payload:
+        raw = str(payload.get("bookmarks_path") or "").strip()
+        path = raw and file_choice.resolve(raw, create, "bookmarks")
+        # The one beside services.yaml isn't pinned: it follows that file.
+        pinned = path and (path != bookmarks_beside() or BOOKMARKS_PATH)
+        updates["bookmarks_path"] = path if pinned else None
+    return updates
+
+
 @app.route("/api/connection", methods=["POST"])
 def set_connection():
-    """Point the editor at a services.yaml (and optionally name the container)."""
+    """Point the editor at a services.yaml or bookmarks.yaml (and optionally name the container)."""
     payload = request.get_json(silent=True) or {}
-    raw = (payload.get("path") or "").strip()
     container = payload.get("homepage_container")
-    updates = {}
-
-    if raw:
-        try:
-            updates["services_path"] = _resolve_target(raw, bool(payload.get("create")))
-        except PathProblem as exc:
-            return jsonify({"error": str(exc), "can_create": exc.can_create}), 400
-        except OSError as exc:
-            return jsonify({"error": "Couldn't create that file: %s" % exc}), 400
+    try:
+        updates = _files_chosen(payload)
+    except file_choice.PathProblem as exc:
+        return jsonify({"error": str(exc), "can_create": exc.can_create}), 400
+    except OSError as exc:
+        return jsonify({"error": "Couldn't create that file: %s" % exc}), 400
 
     if container is not None:
         # Empty clears the override and falls back to HOMEPAGE_CONTAINER.

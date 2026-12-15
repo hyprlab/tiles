@@ -85,17 +85,43 @@ def test_use_a_different_file(site, page):
     (site.config / "other" / "services.yaml").write_text("---\n- Lab:\n  - Pi: {href: http://pi}\n")
     page.click(".sidebar [data-settings]")
     page.click("#tab-homepage")
-    page.click("#files-change")
+    page.click("#files-change-services")
     # It looks through every mount, for up to six seconds.
     page.locator(".place", has_text="/other/services.yaml").click(timeout=15000)
     page.click("#files-use")
     expect(tile(page, "Pi")).to_be_visible()
     # Put it back for the tests that follow: the choice is the server's.
     page.click(".sidebar [data-settings]")
-    page.click("#files-change")
+    page.click("#files-change-services")
     page.locator(".place", has_text=str(site.config / "services.yaml")).first.click()
     page.click("#files-use")
     expect(tile(page, "Plex")).to_be_visible()
+
+
+def test_bookmarks_can_be_kept_elsewhere(site, page):
+    (site.config / "links").mkdir(exist_ok=True)
+    chosen = str(site.config / "links" / "bookmarks.yaml")
+    page.click(".sidebar [data-settings]")
+    page.click("#tab-homepage")
+    bookmarks = page.locator("#files-now .row", has_text="Bookmarks")
+    expect(bookmarks).to_contain_text("Beside services.yaml, where Homepage reads it.")
+    page.click("#files-change-bookmarks")
+    expect(page.locator("#files-finding")).to_contain_text("same folder as services.yaml")
+    page.locator(".place", has_text="Somewhere else").locator("input.input").fill(chosen)
+    page.click("#files-use")
+    expect(page.locator("#ask-text")).to_have_text(f"Start an empty bookmarks.yaml at {chosen}?")
+    page.click("#ask-yes")
+    expect(page.get_by_role("status")).to_contain_text(f"Now editing {chosen}")
+    assert "configs/bookmarks" in (site.config / "links" / "bookmarks.yaml").read_text()
+    page.click(".sidebar [data-settings]")
+    expect(bookmarks).to_contain_text(chosen)
+    expect(bookmarks).to_contain_text("Chosen here.")
+    # Back beside services.yaml, for the tests that follow.
+    page.click("#files-change-bookmarks")
+    page.locator(".place", has_text="beside the services.yaml in use").click(timeout=15000)
+    page.click("#files-use")
+    page.click(".sidebar [data-settings]")
+    expect(bookmarks).to_contain_text("Beside services.yaml, where Homepage reads it.")
 
 
 def test_about(page):

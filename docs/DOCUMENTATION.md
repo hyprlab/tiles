@@ -37,8 +37,14 @@ press **Look again** in the wizard.
 
 Your choice is saved in `DATA_DIR/settings.json` and takes precedence over
 `SERVICES_PATH` and `HOMEPAGE_CONFIG_DIR`, so it survives container recreates
-without an `.env` edit. To change it later, or if the file moves, use Settings >
-Homepage > **Use a different file**, which reopens the same picker.
+without an `.env` edit. To change it later, or if the file moves, press **Change**
+beside it in Settings > Homepage, which reopens the same picker.
+
+`bookmarks.yaml` is the one beside `services.yaml` unless you choose another:
+press **Change** beside it in the same place. Homepage only reads the
+`bookmarks.yaml` in its config folder, beside `services.yaml`, so choose another
+only when that same file is mounted into this container somewhere else. Picking
+the one beside `services.yaml` again lets it follow that file once more.
 
 The scan only sees what's mounted into the container; it can't read the rest
 of your host. That's the point of the Docker lookup: it can name a path the
@@ -55,7 +61,7 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | --- | --- | --- |
 | `HOMEPAGE_CONFIG_DIR` | `/config` | Directory (inside the container) holding `services.yaml` |
 | `SERVICES_PATH` | `$HOMEPAGE_CONFIG_DIR/services.yaml` | Starting point for the file path; a file chosen in the app wins over it |
-| `BOOKMARKS_PATH` | beside `services.yaml` | Where `bookmarks.yaml` is read and written; it follows the `services.yaml` chosen in the app unless this is set |
+| `BOOKMARKS_PATH` | beside `services.yaml` | Where `bookmarks.yaml` is read and written, unless one is chosen in the app; otherwise it follows the `services.yaml` in use |
 | `BACKUP_DIR` | beside `services.yaml` | Where backups are written; set it to pin them to one folder |
 | `KEEP_BACKUPS` | `0` | The most backups to keep of each file (`0` is no limit) |
 | `KEEP_BACKUP_DAYS` | `14` | Purge backups older than this many days (`0` keeps them forever) |
