@@ -48,9 +48,9 @@ of these sections.
   is removed without that, and changes to the file are saved, backed up and undone like any
   other edit. It opens as a panel on the right, in either mode, and any notification can be
   dismissed without changing the file; Clear all takes away what was seen to.
-- Settings > Notifications: how long to wait before asking, and another app to send each one to
-  (Discord, Slack, Gotify, ntfy or
-  a webhook).
+- Settings > Notifications: how long to wait before asking, another app to send each one to
+  (Discord, Slack, Gotify, ntfy or a webhook), and email through your own mail server
+  (SMTP), with a button that sends a test email.
 - Settings > Appearance > Opens on: the view the app shows after signing in, on every device.
   It is the dashboard, the editor as tiles or as a list, or, as before, wherever each browser
   left off.

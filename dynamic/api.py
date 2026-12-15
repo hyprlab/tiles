@@ -2,7 +2,7 @@
 
 from flask import Blueprint, jsonify, request
 
-from dynamic import edits, machines
+from dynamic import edits, machines, mail
 
 
 def _sent() -> dict:
@@ -19,6 +19,11 @@ def _for_the_page(bp: Blueprint, dyn):
     def options():
         edits.set_options(dyn, _sent())
         return jsonify(dyn.model())
+
+    @bp.post("/api/dynamic/options/test-email")
+    def test_email():
+        said = mail.test(dyn.options())
+        return (jsonify(error=said), 400) if said else jsonify(ok=True)
 
     @bp.get("/api/dynamic/tank")
     def tank():

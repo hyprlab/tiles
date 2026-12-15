@@ -1,6 +1,7 @@
 /* Settings > Machines, with the machines (machines.js), and Settings >
- * Notifications: when to ask, and which other app to send them to. Both are drawn
- * from what the server says of the machines; each choice is kept at once. */
+ * Notifications: when to notify, and which other app and which email to send
+ * them to. Both are drawn from what the server says of the machines; each choice
+ * is kept at once. */
 import { api } from "./api.js";
 import { $, $$, plural, setText } from "./dom.js";
 import { loadSetup, onData } from "./found-data.js";
@@ -8,14 +9,17 @@ import { model, setModel } from "./found.js";
 import "./machines.js";
 import { toastError } from "./toast.js";
 
-const CHOICES = ["notify_format"];
-const TYPED = ["missing_minutes", "stopped_days", "quiet_days", "notify_url"];
+const CHOICES = ["notify_format", "smtp_security"];
+const SMTP = ["smtp_host", "smtp_port", "smtp_user", "smtp_password", "smtp_from", "smtp_to"];
+const TYPED = ["missing_minutes", "stopped_days", "quiet_days", "notify_url", ...SMTP];
 const typed = (key) => $(`#dyn-set-${key}`);
 
 function draw() {
   const { options, machines } = model;
   CHOICES.forEach((key) => $$(`input[name="${key}"]`).forEach((radio) => { radio.checked = radio.value === options[key]; }));
   TYPED.forEach((key) => { if (document.activeElement !== typed(key)) typed(key).value = options[key] ?? ""; });
+  // The mail server's password never comes back from the server; only whether it has one.
+  typed("smtp_password").placeholder = options.smtp_password_set ? "Saved" : "";
   typed("links").checked = !!options.links;
   typed("quiet_days").disabled = !options.links;
   const silent = machines.filter((each) => each.ok === false).length;
@@ -32,5 +36,25 @@ export function drawFoundSettings() {
 
 onData(draw);
 CHOICES.forEach((key) => $$(`input[name="${key}"]`).forEach((radio) => radio.addEventListener("change", () => change({ [key]: radio.value }))));
-TYPED.forEach((key) => typed(key).addEventListener("change", () => change({ [key]: typed(key).value.trim() })));
+// A password is kept as typed, spaces and all.
+const valueOf = (key) => (key === "smtp_password" ? typed(key).value : typed(key).value.trim());
+TYPED.forEach((key) => typed(key).addEventListener("change", () => change({ [key]: valueOf(key) })));
 typed("links").addEventListener("change", (e) => change({ links: e.target.checked }));
+
+// Whether email works, now, rather than at the next notification.
+async function testEmail(e) {
+  const button = e.currentTarget;
+  const said = $("#dyn-set-test-said");
+  button.disabled = true;
+  setText(said, "Sending");
+  said.classList.remove("is-error");
+  try {
+    await api("/api/dynamic/options/test-email", { method: "POST" });
+    setText(said, "Sent. Check the inbox it went to.");
+  } catch (err) {
+    setText(said, err.message);
+    said.classList.add("is-error");
+  }
+  button.disabled = false;
+}
+$("#dyn-set-test-email").addEventListener("click", testEmail);

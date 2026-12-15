@@ -235,7 +235,7 @@ class Dynamic:
                 "entries": [view.entry_shown(row, told) for row in paired.rows],
                 "waiting": sum(1 for item in self.get("tank", []) if item["status"] == "waiting"),
                 "machines": view.machines_shown(self.get("machines", []), self.heard, self.around),
-                "options": self.options(),
+                "options": choices.shown(self.options()),
             }
             if everything:
                 ignored = set(self.get("ignored", []))

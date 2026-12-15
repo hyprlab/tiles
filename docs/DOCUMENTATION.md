@@ -484,6 +484,13 @@ Settings > Notifications has the times in that table, whether entries that are n
 found are checked, and an address to post to when something lands in Notifications: as
 JSON for Discord, Slack, Gotify or a webhook of your own, or as text for ntfy.
 
+It can email each new notification too, through your own mail server: give its
+name, port and security (STARTTLS, usually port 587, SSL/TLS, usually 465, or
+none), a user name and password if it asks for one, the address to send from and
+the addresses to send to. **Send a test email** sends one at once and says what
+went wrong if it didn't arrive. The password is kept in `DATA_DIR` with the other
+choices and is never sent back to the page; leave the server empty to send no email.
+
 ## Custom icon uploads
 
 Homepage serves local icons from `/app/public/icons`, referenced as

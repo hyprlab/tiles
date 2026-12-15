@@ -23,3 +23,31 @@
   </label>
   {{ choice("notify_format", (("json", "As JSON: Discord, Slack, Gotify"), ("text", "As text: ntfy"))) }}
 </div>
+<div class="setting">
+  <h4>Email notifications</h4>
+  <p class="text">Each new notification is also emailed, through your own mail server (SMTP). Leave the server
+    empty to send no email.</p>
+  <div class="smtp">
+    <label class="field smtp-host"><span class="label">Mail server</span>
+      <input class="input" id="dyn-set-smtp_host" autocomplete="off" spellcheck="false" placeholder="smtp.example.com"></label>
+    <label class="field smtp-port"><span class="label">Port</span>
+      <input class="input" type="number" id="dyn-set-smtp_port" min="1" max="65535"></label>
+    <div class="field smtp-wide"><span class="label">Security</span>
+      {{ choice("smtp_security", (("starttls", "STARTTLS"), ("ssl", "SSL/TLS"), ("none", "None"))) }}
+      <span class="hint">STARTTLS is usually port 587, SSL/TLS port 465.</span></div>
+    <label class="field"><span class="label">User name</span>
+      <input class="input" id="dyn-set-smtp_user" autocomplete="off" spellcheck="false" placeholder="Optional"></label>
+    <label class="field"><span class="label">Password</span>
+      <input class="input" type="password" id="dyn-set-smtp_password" autocomplete="new-password"></label>
+    <label class="field smtp-wide"><span class="label">From</span>
+      <input class="input" type="email" id="dyn-set-smtp_from" autocomplete="off" spellcheck="false" placeholder="tiles@example.com"></label>
+    <label class="field smtp-wide"><span class="label">To</span>
+      <input class="input" id="dyn-set-smtp_to" autocomplete="off" spellcheck="false" inputmode="email" placeholder="you@example.com">
+      <span class="hint">More than one, separated by commas.</span></label>
+  </div>
+  <div class="smtp-test">
+    <button type="button" class="btn" id="dyn-set-test-email">Send a test email</button>
+    <span class="note" id="dyn-set-test-said" role="status"></span>
+  </div>
+  <p class="hint">The password is kept on this server, in Tiles' data folder, and is never shown again.</p>
+</div>

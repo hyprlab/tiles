@@ -57,3 +57,15 @@
 .with-unit .input { width: 80px; }
 /* As wide as the longest, so the fields above and below line up. */
 .with-unit .unit { width: 56px; }
+
+/* The mail server notifications are emailed through: its name and port side by
+   side, then who signs in, then who it is from and to. */
+.smtp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 12px; margin-top: 14px; }
+.smtp .smtp-host { grid-column: 1; }
+.smtp-port .input { width: 110px; }
+.smtp-wide { grid-column: 1 / -1; }
+.smtp .seg { margin: 6px 0 0; }
+.smtp-test { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.smtp-test .note.is-error { color: var(--danger); }
+@media (max-width: 560px) { .smtp { grid-template-columns: minmax(0, 1fr); } }
+.smtp .hint { display: block; margin-top: 6px; }

@@ -157,7 +157,7 @@ def test_notifications_have_a_pane_of_their_own(site):
     expect(pane).to_contain_text("Tiles never takes an entry out of services.yaml by itself.")
     expect(pane).not_to_contain_text("the bin")
     expect(pane.locator("h4").first).to_have_text("When to notify")
-    expect(pane.locator(".label")).to_have_text("Send notifications to another app")
+    expect(pane.locator(".label").first).to_have_text("Send notifications to another app")
     expect(pane).not_to_contain_text("Tell me somewhere else")
     # The three numbers stand in one column, whatever their units.
     lefts = {round(field.bounding_box()["x"]) for field in pane.locator(".with-unit .input").all()}
@@ -175,3 +175,32 @@ def test_notifications_have_a_pane_of_their_own(site):
     page.keyboard.press("Escape")
     settings(page, "notifications")
     expect(page.locator("#dyn-set-notify_url")).to_have_value("http://127.0.0.1:9/tiles-test")
+
+
+def test_notifications_can_be_emailed_through_a_mail_server(site):
+    page = site.open("/?view=dashboard")
+    settings(page, "notifications")
+    test, said = page.locator("#dyn-set-test-email"), page.locator("#dyn-set-test-said")
+    test.click()
+    expect(said).to_contain_text("Fill in the mail server")
+    expect(page.locator("#dyn-set-smtp_port")).to_have_value("587")
+    for key, value in (
+        ("smtp_host", "127.0.0.1"),
+        ("smtp_port", "1"),
+        ("smtp_from", "tiles@example.com"),
+        ("smtp_to", "me@example.com"),
+        ("smtp_password", "hunter2"),
+    ):
+        page.fill(f"#dyn-set-{key}", value)
+        page.locator(f"#dyn-set-{key}").press("Tab")
+    page.locator('#pane-notifications input[name="smtp_security"][value="none"] + span').click()
+    # The password is kept, and never comes back to the page.
+    password = page.locator("#dyn-set-smtp_password")
+    expect(password).to_have_attribute("placeholder", "Saved")
+    expect(password).to_have_value("")
+    test.click()
+    expect(said).to_have_text("Nothing answered at that server and port.")
+    expect(said).to_have_class("note is-error")
+    page.fill("#dyn-set-smtp_from", "nobody")
+    page.locator("#dyn-set-smtp_from").press("Tab")
+    expect(page.locator(".toast")).to_contain_text("That isn't an email address to send from.")

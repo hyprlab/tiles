@@ -9,7 +9,7 @@ devices, network        those devices, and kept between rounds
 entries, inventory      services.yaml's entries, and which container or device each is
 matching                which entry a device is
 follow, writing         entries kept up to date, and changing services.yaml from here
-tank, tank_words, notify  the bin: what is new or changed, and telling of it
+tank, tank_words, notify, mail  the bin: what is new or changed, and telling of it, by email too
 links                   whether an entry that is nothing found still answers
 service, view, api      the rounds, what the page is given, and the routes
 """
