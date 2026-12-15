@@ -77,3 +77,5 @@
 }
 /* Ask an AI model: where it is, which, and its key. */
 .dyn-ai { display: grid; gap: 12px; margin-top: 14px; }
+/* A line under a field's label, before the field. */
+.label-sub { display: block; margin: -2px 0 8px; }

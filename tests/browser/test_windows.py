@@ -108,6 +108,9 @@ def test_bookmarks_can_be_kept_elsewhere(site, page):
     expect(intro.get_by_role("link", name="Homepage's")).to_have_attribute(
         "href", "https://github.com/gethomepage/homepage"
     )
+    expect(page.locator("#pane-homepage .label-sub")).to_have_text(
+        "Name of your Homepage container on this system. Typically this shouldn't need changed."
+    )
     bookmarks = page.locator("#files-now .row", has_text="Bookmarks")
     expect(bookmarks).to_contain_text("Beside services.yaml, where Homepage reads it.")
     page.click("#files-change-bookmarks")
