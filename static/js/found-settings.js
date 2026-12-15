@@ -14,6 +14,7 @@ function draw() {
   CHOICES.forEach((key) => $$(`input[name="${key}"]`).forEach((radio) => { radio.checked = radio.value === options[key]; }));
   TYPED.forEach((key) => { if (document.activeElement !== typed(key)) typed(key).value = options[key] ?? ""; });
   typed("links").checked = !!options.links;
+  typed("quiet_days").disabled = !options.links;
   const silent = machines.filter((each) => each.ok === false).length;
   const said = `${plural(machines.length, "machine")} connected${silent ? `, ${silent} not answering` : ""}`;
   setText($("#dyn-set-summary"), said);

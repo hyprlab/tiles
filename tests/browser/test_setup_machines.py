@@ -152,3 +152,19 @@ def test_settings_says_what_machines_are_for_and_how_many_are_connected(site, la
     lab.connect()
     settings(page)
     expect(page.locator("#dyn-set-summary")).to_have_text("1 machine connected")
+
+
+def test_when_to_ask_says_what_it_does_and_the_address_wait_follows_its_check(site):
+    page = site.open("/?view=dashboard")
+    settings(page)
+    pane = page.locator("#pane-machines")
+    expect(pane).to_contain_text("Tiles never takes an entry out of services.yaml by itself.")
+    expect(pane).to_contain_text("A machine with Find devices turned on in the setup also looks for devices")
+    expect(pane).not_to_contain_text("the bin")
+    check, wait = page.locator("#dyn-set-links"), page.locator("#dyn-set-quiet_days")
+    expect(check).to_be_checked()
+    expect(wait).to_be_enabled()
+    check.uncheck()
+    expect(wait).to_be_disabled()
+    check.check()
+    expect(wait).to_be_enabled()

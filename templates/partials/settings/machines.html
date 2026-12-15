@@ -12,28 +12,32 @@
 </div>
 <div class="setting">
   <h4>From the network</h4>
-  <p class="text">What the machines that look around their networks offer to add, besides containers. What is left
-    out waits under Hidden in the setup.</p>
+  <p class="text">A machine with Find devices turned on in the setup also looks for devices on its network. Choose
+    which of them are offered to add to services.yaml. The rest wait under Hidden in the setup.</p>
   {{ choice("detail", (("apps", "Containers only"), ("infrastructure", "And the network's devices"), ("everything", "Everything found"))) }}
-  <p class="hint">The network's devices are routers, access points, servers, printers and cameras. Everything adds
-    phones, computers, TVs and speakers.</p>
+  <p class="hint">The network's devices are routers, access points, switches, servers, NAS, printers and cameras.
+    Everything found also offers phones, computers, TVs and speakers.</p>
 </div>
 <div class="setting">
   <h4>When to ask</h4>
-  <label class="setting-row setting-control"><span>A container has been gone for</span>
+  <p class="text">Tiles never takes an entry out of services.yaml by itself. When what an entry points to seems to be
+    gone, it waits this long, then asks you in Found and changed whether to remove the entry or keep it.</p>
+  <label class="setting-row setting-control"><span>Its container is missing for</span>
     <span class="with-unit"><input class="input" type="number" id="dyn-set-missing_minutes" min="1" max="1440"> minutes</span></label>
-  <label class="setting-row setting-control"><span>A container has been stopped for</span>
+  <p class="hint">This is also how long a machine can go without answering before you are told.</p>
+  <label class="setting-row setting-control"><span>Its container is stopped for</span>
     <span class="with-unit"><input class="input" type="number" id="dyn-set-stopped_days" min="1" max="90"> days</span></label>
-  <label class="setting-row setting-control"><span>A service with nothing found hasn't answered for</span>
+  <label class="check setting-control"><input type="checkbox" id="dyn-set-links"> Check entries that aren't a container or device</label>
+  <p class="hint">Every five minutes, Tiles visits their address to see that it still answers. Only addresses on your
+    own network are visited, and those with a siteMonitor in services.yaml.</p>
+  <label class="setting-row setting-control"><span>Its address doesn't answer for</span>
     <span class="with-unit"><input class="input" type="number" id="dyn-set-quiet_days" min="1" max="90"> days</span></label>
-  <label class="check setting-control"><input type="checkbox" id="dyn-set-links"> Check that services with nothing found still answer</label>
-  <p class="hint">Only what is on your own network is called on, and what has a siteMonitor in services.yaml.</p>
 </div>
 <div class="setting">
   <label class="field">
     <span class="label">Tell me somewhere else</span>
     <input class="input" id="dyn-set-notify_url" autocomplete="off" spellcheck="false" inputmode="url" placeholder="https://ntfy.sh/my-topic">
-    <span class="hint">When something lands in the bin, it is posted to this address. Leave it empty to hear of it only here.</span>
+    <span class="hint">When something new waits in Found and changed, it is also posted to this address. Leave it empty to see it only here.</span>
   </label>
   {{ choice("notify_format", (("json", "As JSON: Discord, Slack, Gotify"), ("text", "As text: ntfy"))) }}
 </div>
