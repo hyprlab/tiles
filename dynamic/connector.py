@@ -82,7 +82,7 @@ def around():
 def main():
     if len(TOKEN) < MIN_TOKEN:
         sys.exit(
-            "Set TILES_TOKEN to the token Tiles gives for this machine, in the Dynamic Dashboard's setup."
+            "Set TILES_TOKEN to the token Tiles gives for this machine, at Settings > Machines > Add a machine."
         )
     serve = ["--bind", f"0.0.0.0:{PORT}", "--workers", "1", "--threads", "4", "--timeout", "60"]
     os.execvp(sys.executable, [sys.executable, "-m", "gunicorn", *serve, "dynamic.connector:app"])
