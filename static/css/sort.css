@@ -67,7 +67,8 @@
 .app-chip .plate { --size: 24px; flex: none; border-radius: 6px; }
 .app-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* How it is doing, at its end: running or on the network, or not. */
-.app-chip[data-up]:not([data-up=""])::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--fine); }
+/* Up or down, when that is known. The two weigh the same, so down is red. */
+.app-chip:is([data-up="true"], [data-up="false"])::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--fine); }
 .app-chip[data-up="false"]::after { background: var(--danger); }
 /* An entry that is something found shows it by a ring round its icon. */
 /* A border, not a shadow or an outline: only a border is drawn on whole pixels at

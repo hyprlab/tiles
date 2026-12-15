@@ -7,7 +7,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import saved, until
-from .lab import NAS, carry, running, services
+from .lab import NAS, SERVICES, carry, running, services
 
 
 def test_what_was_found_is_put_in_a_group_by_hand(site, lab):
@@ -207,3 +207,21 @@ def test_the_setup_grows_to_its_second_step_smoothly(site, lab):
     assert widths[0] == 820 and widths[-1] == 1480
     # On its way there, not at once.
     assert len({w for w in widths if 820 < w < 1480}) >= 3
+
+
+def test_a_dot_is_green_when_up_red_when_down_and_absent_when_unknown(site, lab):
+    site.write(
+        "services",
+        SERVICES + "  - Dead:\n      href: http://127.0.0.1:1\n      siteMonitor: http://127.0.0.1:1\n",
+    )
+    lab.connect()
+    lab.later(6)
+    page = services(site)
+    dot = "el => getComputedStyle(el, '::after').backgroundColor"
+    up, down = page.locator(".app-chip", has_text="Films"), page.locator(".app-chip", has_text="Dead")
+    expect(down).to_have_attribute("data-up", "false")
+    assert down.evaluate(dot) == "rgb(179, 54, 45)"
+    assert up.evaluate(dot) == "rgb(46, 139, 79)"
+    assert page.locator(".app-chip", has_text="Router").evaluate(dot) == "rgba(0, 0, 0, 0)"
+    down.hover()
+    expect(page.locator("#app-peek .peek-state")).to_have_text("Can't be reached")
