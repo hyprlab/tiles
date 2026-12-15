@@ -1,5 +1,7 @@
 """The icon chooser, settings, the first run, and the page on a phone."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -135,6 +137,15 @@ def test_bookmarks_can_be_kept_elsewhere(site, page):
     page.click("#files-use")
     page.click(".sidebar [data-settings]")
     expect(bookmarks.locator(".note")).to_have_count(0)
+
+
+def test_the_sign_in_page_shows_only_the_version(site):
+    context = site.browser.new_context()
+    page = context.new_page()
+    page.goto(site.url + "/login")
+    expect(page.locator(".page-foot")).to_have_text(re.compile(r"^Version \d+\.\d+\.\d+$"))
+    expect(page.locator(".page-foot a")).to_have_count(0)
+    context.close()
 
 
 def test_about(page):
