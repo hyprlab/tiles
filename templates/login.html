@@ -12,7 +12,7 @@
       <form method="post" class="form">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <label class="field">
-          <span class="label">Username</span>
+          <span class="label">Username or email</span>
           <input class="input" name="username" required autofocus autocomplete="username" autocapitalize="none"
                  spellcheck="false" value="{{ request.form.get('username', '') }}">
         </label>

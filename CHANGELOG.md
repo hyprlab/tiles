@@ -9,6 +9,15 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- Settings > Account changes your name, username, email and password. Click your name at
+  the foot of the sidebar to get there.
+- Sign in with your email as well as your username, once it is set in Settings > Account.
+
+### Changed
+- A new password signs you out in every other browser. After this update, everyone signs
+  in once more.
+
 ## [2.6.0] - 2026-12-15
 
 ### Added

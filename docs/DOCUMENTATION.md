@@ -101,6 +101,13 @@ is one account, created by the setup wizard, and no registration page. Every
 page and every `/api/*` route needs a session. Sign out from the button at
 the foot of the sidebar.
 
+### Your account
+
+Click your name at the foot of the sidebar, or open Settings > Account, to
+change your name, username, email or password. You can sign in with either
+the username or the email. A new password signs you out in every other
+browser; the one you changed it in stays signed in.
+
 The account database and the session signing key sit in `DATA_DIR`, which
 defaults to `.tiles/` inside the config directory you already mount, so
 they survive container recreates with no extra volume. To keep them out of

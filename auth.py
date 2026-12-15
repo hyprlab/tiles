@@ -11,7 +11,6 @@ so local and LAN installs need no Cloudflare account.
 import requests
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy import func
 
 from models import User
 
@@ -53,7 +52,7 @@ def login():
             return render_template("login.html"), 400
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        user = User.query.filter(func.lower(User.username) == username.lower()).first()
+        user = User.find(username)
         if user and user.check_password(password):
             login_user(user, remember=request.form.get("remember") == "on")
             dest = request.args.get("next")

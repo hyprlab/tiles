@@ -1,0 +1,49 @@
+{# The signed-in account; account.js saves it, account.py checks it. #}
+<form class="setting" id="account-form" novalidate>
+  <h4>Profile</h4>
+  <p class="text">Your name is what the sidebar shows. You can sign in with your username or your email.</p>
+  <div class="account-fields">
+    <label class="field">
+      <span class="label">Name <span class="note">optional</span></span>
+      <input class="input" name="name" autocomplete="name" maxlength="120" value="{{ current_user.name or '' }}">
+    </label>
+    <div class="two">
+      <label class="field">
+        <span class="label">Username</span>
+        <input class="input" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"
+               maxlength="80" value="{{ current_user.username }}">
+      </label>
+      <label class="field">
+        <span class="label">Email <span class="note">optional</span></span>
+        <input class="input" name="email" type="email" autocomplete="email" spellcheck="false"
+               maxlength="254" value="{{ current_user.email or '' }}">
+      </label>
+    </div>
+  </div>
+  <p class="error" role="alert"></p>
+  <button class="btn btn--main account-go" disabled>Save</button>
+</form>
+<form class="setting" id="password-form" novalidate>
+  <h4>Password</h4>
+  <p class="text">Changing it signs you out everywhere but here.</p>
+  {# For a password manager: whose password this is. #}
+  <input name="who" autocomplete="username" value="{{ current_user.username }}" hidden>
+  <div class="account-fields">
+    <label class="field">
+      <span class="label">Current password</span>
+      <input class="input" name="current" type="password" autocomplete="current-password">
+    </label>
+    <div class="two">
+      <label class="field">
+        <span class="label">New password</span>
+        <input class="input" name="new" type="password" autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span class="label">New password again</span>
+        <input class="input" name="confirm" type="password" autocomplete="new-password">
+      </label>
+    </div>
+  </div>
+  <p class="error" role="alert"></p>
+  <button class="btn btn--main account-go" disabled>Change password</button>
+</form>

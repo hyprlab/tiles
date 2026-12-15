@@ -26,15 +26,13 @@ from flask import (
 )
 from flask_login import login_user
 
+from account import clean_name, password_problem, username_problem
 from models import User, db
 
 bp = Blueprint("setup", __name__)
 
 # Once we've seen a user, skip the DB check on every request (per process).
 _completed = {"done": False}
-
-MIN_PASSWORD = 8
-MAX_USERNAME = 80
 
 
 def needs_setup() -> bool:
@@ -72,17 +70,13 @@ def submit():
 
     username = (data.get("username") or "").strip()
     password = data.get("password") or ""
-    if not username or len(username) > MAX_USERNAME or " " in username:
-        return jsonify(error="Pick a username with no spaces."), 400
-    if len(password) < MIN_PASSWORD:
-        return jsonify(error="Passwords need at least %d characters." % MIN_PASSWORD), 400
-    if password != (data.get("confirm") or ""):
-        return jsonify(error="Passwords don't match."), 400
+    if problem := username_problem(username) or password_problem(password, data.get("confirm") or ""):
+        return jsonify(error=problem), 400
 
     admin = User(
         username=username,
         is_admin=True,
-        name=(data.get("name") or "").strip()[:120] or None,
+        name=clean_name(data.get("name")),
     )
     admin.set_password(password)
     db.session.add(admin)

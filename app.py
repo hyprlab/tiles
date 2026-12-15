@@ -21,6 +21,7 @@ from flask import (
 from flask_login import LoginManager, current_user
 from werkzeug.utils import secure_filename
 
+import account
 import app_settings
 import auth
 import dashboard_style
@@ -38,7 +39,7 @@ from former_name import kept
 from homepage_restart import HomepageRestart
 from icon_cache import IconCache, RateLimited
 from icons import icon, icon_sprite
-from models import User, db
+from models import User, db, upgrade
 from static_urls import import_map, static_url
 from yaml_model import serialize, serialize_bookmarks
 from yaml_store import BookmarksStore, ServicesStore
@@ -205,7 +206,7 @@ login_manager.login_view = "auth.login"
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    return User.from_session(user_id)
 
 
 @login_manager.unauthorized_handler
@@ -219,6 +220,7 @@ def unauthorized():
 
 
 app.register_blueprint(auth.bp)
+app.register_blueprint(account.bp)
 app.register_blueprint(setup_wizard.bp)
 # The wizard runs detection before any account exists, so it reaches the
 # implementation through the app rather than importing it (app imports it).
@@ -635,7 +637,7 @@ def download():
 
 
 with app.app_context():
-    db.create_all()
+    upgrade()
 
 
 if __name__ == "__main__":

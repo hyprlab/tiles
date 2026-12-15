@@ -103,7 +103,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `yaml-panel`, `review`, `diff` | Finding, saving, the file as YAML to type in, and comparing a backup with it |
 | `restart` | Restarting Homepage, and the tile that says when to |
-| `settings`, `homepage`, `backups`, `updates`, `finder`, `opening` | The settings window |
+| `settings`, `homepage`, `backups`, `updates`, `finder`, `opening`, `account` | The settings window; `account` is the profile and the password |
 | `api`, `dom`, `toast`, `menu`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `arrow` is the triangle from a menu or card to what it belongs to |
 
 Elements are made with `h()` from `dom.js`, never from strings, so what a person

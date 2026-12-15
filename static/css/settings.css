@@ -37,6 +37,10 @@
 #files-now .row .note, #files-now .row .error { display: block; }
 #files-now .row:last-child { border-bottom: 0; padding-bottom: 0; }
 
+/* Account: its fields, and the button under them. */
+.account-fields { display: grid; gap: 12px; margin-top: 14px; }
+.account-go { margin-top: 14px; }
+
 .shortcuts { display: grid; grid-template-columns: 1fr auto; }
 .shortcuts > * { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .shortcuts dd { display: flex; gap: 4px; justify-content: flex-end; align-items: center; }

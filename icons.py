@@ -7,6 +7,7 @@ from markupsafe import Markup, escape
 RAISED_CLOUD = '<path d="M7.5 14.5h9.3a3.9 3.9 0 0 0 .6-7.7 5.6 5.6 0 0 0-10.8-.9 4.3 4.3 0 0 0 .9 8.6Z"/>'
 
 PATHS = {
+    "account": '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 19.5c1.2-3.4 3.9-5.2 7.2-5.2s6 1.8 7.2 5.2"/>',
     "back": '<path d="M15 5l-7 7 7 7"/>',
     "backups": '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v3.5h3.5"/><path d="M12 8v4.3l2.8 1.7"/>',
     "bell": '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',

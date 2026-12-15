@@ -1,5 +1,6 @@
 /* The settings window: its rail, and one pane at a time. On a phone the rail
  * is a screen of its own, and Escape goes back to it. */
+import { drawAccount } from "./account.js";
 import { drawBackups } from "./backups.js";
 import { drawDashboardSettings } from "./dashboard-settings.js";
 import { drawFoundSettings } from "./found-settings.js";
@@ -11,7 +12,7 @@ import { setSidebar } from "./views.js";
 const dialog = $("#settings");
 const rail = $(".settings-rail");
 const narrow = window.matchMedia("(max-width: 700px)");
-const DRAW = { homepage: drawHomepage, dashboard: drawDashboardSettings, machines: drawFoundSettings, notifications: drawFoundSettings, backups: drawBackups };
+const DRAW = { account: drawAccount, homepage: drawHomepage, dashboard: drawDashboardSettings, machines: drawFoundSettings, notifications: drawFoundSettings, backups: drawBackups };
 let last = "homepage";
 
 function showPane(id) {
@@ -40,6 +41,7 @@ $$('[role="tab"]', rail).forEach((tab) => tab.addEventListener("click", () => sh
 railKeys(rail, (tab) => showPane(tab.dataset.pane));
 $("#settings-back").addEventListener("click", back);
 $$("[data-settings]").forEach((b) => b.addEventListener("click", () => openSettings()));
+$$("[data-settings-pane]").forEach((b) => b.addEventListener("click", () => openSettings(b.dataset.settingsPane)));
 dialog.addEventListener("cancel", (e) => {
   if (e.target !== dialog || !narrow.matches || !dialog.classList.contains("is-showing-pane")) return;
   e.preventDefault();

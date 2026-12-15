@@ -84,4 +84,5 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   elsewhere is never overwritten without asking.
 - **Finds your config by itself:** setup scans every mounted folder for
   `services.yaml` and asks Docker where Homepage keeps its config.
-- **Sign-in** with one admin account and optional Cloudflare Turnstile.
+- **Sign-in** with one admin account, by username or email, and optional Cloudflare
+  Turnstile. Settings > Account changes the name, email and password.

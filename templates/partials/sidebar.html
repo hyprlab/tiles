@@ -30,11 +30,13 @@
     <button class="btn btn--small" id="waiting-restart">{{ icon("refresh") }}Restart Homepage</button>
   </div>
   <div class="account">
-    <span class="avatar" aria-hidden="true">{{ current_user.display_name[0]|upper }}</span>
-    <div class="who" title="Signed in as {{ current_user.username }}">
-      <strong>{{ current_user.display_name }}</strong>
-      <span class="note">@{{ current_user.username }}</span>
-    </div>
+    <button type="button" class="who" data-settings-pane="account" title="Your account">
+      <span class="avatar" id="account-avatar" aria-hidden="true">{{ current_user.display_name[0]|upper }}</span>
+      <span class="who-words">
+        <strong id="account-name">{{ current_user.display_name }}</strong>
+        <span class="note" id="account-sub">{{ current_user.email or "@" ~ current_user.username }}</span>
+      </span>
+    </button>
     <button class="iconbtn" id="theme-toggle" aria-label="Switch between light and dark" title="Switch between light and dark">
       {{ icon("moon", "when-light") }}{{ icon("sun", "when-dark") }}
     </button>
