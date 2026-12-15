@@ -45,12 +45,14 @@ def test_it_takes_turns_with_the_panel_a_service_is_edited_in(site, lab):
     page = found(site)
     panel, inspector = page.locator("#found-panel"), page.locator("#inspector")
     width = panel.bounding_box()["width"]
+    color = panel.evaluate("el => getComputedStyle(el).backgroundColor")
     # Choosing a service to edit closes it, and the panel stands where it was, as wide.
     tile(page, "Films").click()
     expect(panel).to_be_hidden()
     expect(page.locator("#found-open")).to_have_attribute("aria-pressed", "false")
     expect(inspector).to_be_in_viewport()
     assert inspector.bounding_box()["width"] == width
+    assert inspector.evaluate("el => getComputedStyle(el).backgroundColor") == color
     # Opened again, it closes the service's panel.
     page.click("#found-open")
     expect(panel).to_be_visible()

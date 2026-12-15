@@ -26,7 +26,7 @@ of these sections.
   its connector.
 - Found services, from its button in the bar in Edit Mode: everything found that isn't in
   services.yaml yet, on the right of your sections, taking turns there with the panel a service
-  is edited in. Drag something
+  is edited in, the same width and color. Drag something
   into a section to add it where you let go, or onto a section in the sidebar, or click it
   to choose one; nothing is added by itself, and it is saved and undone like any other edit.
   Resting the pointer on anything shows everything known about it. The list can show
