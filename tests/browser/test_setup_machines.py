@@ -99,7 +99,7 @@ def test_the_token_stays_until_a_machine_has_connected_with_it(site, lab):
 def test_the_setup_works_on_a_plain_http_address(site, lab):
     """There the browser gives a page neither the clipboard nor randomUUID."""
     page = setup(site)
-    expect(page.locator(".setup-step:visible > .text")).to_contain_text("This connector is read-only.")
+    expect(page.locator(".setup-step:visible > h3")).to_have_text("Add machines")
     page.evaluate(
         """() => { Object.defineProperty(navigator, "clipboard", { value: undefined });
                    Object.defineProperty(crypto, "randomUUID", { value: undefined }); }"""
@@ -179,6 +179,8 @@ def test_looking_again_finds_what_is_new_on_the_network_at_once(site, lab):
 def test_the_kinds_are_shown_only_once_a_machine_looks_around(site, lab):
     lab.connect()
     page = setup(site, "dashboard")
+    # Settings > Machines says what machines are for; the setup goes straight to them.
+    expect(page.locator(".setup-step[data-step=machines] > p.text")).to_have_count(0)
     page.click("#setup-next")
     expect(page.locator("#sort-show")).to_be_hidden()
     page.click("#setup-window [data-close]")
