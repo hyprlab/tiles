@@ -154,9 +154,9 @@ def test_notifications_have_a_pane_of_their_own(site):
     page.click("#tab-notifications")
     pane = page.locator("#pane-notifications")
     expect(page.locator("#pane-title")).to_have_text("Notifications")
-    expect(pane).to_contain_text("Tiles never takes an entry out of services.yaml by itself.")
-    expect(pane).not_to_contain_text("the bin")
     expect(pane.locator("h4").first).to_have_text("When to notify")
+    # Straight from the heading to the waits.
+    expect(pane.locator(".setting").first.locator("> p.text")).to_have_count(0)
     expect(pane).not_to_contain_text("Tell me somewhere else")
     # Both other ways of telling are off at first, and show nothing until turned on.
     app, email = (
