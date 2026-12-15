@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.6.0] - 2026-12-15
+
 ### Added
 - Settings > Backups can download any backup as a file.
 - Choose which bookmarks.yaml is edited, as for services.yaml: Settings > Homepage has a
