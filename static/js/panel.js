@@ -1,5 +1,5 @@
-/* The panels beside the page, one at a time: a service's, and the dashboard's
- * looks. */
+/* The panels beside the page, sliding in and out: a service's, the dashboard's
+ * looks, and those that open from the bar (.side-panel). */
 import { $ } from "./dom.js";
 import { glide } from "./glide.js";
 
@@ -15,11 +15,11 @@ export function slidePanel(panel, open, held) {
     panel.inert = !open;
     panel.classList.toggle("is-open", open);
     panel.classList.add("is-sliding");
-    shell.classList.toggle("has-panel", !!$(".inspector.is-open"));
+    shell.classList.toggle("has-panel", !!$(":is(.inspector, .side-panel).is-open"));
     shell.classList.add("is-sliding");
   }, held).then(() => {
     if (slide !== slides) return;
     shell.classList.remove("is-sliding");
-    document.querySelectorAll(".inspector.is-sliding").forEach((el) => el.classList.remove("is-sliding"));
+    document.querySelectorAll(":is(.inspector, .side-panel).is-sliding").forEach((el) => el.classList.remove("is-sliding"));
   });
 }

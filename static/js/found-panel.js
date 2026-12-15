@@ -9,7 +9,7 @@ import { chip, forgetChips } from "./found-chips.js";
 import { data, loadSetup, onData, send } from "./found-data.js";
 import { inView, isHidden, onShow } from "./found-kinds.js";
 import { hide, peeks } from "./found-peek.js";
-import { glide } from "./glide.js";
+import { slidePanel } from "./panel.js";
 import { openMenu } from "./menu.js";
 import { groups, onLinked, placedKeys, placeFound } from "./place.js";
 import { openSettings } from "./settings.js";
@@ -22,7 +22,7 @@ const button = $("#found-open");
 const things = new Map();   // chip id -> what was found, for its menu and found-peek.js
 const asking = new Set();   // keys being put in a section, until the server has said how
 
-const isOpen = () => !panel.hidden;
+const isOpen = () => panel.classList.contains("is-open");
 // Beside services as tiles or a list: not the dashboard, and not bookmarks.
 const fits = () => !app.dashboard && app.kind === "services";
 const sectionName = (gid) => app.docs.services.group(gid).name || "an untitled section";
@@ -135,7 +135,7 @@ function draw() {
 function setOpen(open) {
   if (open === isOpen()) return;
   if (open) claim("found");
-  glide(() => { panel.hidden = !open; });
+  slidePanel(panel, open, null);
   button.setAttribute("aria-pressed", String(open));
   if (open) loadSetup().catch(toastError);
   else hide();

@@ -67,6 +67,8 @@ of these sections.
 - The whole file as YAML opens in a panel on the right instead of a window, and can be
   typed in: Apply makes it one edit, undone with Undo and saved like any other. Drag its
   left edge to make it wider.
+- Found services, Notifications and the YAML panel slide in and out, as the panel a
+  service is edited in does.
 
 ### Fixed
 - Two parts of the page asking for the same icon in the same moment could leave one of them

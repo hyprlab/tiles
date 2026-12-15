@@ -84,7 +84,7 @@
 .yaml-panel .inspector-foot { margin-top: 12px; }
 /* Its left edge, dragged to make it wider (grip.js). */
 @media (min-width: 701px) {
-  .yaml-panel { width: var(--side-w, var(--inspector-w)); }
+  .yaml-panel { --panel-w: var(--side-w, var(--inspector-w)); }
 }
 .side-grip { position: absolute; inset: 0 auto 0 -4px; z-index: 2; width: 8px; cursor: col-resize; touch-action: none; }
 .side-grip::after { content: ""; position: absolute; inset: 0 3px; background: transparent; transition: background .15s; }

@@ -7,7 +7,7 @@
 import { api } from "./api.js";
 import { $, h, svg } from "./dom.js";
 import { loadFound, model, open } from "./found.js";
-import { glide } from "./glide.js";
+import { slidePanel } from "./panel.js";
 import { openMenu } from "./menu.js";
 import { groups, placeFound } from "./place.js";
 import { catchUp } from "./save.js";
@@ -20,7 +20,7 @@ const panel = $("#tank");
 const bell = $("#tank-open");
 const body = $("#tank-body");
 
-const isOpen = () => !panel.hidden;
+const isOpen = () => panel.classList.contains("is-open");
 const changesFile = (action) => ["fix", "undo", "remove"].includes(action);
 
 // Every change to the list answers with the list as it now is.
@@ -105,7 +105,7 @@ function setOpen(on) {
     api("/api/dynamic/tank").then(draw).catch(toastError);
   }
   if (on === isOpen()) return;
-  glide(() => { panel.hidden = !on; });
+  slidePanel(panel, on, null);
   bell.setAttribute("aria-pressed", String(on));
 }
 

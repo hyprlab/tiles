@@ -4,7 +4,7 @@
  * like any other; nothing is written from here. */
 import { api } from "./api.js";
 import { $, setText } from "./dom.js";
-import { glide } from "./glide.js";
+import { slidePanel } from "./panel.js";
 import { widens } from "./grip.js";
 import { claim, side } from "./sides.js";
 import { app, doc, edit, onChange } from "./store.js";
@@ -17,7 +17,7 @@ let shown = "";     // the YAML as the page has it, before anything was typed
 let shownKind = "";
 let asked = 0;
 
-const isOpen = () => !panel.hidden;
+const isOpen = () => panel.classList.contains("is-open");
 const typed = () => text.value !== shown;
 
 function mark() {
@@ -83,7 +83,7 @@ function startAtTop() {
 function setOpen(open) {
   if (open === isOpen()) return;
   if (open) claim("yaml");
-  glide(() => { panel.hidden = !open; });
+  slidePanel(panel, open, null);
   button.setAttribute("aria-pressed", String(open));
   if (open) fill(true).then(startAtTop).catch((err) => setText(error, err.message));
 }
