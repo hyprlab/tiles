@@ -1,12 +1,13 @@
 /* A card with everything known about something found, shown beside its chip in
  * Found services while the pointer rests on it or the keyboard is on it, for when
  * the name alone does not say which it is. Gone the moment a chip is picked up. */
+import { GAP, point } from "./arrow.js";
 import { h, setChildren } from "./dom.js";
 import { isHidden } from "./found-kinds.js";
 import { paint } from "./icon-render.js";
 
 const WAIT = 350;   // ms the pointer rests before it shows
-const GAP = 8;
+const EDGE = 8;     // px it keeps from the window's edges
 let card = null;
 let timer = null;
 let holding = false;   // a chip is pressed, and may be on its way somewhere
@@ -50,14 +51,15 @@ function fill(thing) {
 }
 
 // To the left of the chip, over the page, where it covers none of the others;
-// under it when there is no room there. Always on screen.
+// under it when there is no room there. Always on screen, with a triangle to it.
 function place(chip) {
   const at = chip.getBoundingClientRect();
   const { width, height } = card.getBoundingClientRect();
-  const beside = at.left - GAP - width >= GAP;
-  const top = beside ? at.top : at.bottom + GAP;
-  card.style.top = `${Math.max(GAP, Math.min(top, innerHeight - height - GAP))}px`;
-  card.style.left = `${beside ? at.left - GAP - width : Math.min(Math.max(GAP, at.left), innerWidth - width - GAP)}px`;
+  const beside = at.left - GAP - width >= EDGE;
+  const top = beside ? at.top + at.height / 2 - 24 : at.bottom + GAP;
+  card.style.top = `${Math.max(EDGE, Math.min(top, innerHeight - height - EDGE))}px`;
+  card.style.left = `${beside ? at.left - GAP - width : Math.min(Math.max(EDGE, at.left), innerWidth - width - EDGE)}px`;
+  point(card, at, beside ? "left" : "below");
 }
 
 export function hide() {

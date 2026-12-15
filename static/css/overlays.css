@@ -46,11 +46,26 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* ————— Menus ————— */
 .menu {
-  position: fixed; z-index: 80; min-width: 206px; max-width: 300px; max-height: min(420px, 70vh); overflow-y: auto;
-  margin: 0; padding: 5px; color: var(--ink);
+  position: fixed; z-index: 80; min-width: 206px; max-width: 300px; margin: 0; padding: 0; color: var(--ink);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-2);
   animation: window-in .12s var(--ease) both;
 }
+/* Above the triangle, so an entry pointed at shows over it. */
+.menu-list { position: relative; max-height: min(420px, 70vh); overflow-y: auto; padding: 5px; border-radius: inherit; }
+
+/* ————— The triangle from a popout to what it belongs to (arrow.js) ————— */
+/* A square turned on its corner, half outside the popout, with the popout's own
+   color and the two sides of its border that face out. */
+/* Its shadow follows the triangle too, so it stands out over a surface of its own color. */
+:is(.menu, .peek)[data-arrow] { box-shadow: none; filter: drop-shadow(0 1px 2px rgb(20 20 20 / .07)) drop-shadow(0 10px 24px rgb(20 20 20 / .14)); }
+[data-arrow]::before {
+  content: ""; position: absolute; width: 12px; height: 12px; rotate: 45deg;
+  background: inherit; border: 1px solid var(--line); border-width: 0;
+}
+[data-arrow="below"]::before { top: -7px; left: calc(var(--arrow-at) - 6px); border-width: 1px 0 0 1px; }
+[data-arrow="above"]::before { bottom: -7px; left: calc(var(--arrow-at) - 6px); border-width: 0 1px 1px 0; }
+[data-arrow="left"]::before { right: -7px; top: calc(var(--arrow-at) - 6px); border-width: 1px 1px 0 0; }
+[data-arrow="right"]::before { left: -7px; top: calc(var(--arrow-at) - 6px); border-width: 0 0 1px 1px; }
 .menu button {
   display: flex; align-items: center; gap: 10px; width: 100%; height: 33px; padding: 0 10px;
   border-radius: 7px; font-size: 13.5px; font-weight: 500;
@@ -61,7 +76,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .menu .is-danger, .menu .is-danger .i { color: var(--danger); }
 .menu hr { margin: 5px 0; border: 0; border-top: 1px solid var(--line); }
 /* A long list, narrowed by typing: the field stays at its top. */
-.menu:has(.menu-find) { width: 300px; padding-top: 0; }
+.menu:has(.menu-find) { width: 300px; }
+.menu:has(.menu-find) .menu-list { padding-top: 0; }
 .menu:has(.menu-detail) { width: 340px; max-width: calc(100vw - 16px); }
 /* An entry with a second line, to tell two of the same name apart. */
 .menu button:has(.menu-detail) { height: auto; min-height: 33px; padding: 6px 10px; }

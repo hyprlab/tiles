@@ -76,7 +76,7 @@ before it.
 | `board` | Sections, tiles, the list layout, plates, dragging, empty states |
 | `dashboard` | The dashboard: its top, its links, every look it can have, and the bar over it |
 | `inspector`, `styler` | The panels: a service's, and Customize |
-| `overlays` | Windows, the review, menus, messages |
+| `overlays` | Windows, the review, menus and the triangle on every popout, messages |
 | `chooser`, `settings` | The icon chooser; settings and the file finder |
 | `found`, `found-panel` | What was found: the bin, the machines in Settings, what the panel says of an entry, and Found services beside the board with its chips |
 | `pages` | Sign-in and setup |
@@ -98,13 +98,13 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `found`, `tank`, `place`, `link-field`, `match` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, and saying by hand what one is |
 | `found-panel`, `found-data`, `found-kinds`, `found-chips`, `found-peek` | Found services beside the board: what it is showing, the kind it lists, its chips and the card shown by one |
 | `found-settings`, `machines` | Settings > Machines: the machines asked, the connector for another, and when to ask |
-| `panel` | Sliding either panel in and out |
+| `panel`, `sides` | Sliding either panel in and out, and the panels on the right taking turns |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `review`, `diff` | Finding, saving, seeing the file and comparing versions of it |
 | `restart` | Restarting Homepage, and the tile that says when to |
 | `settings`, `homepage`, `backups`, `updates`, `finder`, `opening` | The settings window |
-| `api`, `dom`, `toast`, `menu`, `windows`, `keyboard`, `preferences` | Shared parts |
+| `api`, `dom`, `toast`, `menu`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `arrow` is the triangle from a menu or card to what it belongs to |
 
 Elements are made with `h()` from `dom.js`, never from strings, so what a person
 typed is always text. Every call to the server goes through `api()`.

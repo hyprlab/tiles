@@ -1,4 +1,5 @@
 /* A menu at a button, or where the pointer is. */
+import { GAP, point } from "./arrow.js";
 import { $$, h, svg } from "./dom.js";
 
 let open = null;
@@ -18,11 +19,12 @@ const words = ({ label, detail }) => (detail
   : label);
 
 // entries: [{ label, detail, icon, run, danger, disabled }], null for a rule between.
-const made = (entries) => h("div", { class: "menu", role: "menu" }, entries.map((entry) => entry === null ? h("hr") :
+// The list scrolls inside the menu, so the triangle on its edge isn't cut off.
+const made = (entries) => h("div", { class: "menu", role: "menu" }, h("div", { class: "menu-list" }, entries.map((entry) => entry === null ? h("hr") :
   h("button", {
     type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
     onclick: () => { closeMenu(); entry.run(); },
-  }, entry.icon && svg(entry.icon), words(entry))));
+  }, entry.icon && svg(entry.icon), words(entry)))));
 
 const shown = (el) => $$("button:enabled", el).filter((button) => !button.hidden);
 
@@ -37,18 +39,20 @@ function finder(el, placeholder) {
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && shown(el)[0]) { e.preventDefault(); shown(el)[0].click(); }
   });
-  el.prepend(input);
+  el.firstChild.prepend(input);
   return input;
 }
 
 // Under what it belongs to, or over it when there is no room below, and always
-// on screen. Its right edge is the anchor's, or with align "start" its left.
+// on screen, with a triangle to it. Its right edge is the anchor's, or with align
+// "start" its left; at a point, it starts there.
 function place(el, at, align) {
-  const box = at instanceof Element ? at.getBoundingClientRect() : { left: at.x, right: at.x + el.offsetWidth, bottom: at.y, top: at.y };
-  const wanted = align === "start" ? box.left : box.right - el.offsetWidth;
-  const below = box.bottom + 4 + el.offsetHeight < innerHeight;
+  const box = at instanceof Element ? at.getBoundingClientRect() : { left: at.x, right: at.x, top: at.y, bottom: at.y, width: 0, height: 0 };
+  const wanted = align === "start" || !(at instanceof Element) ? box.left : box.right - el.offsetWidth;
+  const below = box.bottom + GAP + el.offsetHeight < innerHeight;
   el.style.left = `${Math.max(8, Math.min(wanted, innerWidth - el.offsetWidth - 8))}px`;
-  el.style.top = `${below ? box.bottom + 4 : Math.max(8, box.top - el.offsetHeight - 4)}px`;
+  el.style.top = `${below ? box.bottom + GAP : Math.max(8, box.top - el.offsetHeight - GAP)}px`;
+  point(el, box, below ? "below" : "above");
 }
 
 // at: the button it belongs to, or { x, y }. find: a placeholder, for a field

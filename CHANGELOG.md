@@ -62,6 +62,8 @@ of these sections.
   under More.
 - As a list, every entry's description stays in sight, on up to two lines; with less room
   it moves under the name rather than going.
+- Menus and the card shown by something found have a small triangle pointing at what they
+  belong to.
 
 ### Fixed
 - Two parts of the page asking for the same icon in the same moment could leave one of them
