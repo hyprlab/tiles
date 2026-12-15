@@ -10,8 +10,6 @@
 .sort:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sort-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
 .sort-top .text { max-width: 70ch; margin: 6px 0 0; }
-.sort-show { display: flex; align-items: center; gap: 10px; }
-.sort-show .seg { flex: none; }
 
 /* On or off, at once. */
 .switch { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -37,7 +35,11 @@
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel);
   transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
-.sort-bin h4 { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+.sort-bin-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px -4px 6px 0; }
+.sort-bin h4 { margin: 0; font-size: 14px; font-weight: 650; }
+/* Which kind is listed: one at a time. */
+.sort-show { display: flex; align-items: center; gap: 10px; flex: none; margin: 0 0 10px; }
+.sort-show select { flex: 1; min-width: 0; height: 34px; }
 .sort-bin h4 .note, .sort-hidden summary .note { margin-left: 4px; font-variant-numeric: tabular-nums; }
 .sort-bin > .input { flex: none; height: 34px; margin-bottom: 10px; }
 .sort-bin-body { flex: 1; min-height: 0; margin-right: -6px; padding: 0 6px 14px 0; }
@@ -138,7 +140,4 @@
   .sort-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(140px, 34%) minmax(0, 1fr); gap: 12px; }
   .sort-bin { margin-bottom: 0; }
   .chips--section { margin-left: 0; }
-  .sort-show, .sort-show .seg { flex: 1; }
-  .sort-show label { flex: 1; }
-  .sort-show .seg span { width: 100%; height: 100%; min-height: 28px; padding: 4px 8px; text-align: center; }
 }

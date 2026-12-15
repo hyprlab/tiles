@@ -125,25 +125,54 @@ def test_a_machine_finds_the_devices_on_its_network(site, lab):
     row.get_by_role("switch", name="Find devices").check()
     expect(row).to_contain_text("10 devices on its network")
     page.click("#setup-next")
-    show, found = page.locator("#sort-show"), page.locator("#bin-found")
+    show, found = page.locator("#bin-show"), page.locator("#bin-found")
     # One kind at a time, the containers first: no kind is part of another.
-    expect(show.locator("input[value='containers']")).to_be_checked()
+    expect(show).to_have_value("containers")
     expect(found.locator(".app-chip", has_text="Garage")).to_be_visible()
     expect(found).not_to_contain_text("pfSense")
-    show.get_by_text("Network Infrastructure", exact=True).click()
+    show.select_option(label="Network Infrastructure")
     expect(found.locator(".app-chip", has_text="pfSense")).to_be_visible()
     expect(found).not_to_contain_text("Living Room")
     expect(found).not_to_contain_text("Garage")
     expect(page.locator("#bin-hidden-box")).to_be_hidden()
     page.locator(".app-chip", has_text="pfSense").hover()
     expect(page.locator("#app-peek")).to_contain_text("Part of the network")
-    show.get_by_text("End points", exact=True).click()
+    show.select_option(label="End points")
     expect(found.locator(".app-chip", has_text="Living Room")).to_be_visible()
     expect(found).not_to_contain_text("pfSense")
-    # On a phone it fits the window.
-    page.set_viewport_size({"width": 390, "height": 844})
-    seg, window = show.locator(".seg").bounding_box(), page.locator("#setup-window").bounding_box()
-    assert seg["x"] + seg["width"] <= window["x"] + window["width"] - 16
+    # Or every kind at once, in the list they choose for.
+    show.select_option(label="All")
+    for name in ("Garage", "pfSense", "Living Room"):
+        expect(found.locator(".app-chip", has_text=name)).to_be_visible()
+    expect(page.locator(".sort-bin #bin-show option")).to_have_text(
+        ["Containers", "Network Infrastructure", "End points", "All"]
+    )
+
+
+def test_looking_again_finds_what_is_new_on_the_network_at_once(site, lab):
+    from tests.test_dynamic_devices import FOUND
+
+    lab.connect()
+    lab.finds("nas.test", FOUND[:-1])
+    page = setup(site, "dashboard")
+    page.locator("#setup-machines .row").get_by_role("switch", name="Find devices").check()
+    page.click("#setup-next")
+    page.locator("#bin-show").select_option(label="End points")
+    found = page.locator("#bin-found")
+    expect(found).not_to_contain_text("Living Room")
+    # Not ten minutes on: the network is looked at again only because it was asked.
+    lab.finds("nas.test", FOUND)
+    held = []
+    page.route("**/api/dynamic/refresh", lambda route: held.append(route))
+    button = page.locator("#bin-refresh")
+    button.click()
+    expect(button).to_have_attribute("aria-busy", "true")
+    expect(button).to_be_disabled()
+    expect(button.locator("svg.spin")).to_be_visible()
+    held[0].continue_()
+    expect(found.locator(".app-chip", has_text="Living Room")).to_be_visible()
+    expect(button).to_have_attribute("aria-busy", "false")
+    expect(button.locator("svg.spin")).to_have_count(0)
 
 
 def test_the_kinds_are_shown_only_once_a_machine_looks_around(site, lab):

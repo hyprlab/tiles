@@ -418,10 +418,13 @@ computers, TVs and speakers. It looks the way a quiet tool does:
 From that, each device gets a name (what it calls itself, else its name in your
 DNS), a logo when its maker is known, and its admin page. A device is either part
 of the network (routers, access points, servers, NAS, printers, cameras) or
-something people use (phones, computers, TVs, speakers). **Show**, above the
-services in the setup, lists one kind at a time: **Containers**, **Network
-Infrastructure** or **End points**. It shows once a machine has **Find devices**
-on. A new end point is listed there but never put in the bin. A device that is one of your machines isn't offered.
+something people use (phones, computers, TVs, speakers). **Show**, in the setup's
+list of what isn't in `services.yaml`, lists one kind at a time: **Containers**,
+**Network Infrastructure** or **End points**, or **All** of them. It shows once a
+machine has **Find devices** on. A new end point is listed there but never put in
+the bin. The button beside the list's title asks every machine now, and has those
+with **Find devices** on look around their networks at once rather than within
+ten minutes; it turns until they have answered. A device that is one of your machines isn't offered.
 
 An entry is taken to be a device by what the two share, the strongest first:
 

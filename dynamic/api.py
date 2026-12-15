@@ -56,6 +56,7 @@ def _for_the_setup(bp: Blueprint, dyn):
     routes = (
         ("GET", "/api/dynamic/setup", "setup", lambda: None),
         ("POST", "/api/dynamic/scan", "scan", dyn.round),
+        ("POST", "/api/dynamic/refresh", "refresh", dyn.refresh),
         ("POST", "/api/dynamic/machines", "save_machine", lambda: edits.save_machine(dyn, _sent())),
         (
             "DELETE",

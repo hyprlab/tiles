@@ -27,7 +27,9 @@ of these sections.
   Drag something into a group to add it at the end of it, or click it to choose one;
   nothing is added by itself. Nothing is written to services.yaml until you press Done and
   confirm, and closing the setup without that asks whether to discard the changes.
-  Resting the pointer on anything shows everything known about it.
+  Resting the pointer on anything shows everything known about it. The list can show
+  containers, network infrastructure, end points or all of them, and its refresh button
+  looks again at once.
 - An entry made from something found is kept up to date with it: a container on a new port
   or a device on a new address is followed in services.yaml, with a way to put it back. A
   device's entry pings its IP address, so Homepage shows whether it answers.

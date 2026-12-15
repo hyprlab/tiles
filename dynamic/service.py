@@ -197,6 +197,11 @@ class Dynamic:
         notify.send(self.options(), fresh)
         return fresh
 
+    def refresh(self) -> list[dict]:
+        """A round now, in which the machines also look around their networks."""
+        self.found_at = float("-inf")
+        return self.round()
+
     def start(self):
         """Now and every minute, once there is a machine to ask."""
         # What a dashboard that filled itself kept, before this, an AI model's key among it.

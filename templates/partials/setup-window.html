@@ -59,18 +59,23 @@
           <p class="note sort-key"><span class="sort-key-ring" aria-hidden="true"></span>A ring means the entry is
             matched to a container or device Tiles found, so it can be monitored and kept up to date.</p>
         </div>
-        <div class="sort-show" id="sort-show" hidden>
-          <span class="note" id="sort-show-title">Show</span>
-          <div class="seg" role="radiogroup" aria-labelledby="sort-show-title">
-            <label title="What runs in Docker on your machines"><input type="radio" name="setup-show" value="containers" checked><span>Containers</span></label>
-            <label title="Routers, access points, switches, servers, NAS, printers and cameras"><input type="radio" name="setup-show" value="infrastructure"><span>Network Infrastructure</span></label>
-            <label title="Phones, computers, TVs and speakers"><input type="radio" name="setup-show" value="endpoints"><span>End points</span></label>
-          </div>
-        </div>
       </div>
       <div class="sort-panes">
         <aside class="sort-bin" aria-labelledby="bin-title">
-          <h4 id="bin-title">Not in services.yaml <span class="note" id="bin-count"></span></h4>
+          <div class="sort-bin-head">
+            <h4 id="bin-title">Not in services.yaml <span class="note" id="bin-count"></span></h4>
+            <button type="button" class="iconbtn iconbtn--small" id="bin-refresh" aria-label="Look again now"
+              title="Look again now">{{ icon("refresh") }}</button>
+          </div>
+          <label class="sort-show" id="sort-show" hidden>
+            <span class="note">Show</span>
+            <select class="input" id="bin-show">
+              <option value="containers" title="What runs in Docker on your machines">Containers</option>
+              <option value="infrastructure" title="Routers, access points, switches, servers, NAS, printers and cameras">Network Infrastructure</option>
+              <option value="endpoints" title="Phones, computers, TVs and speakers">End points</option>
+              <option value="all">All</option>
+            </select>
+          </label>
           <input class="input" id="bin-find" type="search" autocomplete="off" aria-label="Find" placeholder="Find">
           <div class="scrolls sort-bin-body">
             <div class="chips chips--bin" id="bin-found" aria-label="Found, not in services.yaml"></div>
