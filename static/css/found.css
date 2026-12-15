@@ -55,3 +55,5 @@
 /* A number and what it counts, in Settings. */
 .with-unit { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--muted); }
 .with-unit .input { width: 80px; }
+/* As wide as the longest, so the fields above and below line up. */
+.with-unit .unit { width: 56px; }
