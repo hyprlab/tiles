@@ -5,18 +5,16 @@
 </div>
 <div class="setting">
   <label class="field">
-    <span class="label">Opens on</span>
+    <span class="label">Default view after login</span>
     <select class="input" id="opens-on">
       <option value="last">Where you left off</option>
       <option value="dashboard">Dashboard Mode</option>
       <option value="tiles">Edit Mode, as tiles</option>
       <option value="list">Edit Mode, as a list</option>
     </select>
-    <span class="hint">What is shown after signing in, on every device. A link to one view still opens that view.</span>
   </label>
 </div>
 <div class="setting">
-  <h4>Layout</h4>
-  <p class="text">How Edit Mode shows services and bookmarks. The dashboard doesn't change.</p>
+  <h4>Edit mode layout</h4>
   {{ choice("layout", (("tiles", "Tiles"), ("list", "List"))) }}
 </div>

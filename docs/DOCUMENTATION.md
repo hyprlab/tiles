@@ -202,10 +202,10 @@ version to use. Yours is then behind Undo, or theirs in Backups.
 
 Open it at the top of the sidebar, or with **Dashboard Mode** at the top right;
 **Edit Mode** beside it goes back to editing, as tiles or as a list, whichever
-Settings > Appearance > **Layout** says. The address `/?view=dashboard` opens it
+Settings > Appearance > **Edit mode layout** says. The address `/?view=dashboard` opens it
 directly, and the app opens on it again if it was the last thing you looked at.
 To have the app always open on one view, on every device, choose it at Settings >
-Appearance > **Opens on**: the dashboard, or the editor as tiles or as a list. A
+Appearance > **Default view after login**: the dashboard, or the editor as tiles or as a list. A
 link that names a view still opens that view.
 
 - **Find:** press `/` and type. `Enter` opens the first match. With a search

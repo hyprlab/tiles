@@ -52,14 +52,14 @@ of these sections.
 - Settings > Notifications: how long to wait before asking, another app to send each one to
   (Discord, Slack, Gotify, ntfy or a webhook), and email through your own mail server
   (SMTP), with a button that sends a test email. Both are switched off until you turn them on.
-- Settings > Appearance > Opens on: the view the app shows after signing in, on every device.
+- Settings > Appearance > Default view after login: the view the app shows after signing in, on every device.
   It is the dashboard, the editor as tiles or as a list, or, as before, wherever each browser
   left off.
 
 ### Changed
 - The bar switches between two modes, Dashboard Mode and Edit Mode, instead of three
   views. Whether Edit Mode shows tiles or a list is chosen at Settings > Appearance >
-  Layout. In a narrow window the two modes stay in the bar, and what has no room goes
+  Edit mode layout. In a narrow window the two modes stay in the bar, and what has no room goes
   under More.
 - As a list, every entry's description stays in sight, on up to two lines; with less room
   it moves under the name rather than going.
