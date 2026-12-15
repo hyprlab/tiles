@@ -39,7 +39,8 @@ function draw(state) {
     fileRow("services", "Services", { path: state.services_path, host: state.host_path, problem: trouble(state.exists, state.writable) }),
     fileRow("bookmarks", "Bookmarks", {
       path: state.bookmarks_path, host: state.bookmarks_host_path, problem: trouble(state.bookmarks_exists, state.bookmarks_writable),
-      note: beside ? "Beside services.yaml, where Homepage reads it." : "Chosen here. Homepage only reads the bookmarks.yaml beside its services.yaml.",
+      // Said only when it isn't where Homepage reads it.
+      note: !beside && "Chosen here. Homepage only reads the bookmarks.yaml beside its services.yaml.",
     }));
   savedContainer = state.homepage_container || "";
   container.value = savedContainer;

@@ -112,9 +112,8 @@ def test_bookmarks_can_be_kept_elsewhere(site, page):
         "Name of your Homepage container on this system. Typically this shouldn't need to be changed."
     )
     bookmarks = page.locator("#files-now .row", has_text="Bookmarks")
-    expect(bookmarks).to_contain_text("Beside services.yaml, where Homepage reads it.")
-    # Each thing said on its own line; the next setting's rule is the only one below.
-    expect(bookmarks.locator(".note").first).to_have_css("display", "block")
+    # Where Homepage reads it, nothing more is said. The next setting's rule is the only one below.
+    expect(bookmarks.locator(".note")).to_have_count(0)
     expect(bookmarks).to_have_css("border-bottom-width", "0px")
     page.click("#files-change-bookmarks")
     expect(page.locator("#files-finding")).to_contain_text("same folder as services.yaml")
@@ -126,13 +125,16 @@ def test_bookmarks_can_be_kept_elsewhere(site, page):
     assert "configs/bookmarks" in (site.config / "links" / "bookmarks.yaml").read_text()
     page.click(".sidebar [data-settings]")
     expect(bookmarks).to_contain_text(chosen)
-    expect(bookmarks).to_contain_text("Chosen here.")
+    expect(bookmarks.locator(".note")).to_have_text(
+        "Chosen here. Homepage only reads the bookmarks.yaml beside its services.yaml."
+    )
+    expect(bookmarks.locator(".note")).to_have_css("display", "block")
     # Back beside services.yaml, for the tests that follow.
     page.click("#files-change-bookmarks")
     page.locator(".place", has_text="beside the services.yaml in use").click(timeout=15000)
     page.click("#files-use")
     page.click(".sidebar [data-settings]")
-    expect(bookmarks).to_contain_text("Beside services.yaml, where Homepage reads it.")
+    expect(bookmarks.locator(".note")).to_have_count(0)
 
 
 def test_about(page):
