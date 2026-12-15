@@ -1,8 +1,8 @@
 {% from "partials/settings/choice.html" import choice %}
 <div class="setting">
   <h4>When to notify</h4>
-  <p class="text">Tiles never takes an entry out of services.yaml by itself. When what an entry points to seems to be
-    gone, it waits this long, then asks you in Notifications whether to remove the entry or keep it.</p>
+  <p class="text">When what an entry points to seems to be gone, Tiles waits this long, then asks you in Notifications
+    whether to remove the entry or keep it. Tiles never takes an entry out of services.yaml by itself.</p>
   <label class="setting-row setting-control"><span>Its container is missing for</span>
     <span class="with-unit"><input class="input" type="number" id="dyn-set-missing_minutes" min="1" max="1440"><span class="unit">minutes</span></span></label>
   <p class="hint">This is also how long a machine can go without answering before you are told.</p>
