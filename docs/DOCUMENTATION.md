@@ -310,8 +310,8 @@ also at Settings > Machines > **Open the setup**. Everything is kept as you chan
    Closing the setup any other way asks whether to discard what wasn't written.
    What was found and added is kept up to date once it is in the file.
 
-   **Hidden** has the databases and other services that only serve the rest, and
-   what people use rather than run; drag one into a group to add it all the same.
+   **Hidden** has the databases and other services that only serve the rest; drag
+   one into a group to add it all the same.
    **Ignore it**, on something you never want, takes it out of the list and keeps
    it out of the bin; it waits under **Ignored**, where a click offers it again.
    Rest the pointer on anything to see everything known about it.
@@ -418,10 +418,10 @@ computers, TVs and speakers. It looks the way a quiet tool does:
 From that, each device gets a name (what it calls itself, else its name in your
 DNS), a logo when its maker is known, and its admin page. A device is either part
 of the network (routers, access points, servers, NAS, printers, cameras) or
-something people use (phones, computers, TVs, speakers). **Offer**, above the
-services in the setup, chooses what is offered: **Containers only**, **And the
-network's devices** (the usual), or **Everything found**. What is left out waits
-under Hidden. It shows once a machine has **Find devices** on. A device that is one of your machines isn't offered.
+something people use (phones, computers, TVs, speakers). **Show**, above the
+services in the setup, lists one kind at a time: **Containers**, **Network
+Infrastructure** or **End points**. It shows once a machine has **Find devices**
+on. A new end point is listed there but never put in the bin. A device that is one of your machines isn't offered.
 
 An entry is taken to be a device by what the two share, the strongest first:
 

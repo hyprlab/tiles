@@ -125,34 +125,32 @@ def test_a_machine_finds_the_devices_on_its_network(site, lab):
     row.get_by_role("switch", name="Find devices").check()
     expect(row).to_contain_text("10 devices on its network")
     page.click("#setup-next")
-    expect(page.locator("#bin-found .app-chip", has_text="pfSense")).to_be_visible()
-    # What people use waits under Hidden until more is asked for.
-    page.locator("#bin-hidden-box summary").click()
-    expect(page.locator("#bin-hidden .app-chip", has_text="Living Room")).to_be_visible()
+    show, found = page.locator("#sort-show"), page.locator("#bin-found")
+    # One kind at a time, the containers first: no kind is part of another.
+    expect(show.locator("input[value='containers']")).to_be_checked()
+    expect(found.locator(".app-chip", has_text="Garage")).to_be_visible()
+    expect(found).not_to_contain_text("pfSense")
+    show.get_by_text("Network Infrastructure", exact=True).click()
+    expect(found.locator(".app-chip", has_text="pfSense")).to_be_visible()
+    expect(found).not_to_contain_text("Living Room")
+    expect(found).not_to_contain_text("Garage")
+    expect(page.locator("#bin-hidden-box")).to_be_hidden()
     page.locator(".app-chip", has_text="pfSense").hover()
     expect(page.locator("#app-peek")).to_contain_text("Part of the network")
-    # Offering everything found moves it out of Hidden at once, and is kept.
-    page.locator("#sort-offer").get_by_text("Everything found", exact=True).click()
-    expect(page.locator("#bin-found .app-chip", has_text="Living Room")).to_be_visible()
-    page.click("#setup-window [data-close]")
-    page.click("#tank-open")
-    page.click("#tank-setup")
-    expect(page.locator("#sort-offer input[value='everything']")).to_be_checked()
-    expect(page.locator("#bin-found .app-chip", has_text="Living Room")).to_be_visible()
+    show.get_by_text("End points", exact=True).click()
+    expect(found.locator(".app-chip", has_text="Living Room")).to_be_visible()
+    expect(found).not_to_contain_text("pfSense")
     # On a phone it fits the window.
     page.set_viewport_size({"width": 390, "height": 844})
-    offer, window = (
-        page.locator("#sort-offer .seg").bounding_box(),
-        page.locator("#setup-window").bounding_box(),
-    )
-    assert offer["x"] + offer["width"] <= window["x"] + window["width"] - 16
+    seg, window = show.locator(".seg").bounding_box(), page.locator("#setup-window").bounding_box()
+    assert seg["x"] + seg["width"] <= window["x"] + window["width"] - 16
 
 
-def test_what_is_offered_is_chosen_only_once_a_machine_looks_around(site, lab):
+def test_the_kinds_are_shown_only_once_a_machine_looks_around(site, lab):
     lab.connect()
     page = setup(site, "dashboard")
     page.click("#setup-next")
-    expect(page.locator("#sort-offer")).to_be_hidden()
+    expect(page.locator("#sort-show")).to_be_hidden()
     page.click("#setup-window [data-close]")
     settings(page)
     expect(page.locator("#pane-machines")).not_to_contain_text("From the network")

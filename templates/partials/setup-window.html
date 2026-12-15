@@ -59,12 +59,12 @@
           <p class="note sort-key"><span class="sort-key-ring" aria-hidden="true"></span>A ring means the entry is
             matched to a container or device Tiles found, so it can be monitored and kept up to date.</p>
         </div>
-        <div class="sort-offer" id="sort-offer" hidden>
-          <span class="note" id="sort-offer-title">Offer</span>
-          <div class="seg" role="radiogroup" aria-labelledby="sort-offer-title">
-            <label title="What runs in Docker on your machines"><input type="radio" name="setup-detail" value="apps"><span>Containers only</span></label>
-            <label title="Also routers, access points, switches, servers, NAS, printers and cameras"><input type="radio" name="setup-detail" value="infrastructure"><span>And the network's devices</span></label>
-            <label title="Also phones, computers, TVs and speakers"><input type="radio" name="setup-detail" value="everything"><span>Everything found</span></label>
+        <div class="sort-show" id="sort-show" hidden>
+          <span class="note" id="sort-show-title">Show</span>
+          <div class="seg" role="radiogroup" aria-labelledby="sort-show-title">
+            <label title="What runs in Docker on your machines"><input type="radio" name="setup-show" value="containers" checked><span>Containers</span></label>
+            <label title="Routers, access points, switches, servers, NAS, printers and cameras"><input type="radio" name="setup-show" value="infrastructure"><span>Network Infrastructure</span></label>
+            <label title="Phones, computers, TVs and speakers"><input type="radio" name="setup-show" value="endpoints"><span>End points</span></label>
           </div>
         </div>
       </div>
@@ -77,8 +77,8 @@
             <p class="note sort-empty" id="bin-empty">Everything found is in services.yaml.</p>
             <details class="sort-hidden" id="bin-hidden-box">
               <summary>Hidden <span class="note" id="bin-hidden-count"></span></summary>
-              <p class="note">Databases and other services an app uses, and what people use rather than run. Drag one
-                into a group to add it all the same.</p>
+              <p class="note">Databases and other services an app uses. Drag one into a group to add it all the
+                same.</p>
               <div class="chips chips--bin" id="bin-hidden" aria-label="Hidden"></div>
             </details>
             <details class="sort-hidden" id="bin-ignored-box">

@@ -13,6 +13,7 @@ import { groups, placeFound } from "./place.js";
 import { chip, forgetChips } from "./setup-chips.js";
 import { commit, pending, placedAs, placedKeys } from "./setup-commit.js";
 import { data, loadSetup, onData, send } from "./setup-data.js";
+import { inView, isHidden, onShow } from "./setup-offer.js";
 import { app, editFile, editItem, onChange, undo } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
@@ -166,20 +167,25 @@ function byWhere(found) {
   return wheres.flatMap((where) => [h("h5", { class: "bin-where" }, where || "Elsewhere"), ...found.filter((each) => each.where === where).map((each) => chipOf(foundThing(each)))]);
 }
 
+// Of the kind chosen above it (setup-offer.js). Returns, of every kind, how many are
+// listed and how many hidden.
 function drawBin() {
   const placed = placedKeys();
   const left = data.unplaced.filter((found) => !asking.has(found.key) && !placed.has(found.key));
-  const shown = left.filter((found) => !found.background);
-  const hidden = left.filter((found) => found.background);
+  const listed = left.filter((found) => !isHidden(found));
+  const shown = listed.filter(inView);
+  const hidden = left.filter(isHidden).filter(inView);
+  const ignored = data.ignored.filter(inView);
   setChildren($("#bin-found"), byWhere(shown.filter(matches)));
   setChildren($("#bin-hidden"), hidden.filter(matches).map((each) => chipOf(foundThing(each))));
-  setChildren($("#bin-ignored"), data.ignored.filter(matches).map((each) => chipOf(foundThing({ ...each, ignored: true }))));
+  setChildren($("#bin-ignored"), ignored.filter(matches).map((each) => chipOf(foundThing({ ...each, ignored: true }))));
   setText($("#bin-count"), String(shown.length));
   setText($("#bin-hidden-count"), String(hidden.length));
-  setText($("#bin-ignored-count"), String(data.ignored.length));
-  $("#bin-ignored-box").hidden = !data.ignored.length;
+  setText($("#bin-ignored-count"), String(ignored.length));
+  $("#bin-hidden-box").hidden = !hidden.length;
+  $("#bin-ignored-box").hidden = !ignored.length;
   $("#bin-empty").hidden = shown.length > 0;
-  return [shown.length, hidden.length];
+  return [listed.length, left.length - listed.length];
 }
 
 function draw() {
@@ -201,6 +207,7 @@ export function showServices(on) {
 }
 
 onData(draw);
+onShow(draw);
 // What is saved may now be an entry: the server says what is left.
 onChange((why) => {
   if (!showing) return;

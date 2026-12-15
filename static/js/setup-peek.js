@@ -4,6 +4,7 @@
  * picked up. */
 import { h, setChildren } from "./dom.js";
 import { paint } from "./icon-render.js";
+import { isHidden } from "./setup-offer.js";
 
 const WAIT = 350;   // ms the pointer rests before it shows
 const GAP = 8;
@@ -57,7 +58,7 @@ function fill(thing) {
   setChildren(card, [
     h("div", { class: "peek-head" }, plate, h("div", {}, h("strong", {}, thing.name || "Untitled"), about && h("p", { class: "note" }, about))),
     h("dl", {}, ...rows),
-    thing.found && thing.found.background && h("p", { class: "note peek-hidden" }, "Hidden: it serves the others, or is something people use"),
+    thing.found && isHidden(thing.found) && h("p", { class: "note peek-hidden" }, "Hidden: it serves the others"),
   ].filter(Boolean));
   card.dataset.up = thing.state ? String(thing.state.up) : "null";
 }

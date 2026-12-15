@@ -10,8 +10,8 @@
 .sort:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .sort-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
 .sort-top .text { max-width: 70ch; margin: 6px 0 0; }
-.sort-offer { display: flex; align-items: center; gap: 10px; }
-.sort-offer .seg { flex: none; }
+.sort-show { display: flex; align-items: center; gap: 10px; }
+.sort-show .seg { flex: none; }
 
 /* On or off, at once. */
 .switch { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -138,7 +138,7 @@
   .sort-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(140px, 34%) minmax(0, 1fr); gap: 12px; }
   .sort-bin { margin-bottom: 0; }
   .chips--section { margin-left: 0; }
-  .sort-offer, .sort-offer .seg { flex: 1; }
-  .sort-offer label { flex: 1; }
-  .sort-offer .seg span { width: 100%; height: 100%; min-height: 28px; padding: 4px 8px; text-align: center; }
+  .sort-show, .sort-show .seg { flex: 1; }
+  .sort-show label { flex: 1; }
+  .sort-show .seg span { width: 100%; height: 100%; min-height: 28px; padding: 4px 8px; text-align: center; }
 }
