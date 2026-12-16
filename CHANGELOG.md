@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.8.0] - 2026-12-16
+
 ### Added
 - Peek: rest the pointer on a service or bookmark on the dashboard, or move to it with the
   keyboard, and a card beside it shows everything about it: its address, its ping, site
