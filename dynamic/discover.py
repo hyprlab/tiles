@@ -53,16 +53,30 @@ def neighbors(path: str = "/proc/net/arp") -> dict:
     }
 
 
-def gateway(path: str = "/proc/net/route") -> str:
-    """The router this machine reaches the rest of the world through."""
+def _routes(path: str) -> list[list[str]]:
     try:
         with open(path, encoding="ascii") as fh:
-            rows = [line.split() for line in fh.readlines()[1:]]
+            return [line.split() for line in fh.readlines()[1:]]
     except OSError:
-        return ""
-    for row in rows:
+        return []
+
+
+def gateway(path: str = "/proc/net/route") -> str:
+    """The router this machine reaches the rest of the world through."""
+    for row in _routes(path):
         if len(row) > 2 and row[1] == "00000000" and not row[0].startswith(INSIDE):
             return socket.inet_ntoa(int(row[2], 16).to_bytes(4, "little"))
+    return ""
+
+
+def subnet(path: str = "/proc/net/route") -> str:
+    """The network the router is on, such as 10.0.1.0/24: the route beside the way out."""
+    rows = [row for row in _routes(path) if len(row) > 7 and not row[0].startswith(INSIDE)]
+    out = {row[0] for row in rows if row[1] == "00000000"}
+    for row in rows:
+        if row[0] in out and row[1] != "00000000" and row[7] != "00000000":
+            address = socket.inet_ntoa(int(row[1], 16).to_bytes(4, "little"))
+            return f"{address}/{bin(int(row[7], 16)).count('1')}"
     return ""
 
 
@@ -118,7 +132,7 @@ def _described(ip: str, location: str) -> dict:
 
 
 def find() -> dict:
-    """{"gateway", "devices": [{"ip", "mac", "named", "mdns", "ssdp", "open", "web"}]}."""
+    """{"gateway", "network", "devices": [{"ip", "mac", "named", "mdns", "ssdp", "open", "web"}]}."""
     router = gateway()
     near = neighbors()
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -146,4 +160,4 @@ def find() -> dict:
                 **hit,
             }
         )
-    return {"gateway": router, "devices": devices}
+    return {"gateway": router, "network": subnet(), "devices": devices}

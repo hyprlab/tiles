@@ -78,11 +78,21 @@ def found_shown(found: dict, told: Told) -> dict:
         or told.library(found.get("slugs", []))
         or told.looked.get(found["key"], {}).get("icon", ""),
         "description": found.get("description", ""),
-        "where": NETWORK if device else machine.get("name", ""),
+        # A device: the network it is on, such as 10.0.1.0/24, if the machine that found it said.
+        "where": (found.get("network") or NETWORK) if device else machine.get("name", ""),
         "machine": found.get("machine", ""),
         "image": found.get("image", ""),
         "container": found.get("container", ""),
-        **({"ip": found["ip"], "mac": found["mac"], "level": found["level"]} if device else {}),
+        **(
+            {
+                "ip": found["ip"],
+                "mac": found["mac"],
+                "level": found["level"],
+                "network": found.get("network", ""),
+            }
+            if device
+            else {}
+        ),
         "background": bool(found.get("background")),
         "state": state(found, told),
     }

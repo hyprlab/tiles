@@ -160,7 +160,8 @@ class Dynamic:
         noticed = self.get("noticed", None)
         names = {ident: each["name"] for ident, each in got.machines.items()}
         listed = [
-            {**app, "where": names.get(app.get("machine"), "")}
+            # Where it is: its machine, or the network a device is on.
+            {**app, "where": names.get(app.get("machine"), "") or app.get("network", "")}
             for app in paired.unplaced
             if app["key"] not in ignored
         ]

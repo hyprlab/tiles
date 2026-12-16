@@ -192,6 +192,8 @@ def found(kept: dict, detail: str, hosts: set[str]) -> list[tuple[dict, dict]]:
             continue
         app = as_app(each["device"], each.get("router", ""))
         needed = DETAIL.index(INFRA if app["level"] == INFRA else "everything")
-        app.update(background=DETAIL.index(detail) < needed, up=each.get("up", True))
+        app.update(
+            background=DETAIL.index(detail) < needed, up=each.get("up", True), network=each.get("network", "")
+        )
         result.append((app, known_as(each["device"], app)))
     return result

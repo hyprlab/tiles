@@ -37,7 +37,7 @@ def _differences(item: dict) -> str:
 def _found(item: dict) -> tuple[str, str]:
     if item.get("device"):
         return (
-            f"{item['name']} was found on your network",
+            f"{item['name']} was found on {item.get('where') or 'your network'}",
             "It isn't in services.yaml. Put it in a group, or ignore it.",
         )
     return (

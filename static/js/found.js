@@ -18,6 +18,9 @@ let heard = false;
 // What other parts do when asked from here: each puts its own in.
 export const open = { tank: () => {} };
 
+// Where something found is: the machine a container is on, or the network a device is.
+export const whereIs = (found) => `on ${found.source === "device" ? found.network || "your network" : found.where}`;
+
 // The entry of services.yaml in this group by this name, as the server last saw it.
 export const entryOf = (group, name) => model.entries.find((each) => each.group === group && each.name === name) || null;
 

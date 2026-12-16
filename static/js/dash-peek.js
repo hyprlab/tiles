@@ -3,6 +3,7 @@
  * it goes, and everything asked of it, each with its answer. The link itself says
  * only the worst of them. */
 import { config as dashboard } from "./dashboard-config.js";
+import { whereIs } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { peeks } from "./peek.js";
 
@@ -11,7 +12,6 @@ import { peeks } from "./peek.js";
 const phone = window.matchMedia("(max-width: 760px)");
 const SIDES = () => (phone.matches ? ["below", "above"] : ["right", "left", "below", "above"]);
 
-const where = (found) => (found.source === "device" ? "on your network" : `on ${found.where}`);
 
 // What the server says of each check services.yaml asks for (probes.py).
 function asked(config, status) {
@@ -32,7 +32,7 @@ function known(entry) {
   const { found, state, checked } = entry;
   if (found) {
     return [
-      { label: "Found", value: `${found.name}, ${where(found)}` },
+      { label: "Found", value: `${found.name}, ${whereIs(found)}` },
       { label: "State", value: state.text, up: state.up },
       { label: "Image", value: found.image },
     ];

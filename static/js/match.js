@@ -4,10 +4,10 @@
  * date with it, as one made from it in Found services is. */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
+import { whereIs } from "./found.js";
 import { openMenu } from "./menu.js";
 import { toast, toastError } from "./toast.js";
 
-const where = (found) => (found.source === "device" ? "on your network" : `on ${found.where}`);
 // What is worth offering first: what isn't hidden, then by name.
 const order = (a, b) => Number(a.background) - Number(b.background) || a.name.localeCompare(b.name);
 
@@ -25,7 +25,7 @@ async function match(row, found) {
   try {
     await api("/api/dynamic/placed", { body: { entry: row.key, key: found.key } });
     await loadSetup();
-    toast(`${row.name} is ${found.name}, ${where(found)}`);
+    toast(`${row.name} is ${found.name}, ${whereIs(found)}`);
   } catch (err) {
     toastError(err);
   }
@@ -44,6 +44,6 @@ export async function matchMenu(anchor, row) {
     toast("Everything found is already an entry.");
     return;
   }
-  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${where(found)}`, detail: detail(found), run: () => match(row, found) }));
+  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${whereIs(found)}`, detail: detail(found), run: () => match(row, found) }));
   openMenu(anchor, entries, { align: "start", find: "Find what it is" });
 }

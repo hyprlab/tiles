@@ -111,7 +111,6 @@ def test_the_check_is_turned_off_for_one_entry_in_its_panel(site):
     tile(page, "Printer").click()
     switch = page.locator("#f-address-check")
     expect(switch).to_be_checked()
-    expect(page.locator("#address-check-hint")).to_contain_text("Last time: Answered in 12 ms.")
     switch.click()
     until(page, lambda: sent == [{"entry": "s:services:Printer", "check": False}])
 

@@ -32,7 +32,7 @@ def key_of(device: dict) -> str:
 
 
 def kept(before: dict, asked: dict, now: float) -> dict:
-    """{key: {"device", "router", "by", "seen", "up"}}: what was kept, with what
+    """{key: {"device", "router", "network", "by", "seen", "up"}}: what was kept, with what
     was found just now. A device a machine no longer sees is not up."""
     result = {key: dict(each) for key, each in before.items()}
     for ident, said in asked.items():
@@ -45,6 +45,8 @@ def kept(before: dict, asked: dict, now: float) -> dict:
             result[key] = {
                 "device": device,
                 "router": found.get("gateway", ""),
+                # A connector from before it said so names none: what another said stays.
+                "network": str(found.get("network") or "") or result.get(key, {}).get("network", ""),
                 "by": ident,
                 "seen": now,
                 "up": True,

@@ -4,7 +4,7 @@
  * found, a way to say what it is, and whether Tiles visits its address. */
 import { api } from "./api.js";
 import { $, setText } from "./dom.js";
-import { entryOf, model, setModel } from "./found.js";
+import { entryOf, model, setModel, whereIs } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu } from "./match.js";
 import { app, onChange, selected } from "./store.js";
@@ -18,16 +18,11 @@ let checked = null; // the entry whose address Tiles may visit
 // An entry that is nothing found can be said to be something, once a machine is asked.
 const unmatched = (row) => (row && !row.found && model.machines.length ? row : null);
 
-// Whether its address is visited, and what it said last.
+// Whether its address is visited. What it said last is in Peek (dash-peek.js).
 function drawCheck(row) {
   checked = row && row.checked !== null ? row : null;
   $("#address-check").hidden = !checked;
-  if (!checked) return;
-  $("#f-address-check").checked = row.checked;
-  const last = row.checked && row.state.detail ? ` Last time: ${row.state.detail}.` : "";
-  setText($("#address-check-hint"), row.checked
-    ? `Every five minutes. The dashboard says Running while it answers.${last}`
-    : "Tiles doesn't visit it, or tell you when it stops answering.");
+  if (checked) $("#f-address-check").checked = row.checked;
 }
 
 function draw() {
@@ -40,7 +35,7 @@ function draw() {
   $("#found-none").hidden = !alone;
   if (!shown) return;
   const { found, state, keep } = shown;
-  setText($("#found-what"), `${found.name}, ${found.source === "device" ? "on your network" : `on ${found.where}`}${state.text ? `: ${state.text}` : ""}`);
+  setText($("#found-what"), `${found.name}, ${whereIs(found)}${state.text ? `: ${state.text}` : ""}`);
   $("#found-dot").dataset.up = state.up === null ? "" : String(state.up);
   $("#found-keep").checked = keep;
   setText($("#found-unlink"), `It isn't ${found.name}`);

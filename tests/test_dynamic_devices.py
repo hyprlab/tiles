@@ -74,6 +74,19 @@ def test_the_neighbors_are_those_on_the_network_not_in_docker(tmp_path):
     assert discover.gateway(str(route)) == "10.0.0.1"
 
 
+def test_the_network_is_the_one_beside_the_way_out(tmp_path):
+    route = tmp_path / "route"
+    head = "Iface Destination Gateway Flags RefCnt Use Metric Mask MTU Window IRTT\n"
+    route.write_text(
+        head
+        + "ens18 00000000 0101000A 0003 0 0 0 00000000 0 0 0\n"
+        + "docker0 000011AC 00000000 0001 0 0 0 0000FFFF 0 0 0\n"
+        + "ens18 0001000A 00000000 0001 0 0 0 00FFFFFF 0 0 0\n"
+    )
+    assert discover.subnet(str(route)) == "10.0.1.0/24"
+    assert discover.subnet(str(tmp_path / "none")) == ""
+
+
 def device(ip, named="", services=(), names=(), txt=None, ssdp=None, ports=(), web=()):
     mdns = {"services": list(services), "names": list(names), "txt": txt or {}}
     return {
@@ -192,3 +205,14 @@ def test_devices_are_kept_until_long_unseen():
     failed = {"m": {"ok": False, "error": "Nothing answers.", "found": None}}
     assert network.kept(kept, failed, 3000.0) == kept
     assert network.heard(failed) == {"m": {"ok": False, "error": "Nothing answers.", "count": 0}}
+
+
+def test_a_network_named_by_one_machine_stays_when_another_names_none():
+    one = {
+        "ok": True,
+        "error": "",
+        "found": {"gateway": "10.0.0.1", "network": "10.0.0.0/24", "devices": FOUND[:1]},
+    }
+    older = {"ok": True, "error": "", "found": {"gateway": "10.0.0.1", "devices": FOUND[:1]}}
+    kept = network.kept({}, {"a": one, "b": older}, 1000.0)
+    assert [each["network"] for each in kept.values()] == ["10.0.0.0/24"]

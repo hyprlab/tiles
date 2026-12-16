@@ -73,3 +73,15 @@ def test_a_device_put_in_a_group_is_pinged_at_its_address(lab, nas, monkeypatch)
     made = lab.post("/place", {"key": found["pfSense"]}).get_json()
     assert made["config"]["href"] == "https://10.0.0.1:8443" and made["config"]["ping"] == "10.0.0.1"
     assert lab.post("/place", {"key": found["Skylab"]}).get_json()["config"] == {"ping": "10.0.0.9"}
+
+
+def test_a_device_is_on_the_network_its_machine_names(lab, nas, monkeypatch):
+    _looking(lab, nas, monkeypatch, FOUND)
+    found = [*FOUND, device("10.0.0.30", "nas2.home.lan", ports=[443], web=[page(443, "TrueNAS")])]
+    said = {"gateway": "10.0.0.1", "network": "10.0.0.0/24", "devices": found}
+    monkeypatch.setattr(machines, "discover", lambda machine, docker: said)
+    lab.round(later=601)
+    pfsense = next(app for app in lab.get("/setup")["unplaced"] if app["name"] == "pfSense")
+    assert pfsense["where"] == "10.0.0.0/24" and pfsense["network"] == "10.0.0.0/24"
+    (item,) = lab.get("/tank")["waiting"]
+    assert item["title"] == "Nas2 was found on 10.0.0.0/24"

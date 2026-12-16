@@ -450,7 +450,9 @@ computers, TVs and speakers. It looks the way a quiet tool does:
   addresses is swept, so a device that has spoken with nobody may not be found.
 
 From that, each device gets a name (what it calls itself, else its name in your
-DNS), a logo when its maker is known, and its admin page. A device is either part
+DNS), a logo when its maker is known, and its admin page. It is listed under the
+network it was found on, such as `10.0.1.0/24`; a connector from before 2.8.0 doesn't
+say which, and its devices are under "Your network". A device is either part
 of the network (routers, access points, servers, NAS, printers, cameras) or
 something people use (phones, computers, TVs, speakers). **Show**, in Found
 services, lists one kind at a time: **Containers**,
