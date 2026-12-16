@@ -44,13 +44,15 @@
       <select class="input" id="f-section"></select>
     </label>
 
-    {# Each switch shows its field, filled in for you (status-field.js). #}
+    {# Three checks, each on or off by itself; Ping's and the HTTP monitor's
+       fields are filled in for you, and each says what it is on hover (status-field.js). #}
     <div class="field status-field" data-plain data-only="services">
       <span class="label">Service status</span>
-      <label class="switch switch--small"><input type="checkbox" role="switch" id="ping-on"><span>Ping</span></label>
+      <label class="switch switch--small" id="state-row" hidden><input type="checkbox" role="switch" id="state-on"><span id="state-name"></span></label>
+      <label class="switch switch--small" data-tip="Whether the host answers a ping, and how fast. Homepage shows it too. A host name pings whatever it points to, which may be a proxy in front of the service rather than the service itself."><input type="checkbox" role="switch" id="ping-on"><span>Ping</span></label>
       <input class="input" id="f-ping" autocomplete="off" spellcheck="false" placeholder="IP address" aria-label="Ping" hidden>
-      <label class="switch switch--small"><input type="checkbox" role="switch" id="monitor-on"><span>Site monitor</span></label>
-      <input class="input" id="f-siteMonitor" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-label="Site monitor" hidden>
+      <label class="switch switch--small" data-tip="Whether the address answers a web request, through any proxy in front of it. Homepage shows it too, and Tiles tells you when it stops answering. It is written to services.yaml as siteMonitor."><input type="checkbox" role="switch" id="monitor-on"><span>HTTP monitor</span></label>
+      <input class="input" id="f-siteMonitor" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-label="HTTP monitor" hidden>
     </div>
 
     <div class="field" data-plain>

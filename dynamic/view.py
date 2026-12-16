@@ -22,7 +22,7 @@ class Told:
 
 def state(found: dict | None, told: Told) -> dict:
     """{"up", "text"}: running or stopped, on the network or not seen. An entry that
-    is nothing found has no word here: its ping or site monitor says (probes.py)."""
+    is nothing found has no word here: its ping or HTTP monitor says (probes.py)."""
     if found is None:
         return NO_WORD
     if found["source"] == "device":
@@ -85,6 +85,8 @@ def entry_shown(row: dict, told: Told) -> dict:
         "how": row["how"],
         "found": found_shown(found, told) if found else None,
         "keep": bool(link.get("keep")),
+        # Whether the dashboard says how the container or device is doing.
+        "show": bool(link.get("show", True)),
         "state": state(found, told),
     }
 

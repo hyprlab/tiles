@@ -31,7 +31,7 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
 </p>
 
 - **Service status at a glance:** services are checked by `ping`, `siteMonitor` or
-  `container`. A ping says how fast; a site monitor or container that answers says
+  `container`. A ping says how fast; an HTTP monitor or container that answers says
   Running. The count of what is down is at the top; press it to see only those.
 - **Peek:** rest the pointer on a service or bookmark and a card beside it shows its
   address and every check with its answer, the container or device it is, and its
@@ -63,7 +63,7 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
 - **Follows it when it moves:** an entry made from something found follows it to a
   new port or address, and the dashboard shows whether it is running.
 - **Notifications for what is new:** what is found later, and what moves, stops,
-  goes missing or whose site monitor stops answering, waits there for you. Nothing
+  goes missing or whose HTTP monitor stops answering, waits there for you. Nothing
   is removed without asking. Each can also go to another app (Discord, Slack,
   Gotify, ntfy or a webhook) or by email through your own mail server.
 
@@ -79,9 +79,10 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   shows it. Or as a list, in light or dark, on a computer or a phone.
 - **Edit in place:** click a service and change it in a panel beside the list.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
-- **Service status, filled in:** Ping and Site monitor are switches in the panel.
+- **Service status, filled in:** Container state, Ping and HTTP monitor are
+  switches in the panel, each on or off by itself and explained on hover.
   Ping is filled in with an IP address when one is known, from the address or the
-  device or machine the service was found on; Site monitor with its address.
+  device or machine the service was found on; HTTP monitor with its address.
 - **Drag and drop** services within a section, between sections, or onto a section
   in the sidebar. Drag whole sections by their headings.
 - **Save what you edit, the rest saves itself:** a service's changes wait for Save in

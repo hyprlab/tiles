@@ -49,7 +49,7 @@ sign-in you set up on first start. Tiles was called Homepage GUI until version 2
 - Other machines run a small read-only connector, on Linux or TrueNAS SCALE.
 - An editor laid out like your dashboard, with drag and drop for services and
   whole sections, and bookmarks edited with the same tools.
-- Ping and Site monitor are switches in a service's panel, filled in for you.
+- Ping and HTTP monitor are switches in a service's panel, filled in for you.
   Widgets, `server`, `container` and any other keys a service has are kept, and
   edited as YAML.
 - Icon search across Dashboard Icons, Material Design Icons, Font Awesome and

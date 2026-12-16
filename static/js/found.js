@@ -6,7 +6,7 @@ import { api } from "./api.js";
 import { $, plural } from "./dom.js";
 import { onLinked } from "./place.js";
 import { changed } from "./store.js";
-import { toast } from "./toast.js";
+import { toast, toastError } from "./toast.js";
 
 const SECOND = 1000;
 const EVERY = 60 * SECOND;
@@ -44,6 +44,9 @@ export function setModel(found) {
   if (more && !$("#tank").classList.contains("is-open")) toast(waitingWords(found.waiting), { action: "See", run: () => open.tank() });
   return found;
 }
+
+// A choice about an entry sent to the server, and what follows from it taken back.
+export const tell = (url, body) => api(url, { body }).then(() => api("/api/dynamic")).then(setModel).catch(toastError);
 
 export async function loadFound() {
   const mine = ++asked;

@@ -99,14 +99,25 @@ def _row(dyn, entry: str) -> dict:
     return row
 
 
-def keep(dyn, body: dict):
-    """Whether an entry follows what it is. Raises ValueError."""
+def _choose(dyn, body: dict, choice: str):
+    """A choice about an entry that is something found, kept with the link between
+    them, so it stays when either is renamed or moves. Raises ValueError."""
     with dyn.lock:
         row = _row(dyn, str(body.get("entry") or ""))
         links = dyn.get("links", {})
         link = links.get(row["found"]["key"], {})
-        links[row["found"]["key"]] = {**link, "entry": row["entry"]["key"], "keep": bool(body.get("keep"))}
+        links[row["found"]["key"]] = {**link, "entry": row["entry"]["key"], choice: bool(body.get(choice))}
         dyn.kept.set(links=links)
+
+
+def keep(dyn, body: dict):
+    """Whether an entry follows what it is. Raises ValueError."""
+    _choose(dyn, body, "keep")
+
+
+def show(dyn, body: dict):
+    """Whether the dashboard says how what an entry is is doing. Raises ValueError."""
+    _choose(dyn, body, "show")
 
 
 def unlink(dyn, body: dict):

@@ -32,7 +32,7 @@ EARLIER = (
     "homepage_sorted",
     "ready",
     # Entries whose address Tiles checked by itself was turned off for, before only
-    # a site monitor was watched.
+    # an HTTP monitor was watched.
     "unchecked",
 )
 log = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ class Dynamic:
         self.turn = threading.Lock()  # one round at a time
         self.live = {}  # key -> what changes by the minute, from the last round
         self.heard = {}  # machine id -> how it last answered
-        self.asked_at = 0.0  # when the site monitors were last visited
+        self.asked_at = 0.0  # when the HTTP monitors were last visited
         self.found_at = 0.0  # when the machines last looked around their networks
         self.around = {}  # machine id -> how that went
         self.at = 0.0

@@ -32,8 +32,9 @@ function place(card, el, choose) {
 }
 
 // What a card says: an icon, a name and what it is, then label and value for
-// each fact. A fact with "up" is a state, colored by it.
-function parts({ icon, name, about, facts, notes = [] }) {
+// each fact. A fact with "up" is a state, colored by it. Or only text, to explain.
+function parts({ icon, name, about, facts, notes = [], text }) {
+  if (text) return [h("p", { class: "peek-text" }, text)];
   const plate = h("span", { class: "plate", "aria-hidden": "true" });
   paint(plate, icon, (name || "?").slice(0, 1));
   const rows = facts.filter(({ value }) => value).flatMap(({ label, value, up }) =>

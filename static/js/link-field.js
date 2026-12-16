@@ -2,13 +2,11 @@
  * found on the network: what it is, how it is doing, whether it is kept up to
  * date with it, and a way to say it isn't that at all; for one that is nothing
  * found, a way to say what it is. */
-import { api } from "./api.js";
 import { $, setText } from "./dom.js";
-import { entryOf, model, setModel, whereIs } from "./found.js";
+import { entryOf, model, tell, whereIs } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu } from "./match.js";
 import { app, onChange, selected } from "./store.js";
-import { toastError } from "./toast.js";
 
 const box = $("#found-link");
 let shown = null;   // the entry drawn, as the server has it
@@ -32,9 +30,8 @@ function draw() {
   setText($("#found-unlink"), `It isn't ${found.name}`);
 }
 
-const send = (url, body) => api(url, { body }).then(() => api("/api/dynamic")).then(setModel).catch(toastError);
 
-$("#found-keep").addEventListener("change", (e) => shown && send("/api/dynamic/keep", { entry: shown.key, keep: e.target.checked }));
-$("#found-unlink").addEventListener("click", () => shown && send("/api/dynamic/unlink", { entry: shown.key }));
+$("#found-keep").addEventListener("change", (e) => shown && tell("/api/dynamic/keep", { entry: shown.key, keep: e.target.checked }));
+$("#found-unlink").addEventListener("click", () => shown && tell("/api/dynamic/unlink", { entry: shown.key }));
 onChange((why) => { if (["select", "found", "load", "saved", "history"].includes(why)) draw(); });
 $("#found-match").addEventListener("click", (e) => alone && matchMenu(e.currentTarget, alone));

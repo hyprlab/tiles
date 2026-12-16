@@ -9,6 +9,18 @@ of these sections.
 
 ## Unreleased
 
+## Unreleased
+
+### Added
+- Container state, a switch in Service status for an entry matched to a container or
+  device: whether the dashboard and Peek show if it is running, or on the network. Tiles
+  watches it and tells you when it stops or goes missing either way.
+- Resting the pointer on Container state, Ping or HTTP monitor in a service's panel says
+  what each checks and where it shows.
+
+### Changed
+- Site monitor is now called HTTP monitor. It is still `siteMonitor` in services.yaml.
+
 ## [2.8.0] - 2026-12-16
 
 ### Added

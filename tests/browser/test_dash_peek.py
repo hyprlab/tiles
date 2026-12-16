@@ -1,5 +1,5 @@
 """Peek, the card by a link on the dashboard: everything asked of it, with a
-triangle to the link; and a site monitor that answers, said as Running."""
+triangle to the link; and an HTTP monitor that answers, said as Running."""
 
 from playwright.sync_api import expect
 
@@ -19,7 +19,7 @@ ANSWERS = {
 
 
 def with_answers(page):
-    """Plex's ping doesn't answer; the printer's site monitor does."""
+    """Plex's ping doesn't answer; the printer's HTTP monitor does."""
     page.route("**/api/dashboard/status", lambda route: route.fulfill(json=ANSWERS))
     page.reload()
 
