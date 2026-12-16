@@ -255,15 +255,14 @@ link that names a view still opens that view.
   keyboard, and a card beside it shows its address, then the container or device
   Tiles matched it to, a line each: **Container** and **Host**, or **Device** and
   **Network**, and **Status**. Then each check with its answer, in the order of the
-  chips: `siteMonitor`, `container` and `ping`. The card stays while the pointer is
-  on it; its **Refresh status** button checks that service again at once, with the container
-  asked of its machine, or the device looked for on its network, which takes some
-  seconds.
-- **Refresh all:** the refresh button in the bar asks every check at
-  once, and every machine for its containers and its network, rather than waiting
-  for the next round (every 30 seconds for checks, every minute for containers). The link itself shows only the worst of
-  them. The card opens to the right, or to the left by the edge of the window, and
-  under or over it on a phone. Turn it off in Settings > Dashboard.
+  chips: `siteMonitor`, `container` and `ping`. The card opens to the right, or to
+  the left by the edge of the window, and under or over it on a phone. It stays
+  while the pointer is on it, and its **Refresh status** button checks that service
+  again at once: the container is asked of its machine, and a device is looked for
+  on its network, which takes some seconds. Turn Peek off in Settings > Dashboard.
+- **Refresh all:** the refresh button in the bar asks every check at once, and every
+  machine for its containers and its network, rather than waiting for the next
+  round (every 30 seconds for checks, every minute for containers).
 - **Sidebar:** it slides out of the way, and the button at the top left brings it
   back. To keep it, turn on Settings > Dashboard > **Always show the sidebar**.
   That choice is kept in your browser.
