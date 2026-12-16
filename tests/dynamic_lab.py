@@ -76,7 +76,7 @@ def lab(app, client, config, monkeypatch):
     for key in dyn.kept.all():
         dyn.kept.set(**{key: None})
     dyn.live, dyn.heard, dyn.answers, dyn.at, dyn.asked_at = {}, {}, {}, 0.0, 0.0
-    dyn.found_at, dyn.around = 0.0, {}
+    dyn.found_at, dyn.around, dyn.visited = 0.0, {}, False
     dyn.icons.tree = lambda: ({"svg": ["plex.svg", "sonarr.svg"]}, False)
     dyn.icons._library = (0.0, set())
     lab = Lab(client, dyn)

@@ -109,7 +109,7 @@ def check(dyn, body: dict):
         dyn.kept.set(unchecked=sorted(unchecked))
         dyn.answers.pop(key, None)
         # Asked again at the next round, rather than in five minutes.
-        dyn.asked_at = float("-inf")
+        dyn.asked_at, dyn.visited = float("-inf"), False
 
 
 def keep(dyn, body: dict):

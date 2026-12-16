@@ -49,6 +49,7 @@ class Dynamic:
         self.heard = {}  # machine id -> how it last answered
         self.answers = {}  # entry key -> whether an entry that is nothing found answered
         self.asked_at = 0.0
+        self.visited = False  # whether self.answers holds a whole round of them
         self.found_at = 0.0  # when the machines last looked around their networks
         self.around = {}  # machine id -> how that went
         self.at = 0.0
@@ -140,6 +141,7 @@ class Dynamic:
         alone = links.alone(paired.rows, self.unchecked())
         if got.answers is not None or not self.options()["links"]:
             self.answers = {key: answer for key, answer in (got.answers or {}).items() if key in alone}
+            self.visited = got.answers is not None
         tank.links(alone, {key: answer["up"] for key, answer in (got.answers or {}).items()})
         was["looked"] = {key: each for key, each in got.looked.items() if key in tank.known}
         for key in set(got.looked) - set(was["looked"]):
@@ -228,7 +230,7 @@ class Dynamic:
         told = view.Told(self.get("known", {}), self.get("looked", {}), by_id, self.get("links", {}))
         told.live, told.heard, told.answers = self.live, self.heard, self.answers
         told.unchecked, told.checking = self.unchecked(), self.options()["links"]
-        told.visited = self.asked_at > 0
+        told.visited = self.visited
         told.library = self.icons.from_library
         return told
 
