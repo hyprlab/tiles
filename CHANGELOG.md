@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.7.0] - 2026-12-16
+
 ### Added
 - Settings > Account changes your name, username, email and password. Click your name at
   the foot of the sidebar to get there.
