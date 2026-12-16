@@ -76,7 +76,9 @@ def test_the_panel_says_what_an_entry_is(site, lab):
     page = site.open("/?view=services")
     page.locator("[data-iid]", has_text="Films").click()
     box = page.locator("#found-link")
-    expect(box).to_contain_text("Plex, on nas: Running")
+    # What it is, where, and how it is doing, a line each.
+    expect(box.locator(".found-facts dt")).to_have_text(["Container", "Host", "Status"])
+    expect(box.locator(".found-facts dd")).to_have_text(["plex", "nas", "Running"])
     box.get_by_role("switch", name="Follow it when it moves").check()
     until(page, lambda: lab.setup()["entries"][0]["keep"])
     page.locator("[data-iid]", has_text="Router").click()

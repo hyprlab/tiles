@@ -17,7 +17,11 @@
     <p class="aside" id="nested-note" hidden></p>
 
     <div class="found-link" id="found-link" hidden>
-      <p class="found-link-what"><span class="found-dot" id="found-dot"></span><span id="found-what"></span></p>
+      <dl class="found-facts">
+        <dt id="found-kind"></dt><dd id="found-name"></dd>
+        <dt id="found-where-kind"></dt><dd id="found-where"></dd>
+        <dt>Status</dt><dd><span class="found-dot" id="found-dot"></span><span id="found-state"></span></dd>
+      </dl>
       <label class="switch switch--small" data-tip="When it moves to another port, machine or address, Tiles changes the entry in services.yaml to follow it, and tells you each time in Notifications, with a way to put it back."><input type="checkbox" role="switch" id="found-keep"><span>Follow it when it moves</span></label>
       <label class="switch switch--small" id="found-notify-row" data-tip="Whether Notifications tells you when it stops, goes missing, isn't seen, or moves. It stays on while Tiles follows it."><input type="checkbox" role="switch" id="found-notify"><span>Notifications</span></label>
       <button type="button" class="note textlink" id="found-unlink"></button>

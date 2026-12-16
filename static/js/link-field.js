@@ -4,7 +4,7 @@
  * it: the switch is on and can't be changed until Follow is off), and a way to say
  * it isn't that at all; for one that is nothing found, a way to say what it is. */
 import { $, setText } from "./dom.js";
-import { entryOf, model, tell, whereIs } from "./found.js";
+import { entryOf, model, tell } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu } from "./match.js";
 import { app, onChange, selected } from "./store.js";
@@ -16,6 +16,17 @@ let alone = null;   // or the entry that is nothing found
 // An entry that is nothing found can be said to be something, once a machine is asked.
 const unmatched = (row) => (row && !row.found && model.machines.length ? row : null);
 
+// What it is, where it is, and how it is doing, a line each.
+function drawFacts(found, state) {
+  const device = found.source === "device";
+  const host = found.machine === "local" ? "This machine" : found.where;
+  setText($("#found-kind"), device ? "Device" : "Container");
+  setText($("#found-name"), found.container || found.name);
+  setText($("#found-where-kind"), device ? "Network" : "Host");
+  setText($("#found-where"), device ? found.network || "Your network" : host);
+  setText($("#found-state"), state.text || "Not known yet");
+}
+
 function draw() {
   const at = app.kind === "services" ? selected() : null;
   const row = at && isPlain(at.item) ? entryOf(at.group.name, at.item.name) : null;
@@ -25,7 +36,7 @@ function draw() {
   $("#found-none").hidden = !alone;
   if (!shown) return;
   const { found, state, keep, notify } = shown;
-  setText($("#found-what"), `${found.name}, ${whereIs(found)}${state.text ? `: ${state.text}` : ""}`);
+  drawFacts(found, state);
   $("#found-dot").dataset.up = state.up === null ? "" : String(state.up);
   $("#found-keep").checked = keep;
   following(keep, notify !== false);

@@ -214,5 +214,7 @@ def test_the_panel_matches_an_entry_that_is_nothing_found(site, lab):
     page.keyboard.type("5000")
     expect(page.get_by_role("menuitem", name="PostgreSQL, on nas")).to_be_hidden()
     garage.click()
-    expect(page.locator("#found-link")).to_contain_text("Garage, on nas")
+    facts = page.locator("#found-link .found-facts")
+    expect(facts.locator("dt")).to_have_text(["Container", "Host", "Status"])
+    expect(facts.locator("dd").nth(1)).to_have_text("nas")
     expect(page.locator("#found-none")).to_be_hidden()

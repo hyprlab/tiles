@@ -31,7 +31,7 @@ def state(found: dict | None, told: Told) -> dict:
         return {"up": False, "text": "Missing"}
     heard = told.heard.get(found["machine"])
     if not heard or not heard["ok"]:
-        return {"up": None, "text": "No word" if heard else ""}
+        return {"up": None, "text": "Not answering" if heard else ""}
     now = told.live.get(found["key"])
     return {"up": now["up"], "text": now["text"]} if now else NO_WORD
 

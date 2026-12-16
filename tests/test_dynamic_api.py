@@ -188,7 +188,7 @@ def test_a_silent_machine_keeps_its_apps_as_they_were(lab, nas):
     lab.round(later=11 * 60)
     found = lab.get("/setup")
     assert found["machines"][0]["ok"] is False and found["machines"][0]["error"] == "Nothing answers."
-    assert lab.entries()["Films"]["state"] == {"up": None, "text": "No word"}
+    assert lab.entries()["Films"]["state"] == {"up": None, "text": "Not answering"}
     assert [item["kind"] for item in lab.get("/tank")["waiting"]] == ["machine"]
     lab.down = False
     lab.round()

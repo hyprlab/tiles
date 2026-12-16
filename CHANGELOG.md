@@ -30,6 +30,9 @@ of these sections.
   monitor.
 - A device's state says Online instead of On the network.
 - The Service status heading in a service's panel is now Service status chips.
+- The box in a service's panel for what Tiles found says it a line at a time: Container (or
+  Device), Host (or Network) and Status. A container on a machine that doesn't answer says
+  Not answering, here and in Peek, instead of No word.
 - The pencil on the dashboard is in the lower corner of what is pointed at, so its chips stay
   in view and can be pointed at too. On cards, the name and icon are centered in every card, chips
   or not.
