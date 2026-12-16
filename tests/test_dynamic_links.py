@@ -1,4 +1,4 @@
-"""An entry that is nothing found is watched only by its HTTP monitor: visited
+"""An entry that is nothing found is watched only by its site monitor: visited
 every five minutes, and asked about once it stops answering."""
 
 from dynamic import links
@@ -12,7 +12,7 @@ PRINTER = """---
 
 
 def visits(monkeypatch, answer):
-    """Every HTTP monitor visited, each answering so."""
+    """Every site monitor visited, each answering so."""
     asked = []
 
     def visit(url):

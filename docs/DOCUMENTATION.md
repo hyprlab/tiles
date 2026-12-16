@@ -198,10 +198,10 @@ Your `services.yaml`, backups and uploaded icons are untouched.
     address's own, or that of the device or machine Tiles found the service on. A
     host name works too, but pings whatever it stands for, often a proxy in front
     of the service.
-  - **HTTP monitor** shows its field filled in with the service's address, and asks
+  - **Site monitor** shows its field filled in with the service's address, and asks
     it for a page, through any proxy in front of it. It is `siteMonitor` in the file.
 
-  Ping and the HTTP monitor are Homepage's own checks: either field can be changed,
+  Ping and the site monitor are Homepage's own checks: either field can be changed,
   and turning one off takes it out of the file.
 - **Widgets and other settings:** at the foot of the panel, as YAML.
 - **The whole file as YAML:** the `<>` button in the bar opens it in a panel on the
@@ -511,7 +511,7 @@ out of `services.yaml` without you:
 | An entry that doesn't follow it moved | Waits | Update the entry or leave it |
 | An entry's container is gone for 10 minutes | Marks it down on the dashboard | Remove the entry or keep it |
 | An entry's container has been stopped for 7 days | Leaves it as it is | Remove the entry or keep it |
-| An entry's HTTP monitor hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
+| An entry's site monitor hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
 | A machine stops answering | Shows its containers as they last were | Check its connector |
 
 What was there the first time a machine was asked, or first looked around, is
@@ -528,9 +528,9 @@ something found stays in Found services. **Clear all**, beside **Done**, takes a
 everything that was seen to.
 
 Settings > Notifications has the times in that table. An entry that is no
-container or device is watched only by its **HTTP monitor**: visited every five
+container or device is watched only by its **Site monitor**: visited every five
 minutes, and asked about once it hasn't answered for that long. On the dashboard
-an HTTP monitor that answers says **Running**, like a container; how fast is in
+a site monitor that answers says **Running**, like a container; how fast is in
 Peek. Two switches, both off until you turn them on, send each
 new notification somewhere else too; turned off, each keeps what was filled in for
 the next time.

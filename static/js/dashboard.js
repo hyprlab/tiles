@@ -138,7 +138,7 @@ function answersFor(tile) {
   return [...asked(tile), ...(shown ? [found.state] : [])];
 }
 
-// A name is worth more room than the reason, which is in Peek. An HTTP monitor
+// A name is worth more room than the reason, which is in Peek. A site monitor
 // that answers is running, like a container; a ping says how fast.
 function wordFor({ up, text, kind }) {
   if (up === false) return "Down";

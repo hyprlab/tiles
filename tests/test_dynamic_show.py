@@ -1,5 +1,5 @@
 """Whether the dashboard shows how an entry's container is doing: a choice of its
-own, apart from Ping and the HTTP monitor. The container is watched either way."""
+own, apart from Ping and the site monitor. The container is watched either way."""
 
 FILMS = "s:services:Films"
 

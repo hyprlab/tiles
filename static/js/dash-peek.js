@@ -20,7 +20,7 @@ function asked(config, status) {
   const server = config.server ? ` on ${config.server}` : "";
   return [
     config.ping && fact("Ping", config.ping, answer("ping", String(config.ping))),
-    config.siteMonitor && fact("HTTP monitor", config.siteMonitor, answer("site", String(config.siteMonitor))),
+    config.siteMonitor && fact("Site monitor", config.siteMonitor, answer("site", String(config.siteMonitor))),
     config.container && fact("Container", `${config.container}${server}`, answer("container", `${config.server || ""}/${config.container}`)),
   ].filter(Boolean);
 }

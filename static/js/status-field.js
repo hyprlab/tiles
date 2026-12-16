@@ -1,8 +1,8 @@
 /* Service status in the panel: three checks, each on or off by itself. The state
  * of the container or device Tiles matched the entry to is always watched, and the
- * switch says only whether the dashboard shows it. Ping and the HTTP monitor are
+ * switch says only whether the dashboard shows it. Ping and the site monitor are
  * Homepage's own (ping, siteMonitor): each switch shows its field, filled in for
- * you, Ping with an IP address when one is known and the HTTP monitor with the
+ * you, Ping with an IP address when one is known and the site monitor with the
  * service's address. Resting on any of them says what it is. */
 import { $ } from "./dom.js";
 import { entryOf, model, tell } from "./found.js";

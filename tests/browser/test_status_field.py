@@ -1,4 +1,4 @@
-"""Service status in the panel: Ping and HTTP monitor are switches, each showing
+"""Service status in the panel: Ping and Site monitor are switches, each showing
 its field filled in for you, and either can be changed by hand."""
 
 from playwright.sync_api import expect
@@ -23,7 +23,7 @@ def opened(site, name):
 
 def test_turned_on_each_is_filled_in(site):
     page = opened(site, "Plex")
-    ping, monitor = page.get_by_role("switch", name="Ping"), page.get_by_role("switch", name="HTTP monitor")
+    ping, monitor = page.get_by_role("switch", name="Ping"), page.get_by_role("switch", name="Site monitor")
     expect(ping).not_to_be_checked()
     # Nothing found is this entry, so there is no state of its own to show.
     expect(page.locator("#state-row")).to_be_hidden()
@@ -38,7 +38,7 @@ def test_turned_on_each_is_filled_in(site):
     keep(page)
     plex = site.read()[0]["Media"][0]["Plex"]
     assert plex["ping"] == "10.0.0.5" and plex["siteMonitor"] == "http://10.0.0.5:32400"
-    # The HTTP monitor has its own field, so it isn't among the other settings.
+    # The site monitor has its own field, so it isn't among the other settings.
     expect(page.locator("#more-keys")).to_have_text("")
 
 

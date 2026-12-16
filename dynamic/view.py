@@ -22,7 +22,7 @@ class Told:
 
 def state(found: dict | None, told: Told) -> dict:
     """{"up", "text"}: running or stopped, on the network or not seen. An entry that
-    is nothing found has no word here: its ping or HTTP monitor says (probes.py)."""
+    is nothing found has no word here: its ping or site monitor says (probes.py)."""
     if found is None:
         return NO_WORD
     if found["source"] == "device":
