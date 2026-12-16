@@ -6,6 +6,7 @@ import threading
 import pytest
 import yaml
 
+import dashboard
 import discovery
 import probes
 
@@ -102,3 +103,33 @@ def test_a_round_asks_once_for_each_and_not_again_at_once(monkeypatch):
     assert sorted(map(len, asked)) == [1, 1, 3] and ("plex", {"host": "10.0.0.2"}, "/config") in asked
     rounds.run(yaml.safe_load("- A:\n  - B: {ping: 127.0.0.1}\n"), {}, "")
     assert len(asked) == 4
+
+
+def test_asked_again_now_or_for_one_service(monkeypatch):
+    asked = []
+
+    def answer(*job):
+        asked.append(job)
+        return {"up": True, "text": f"{len(asked)}"}
+
+    for name in ("ping", "visit", "container"):
+        monkeypatch.setattr(probes, name, answer)
+    rounds, services = probes.Rounds(), yaml.safe_load(SERVICES)
+    rounds.run(services, {}, "")
+    assert len(asked) == 3
+    # Now, however fresh the last round is.
+    rounds.run(services, {}, "", now=True)
+    assert len(asked) == 6
+    # One service's: only its checks, the others as they were.
+    found = rounds.again({"siteMonitor": "http://deep"}, services, {}, "")
+    assert len(asked) == 7 and found["site"]["http://deep"]["text"] == "7"
+    assert found["ping"]["127.0.0.1"]["text"] in {"4", "5", "6"}
+
+
+def test_a_service_is_found_by_its_group_and_name():
+    services = yaml.safe_load(SERVICES)
+    assert dashboard.service_in(services, "Media", "Plex")["container"] == "plex"
+    assert dashboard.service_in(services, "Inner", "Deep") == {"siteMonitor": "http://deep"}
+    assert dashboard.service_in(services, "Media", "Deep") is None
+    assert dashboard.service_in(services, None, "Deep") == {"siteMonitor": "http://deep"}
+    assert dashboard.service_in(services, "Media", "Nothing") is None

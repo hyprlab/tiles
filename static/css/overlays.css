@@ -60,6 +60,9 @@ html:has(dialog[open]) { overflow: hidden; }
   box-shadow: var(--shadow-2); font-size: 13px; pointer-events: none;
 }
 .peek:popover-open { animation: peek-in .14s var(--ease); }
+/* One that can be used: the pointer may cross to it, and press its button. */
+.peek--live { pointer-events: auto; }
+.peek-action { flex: none; margin: -4px -6px 0 auto; }
 @keyframes peek-in { from { opacity: 0; translate: 0 -3px; } }
 .peek-head { display: flex; gap: 10px; align-items: flex-start; }
 .peek-head .plate { --size: 36px; flex: none; border-radius: 9px; }

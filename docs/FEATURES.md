@@ -38,7 +38,8 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
 - **Peek:** rest the pointer on a service or bookmark and a card beside it shows its
   address and every check with its answer, the container or device it is, and its
   widget. It opens to the right, or to the left by the edge of the window, and can
-  be turned off in Settings > Dashboard.
+  be turned off in Settings > Dashboard. Its refresh button checks the service again
+  at once; the one in the bar checks everything.
 - **The server and the day:** CPU, memory, disk, the time and the weather, each of
   which can be turned off.
 - **Customize it while you look at it:** a list, cards or tiles, a card around each

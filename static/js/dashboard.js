@@ -10,6 +10,7 @@ import { entryOf } from "./found.js";
 import { paint } from "./icon-render.js";
 import { isNested, isPlain } from "./kinds.js";
 import { keepLevel } from "./level.js";
+import { checkAgain } from "./recheck.js";
 import { app, onChange, show } from "./store.js";
 
 const grid = $("#dash-groups");
@@ -198,7 +199,12 @@ export function setStatus(found) {
 // All of it, in a card by the link the pointer rests on (dash-peek.js).
 dashPeeks($("#dashboard"), (el) => {
   const tile = tiles.find((each) => each.cell === el);
-  return tile && { item: tile.item, name: $(".dash-label", el).textContent, status, entry: entryFor(tile) };
+  if (!tile) return null;
+  const entry = entryFor(tile);
+  const recheck = tile.section.dataset.kind === "services" && isPlain(tile.item)
+    ? () => checkAgain({ group: tile.section.dataset.name, name: tile.item.name, found: entry && entry.found })
+    : null;
+  return { item: tile.item, name: $(".dash-label", el).textContent, status, entry, recheck };
 });
 
 onConfig(() => {

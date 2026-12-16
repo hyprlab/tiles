@@ -5,6 +5,7 @@ import { api } from "./api.js";
 import { setStatus, showDown, tally } from "./dashboard.js";
 import { config, loadConfig } from "./dashboard-config.js";
 import { $, h, setChildren, setText, svg } from "./dom.js";
+import { checkAgain } from "./recheck.js";
 import { catchUp } from "./save.js";
 import { app, onChange, unsaved } from "./store.js";
 
@@ -129,6 +130,17 @@ onChange((why) => {
   if (why === "dashboard") JOBS.forEach((job) => { if (job.every !== 60 * SECOND) job.last = 0; });
   if (why === "saved") JOBS.find((job) => job.every === 30 * SECOND).last = 0;
   if (why === "dashboard") drawStats();
-  if (why === "load" || why === "saved") drawDown();
+  if (why === "load" || why === "saved" || why === "status") drawDown();
   if (["dashboard", "saved", "load"].includes(why)) tick();
+});
+
+// Everything asked again now, from the bar; it turns until the answers are in.
+const recheck = $("#dash-recheck");
+recheck.addEventListener("click", async () => {
+  if (recheck.getAttribute("aria-busy") === "true") return;
+  recheck.setAttribute("aria-busy", "true");
+  $(".i", recheck).classList.add("spin");
+  await checkAgain();
+  recheck.removeAttribute("aria-busy");
+  $(".i", recheck).classList.remove("spin");
 });

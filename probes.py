@@ -154,9 +154,10 @@ class Rounds:
         self._lock = threading.Lock()
         self._last = (None, 0.0, None)
 
-    def run(self, services, servers: dict, config_dir: str) -> dict:
+    @staticmethod
+    def _jobs(configs, servers: dict, config_dir: str) -> dict:
         jobs = {}
-        for config in entries(services):
+        for config in configs:
             if config.get("ping"):
                 target = str(config["ping"])
                 jobs["ping", target] = (ping, target)
@@ -168,12 +169,26 @@ class Rounds:
                 found = servers.get(server)
                 where = found if isinstance(found, dict) else {}
                 jobs["container", f"{server}/{name}"] = (container, name, where, config_dir)
+        return jobs
+
+    def run(self, services, servers: dict, config_dir: str, now: bool = False) -> dict:
+        """now: ask again, however fresh the last round is."""
+        jobs = self._jobs(entries(services), servers, config_dir)
         wanted = repr(sorted(jobs.items(), key=lambda job: job[0]))
         with self._lock:
             before, at, result = self._last
-            if before != wanted or time.monotonic() - at > FRESH:
+            if now or before != wanted or time.monotonic() - at > FRESH:
                 result = self._ask(jobs)
                 self._last = (wanted, time.monotonic(), result)
+        return result
+
+    def again(self, config: dict, services, servers: dict, config_dir: str) -> dict:
+        """One service's checks asked again now, and put in with the last round's."""
+        result = self.run(services, servers, config_dir)
+        fresh = self._ask(self._jobs([config], servers, config_dir))
+        with self._lock:
+            for kind, answers in fresh.items():
+                result[kind].update(answers)
         return result
 
     @staticmethod

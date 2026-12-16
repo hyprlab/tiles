@@ -10,6 +10,9 @@ of these sections.
 ## Unreleased
 
 ### Added
+- A refresh button in Peek checks that service again at once: its ping, site monitor and
+  container, and the container or device it is matched to. Another in the bar on the
+  dashboard checks everything again, machines and networks included.
 - Container state (or Device state), a switch in Service status chips for an entry matched to a
   container or device: whether the dashboard shows if it is running, or on the network.
 - Notifications, a switch beside Follow it when it moves: whether Notifications tells you

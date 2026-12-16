@@ -69,7 +69,7 @@ function known(entry) {
   ] : [];
 }
 
-// tileOf(cell): { item, name, entry, status } for a link's cell, or nothing.
+// tileOf(cell): { item, name, entry, status, recheck } for a link's cell, or nothing.
 export function dashPeeks(root, tileOf) {
   return peeks(root, {
     id: "dash-peek",
@@ -77,6 +77,7 @@ export function dashPeeks(root, tileOf) {
     selector: ".dash-cell",
     sides: SIDES,
     fit,
+    live: true,
     lookup: (el) => {
       const tile = dashboard.peek && tileOf(el);
       if (!tile) return null;
@@ -85,6 +86,7 @@ export function dashPeeks(root, tileOf) {
         icon: config.icon,
         name: tile.name,
         about: config.description,
+        action: tile.recheck && { label: "Check again now", run: tile.recheck },
         facts: [
           { label: "Address", value: config.href },
           ...known(tile.entry),

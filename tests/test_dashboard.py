@@ -129,3 +129,16 @@ def test_the_weather_is_kept_and_survives_an_outage(client, write, monkeypatch):
     monkeypatch.setattr(weather.requests, "get", fail)
     assert client.get("/api/dashboard/weather").get_json()["weather"] == now
     assert client.get("/api/dashboard/places?name=Oslo").status_code == 502
+
+
+def test_checks_are_asked_again_on_demand(client, write, monkeypatch):
+    monkeypatch.setattr(dashboard.probes, "ping", lambda target: {"up": True, "text": "1 ms"})
+    write("docker.yaml", "")
+    write("services.yaml", "- Lab:\n  - Box: {ping: 10.0.0.9}\n")
+    sent = {"group": "Lab", "name": "Box"}
+    assert client.post("/api/dashboard/status", json=sent).get_json()["ping"] == {
+        "10.0.0.9": {"up": True, "text": "1 ms"}
+    }
+    assert client.post("/api/dashboard/status", json={}).status_code == 200
+    gone = client.post("/api/dashboard/status", json={"group": "Lab", "name": "Gone"})
+    assert gone.status_code == 400 and "Reload" in gone.get_json()["error"]

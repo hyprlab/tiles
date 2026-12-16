@@ -151,3 +151,62 @@ def test_on_a_card_the_chips_have_the_top_to_themselves(site):
         for part in (".dash-words", ".plate"):
             at = tile.locator(part).bounding_box()
             assert abs((at["y"] - box["y"]) - (box["y"] + box["height"] - at["y"] - at["height"])) < 2
+
+
+def answering(page, fresh):
+    """Asked again, the server answers with fresh; what was asked is kept."""
+    asked = []
+
+    def answer(route):
+        if route.request.method == "POST":
+            asked.append(route.request.post_data_json)
+            route.fulfill(json=fresh)
+        else:
+            route.fulfill(json=ANSWERS)
+
+    page.route("**/api/dashboard/status", answer)
+    return asked
+
+
+FRESH = {**ANSWERS, "ping": {**ANSWERS["ping"], "10.0.0.2": {"up": False, "text": "No answer"}}}
+
+
+def test_peek_checks_its_service_again_and_stays(site):
+    page = opened(site, "dashboard")
+    asked = answering(page, FRESH)
+    switch = page.locator(".dash-tile", has_text="Switch")
+    expect(switch.locator(".dash-chip").nth(1)).to_have_text("2 ms")
+    page.locator(".dash-cell", has_text="Switch").hover()
+    peek = page.locator("#dash-peek")
+    expect(peek).to_be_visible()
+    # The pointer crosses to it, and it stays to be used.
+    page.mouse.move(*middle(peek.bounding_box()), steps=8)
+    page.wait_for_timeout(400)
+    expect(peek).to_be_visible()
+    peek.get_by_role("button", name="Check again now").click()
+    expect(switch.locator(".dash-chip").nth(1)).to_have_text("Down")
+    assert asked == [{"group": "Network", "name": "Switch"}]
+    expect(peek.locator("dd", has_text="10.0.0.2: No answer")).to_have_attribute("data-up", "false")
+    page.mouse.move(0, 0)
+    expect(peek).to_be_hidden()
+
+
+def middle(box):
+    return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+
+def test_a_bookmark_has_nothing_to_check_again(site):
+    site.write("bookmarks", "---\n- Reading:\n    - Docs: [{href: 'http://docs.lan'}]\n")
+    page = opened(site, "dashboard")
+    page.locator(".dash-cell", has_text="Docs").hover()
+    expect(page.locator("#dash-peek")).to_be_visible()
+    expect(page.locator("#dash-peek .peek-action")).to_have_count(0)
+
+
+def test_the_bar_checks_everything_again(site):
+    page = opened(site, "dashboard")
+    asked = answering(page, FRESH)
+    page.click("#dash-recheck")
+    expect(page.locator(".dash-tile", has_text="Switch").locator(".dash-chip").nth(1)).to_have_text("Down")
+    assert asked == [{}]
+    expect(page.locator("#dash-recheck")).not_to_have_attribute("aria-busy", "true")

@@ -199,10 +199,20 @@ class Dashboard:
             self.settings.set(dashboard=ours)
         return self.options()
 
-    def status(self) -> dict:
-        folder, name = os.path.split(self.services_path())
+    def status(self, now: bool = False, group: str = "", name: str = "") -> dict:
+        """What every check answered. now: asked again at once; with a group and a
+        name, only that service's."""
+        folder, file = os.path.split(self.services_path())
         servers = read_yaml(folder, "docker.yaml")
-        return self.rounds.run(read_yaml(folder, name), servers if isinstance(servers, dict) else {}, folder)
+        servers = servers if isinstance(servers, dict) else {}
+        services = read_yaml(folder, file)
+        if not name:
+            return self.rounds.run(services, servers, folder, now=now)
+        # One in a group inside a group shows in the outer one's.
+        config = service_in(services, group, name) or service_in(services, None, name)
+        if config is None:
+            raise ValueError(f"There is no {name} in {group}. Reload the page.")
+        return self.rounds.again(config, services, servers, folder)
 
     def blueprint(self) -> Blueprint:
         bp = Blueprint("dashboard", __name__)
@@ -224,6 +234,14 @@ class Dashboard:
         def status():
             return jsonify(self.status())
 
+        @bp.post("/api/dashboard/status")
+        def status_now():
+            asked = request.get_json(silent=True) or {}
+            try:
+                return jsonify(self.status(True, str(asked.get("group", "")), str(asked.get("name", ""))))
+            except ValueError as err:
+                return jsonify(error=str(err)), 400
+
         @bp.get("/api/dashboard/resources")
         def resources():
             return jsonify(host_stats.read(self.options()["resources"] or {}))
@@ -242,3 +260,21 @@ class Dashboard:
                 return jsonify(error="Couldn't look that up with Open-Meteo. Try again later."), 502
 
         return bp
+
+
+def service_in(node, group: str | None, name: str) -> dict | None:
+    """The settings of the service called name in the group called group (any, for
+    None), groups inside groups too, as services.yaml has them."""
+    for named in node if isinstance(node, list) else []:
+        for key, value in named.items() if isinstance(named, dict) else []:
+            if not isinstance(value, list):
+                continue
+            if group is None or key == group:
+                for item in value:
+                    found = item.get(name) if isinstance(item, dict) else None
+                    if isinstance(found, dict):
+                        return found
+            inside = service_in(value, group, name)
+            if inside is not None:
+                return inside
+    return None
