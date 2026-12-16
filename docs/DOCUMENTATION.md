@@ -256,10 +256,10 @@ link that names a view still opens that view.
   Tiles matched it to, a line each: **Container** and **Host**, or **Device** and
   **Network**, and **Status**. Then each check with its answer, in the order of the
   chips: `siteMonitor`, `container` and `ping`. The card stays while the pointer is
-  on it; its refresh button checks that service again at once, with the container
+  on it; its **Refresh status** button checks that service again at once, with the container
   asked of its machine, or the device looked for on its network, which takes some
   seconds.
-- **Check everything again:** the refresh button in the bar asks every check at
+- **Refresh all:** the refresh button in the bar asks every check at
   once, and every machine for its containers and its network, rather than waiting
   for the next round (every 30 seconds for checks, every minute for containers). The link itself shows only the worst of
   them. The card opens to the right, or to the left by the edge of the window, and

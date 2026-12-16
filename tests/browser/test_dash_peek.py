@@ -183,7 +183,7 @@ def test_peek_checks_its_service_again_and_stays(site):
     page.mouse.move(*middle(peek.bounding_box()), steps=8)
     page.wait_for_timeout(400)
     expect(peek).to_be_visible()
-    peek.get_by_role("button", name="Check again now").click()
+    peek.get_by_role("button", name="Refresh status").click()
     expect(switch.locator(".dash-chip").nth(1)).to_have_text("Down")
     assert asked == [{"group": "Network", "name": "Switch"}]
     expect(peek.locator("dd", has_text="10.0.0.2: No answer")).to_have_attribute("data-up", "false")

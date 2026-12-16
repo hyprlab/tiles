@@ -86,7 +86,7 @@ export function dashPeeks(root, tileOf) {
         icon: config.icon,
         name: tile.name,
         about: config.description,
-        action: tile.recheck && { label: "Check again now", run: tile.recheck },
+        action: tile.recheck && { label: "Refresh status", run: tile.recheck },
         facts: [
           { label: "Address", value: config.href },
           ...known(tile.entry),

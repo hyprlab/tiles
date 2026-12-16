@@ -132,7 +132,7 @@ def test_checked_again_a_container_is_asked_of_its_machine(site, lab):
     peek = page.locator("#dash-peek")
     expect(peek).to_be_visible()
     with page.expect_request("**/api/dynamic/scan") as scan:
-        peek.get_by_role("button", name="Check again now").click()
+        peek.get_by_role("button", name="Refresh status").click()
     assert scan.value.method == "POST"
     expect(peek.locator(".peek-action")).not_to_have_attribute("aria-busy", "true")
     expect(peek.locator("dd", has_text="Running")).to_be_visible()
