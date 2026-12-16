@@ -21,16 +21,12 @@ class Told:
 
 
 def state(found: dict | None, told: Told) -> dict:
-    """{"up", "text"}: running or stopped, on the network or not seen. An entry that
+    """{"up", "text"}: running or stopped, online or not seen. An entry that
     is nothing found has no word here: its ping or site monitor says (probes.py)."""
     if found is None:
         return NO_WORD
     if found["source"] == "device":
-        return (
-            {"up": True, "text": "On the network"}
-            if found.get("up", True)
-            else {"up": False, "text": "Not seen"}
-        )
+        return {"up": True, "text": "Online"} if found.get("up", True) else {"up": False, "text": "Not seen"}
     if "gone" in told.known.get(found["key"], {}):
         return {"up": False, "text": "Missing"}
     heard = told.heard.get(found["machine"])

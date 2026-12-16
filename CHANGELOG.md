@@ -22,6 +22,9 @@ of these sections.
 - Resting the pointer on Container state, Ping, Site monitor, Follow it when it moves or
   Notifications in a service's panel says what each does.
 
+### Changed
+- A device's state says Online instead of On the network.
+
 ## [2.8.0] - 2026-12-16
 
 ### Added

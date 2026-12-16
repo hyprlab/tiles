@@ -17,10 +17,7 @@ def test_a_machine_that_looks_around_offers_its_networks_devices(lab, nas, monke
     _looking(lab, nas, monkeypatch, FOUND)
     found = {app["name"]: app for app in lab.get("/setup")["unplaced"]}
     assert found["pfSense"]["where"] == "Your network" and not found["pfSense"]["background"]
-    assert (
-        found["pfSense"]["level"] == "infrastructure"
-        and found["pfSense"]["state"]["text"] == "On the network"
-    )
+    assert found["pfSense"]["level"] == "infrastructure" and found["pfSense"]["state"]["text"] == "Online"
     assert found["Living Room"]["background"]
     assert lab.get()["machines"][0]["around"] == {"ok": True, "error": "", "count": len(FOUND)}
     # What was there at the first look is no news.
@@ -37,7 +34,7 @@ def test_an_entry_that_is_a_device_is_not_offered_again(lab, nas, config, monkey
     _looking(lab, nas, monkeypatch, FOUND)
     entries = lab.entries()
     assert entries["Gateway"]["found"]["name"] == "pfSense" and entries["ntopng"]["found"] is None
-    assert entries["Gateway"]["state"] == {"up": True, "text": "On the network"}
+    assert entries["Gateway"]["state"] == {"up": True, "text": "Online"}
     assert "pfSense" not in lab.unplaced(everything=True)
 
 
