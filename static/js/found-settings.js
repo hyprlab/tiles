@@ -11,7 +11,7 @@ import { toastError } from "./toast.js";
 
 const CHOICES = ["notify_format", "smtp_security"];
 const SMTP = ["smtp_host", "smtp_port", "smtp_user", "smtp_password", "smtp_from", "smtp_to"];
-const TYPED = ["missing_minutes", "stopped_days", "quiet_days", "notify_url", ...SMTP];
+const TYPED = ["missing_minutes", "stopped_days", "unseen_hours", "quiet_days", "notify_url", ...SMTP];
 // On or off; with each way of telling, what it needs shows only while it is on.
 const SWITCHES = { notify_app: "#notify-app-more", notify_email: "#notify-email-more" };
 const typed = (key) => $(`#dyn-set-${key}`);

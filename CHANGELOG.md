@@ -10,12 +10,17 @@ of these sections.
 ## Unreleased
 
 ### Added
-- Container state, a switch in Service status for an entry matched to a container or
-  device: whether the dashboard shows if it is running, or on the network, and whether
-  Notifications tells you when a container stops or goes missing. It is on until you turn
-  it off; turning it off also takes away what waits about it.
-- Resting the pointer on Container state, Ping or Site monitor in a service's panel says
-  what each checks and where it shows.
+- Container state (or Device state), a switch in Service status for an entry matched to a
+  container or device: whether the dashboard shows if it is running, or on the network.
+- Notifications, a switch beside Follow it when it moves: whether Notifications tells you
+  when the entry's container stops or goes missing, its device isn't seen, or either moves.
+  Turning it off also takes away what waits about it. It stays on while Follow it when it
+  moves is on, since Tiles tells you each time it changes the entry; turning it off then
+  offers to turn off both.
+- Notifications tells you when an entry's device hasn't been seen on the network for 24
+  hours, as it does for a container that is gone. The hours are in Settings > Notifications.
+- Resting the pointer on Container state, Ping, Site monitor, Follow it when it moves or
+  Notifications in a service's panel says what each does.
 
 ## [2.8.0] - 2026-12-16
 

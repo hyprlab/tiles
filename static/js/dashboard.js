@@ -129,12 +129,12 @@ search.addEventListener("keydown", (e) => {
 // ————— Up or down —————
 
 // What a service asks to have checked, and what its container or device says of
-// itself unless its panel says not to watch it.
+// itself unless its panel says not to show that.
 const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key] && { ...status[kind][key], kind }).filter(Boolean) : []);
 const entryFor = (tile) => (tile.section.dataset.kind === "services" && isPlain(tile.item) ? entryOf(tile.section.dataset.name, tile.item.name) : null);
 function answersFor(tile) {
   const found = entryFor(tile);
-  const shown = found && found.watch !== false && found.state.up !== null;
+  const shown = found && found.show !== false && found.state.up !== null;
   return [...asked(tile), ...(shown ? [found.state] : [])];
 }
 

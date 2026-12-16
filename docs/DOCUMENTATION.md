@@ -192,9 +192,8 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   explained when the pointer rests on it.
   - **Container state** (or **Device state**), for an entry Tiles matched to a
     container or device: whether the dashboard shows if it is running, or on the
-    network, and whether Notifications tells you when a container stops or goes
-    missing. Turned off, neither: what waits about it is taken away. Only Tiles
-    shows it, not Homepage.
+    network. Only Tiles shows it, not Homepage. Whether you are told about it is
+    **Notifications**, beside **Follow it when it moves**.
   - **Ping** shows its field filled in with an IP address when one is known: the
     address's own, or that of the device or machine Tiles found the service on. A
     host name works too, but pings whatever it stands for, often a proxy in front
@@ -349,7 +348,11 @@ everything known about it.
 
 In the panel beside the page, an entry that is a container or device says what
 it is and how it is doing, with **Follow it when it moves** (see [Keeping an
-entry up to date](#keeping-an-entry-up-to-date)) and a way to say it isn't that. An entry that is nothing found has
+entry up to date](#keeping-an-entry-up-to-date)), **Notifications**, and a way to
+say it isn't that. With Notifications off, [Notifications](#notifications) says
+nothing about that container or device, and what waits about it is taken away. It
+stays on while Follow it when it moves is on, since Tiles tells you each time it
+changes the entry; turning it off then offers to turn off both. An entry that is nothing found has
 **Match to…** there instead, once a machine is connected.
 
 ### Which entry is which
@@ -509,9 +512,10 @@ out of `services.yaml` without you:
 | --- | --- | --- |
 | A container or device is found that isn't in `services.yaml` | Waits | Add it to a section, which opens it in the panel, or ignore it |
 | An entry that follows what it is moved | Changes the entry | Put it back |
-| An entry that doesn't follow it moved | Waits | Update the entry or leave it |
-| An entry's container is gone for 10 minutes, with its Container state on | Marks it down on the dashboard | Remove the entry or keep it |
-| An entry's container has been stopped for 7 days, with its Container state on | Leaves it as it is | Remove the entry or keep it |
+| An entry that doesn't follow it moved, with its Notifications on | Waits | Update the entry or leave it |
+| An entry's container is gone for 10 minutes, with its Notifications on | Marks it down on the dashboard | Remove the entry or keep it |
+| An entry's container has been stopped for 7 days, with its Notifications on | Leaves it as it is | Remove the entry or keep it |
+| An entry's device hasn't been seen for 24 hours, with its Notifications on | Leaves it as it is | Remove the entry or keep it |
 | An entry's site monitor hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
 | A machine stops answering | Shows its containers as they last were | Check its connector |
 

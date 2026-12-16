@@ -2,11 +2,13 @@
 someone to see to. A new container or device waits to be put in a group, or
 ignored. An entry kept up to date was changed, and says so, with a way back. One
 that isn't waits for the change to be agreed to. And nothing is ever taken out of
-services.yaml here: a container that is gone, stopped for days, or an address
-that no longer answers waits until someone says to remove it or keep it.
+services.yaml here: a container that is gone, stopped for days, a device not
+seen for hours, or an address that no longer answers waits until someone says to
+remove it or keep it.
 
     known   {key: {"app": a container as last seen running, "gone": since,
-                   "stopped": since, "quiet": since, "down": since, "kept": [...]}}
+                   "stopped": since, "quiet": since, "unseen": since, "down": since,
+                   "kept": [...]}}
     items   [{"id", "kind", "key", "name", "where", "at", "status", ...}]
 """
 
@@ -14,7 +16,7 @@ import secrets
 
 from dynamic.apps import KEPT
 
-MINUTE, DAY = 60, 86400
+MINUTE, HOUR, DAY = 60, 3600, 86400
 KEEP_DONE = 100
 ACTIONS = {
     "found": ("ignore",),  # put in a group by the page, which settles it
@@ -22,6 +24,7 @@ ACTIONS = {
     "missing": ("remove", "keep"),
     "stopped": ("remove", "keep"),
     "quiet": ("remove", "keep"),
+    "unseen": ("remove", "keep"),
     "machine": ("dismiss",),
 }
 # What a waiting item becomes when it is dismissed: whatever leaves services.yaml as
@@ -32,6 +35,7 @@ SET_ASIDE = {
     "missing": "keep",
     "stopped": "keep",
     "quiet": "keep",
+    "unseen": "keep",
     "machine": "dismiss",
 }
 
@@ -127,10 +131,10 @@ class Tank:
             elif machine in answered:
                 entry.setdefault("gone", self.now)
 
-    def watch(self, paired: dict, machines: dict, unwatched: set = frozenset()):
+    def watch(self, paired: dict, machines: dict, silent: set = frozenset()):
         """paired: {container key: the entry it is}. Of those, one gone or stopped
-        long enough waits to be removed from the file, unless its entry isn't
-        watched (unwatched); one that is no entry's is forgotten once it is gone
+        long enough waits to be removed from the file, unless its entry's
+        notifications are off (silent); one that is no entry's is forgotten once it is gone
         long enough."""
         missing = self.options["missing_minutes"] * MINUTE
         for key, entry in list(self.known.items()):
@@ -146,7 +150,7 @@ class Tank:
                     if flag == "gone" and self.now - entry["gone"] >= missing:
                         self.forget(key)
                         break
-                elif key in unwatched:
+                elif key in silent:
                     self._drop(kind, key)
                 else:
                     wait = missing if flag == "gone" else self.options["stopped_days"] * DAY
@@ -201,6 +205,30 @@ class Tank:
             elif self._due(entry, "down", self.options["missing_minutes"] * MINUTE, "machine", key):
                 self.add("machine", key, entry["app"], machine["name"])
         for key in [key for key in self.known if key.startswith("m:") and key[2:] not in heard]:
+            self.forget(key)
+
+    def devices(self, paired: dict, silent: set):
+        """paired: {device key: (the entry it is, the device as kept: "seen", "up",
+        "network")}. One not seen for long enough waits to be removed from the file,
+        unless its entry's notifications are off (silent)."""
+        for key, (static, device) in paired.items():
+            entry = self.known.get(key)
+            if key in silent:
+                self._drop("unseen", key)
+                continue
+            if device.get("up", True):
+                if entry is not None:
+                    self._over(entry, "unseen", "unseen", key)
+                    del self.known[key]
+                continue
+            entry = self.known.setdefault(key, {"app": {"name": static["name"]}})
+            entry.setdefault("unseen", device.get("seen", self.now))
+            hours = self.options["unseen_hours"]
+            if self._due(entry, "unseen", hours * HOUR, "unseen", key):
+                self.add(
+                    "unseen", key, static, device.get("network", ""), static=_static(static), hours=hours
+                )
+        for key in [key for key in self.known if key.startswith("d:") and key not in paired]:
             self.forget(key)
 
     def links(self, entries: dict, answers: dict):

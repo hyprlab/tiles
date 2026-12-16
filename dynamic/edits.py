@@ -99,26 +99,46 @@ def _row(dyn, entry: str) -> dict:
     return row
 
 
-def _choose(dyn, body: dict, choice: str):
+FOLLOWED = (
+    "Follow it when it moves is on, and Tiles tells you each time it changes this entry. "
+    "Turn that off first, or both at once."
+)
+
+
+def _choose(dyn, body: dict, change):
     """A choice about an entry that is something found, kept with the link between
-    them, so it stays when either is renamed or moves. Raises ValueError."""
+    them, so it stays when either is renamed or moves. change(link) gives what
+    changes in it, or raises ValueError, as this does for an entry that is nothing found."""
     with dyn.lock:
         row = _row(dyn, str(body.get("entry") or ""))
         links = dyn.get("links", {})
         link = links.get(row["found"]["key"], {})
-        links[row["found"]["key"]] = {**link, "entry": row["entry"]["key"], choice: bool(body.get(choice))}
+        links[row["found"]["key"]] = {**link, "entry": row["entry"]["key"], **change(link)}
         dyn.kept.set(links=links)
 
 
 def keep(dyn, body: dict):
-    """Whether an entry follows what it is. Raises ValueError."""
-    _choose(dyn, body, "keep")
+    """Whether an entry follows what it is. One that does tells you each time, so
+    its notifications are on with it. Raises ValueError."""
+    on = bool(body.get("keep"))
+    _choose(dyn, body, lambda link: {"keep": on, **({"notify": True} if on else {})})
 
 
-def watch(dyn, body: dict):
-    """Whether Tiles watches what an entry is: shows how it is doing, and tells you
-    when it stops or goes missing. Raises ValueError."""
-    _choose(dyn, body, "watch")
+def show(dyn, body: dict):
+    """Whether the dashboard says how what an entry is is doing. Raises ValueError."""
+    _choose(dyn, body, lambda link: {"show": bool(body.get("show"))})
+
+
+def notify(dyn, body: dict):
+    """Whether Notifications tells you when what an entry is stops, goes missing,
+    isn't seen or moves. Not while it follows what it is. Raises ValueError."""
+
+    def change(link):
+        if not body.get("notify") and link.get("keep"):
+            raise ValueError(FOLLOWED)
+        return {"notify": bool(body.get("notify"))}
+
+    _choose(dyn, body, change)
 
 
 def unlink(dyn, body: dict):

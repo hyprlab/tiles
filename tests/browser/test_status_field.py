@@ -74,12 +74,35 @@ def test_the_container_state_is_shown_until_turned_off(site, lab):
     page.locator("#state-row").hover()
     expect(page.locator("#status-tip")).to_contain_text("Docker on nas")
     state.uncheck()
-    until(page, lambda: next(e for e in lab.setup()["entries"] if e["name"] == "Sonarr")["watch"] is False)
+    until(page, lambda: next(e for e in lab.setup()["entries"] if e["name"] == "Sonarr")["show"] is False)
     page.goto(site.url + "/?view=dashboard")
     sonarr = page.locator(".dash-tile", has_text="Sonarr")
     expect(sonarr).to_be_visible()
     expect(sonarr.locator(".dash-state")).to_have_text("")
     # Shown again, it says how the container is doing.
-    lab.post("/watch", {"entry": "s:services:Sonarr", "watch": True})
+    lab.post("/show", {"entry": "s:services:Sonarr", "show": True})
     page.reload()
     expect(page.locator(".dash-tile", has_text="Sonarr").locator(".dash-state")).to_have_text("Running")
+
+
+def test_notifications_stay_on_while_it_follows_it(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    tile(page, "Sonarr").click()
+    box = page.locator("#found-link")
+    box.get_by_role("switch", name="Follow it when it moves").check()
+
+    def sonarr():
+        return next(e for e in lab.setup()["entries"] if e["name"] == "Sonarr")
+
+    until(page, lambda: sonarr()["keep"])
+    notify = box.get_by_role("switch", name="Notifications")
+    expect(notify).to_be_checked()
+    notify.click()
+    expect(notify).to_be_checked()
+    toast = page.locator(".toast")
+    expect(toast).to_contain_text("Notifications stay on while Follow it when it moves is on")
+    toast.get_by_role("button", name="Turn off both").click()
+    until(page, lambda: not sonarr()["keep"] and not sonarr()["notify"])
+    expect(notify).not_to_be_checked()
+    expect(box.get_by_role("switch", name="Follow it when it moves")).not_to_be_checked()

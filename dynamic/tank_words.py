@@ -10,6 +10,7 @@ BUTTONS = {
     "missing": (("remove", "Remove the entry", True), ("keep", "Keep it", False)),
     "stopped": (("remove", "Remove the entry", True), ("keep", "Keep it", False)),
     "quiet": (("remove", "Remove the entry", True), ("keep", "Keep it", False)),
+    "unseen": (("remove", "Remove the entry", True), ("keep", "Keep it", False)),
     "machine": (("dismiss", "OK", False),),
 }
 OUTCOMES = {
@@ -46,6 +47,10 @@ def _found(item: dict) -> tuple[str, str]:
     )
 
 
+def _hours(hours) -> str:
+    return "an hour" if hours == 1 else f"{hours} hours"
+
+
 def _title(item: dict) -> tuple[str, str]:
     name, where, kind = item["name"], item.get("where") or "its machine", item["kind"]
     days = item.get("days")
@@ -66,6 +71,11 @@ def _title(item: dict) -> tuple[str, str]:
         "quiet": (
             f"{name} hasn't answered for {days} days",
             f"Nothing answers at {item.get('now')}. Its entry stays in services.yaml until you remove it.",
+        ),
+        "unseen": (
+            f"{name} hasn't been seen for {_hours(item.get('hours'))}",
+            f"It wasn't on {item.get('where') or 'your network'} when Tiles last looked. "
+            "Its entry stays in services.yaml until you remove it.",
         ),
         "machine": (
             f"{where} isn't answering",

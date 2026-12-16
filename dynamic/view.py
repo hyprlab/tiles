@@ -86,8 +86,9 @@ def entry_shown(row: dict, told: Told) -> dict:
         "found": found_shown(found, told) if found else None,
         "keep": bool(link.get("keep")),
         # Whether the dashboard says how the container or device is doing, and
-        # Notifications when it stops or goes missing.
-        "watch": bool(link.get("watch", True)),
+        # whether Notifications tells you when it stops, goes missing or moves.
+        "show": bool(link.get("show", True)),
+        "notify": bool(link.get("notify", True)),
         "state": state(found, told),
     }
 

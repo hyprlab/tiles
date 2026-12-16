@@ -133,8 +133,12 @@ class Dynamic:
             self.kept.set(devices=was["devices"], around_begun=sorted(begun | set(got.devices)))
         paired = self.paired(tank.known, by_id)
         found = {row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}
-        unwatched = {key for key in found if was["links"].get(key, {}).get("watch") is False}
-        tank.watch(found, by_id, unwatched)
+        silent = {key for key in found if was["links"].get(key, {}).get("notify") is False}
+        tank.watch(found, by_id, silent)
+        seen = {
+            key: (entry, was["devices"].get(key, {})) for key, entry in found.items() if key.startswith("d:")
+        }
+        tank.devices(seen, silent)
         was["links"] = self._follow(paired, tank, by_id, was["links"])
         self._unplaced(paired, tank, got, quiet)
         tank.links(
@@ -182,7 +186,7 @@ class Dynamic:
                 kept_links[found["key"]] = {**link, "seen": now}
             elif link.get("keep"):
                 writes.append((entry, found["key"], change, now))
-            else:
+            elif link.get("notify", True):
                 fixes.append(_fix(entry, found["key"], change, now))
         written = self.writer.change([(entry["key"], change) for entry, _, change, _ in writes])
         for entry, key, change, now in writes:

@@ -30,7 +30,7 @@ function known(entry) {
   const found = entry && entry.found;
   return found ? [
     { label: "Found", value: `${found.name}, ${whereIs(found)}` },
-    { label: "State", value: entry.state.text && (entry.watch === false ? `${entry.state.text}, not watched` : entry.state.text), up: entry.state.up },
+    { label: "State", value: entry.state.text && (entry.show === false ? `${entry.state.text}, not shown on the tile` : entry.state.text), up: entry.state.up },
     { label: "Image", value: found.image },
   ] : [];
 }

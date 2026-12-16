@@ -12,6 +12,7 @@ NUMBERS = {
     "missing_minutes": (1, 1440, 10),
     "stopped_days": (1, 90, 7),
     "quiet_days": (1, 90, 3),
+    "unseen_hours": (1, 144, 24),
     "smtp_port": (1, 65535, 587),
 }
 # notify_app and notify_email: whether each new notification is also posted to
