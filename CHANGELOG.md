@@ -35,6 +35,8 @@ of these sections.
 - Peek lines up with the tiles: it covers the next column's tile exactly, or as many small
   tiles as it needs, with its top level with the tile pointed at and the tiles' corners and
   padding.
+- On a dark dashboard, such as the Homepage look, Peek and the app's menus stand out from
+  what is under them: a lighter surface and edge, and a deeper shadow.
 
 ## [2.8.0] - 2026-12-16
 

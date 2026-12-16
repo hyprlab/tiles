@@ -79,9 +79,21 @@ html:has(dialog[open]) { overflow: hidden; }
    color and the two sides of its border that face out. */
 /* Its shadow follows the triangle too, so it stands out over a surface of its own color. */
 :is(.menu, .peek)[data-arrow] { box-shadow: none; filter: drop-shadow(0 1px 2px rgb(20 20 20 / .07)) drop-shadow(0 10px 24px rgb(20 20 20 / .14)); }
+/* On a dark page a soft shadow is lost, and a card over cards of nearly its own color
+   with it: a deeper one, a surface a step lighter, as what is raised is in the dark, and
+   a lighter edge. */
+[data-theme="dark"] :is(.menu, .peek)[data-arrow], [data-tone="dark"] :is(.menu, .peek)[data-arrow] {
+  border-color: color-mix(in srgb, var(--ink) 20%, var(--surface));
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / .6)) drop-shadow(0 18px 40px rgb(0 0 0 / .75));
+}
+[data-tone="light"] :is(.menu, .peek)[data-arrow] {
+  border-color: var(--line); background: var(--surface);
+  filter: drop-shadow(0 1px 2px rgb(20 20 20 / .07)) drop-shadow(0 10px 24px rgb(20 20 20 / .14));
+}
 [data-arrow]::before {
   content: ""; position: absolute; width: 12px; height: 12px; rotate: 45deg;
-  background: inherit; border: 1px solid var(--line); border-width: 0;
+  background: inherit; border: 0 solid; border-color: inherit;
 }
 [data-arrow="below"]::before { top: -7px; left: calc(var(--arrow-at) - 6px); border-width: 1px 0 0 1px; }
 [data-arrow="above"]::before { bottom: -7px; left: calc(var(--arrow-at) - 6px); border-width: 0 1px 1px 0; }
