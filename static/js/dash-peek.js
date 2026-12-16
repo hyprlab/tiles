@@ -1,8 +1,15 @@
-/* The card shown by a link on the dashboard while the pointer rests on it or the
- * keyboard is on it (peek.js): where it goes, and everything asked of it, each
- * with its answer. The link itself says only the worst of them. */
+/* Peek: the card shown by a link on the dashboard while the pointer rests on it or
+ * the keyboard is on it (peek.js), unless Settings > Dashboard turns it off: where
+ * it goes, and everything asked of it, each with its answer. The link itself says
+ * only the worst of them. */
+import { config as dashboard } from "./dashboard-config.js";
 import { isPlain } from "./kinds.js";
 import { peeks } from "./peek.js";
+
+// Beside the link, to the right unless the window ends there; on a phone, where
+// there is no room beside it, under it or over it.
+const phone = window.matchMedia("(max-width: 760px)");
+const SIDES = () => (phone.matches ? ["below", "above"] : ["right", "left", "below", "above"]);
 
 const where = (found) => (found.source === "device" ? "on your network" : `on ${found.where}`);
 
@@ -40,9 +47,9 @@ export function dashPeeks(root, tileOf) {
     id: "dash-peek",
     // The link and its pencil, which may cover much of it.
     selector: ".dash-cell",
-    sides: ["below", "above"],
+    sides: SIDES,
     lookup: (el) => {
-      const tile = tileOf(el);
+      const tile = dashboard.peek && tileOf(el);
       if (!tile) return null;
       const config = isPlain(tile.item) ? tile.item.config : {};
       return {

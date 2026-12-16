@@ -30,9 +30,10 @@ ENGINES = {
 EVERYTHING = {"cpu": True, "memory": True, "disks": ["/"]}
 # With no widgets.yaml at all there is no Homepage to take after.
 FRESH_START = {"clock": True, "resources": EVERYTHING, "weather": None, "search": "", "custom": ""}
-# Shown or not. The first two are on until someone turns them off; what the others
-# are to begin with is up to widgets.yaml.
-SWITCHES = ("heading", "down", "clock", "resources")
+# Shown or not. heading, down and peek (the card by a link the pointer rests on,
+# dash-peek.js) are on until someone turns them off; what the others are to begin
+# with is up to widgets.yaml.
+SWITCHES = ("heading", "down", "peek", "clock", "resources")
 WEATHER = ("openmeteo", "openweathermap", "weatherapi")
 
 
@@ -174,6 +175,7 @@ class Dashboard:
             + ([{"id": "custom", "name": "The one in widgets.yaml"}] if custom else []),
             "heading": ours.get("heading", True),
             "down": ours.get("down", True),
+            "peek": ours.get("peek", True),
             "target": str(theirs.get("target") or "_blank"),
             "layout": layout_of(theirs),
             "customCss": custom_css(folder),

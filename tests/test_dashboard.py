@@ -24,6 +24,7 @@ def test_with_nothing_to_go_by(client, write):
     assert found["resources"] == {"cpu": True, "memory": True, "disks": ["/"]}
     assert found["layout"] == {"groups": []}
     assert found["heading"] is True and found["down"] is True and found["customCss"] is None
+    assert found["peek"] is True
     assert found["engine"] is None and found["target"] == "_blank"
 
 

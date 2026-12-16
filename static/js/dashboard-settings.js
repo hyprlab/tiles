@@ -5,7 +5,7 @@ import { changeConfig, config, loadConfig } from "./dashboard-config.js";
 import { $, $$, h, setText } from "./dom.js";
 import { toastError } from "./toast.js";
 
-const SWITCHES = ["heading", "down", "clock", "resources"];
+const SWITCHES = ["heading", "down", "peek", "clock", "resources"];
 const title = $("#dash-set-title");
 const engine = $("#dash-set-search");
 const town = $("#dash-set-town");

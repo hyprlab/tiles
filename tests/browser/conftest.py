@@ -193,6 +193,7 @@ def site(server, browser):
         "title": "",
         "heading": True,
         "down": True,
+        "peek": True,
         "clock": True,
         "resources": True,
         "search": "",

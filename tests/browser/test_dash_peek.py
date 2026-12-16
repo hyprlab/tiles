@@ -5,7 +5,7 @@ import json
 
 from playwright.sync_api import expect
 
-from .conftest import tile, until
+from .conftest import PHONE, tile, until
 
 SERVICES = """---
 - Media:
@@ -54,14 +54,41 @@ def test_resting_on_a_link_shows_all_of_it_with_a_triangle_to_it(site):
     expect(peek.locator("strong")).to_have_text("Plex")
     expect(peek).to_contain_text("Films")
     expect(peek.locator("dd", has_text="plex.lan: No answer")).to_have_attribute("data-up", "false")
-    # Under the link, its triangle across from the link's middle.
+    # To the right of the link, its triangle across from the link's middle.
     box, link = peek.bounding_box(), plex.bounding_box()
-    assert box["y"] >= link["y"] + link["height"]
-    assert peek.get_attribute("data-arrow") == "below"
-    arrow = float(peek.evaluate("el => el.style.getPropertyValue('--arrow-at')").removesuffix("px"))
-    assert abs(box["x"] + arrow - (link["x"] + link["width"] / 2)) < 2
+    assert box["x"] >= link["x"] + link["width"]
+    assert peek.get_attribute("data-arrow") == "right"
+    assert abs(box["y"] + arrow_at(peek) - (link["y"] + link["height"] / 2)) < 2
     page.mouse.move(0, 0)
     expect(peek).to_be_hidden()
+
+
+def arrow_at(peek):
+    return float(peek.evaluate("el => el.style.getPropertyValue('--arrow-at')").removesuffix("px"))
+
+
+def test_by_the_edge_of_the_window_it_opens_to_the_left(site):
+    groups = (f"- {name}:\n    - {name} app: {{href: http://{name}.lan}}\n" for name in "ABCD")
+    site.write("services", "---\n" + "".join(groups))
+    page = site.open("/?view=dashboard")
+    last = page.locator(".dash-cell", has_text="D app")
+    last.hover()
+    peek = page.locator("#dash-peek")
+    expect(peek).to_be_visible()
+    assert peek.get_attribute("data-arrow") == "left"
+    assert peek.bounding_box()["x"] + peek.bounding_box()["width"] <= last.bounding_box()["x"]
+
+
+def test_on_a_phone_it_opens_under_or_over(site):
+    page = opened(site, "dashboard")
+    page.set_viewport_size(PHONE)
+    plex = page.locator(".dash-cell", has_text="Plex")
+    plex.hover()
+    peek = page.locator("#dash-peek")
+    expect(peek).to_be_visible()
+    assert peek.get_attribute("data-arrow") in ("below", "above")
+    box, link = peek.bounding_box(), plex.bounding_box()
+    assert box["y"] >= link["y"] + link["height"] or box["y"] + box["height"] <= link["y"]
 
 
 def test_an_address_that_answers_is_running(site):
@@ -87,3 +114,17 @@ def test_the_check_is_turned_off_for_one_entry_in_its_panel(site):
     expect(page.locator("#address-check-hint")).to_contain_text("Last time: Answered in 12 ms.")
     switch.click()
     until(page, lambda: sent == [{"entry": "s:services:Printer", "check": False}])
+
+
+def test_peek_is_turned_off_in_settings(site):
+    page = opened(site, "dashboard")
+    page.click("#menu-open")
+    page.click(".sidebar [data-settings]")
+    page.click("#tab-dashboard")
+    switch = page.locator("#dash-set-peek")
+    expect(switch).to_be_checked()
+    switch.uncheck()
+    page.keyboard.press("Escape")
+    page.locator(".dash-cell", has_text="Plex").hover()
+    page.wait_for_timeout(600)
+    expect(page.locator("#dash-peek")).to_be_hidden()

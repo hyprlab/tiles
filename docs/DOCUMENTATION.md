@@ -227,11 +227,12 @@ link that names a view still opens that view.
   without the mouse or the keyboard, the bar and the pointer go away.
 - **What is down:** the count is at the top. Press it to see only those, and again
   for everything.
-- **Everything about one:** rest the pointer on a service or bookmark, or move to
-  it with the keyboard, and a card beside it shows its address and each check with
-  its answer: its `ping`, `siteMonitor` and `container`, the container or device
-  Tiles paired it with, and whether its address answered. The link itself shows only
-  the worst of them.
+- **Peek:** rest the pointer on a service or bookmark, or move to it with the
+  keyboard, and a card beside it shows its address and each check with its answer:
+  its `ping`, `siteMonitor` and `container`, the container or device Tiles paired it
+  with, and whether its address answered. The link itself shows only the worst of
+  them. The card opens to the right, or to the left by the edge of the window, and
+  under or over it on a phone. Turn it off in Settings > Dashboard.
 - **Sidebar:** it slides out of the way, and the button at the top left brings it
   back. To keep it, turn on Settings > Dashboard > **Always show the sidebar**.
   That choice is kept in your browser.

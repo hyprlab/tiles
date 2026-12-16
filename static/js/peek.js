@@ -12,6 +12,7 @@ const EDGE = 8;     // px it keeps from the window's edges
 // Where the card stands on each side of the thing, and whether it fits there.
 const SIDES = {
   left: (at, width) => ({ left: at.left - GAP - width, top: at.top + at.height / 2 - 24, fits: at.left - GAP - width >= EDGE }),
+  right: (at, width) => ({ left: at.right + GAP, top: at.top + at.height / 2 - 24, fits: at.right + GAP + width <= innerWidth - EDGE }),
   below: (at, width, height) => ({ left: at.left + (at.width - width) / 2, top: at.bottom + GAP, fits: at.bottom + GAP + height <= innerHeight - EDGE }),
   above: (at, width, height) => ({ left: at.left + (at.width - width) / 2, top: at.top - GAP - height, fits: at.top - GAP - height >= EDGE }),
 };
@@ -19,9 +20,10 @@ const SIDES = {
 const within = (n, size, room) => Math.max(EDGE, Math.min(n, room - size - EDGE));
 
 // On the first of the sides that has room, or the last; always on screen.
-function place(card, el, sides) {
+function place(card, el, choose) {
   const at = el.getBoundingClientRect();
   const { width, height } = card.getBoundingClientRect();
+  const sides = typeof choose === "function" ? choose() : choose;
   const side = sides.find((each) => SIDES[each](at, width, height).fits) || sides.at(-1);
   const { left, top } = SIDES[side](at, width, height);
   card.style.left = `${within(left, width, innerWidth)}px`;
@@ -44,7 +46,8 @@ function parts({ icon, name, about, facts, notes = [] }) {
 }
 
 // A card for every match of selector under root, now and later.
-// lookup(el): what parts() takes, or nothing to show none. sides: where it may go, in turn.
+// lookup(el): what parts() takes, or nothing to show none. sides: where it may go,
+// in turn, or a function that says so when it shows.
 export function peeks(root, { id, selector, lookup, sides }) {
   const card = h("div", { class: "peek", popover: "manual", role: "tooltip", id });
   root.append(card);

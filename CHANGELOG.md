@@ -10,8 +10,9 @@ of these sections.
 ## Unreleased
 
 ### Added
-- Resting the pointer on a service or bookmark on the dashboard shows a card with
-  everything about it: its address, and each check with its answer.
+- Peek: resting the pointer on a service or bookmark on the dashboard shows a card
+  beside it with everything about it: its address, and each check with its answer.
+  It can be turned off in Settings > Dashboard.
 - An entry's panel can stop Tiles checking that its address answers, for that entry alone.
 
 ### Changed
