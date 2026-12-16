@@ -76,7 +76,7 @@ before it.
 | `board` | Sections, tiles, the list layout, plates, dragging, empty states |
 | `dashboard` | The dashboard: its top, its links, every look it can have, and the bar over it |
 | `inspector`, `styler` | The panels: a service's, and Customize |
-| `overlays` | Windows, the review, menus and the triangle on every popout, messages |
+| `overlays` | Windows, the review, menus, the card beside something, the triangle on every popout, messages |
 | `chooser`, `settings` | The icon chooser; settings and the file finder |
 | `found`, `found-panel` | What was found: the bin, the machines in Settings, what the panel says of an entry, and Found services beside the board with its chips |
 | `pages` | Sign-in and setup |
@@ -93,7 +93,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
-| `dashboard-config`, `dashboard`, `dash-tile`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it and each link on it, what moves on it by itself, and what is on it |
+| `dashboard-config`, `dashboard`, `dash-tile`, `dash-peek`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, each link on it and the card by one, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
 | `found`, `tank`, `place`, `link-field`, `match` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, and saying by hand what one is |
 | `found-panel`, `found-data`, `found-kinds`, `found-chips`, `found-peek` | Found services beside the board: what it is showing, the kind it lists, its chips and the card shown by one |
@@ -104,7 +104,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `topbar`, `save`, `yaml-panel`, `review`, `diff` | Finding, saving, the file as YAML to type in, and comparing a backup with it |
 | `restart` | Restarting Homepage, and the tile that says when to |
 | `settings`, `homepage`, `backups`, `updates`, `finder`, `opening`, `account` | The settings window; `account` is the profile and the password |
-| `api`, `dom`, `toast`, `menu`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `arrow` is the triangle from a menu or card to what it belongs to |
+| `api`, `dom`, `toast`, `menu`, `peek`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `peek` is the card shown beside what the pointer rests on, and `arrow` the triangle from a menu or card to what it belongs to |
 
 Elements are made with `h()` from `dom.js`, never from strings, so what a person
 typed is always text. Every call to the server goes through `api()`.

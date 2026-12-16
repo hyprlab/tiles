@@ -54,7 +54,7 @@ const safe = (href) => (href && !/^\s*javascript:/i.test(href) ? String(href) : 
 
 function drawLink(link, name, c) {
   const href = safe(c.href);
-  setAttributes(link, { href, target: href && String(c.target || config.target), title: name, id: idFor(link, c.id) });
+  setAttributes(link, { href, target: href && String(c.target || config.target), id: idFor(link, c.id) });
   setText($(".dash-label", link), name);
   setText($(".dash-sub", link), String(c.description || hostOf(c.href) || ""));
   drawArt($(".plate", link), c.icon, String(c.abbr || name.slice(0, 1)));

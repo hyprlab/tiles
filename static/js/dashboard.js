@@ -3,6 +3,7 @@
 import { matches } from "./board.js";
 import { config, onConfig, onStyle } from "./dashboard-config.js";
 import { wear } from "./dashboard-style.js";
+import { dashPeeks } from "./dash-peek.js";
 import { drawCell, forgetCells, markSelected, NAMES } from "./dash-tile.js";
 import { $, h, setChildren, setText } from "./dom.js";
 import { entryOf } from "./found.js";
@@ -129,8 +130,9 @@ search.addEventListener("keydown", (e) => {
 
 // What a service asks to have checked, and what its container or device says of itself.
 const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key]).filter(Boolean) : []);
+const entryFor = (tile) => (tile.section.dataset.kind === "services" && isPlain(tile.item) ? entryOf(tile.section.dataset.name, tile.item.name) : null);
 function answersFor(tile) {
-  const found = tile.section.dataset.kind === "services" && entryOf(tile.section.dataset.name, tile.item.name);
+  const found = entryFor(tile);
   return [...asked(tile), ...(found && found.state.up !== null ? [found.state] : [])];
 }
 
@@ -148,7 +150,6 @@ function drawState(tile) {
   tile.el.classList.toggle("is-down", tile.down);
   tile.el.classList.toggle("is-up", worst.up === true);
   setText(state, wordFor(worst));
-  state.title = worst.text;
 }
 
 // How many are checked and which are down, for the figure at the top.
@@ -173,6 +174,12 @@ export function setStatus(found) {
   status = found;
   drawStatus();
 }
+
+// All of it, in a card by the link the pointer rests on (dash-peek.js).
+dashPeeks($("#dashboard"), (el) => {
+  const tile = tiles.find((each) => each.cell === el);
+  return tile && { item: tile.item, name: $(".dash-label", el).textContent, status, entry: entryFor(tile) };
+});
 
 onConfig(() => {
   sections.clear();

@@ -184,7 +184,9 @@ def test_what_is_down_stands_out(site):
     assert shown(page)[0] == ["Media", ["Plex", "Navidrome"]]
     plex = page.locator(".dash-tile", has_text="Plex").locator(".dash-state")
     expect(plex).to_have_text("Down")
-    expect(plex).to_have_attribute("title", "No answer")
+    # Why is in the card by it (dash-peek.js).
+    page.locator(".dash-tile", has_text="Plex").hover()
+    expect(page.locator("#dash-peek")).to_contain_text("plex.lan: No answer")
     expect(page.locator(".dash-tile", has_text="Router").locator(".dash-state")).to_have_text("3 ms")
 
 

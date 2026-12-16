@@ -49,6 +49,11 @@
       <input class="input" id="f-ping" autocomplete="off" spellcheck="false" placeholder="Host or IP address">
       <span class="hint">Homepage shows whether it answers, and how fast.</span>
     </label>
+    {# Shown by link-field.js for an entry that is nothing found. #}
+    <div class="field" id="address-check" hidden>
+      <label class="switch switch--small"><input type="checkbox" role="switch" id="f-address-check"><span>Check that its address answers</span></label>
+      <p class="hint" id="address-check-hint"></p>
+    </div>
 
     <div class="field" data-plain>
       <label class="label" for="f-icon">Icon <span class="note" id="icon-note"></span></label>

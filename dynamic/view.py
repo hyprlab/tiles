@@ -18,14 +18,36 @@ class Told:
     live: dict = field(default_factory=dict)
     heard: dict = field(default_factory=dict)
     answers: dict = field(default_factory=dict)
+    unchecked: set = field(default_factory=set)
+    checking: bool = False  # whether the addresses of entries that are nothing found are visited
+    visited: bool = False  # whether they have been, so one not asked is one that isn't on the network
     library: object = lambda slugs: ""
+
+
+def answered(answer: dict) -> dict:
+    """An entry's address, visited: running when it answered, like a container,
+    with how it answered kept for a closer look."""
+    if not answer["up"]:
+        return {**answer, "detail": answer["text"]}
+    return {"up": True, "text": "Running", "detail": f"Answered in {answer['text']}"}
+
+
+def checked(row: dict, told: Told) -> bool | None:
+    """Whether Tiles visits the entry's address, if it is one that may be: on the
+    network here, which is known once the addresses have been visited."""
+    key = row["entry"]["key"]
+    if row["found"] or not row["entry"]["href"] or not told.checking:
+        return None
+    if key in told.unchecked:
+        return False
+    return True if key in told.answers or not told.visited else None
 
 
 def state(found: dict | None, told: Told, entry_key: str = "") -> dict:
     """{"up", "text"}: running or stopped, on the network or not seen, or for an
     entry that is nothing found, whether its address answers."""
     if found is None:
-        return told.answers.get(entry_key, NO_WORD)
+        return answered(told.answers[entry_key]) if entry_key in told.answers else NO_WORD
     if found["source"] == "device":
         return (
             {"up": True, "text": "On the network"}
@@ -76,6 +98,7 @@ def entry_shown(row: dict, told: Told) -> dict:
         "how": row["how"],
         "found": found_shown(found, told) if found else None,
         "keep": bool(link.get("keep")),
+        "checked": checked(row, told),
         "state": state(found, told, entry["key"]),
     }
 

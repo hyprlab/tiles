@@ -63,6 +63,10 @@ class Dynamic:
         kept = {key: value for key, value in self.get("options", {}).items() if key in choices.DEFAULTS}
         return {**choices.DEFAULTS, **kept}
 
+    def unchecked(self) -> set:
+        """The entries whose address isn't visited, though it could be."""
+        return set(self.get("unchecked", []))
+
     def by_id(self) -> dict:
         return {machine["id"]: machine for machine in self.get("machines", [])}
 
@@ -94,7 +98,7 @@ class Dynamic:
             got.devices = network.ask(looking, self.docker)
         if self.options()["links"] and now - self.asked_at >= links.EVERY:
             self.asked_at = now
-            got.answers = links.ask(_alone(self.paired(by_id=by_id)))
+            got.answers = links.ask(links.alone(self.paired(by_id=by_id).rows, self.unchecked()))
         return got
 
     def _containers(self, got: gather.Gathered, tank: Tank, by_id: dict) -> dict:
@@ -133,7 +137,7 @@ class Dynamic:
         tank.watch({row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}, by_id)
         was["links"] = self._follow(paired, tank, by_id, was["links"])
         self._unplaced(paired, tank, got, quiet)
-        alone = _alone(paired)
+        alone = links.alone(paired.rows, self.unchecked())
         if got.answers is not None or not self.options()["links"]:
             self.answers = {key: answer for key, answer in (got.answers or {}).items() if key in alone}
         tank.links(alone, {key: answer["up"] for key, answer in (got.answers or {}).items()})
@@ -223,6 +227,8 @@ class Dynamic:
     def told(self, by_id: dict) -> view.Told:
         told = view.Told(self.get("known", {}), self.get("looked", {}), by_id, self.get("links", {}))
         told.live, told.heard, told.answers = self.live, self.heard, self.answers
+        told.unchecked, told.checking = self.unchecked(), self.options()["links"]
+        told.visited = self.asked_at > 0
         told.library = self.icons.from_library
         return told
 
@@ -269,10 +275,3 @@ def _first_looks(kept: dict, asked: dict, begun: set) -> set:
     """The devices a machine found the first time it looked: where things start, not news."""
     first = {ident for ident, said in asked.items() if said["ok"] and ident not in begun}
     return {key for key, each in kept.items() if each["by"] in first}
-
-
-def _alone(paired: inventory.Paired) -> dict:
-    """The entries with an address that are nothing found: all that can be told
-    of one is whether it answers."""
-    rows = [row for row in paired.rows if not row["found"] and row["entry"]["href"]]
-    return {row["entry"]["key"]: row["entry"] for row in rows}

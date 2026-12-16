@@ -9,7 +9,14 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- Resting the pointer on a service or bookmark on the dashboard shows a card with
+  everything about it: its address, and each check with its answer.
+- An entry's panel can stop Tiles checking that its address answers, for that entry alone.
+
 ### Changed
+- An entry whose address Tiles checks says Running on the dashboard while it answers,
+  as a container does, instead of how many milliseconds it took. That is in its card.
 - `compose.yaml` runs Tiles on the host's network, so Find devices works on its own machine.
   It still listens on `HOST_PORT`. An existing compose file keeps working as it is.
 

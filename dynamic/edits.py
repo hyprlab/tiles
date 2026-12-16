@@ -99,6 +99,19 @@ def _row(dyn, entry: str) -> dict:
     return row
 
 
+def check(dyn, body: dict):
+    """Whether Tiles visits an entry's address to see that it answers. Raises ValueError."""
+    key = str(body.get("entry") or "")
+    with dyn.lock:
+        if not any(row["entry"]["key"] == key for row in dyn.paired().rows):
+            raise ValueError("That entry isn't in services.yaml any more. Reload the page.")
+        unchecked = dyn.unchecked() - {key} if body.get("check") else dyn.unchecked() | {key}
+        dyn.kept.set(unchecked=sorted(unchecked))
+        dyn.answers.pop(key, None)
+        # Asked again at the next round, rather than in five minutes.
+        dyn.asked_at = float("-inf")
+
+
 def keep(dyn, body: dict):
     """Whether an entry follows what it is. Raises ValueError."""
     with dyn.lock:

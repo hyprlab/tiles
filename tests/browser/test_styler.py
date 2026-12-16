@@ -222,7 +222,9 @@ def test_the_page_never_gets_longer(styler):
         0,
         DESKTOP["height"],
     ]
-    expect(styler.locator(".dash-tile", has_text="GitHub")).to_have_attribute("title", "GitHub")
+    # With only its icon showing, its name is in the card by it.
+    styler.locator(".dash-cell", has_text="GitHub").hover()
+    expect(styler.locator("#dash-peek strong")).to_have_text("GitHub")
 
 
 def test_homepage_styles_it_too(site):

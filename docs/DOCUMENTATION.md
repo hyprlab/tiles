@@ -227,6 +227,11 @@ link that names a view still opens that view.
   without the mouse or the keyboard, the bar and the pointer go away.
 - **What is down:** the count is at the top. Press it to see only those, and again
   for everything.
+- **Everything about one:** rest the pointer on a service or bookmark, or move to
+  it with the keyboard, and a card beside it shows its address and each check with
+  its answer: its `ping`, `siteMonitor` and `container`, the container or device
+  Tiles paired it with, and whether its address answered. The link itself shows only
+  the worst of them.
 - **Sidebar:** it slides out of the way, and the button at the top left brings it
   back. To keep it, turn on Settings > Dashboard > **Always show the sidebar**.
   That choice is kept in your browser.
@@ -505,7 +510,10 @@ something found stays in Found services. **Clear all**, beside **Done**, takes a
 everything that was seen to.
 
 Settings > Notifications has the times in that table and whether entries that are
-nothing found are checked. Two switches, both off until you turn them on, send each
+nothing found are checked. Such an entry's address, if it is on your network, is
+visited every five minutes, and the dashboard says **Running** while it answers,
+like a container. To stop it for one entry, turn off **Check that its address
+answers** in its panel, under Ping. Two switches, both off until you turn them on, send each
 new notification somewhere else too; turned off, each keeps what was filled in for
 the next time.
 

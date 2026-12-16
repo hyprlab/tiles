@@ -27,6 +27,16 @@ def _target(app: dict) -> str:
     return app.get("monitor") or (app["href"] if on_this_network(app["href"]) else "")
 
 
+def alone(rows: list[dict], unchecked: set) -> dict:
+    """The entries with an address that are nothing found, but those taken off
+    the check: all that can be told of one is whether it answers."""
+    return {
+        row["entry"]["key"]: row["entry"]
+        for row in rows
+        if not row["found"] and row["entry"]["href"] and row["entry"]["key"] not in unchecked
+    }
+
+
 def ask(apps: dict) -> dict:
     """{key: {"up", "text"}} for those of these apps that may be asked."""
     with ThreadPoolExecutor(max_workers=16) as pool:
