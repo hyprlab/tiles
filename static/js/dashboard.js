@@ -140,11 +140,10 @@ function answersFor(tile) {
   return [...own, ...asked(tile)];
 }
 
-// What each chip says, up and down, so two of them never read the same: a ping
-// says how fast, or Up in words. The reason is in the chip's title and in Peek.
+// What each chip says, up and down: a ping says how fast, or Up in words, and Down.
+// The reason is in the chip's title and in Peek.
 const WORDS = {
   site: ["Site up", "Site down"],
-  ping: [null, "Ping failed"],
   "Container state": ["Running", "Container down"],
   "Device state": ["Online", "Device offline"],
 };
@@ -166,7 +165,6 @@ function drawState(tile) {
   tile.down = answers.some((a) => a.up === false);
   tile.el.classList.toggle("is-down", tile.down);
   tile.el.classList.toggle("is-up", !tile.down && answers.some((a) => a.up === true));
-  tile.el.style.setProperty("--chips", answers.length || 1);
   setChildren($(".dash-state", tile.el), answers.map(chipOf));
 }
 

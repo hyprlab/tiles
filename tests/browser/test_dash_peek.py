@@ -38,7 +38,7 @@ def opened(site, view):
 def test_resting_on_a_link_shows_all_of_it_with_a_triangle_to_it(site):
     page = opened(site, "dashboard")
     plex = page.locator(".dash-tile", has_text="Plex")
-    expect(plex.locator(".dash-state")).to_have_text("Ping failed")
+    expect(plex.locator(".dash-state")).to_have_text("Down")
     assert plex.get_attribute("title") is None
     plex.hover()
     peek = page.locator("#dash-peek")
@@ -114,3 +114,16 @@ def test_each_check_has_a_chip_of_its_own(site):
     expect(chips.nth(0)).to_have_class("dash-chip is-up")
     expect(chips.nth(1)).to_have_class("dash-chip is-down")
     expect(chips.nth(1)).to_have_attribute("title", "Site monitor: Error 500")
+
+
+def test_on_a_card_the_chips_have_the_top_to_themselves(site):
+    page = opened(site, "dashboard")
+    look = {"items": "cards"}
+    page.evaluate("(style) => import('/static/js/dashboard-config.js').then((m) => m.tryStyle(style))", look)
+    expect(page.locator("#dashboard")).to_have_attribute("data-items", "cards")
+    switch = page.locator(".dash-tile", has_text="Switch")
+    expect(switch.locator(".dash-chip")).to_have_count(2)
+    chips, name = switch.locator(".dash-state").bounding_box(), switch.locator(".dash-label").bounding_box()
+    assert name["y"] >= chips["y"] + chips["height"]
+    # The name has the whole width beside the icon, none of it kept for the chips.
+    assert switch.locator(".dash-label").evaluate("(el) => getComputedStyle(el).marginRight") == "0px"

@@ -26,7 +26,7 @@ of these sections.
 - The dashboard shows a chip for each check a service has (its container's or device's
   state, Ping and Site monitor), each colored by its own answer, instead of one chip for
   the worst of them. Each says which it is: Running or Container down for a container,
-  Online or Device offline for a device, how fast or Ping failed for a ping, Site up or Site down for a site
+  Online or Device offline for a device, how fast or Down for a ping, Site up or Site down for a site
   monitor.
 - A device's state says Online instead of On the network.
 

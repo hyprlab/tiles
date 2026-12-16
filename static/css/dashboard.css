@@ -129,7 +129,8 @@ html.is-idle .dash-edit { opacity: 0 !important; }
 .main[data-tone="dark"] .dash-chip { background: rgb(0 0 0 / .3); }
 [data-items="cards"] .dash-state { grid-area: auto; position: absolute; top: 0; right: max(8px, min(var(--corner), 16px) * .9); margin: 0; }
 [data-items="cards"] .dash-chip { border-radius: 0 0 3px 3px; }
-[data-items="cards"] .dash-tile:has(.dash-chip) .dash-label { margin-right: calc(2.8em * var(--chips, 1)); }
+/* The chips have the top of the card to themselves, so the name keeps its width. */
+.dashboard[data-items="cards"]:not([data-status="dot"]) .dash-tile:has(.dash-chip) { padding-top: calc(9px + .6em * 1.5); }
 .dash-chip.is-up { color: var(--fine); }
 .dash-chip.is-down { color: var(--danger); }
 [data-status="dot"] .dash-chip:is(.is-up, .is-down)::before {
