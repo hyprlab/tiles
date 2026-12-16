@@ -113,6 +113,9 @@ def test_peek_is_turned_off_in_settings(site):
     page.locator(".dash-cell", has_text="Plex").hover()
     page.wait_for_timeout(600)
     expect(page.locator("#dash-peek")).to_be_hidden()
+    # Without it, each chip says in its tooltip which check it is.
+    chip = page.locator(".dash-tile", has_text="Plex").locator(".dash-chip")
+    expect(chip).to_have_attribute("title", "Ping: No answer")
 
 
 def test_each_check_has_a_chip_of_its_own(site):
@@ -122,7 +125,10 @@ def test_each_check_has_a_chip_of_its_own(site):
     # The ping is always last.
     expect(chips.nth(1)).to_have_class("dash-chip is-up")
     expect(chips.nth(0)).to_have_class("dash-chip is-down")
-    expect(chips.nth(0)).to_have_attribute("title", "Site monitor: Error 500")
+    # Peek says which check each is, in the same order; a tooltip too would cover it.
+    assert not chips.nth(0).evaluate("(el) => el.hasAttribute('title')")
+    page.locator(".dash-cell", has_text="Switch").hover()
+    expect(page.locator("#dash-peek dt")).to_have_text(["Address", "Site monitor", "Ping"])
 
 
 def test_on_a_card_the_chips_have_the_top_to_themselves(site):

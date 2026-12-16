@@ -21,6 +21,17 @@ export const open = { tank: () => {} };
 // The machine a container is on, by its name; the one Tiles is on is this machine.
 export const machineOf = (found) => (found.machine === "local" ? "this machine" : found.where);
 
+// What something found is and where, a line each, as the panel and Peek say it:
+// Container and Host, or Device and Network. [[label, value], [label, value]].
+export function factsOf(found) {
+  const device = found.source === "device";
+  const host = found.machine === "local" ? "This machine" : found.where;
+  return [
+    [device ? "Device" : "Container", found.container || found.name],
+    [device ? "Network" : "Host", device ? found.network || "Your network" : host],
+  ];
+}
+
 // Where something found is: the machine a container is on, or the network a device is.
 export const whereIs = (found) => `on ${found.source === "device" ? found.network || "your network" : machineOf(found)}`;
 

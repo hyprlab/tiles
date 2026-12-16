@@ -3,7 +3,7 @@
  * it goes, and everything asked of it, each with its answer. The link itself says
  * only the worst of them. */
 import { config as dashboard } from "./dashboard-config.js";
-import { whereIs } from "./found.js";
+import { factsOf } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { peeks } from "./peek.js";
 
@@ -44,25 +44,28 @@ function fit(cell, at) {
   };
 }
 
-// What the server says of each check services.yaml asks for (probes.py).
+// What the server says of each check services.yaml asks for (probes.py), in the order
+// of the chips on the link: the ping last.
 function asked(config, status) {
   const answer = (kind, key) => (status ? status[kind][key] : null);
   const fact = (label, what, found) => ({ label, value: `${what}: ${found ? found.text : "Not asked yet"}`, up: found ? found.up : null });
   const server = config.server ? ` on ${config.server}` : "";
   return [
-    config.ping && fact("Ping", config.ping, answer("ping", String(config.ping))),
     config.siteMonitor && fact("Site monitor", config.siteMonitor, answer("site", String(config.siteMonitor))),
     config.container && fact("Container", `${config.container}${server}`, answer("container", `${config.server || ""}/${config.container}`)),
+    config.ping && fact("Ping", config.ping, answer("ping", String(config.ping))),
   ].filter(Boolean);
 }
 
-// What Tiles knows of it by itself: the container or device it is (found.js).
+// What Tiles knows of it by itself: the container or device it was matched to, where,
+// and how it is doing, as the panel says it (found.js). Its status is the first chip,
+// so it comes last here, just before the checks.
 function known(entry) {
   const found = entry && entry.found;
   return found ? [
-    { label: "Found", value: `${found.name}, ${whereIs(found)}` },
-    { label: "State", value: entry.state.text && (entry.show === false ? `${entry.state.text}, not shown on the tile` : entry.state.text), up: entry.state.up },
+    ...factsOf(found).map(([label, value]) => ({ label, value })),
     { label: "Image", value: found.image },
+    { label: "Status", value: entry.state.text && (entry.show === false ? `${entry.state.text}, not shown on the tile` : entry.state.text), up: entry.state.up },
   ] : [];
 }
 
@@ -84,8 +87,8 @@ export function dashPeeks(root, tileOf) {
         about: config.description,
         facts: [
           { label: "Address", value: config.href },
-          ...asked(config, tile.status),
           ...known(tile.entry),
+          ...asked(config, tile.status),
           { label: "Widget", value: config.widget && config.widget.type },
         ],
       };

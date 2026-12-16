@@ -119,4 +119,7 @@ def test_a_container_that_is_gone_says_so_on_its_chip(site, lab):
     page = site.open("/?view=dashboard")
     chip = page.locator(".dash-tile", has_text="Sonarr").locator(".dash-chip")
     expect(chip).to_have_text("Container down")
-    expect(chip).to_have_attribute("title", "Container state: Missing")
+    page.locator(".dash-cell", has_text="Sonarr").hover()
+    peek = page.locator("#dash-peek")
+    expect(peek.locator("dt")).to_contain_text(["Container", "Host", "Status"])
+    expect(peek.locator("dd", has_text="Missing")).to_have_attribute("data-up", "false")

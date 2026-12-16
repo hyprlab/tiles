@@ -33,7 +33,10 @@ of these sections.
 - The Service status heading in a service's panel is now Service status chips.
 - The box in a service's panel for what Tiles found says it a line at a time: Container (or
   Device), Host (or Network) and Status. A container on a machine that doesn't answer says
-  Not answering, here and in Peek, instead of No word.
+  Not answering, here and in Peek, instead of No word. Peek says it the same way, in place
+  of Found and State, and lists its checks in the order of the chips.
+- A chip on the dashboard has no tooltip of its own while Peek is on, so the two don't
+  cover each other; Peek says the same and more.
 - The pencil on the dashboard is in the lower corner of what is pointed at, so its chips stay
   in view and can be pointed at too. On cards, the name and icon are centered in every card, chips
   or not.

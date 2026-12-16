@@ -246,15 +246,16 @@ link that names a view still opens that view.
   container or device first, then Site monitor, with Ping always at the far right.
   Each is green or red by its own answer: a container says **Running** or
   **Container down**, a device **Online** or **Device offline**, a ping how fast or **Down**,
-  and a site monitor **Site up** or **Site down**. Resting the pointer on a chip
-  says which check it is and what it answered. A service with any check down
+  and a site monitor **Site up** or **Site down**. With Peek turned off, resting the
+  pointer on a chip says which check it is and what it answered. A service with any check down
   counts as down.
 - **What is down:** the count is at the top. Press it to see only those, and again
   for everything.
 - **Peek:** rest the pointer on a service or bookmark, or move to it with the
-  keyboard, and a card beside it shows its address and each check with its answer:
-  its `ping`, `siteMonitor` and `container`, the container or device Tiles paired it
-  with. The link itself shows only the worst of
+  keyboard, and a card beside it shows its address, then the container or device
+  Tiles matched it to, a line each: **Container** and **Host**, or **Device** and
+  **Network**, and **Status**. Then each check with its answer, in the order of the
+  chips: `siteMonitor`, `container` and `ping`. The link itself shows only the worst of
   them. The card opens to the right, or to the left by the edge of the window, and
   under or over it on a phone. Turn it off in Settings > Dashboard.
 - **Sidebar:** it slides out of the way, and the button at the top left brings it

@@ -4,7 +4,7 @@
  * it: the switch is on and can't be changed until Follow is off), and a way to say
  * it isn't that at all; for one that is nothing found, a way to say what it is. */
 import { $, setText } from "./dom.js";
-import { entryOf, model, tell } from "./found.js";
+import { entryOf, factsOf, model, tell } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu } from "./match.js";
 import { app, onChange, selected } from "./store.js";
@@ -18,12 +18,11 @@ const unmatched = (row) => (row && !row.found && model.machines.length ? row : n
 
 // What it is, where it is, and how it is doing, a line each.
 function drawFacts(found, state) {
-  const device = found.source === "device";
-  const host = found.machine === "local" ? "This machine" : found.where;
-  setText($("#found-kind"), device ? "Device" : "Container");
-  setText($("#found-name"), found.container || found.name);
-  setText($("#found-where-kind"), device ? "Network" : "Host");
-  setText($("#found-where"), device ? found.network || "Your network" : host);
+  const [[kind, name], [whereKind, where]] = factsOf(found);
+  setText($("#found-kind"), kind);
+  setText($("#found-name"), name);
+  setText($("#found-where-kind"), whereKind);
+  setText($("#found-where"), where);
   setText($("#found-state"), state.text || "Not known yet");
 }
 

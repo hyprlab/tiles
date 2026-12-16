@@ -156,9 +156,11 @@ function wordFor({ up, text, kind }) {
   return up && config.style.status === "words" ? "Up" : text;
 }
 
+// Which check it is and what it answered, in its title, unless Peek says so already:
+// two cards at once would cover each other.
 const chipOf = (answer) => h("span", {
   class: `dash-chip${answer.up === true ? " is-up" : answer.up === false ? " is-down" : ""}`,
-  title: `${CHECKS[answer.kind] || answer.kind}: ${answer.text}`,
+  title: config.peek ? null : `${CHECKS[answer.kind] || answer.kind}: ${answer.text}`,
 }, wordFor(answer));
 
 // A chip for each answer; the link is down if any of them is.
