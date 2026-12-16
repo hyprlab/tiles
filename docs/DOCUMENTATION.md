@@ -193,7 +193,9 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   - **Container state** (or **Device state**), for an entry Tiles matched to a
     container or device: whether the dashboard shows if it is running, or on the
     network. Only Tiles shows it, not Homepage. Whether you are told about it is
-    **Notifications**, beside **Follow it when it moves**.
+    **Notifications**, beside **Follow it when it moves**. While Follow is on,
+    Notifications is on and greyed out: Tiles tells you each time it changes the
+    entry. Turn Follow off to change it.
   - **Ping** shows its field filled in with an IP address when one is known: the
     address's own, or that of the device or machine Tiles found the service on. A
     host name works too, but pings whatever it stands for, often a proxy in front

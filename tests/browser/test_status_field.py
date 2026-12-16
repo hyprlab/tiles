@@ -90,22 +90,27 @@ def test_notifications_stay_on_while_it_follows_it(site, lab):
     page = site.open("/?view=services")
     tile(page, "Sonarr").click()
     box = page.locator("#found-link")
-    box.get_by_role("switch", name="Follow it when it moves").check()
+    follow, notify = (
+        box.get_by_role("switch", name="Follow it when it moves"),
+        box.get_by_role("switch", name="Notifications"),
+    )
 
     def sonarr():
         return next(e for e in lab.setup()["entries"] if e["name"] == "Sonarr")
 
-    until(page, lambda: sonarr()["keep"])
-    notify = box.get_by_role("switch", name="Notifications")
+    notify.uncheck()
+    until(page, lambda: sonarr()["notify"] is False)
+    # Following it turns Notifications on, and holds it there.
+    follow.check()
     expect(notify).to_be_checked()
-    notify.click()
+    expect(notify).to_be_disabled()
+    until(page, lambda: sonarr()["keep"] and sonarr()["notify"])
+    # Only once it stops following it can Notifications be turned off.
+    follow.uncheck()
+    expect(notify).to_be_enabled()
     expect(notify).to_be_checked()
-    toast = page.locator(".toast")
-    expect(toast).to_contain_text("Notifications stay on while Follow it when it moves is on")
-    toast.get_by_role("button", name="Turn off both").click()
-    until(page, lambda: not sonarr()["keep"] and not sonarr()["notify"])
-    expect(notify).not_to_be_checked()
-    expect(box.get_by_role("switch", name="Follow it when it moves")).not_to_be_checked()
+    notify.uncheck()
+    until(page, lambda: not sonarr()["keep"] and sonarr()["notify"] is False)
 
 
 def test_a_container_that_is_gone_says_so_on_its_chip(site, lab):

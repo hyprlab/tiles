@@ -14,9 +14,9 @@ of these sections.
   container or device: whether the dashboard shows if it is running, or on the network.
 - Notifications, a switch beside Follow it when it moves: whether Notifications tells you
   when the entry's container stops or goes missing, its device isn't seen, or either moves.
-  Turning it off also takes away what waits about it. It stays on while Follow it when it
-  moves is on, since Tiles tells you each time it changes the entry; turning it off then
-  offers to turn off both.
+  Turning it off also takes away what waits about it. Turning on Follow it when it moves
+  turns it on and greys it out, since Tiles tells you each time it changes the entry; it
+  can be changed again once Follow is off.
 - Notifications tells you when an entry's device hasn't been seen on the network for 24
   hours, as it does for a container that is gone. The hours are in Settings > Notifications.
 - Resting the pointer on Container state, Ping, Site monitor, Follow it when it moves or
