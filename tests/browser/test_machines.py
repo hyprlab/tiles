@@ -171,13 +171,7 @@ def test_notifications_have_a_pane_of_their_own(site):
     # The three numbers stand in one column, whatever their units.
     lefts = {round(field.bounding_box()["x"]) for field in pane.locator(".with-unit .input").all()}
     assert len(lefts) == 1
-    check, wait = page.locator("#dyn-set-links"), page.locator("#dyn-set-quiet_days")
-    expect(check).to_be_checked()
-    expect(wait).to_be_enabled()
-    check.uncheck()
-    expect(wait).to_be_disabled()
-    check.check()
-    expect(wait).to_be_enabled()
+    expect(page.locator("#dyn-set-quiet_days")).to_be_enabled()
     # Kept at once, and still there when the pane is opened again.
     app.check()
     page.fill("#dyn-set-notify_url", "http://127.0.0.1:9/tiles-test")

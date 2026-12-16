@@ -214,7 +214,12 @@ class Tank:
                 del self.known[key]
             elif self._due(entry, "quiet", self.options["quiet_days"] * DAY, "quiet", key):
                 self.add(
-                    "quiet", key, app, static=_static(app), days=self.options["quiet_days"], now=app["href"]
+                    "quiet",
+                    key,
+                    app,
+                    static=_static(app),
+                    days=self.options["quiet_days"],
+                    now=app.get("monitor") or app["href"],
                 )
         for key in [key for key in self.known if key.startswith("s:") and key not in entries]:
             self.forget(key)

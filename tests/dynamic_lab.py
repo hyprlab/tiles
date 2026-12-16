@@ -75,15 +75,14 @@ def lab(app, client, config, monkeypatch):
     dyn = app.dynamic
     for key in dyn.kept.all():
         dyn.kept.set(**{key: None})
-    dyn.live, dyn.heard, dyn.answers, dyn.at, dyn.asked_at = {}, {}, {}, 0.0, 0.0
-    dyn.found_at, dyn.around, dyn.visited = 0.0, {}, False
+    dyn.live, dyn.heard, dyn.at, dyn.asked_at = {}, {}, 0.0, 0.0
+    dyn.found_at, dyn.around = 0.0, {}
     dyn.icons.tree = lambda: ({"svg": ["plex.svg", "sonarr.svg"]}, False)
     dyn.icons._library = (0.0, set())
     lab = Lab(client, dyn)
     monkeypatch.setattr(machines, "scan", lab.survey)
     monkeypatch.setattr(machines, "look", lab.look)
     monkeypatch.setattr(dyn, "clock", lambda: lab.now)
-    monkeypatch.setattr("dynamic.links.on_this_network", lambda href: False)
     (config / "services.yaml").write_text(SERVICES)
     yield lab
     # Nothing is left for the rounds that go on by themselves.

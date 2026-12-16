@@ -188,6 +188,13 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   back. Everything else saves itself a moment later: dragging, sorting, deleting,
   duplicating and undoing. Yellow squares mark what isn't saved yet, and the bar says
   **Not saved** if the panel was left with changes in it. Click that to go back.
+- **Service status:** a switch for each of Homepage's checks. **Ping** shows its
+  field filled in with an IP address when one is known: the address's own, or that
+  of the device or machine Tiles found the service on. **Site monitor** shows its
+  field filled in with the service's address. Either can be changed, and a switch
+  turned off takes its check out of the file. A host name in Ping works, but pings
+  whatever it stands for, often a proxy in front of the service; a site monitor
+  asks the service itself.
 - **Widgets and other settings:** at the foot of the panel, as YAML.
 - **The whole file as YAML:** the `<>` button in the bar opens it in a panel on the
   right, as a save would write it. Type in it and press **Apply** (or
@@ -230,7 +237,7 @@ link that names a view still opens that view.
 - **Peek:** rest the pointer on a service or bookmark, or move to it with the
   keyboard, and a card beside it shows its address and each check with its answer:
   its `ping`, `siteMonitor` and `container`, the container or device Tiles paired it
-  with, and whether its address answered. The link itself shows only the worst of
+  with. The link itself shows only the worst of
   them. The card opens to the right, or to the left by the edge of the window, and
   under or over it on a phone. Turn it off in Settings > Dashboard.
 - **Sidebar:** it slides out of the way, and the button at the top left brings it
@@ -332,8 +339,8 @@ want, takes it out of the list and keeps it out of Notifications; it waits under
 everything known about it.
 
 In the panel beside the page, an entry that is a container or device says what
-it is and how it is doing, with a switch to keep
-it up to date and a way to say it isn't that. An entry that is nothing found has
+it is and how it is doing, with **Follow it when it moves** (see [Keeping an
+entry up to date](#keeping-an-entry-up-to-date)) and a way to say it isn't that. An entry that is nothing found has
 **Match to…** there instead, once a machine is connected.
 
 ### Which entry is which
@@ -351,7 +358,7 @@ you pick is that entry, kept up to date from then on. Which entry is which is ke
 ### Keeping an entry up to date
 
 When a container moves to another port, or a device to another address, an entry
-kept up to date follows it in `services.yaml` at once, and Notifications says so, with
+with **Follow it when it moves** on follows it in `services.yaml` at once, and Notifications says so, with
 **Put it back**. One that isn't waits in Notifications for you to update it or leave
 it. Only what the entry had from it changes: an address behind a proxy, such as
 `https://plex.example.com`, stays as it is, and so does an icon you chose. A
@@ -492,11 +499,11 @@ out of `services.yaml` without you:
 | What happened | What it does | What you can do |
 | --- | --- | --- |
 | A container or device is found that isn't in `services.yaml` | Waits | Add it to a section, which opens it in the panel, or ignore it |
-| An entry kept up to date moved | Changes the entry | Put it back |
-| An entry not kept up to date moved | Waits | Update the entry or leave it |
+| An entry that follows what it is moved | Changes the entry | Put it back |
+| An entry that doesn't follow it moved | Waits | Update the entry or leave it |
 | An entry's container is gone for 10 minutes | Marks it down on the dashboard | Remove the entry or keep it |
 | An entry's container has been stopped for 7 days | Leaves it as it is | Remove the entry or keep it |
-| An entry that is nothing found hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
+| An entry's site monitor hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
 | A machine stops answering | Shows its containers as they last were | Check its connector |
 
 What was there the first time a machine was asked, or first looked around, is
@@ -512,11 +519,11 @@ is still waiting is first left as it is, as **Keep it** or **Leave it** would, a
 something found stays in Found services. **Clear all**, beside **Done**, takes away
 everything that was seen to.
 
-Settings > Notifications has the times in that table and whether entries that are
-nothing found are checked. Such an entry's address, if it is on your network, is
-visited every five minutes, and the dashboard says **Running** while it answers,
-like a container. To stop it for one entry, turn off **Check that its address
-answers** in its panel, under Ping. Two switches, both off until you turn them on, send each
+Settings > Notifications has the times in that table. An entry that is no
+container or device is watched only by its **Site monitor**: visited every five
+minutes, and asked about once it hasn't answered for that long. On the dashboard
+a site monitor that answers says **Running**, like a container; how fast is in
+Peek. Two switches, both off until you turn them on, send each
 new notification somewhere else too; turned off, each keeps what was filled in for
 the next time.
 

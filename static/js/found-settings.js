@@ -13,7 +13,7 @@ const CHOICES = ["notify_format", "smtp_security"];
 const SMTP = ["smtp_host", "smtp_port", "smtp_user", "smtp_password", "smtp_from", "smtp_to"];
 const TYPED = ["missing_minutes", "stopped_days", "quiet_days", "notify_url", ...SMTP];
 // On or off; with each way of telling, what it needs shows only while it is on.
-const SWITCHES = { links: null, notify_app: "#notify-app-more", notify_email: "#notify-email-more" };
+const SWITCHES = { notify_app: "#notify-app-more", notify_email: "#notify-email-more" };
 const typed = (key) => $(`#dyn-set-${key}`);
 
 function draw() {
@@ -26,7 +26,6 @@ function draw() {
     typed(key).checked = !!options[key];
     if (more) $(more).hidden = !options[key];
   });
-  typed("quiet_days").disabled = !options.links;
   const silent = machines.filter((each) => each.ok === false).length;
   const said = `${plural(machines.length, "machine")} connected${silent ? `, ${silent} not answering` : ""}`;
   setText($("#dyn-set-summary"), said);

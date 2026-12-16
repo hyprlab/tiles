@@ -13,14 +13,17 @@ of these sections.
 - Peek: resting the pointer on a service or bookmark on the dashboard shows a card
   beside it with everything about it: its address, and each check with its answer.
   It can be turned off in Settings > Dashboard.
-- An entry's panel can stop Tiles checking that its address answers, for that entry alone.
+- Service status in a service's panel: Ping and Site monitor switches, each showing its field
+  filled in for you, Ping with an IP address when one is known.
 
 ### Changed
 - A device found on the network says which network, such as 10.0.1.0/24, instead of "your network".
 - Customize calls the up-or-down choice Service status.
 - What is turned on or off in Settings, Customize and the icon chooser is a switch, not a checkbox.
-- An entry whose address Tiles checks says Running on the dashboard while it answers,
-  as a container does, instead of how many milliseconds it took. That is in its card.
+- Tiles no longer checks an entry's address by itself: only a site monitor is watched, and
+  the switch for it in Settings > Notifications is gone. A site monitor that answers says
+  Running on the dashboard, as a container does; how fast is in Peek.
+- "Keep it up to date" is now "Follow it when it moves".
 - `compose.yaml` runs Tiles on the host's network, so Find devices works on its own machine.
   It still listens on `HOST_PORT`. An existing compose file keeps working as it is.
 

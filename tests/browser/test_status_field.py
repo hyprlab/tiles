@@ -1,0 +1,60 @@
+"""Service status in the panel: Ping and Site monitor are switches, each showing
+its field filled in for you, and either can be changed by hand."""
+
+from playwright.sync_api import expect
+
+from .conftest import keep, tile
+
+SERVICES = """---
+- Media:
+    - Plex: {href: "http://10.0.0.5:32400"}
+    - Books: {href: "https://books.example.com", ping: books.example.com}
+- Network:
+    - Router: {href: "http://router.lan"}
+"""
+
+
+def opened(site, name):
+    site.write("services", SERVICES)
+    page = site.open("/?view=services")
+    tile(page, name).click()
+    return page
+
+
+def test_turned_on_each_is_filled_in(site):
+    page = opened(site, "Plex")
+    ping, monitor = page.get_by_role("switch", name="Ping"), page.get_by_role("switch", name="Site monitor")
+    expect(ping).not_to_be_checked()
+    expect(page.locator("#f-ping")).to_be_hidden()
+    ping.check()
+    expect(page.locator("#f-ping")).to_have_value("10.0.0.5")
+    monitor.check()
+    expect(page.locator("#f-siteMonitor")).to_have_value("http://10.0.0.5:32400")
+    keep(page)
+    plex = site.read()[0]["Media"][0]["Plex"]
+    assert plex["ping"] == "10.0.0.5" and plex["siteMonitor"] == "http://10.0.0.5:32400"
+    # The site monitor has its own field, so it isn't among the other settings.
+    expect(page.locator("#more-keys")).to_have_text("")
+
+
+def test_with_no_ip_address_known_it_is_typed(site):
+    page = opened(site, "Router")
+    page.get_by_role("switch", name="Ping").check()
+    field = page.locator("#f-ping")
+    expect(field).to_be_visible()
+    expect(field).to_have_value("")
+    expect(field).to_be_focused()
+    field.fill("10.0.0.1")
+    keep(page)
+    assert site.read()[1]["Network"][0]["Router"]["ping"] == "10.0.0.1"
+
+
+def test_a_host_name_is_kept_and_turning_it_off_takes_it_out(site):
+    page = opened(site, "Books")
+    ping = page.get_by_role("switch", name="Ping")
+    expect(ping).to_be_checked()
+    expect(page.locator("#f-ping")).to_have_value("books.example.com")
+    ping.uncheck()
+    expect(page.locator("#f-ping")).to_be_hidden()
+    keep(page)
+    assert "ping" not in site.read()[0]["Media"][1]["Books"]

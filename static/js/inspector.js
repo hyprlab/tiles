@@ -7,13 +7,14 @@ import { drawIconField } from "./icon-field.js";
 import { capital, hostOf, isNested, isPlain } from "./kinds.js";
 import { discardDraft, editDraft, isDraft, moveDraft } from "./drafts.js";
 import { slidePanel } from "./panel.js";
+import { drawStatus } from "./status-field.js";
 import { app, doc, onChange, select, selected } from "./store.js";
 import { toast } from "./toast.js";
 
 const panel = $("#inspector");
 const name = $("#f-name");
 const more = $("#f-more");
-const FIELDS = ["href", "description", "ping", "abbr", "icon"];
+const FIELDS = ["href", "description", "ping", "siteMonitor", "abbr", "icon"];
 let shown = null;   // the id the fields were last filled from
 
 // ————— Writing —————
@@ -122,9 +123,6 @@ function drawDerived({ item, group }) {
   const open = $("#href-open");
   open.hidden = !host;
   if (host) open.href = config.href;
-  const ping = $("#ping-fill");
-  ping.hidden = !host || !!config.ping;
-  setText(ping, `Use ${host}`);
   const rest = isPlain(item) ? extras(item) : [];
   setText($("#more-title"), cfg.moreTitle);
   setText($("#more-keys"), rest.map(([key]) => key).join(", "));
@@ -169,6 +167,7 @@ function drawItem(at, whole) {
   }
   if (whole) fill(at.item);
   drawDerived(at);
+  if (app.kind === "services" && isPlain(at.item)) drawStatus(at, whole);
 }
 
 // These wrap, but hold one line: Enter is done, and pasted breaks are spaces.
@@ -186,12 +185,6 @@ more.addEventListener("input", onMore);
 $("#f-section").addEventListener("change", (e) => {
   moveDraft(() => moveItem(app.selected, e.target.value));
   tileOf(app.selected)?.scrollIntoView({ block: "center", behavior: "smooth" });
-});
-$("#ping-fill").addEventListener("click", (e) => {
-  e.preventDefault();
-  const host = hostOf($("#f-href").value);
-  $("#f-ping").value = host;
-  setField("ping", host);
 });
 $("#item-duplicate").addEventListener("click", () => duplicateItem());
 $("#item-delete").addEventListener("click", () => deleteItem());

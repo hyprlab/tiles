@@ -18,7 +18,7 @@
 
     <div class="found-link" id="found-link" hidden>
       <p class="found-link-what"><span class="found-dot" id="found-dot"></span><span id="found-what"></span></p>
-      <label class="switch switch--small"><input type="checkbox" role="switch" id="found-keep"><span>Keep it up to date</span></label>
+      <label class="switch switch--small"><input type="checkbox" role="switch" id="found-keep"><span>Follow it when it moves</span></label>
       <button type="button" class="note textlink" id="found-unlink"></button>
     </div>
     <div class="found-link" id="found-none" hidden>
@@ -44,13 +44,13 @@
       <select class="input" id="f-section"></select>
     </label>
 
-    <label class="field" data-plain data-only="services">
-      <span class="label">Ping <button type="button" class="note textlink" id="ping-fill" hidden></button></span>
-      <input class="input" id="f-ping" autocomplete="off" spellcheck="false" placeholder="Host or IP address">
-    </label>
-    {# Shown by link-field.js for an entry that is nothing found. #}
-    <div class="field" id="address-check" hidden>
-      <label class="switch switch--small"><input type="checkbox" role="switch" id="f-address-check"><span>Check that its address answers</span></label>
+    {# Each switch shows its field, filled in for you (status-field.js). #}
+    <div class="field status-field" data-plain data-only="services">
+      <span class="label">Service status</span>
+      <label class="switch switch--small"><input type="checkbox" role="switch" id="ping-on"><span>Ping</span></label>
+      <input class="input" id="f-ping" autocomplete="off" spellcheck="false" placeholder="IP address" aria-label="Ping" hidden>
+      <label class="switch switch--small"><input type="checkbox" role="switch" id="monitor-on"><span>Site monitor</span></label>
+      <input class="input" id="f-siteMonitor" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" aria-label="Site monitor" hidden>
     </div>
 
     <div class="field" data-plain>

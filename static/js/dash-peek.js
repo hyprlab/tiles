@@ -25,20 +25,14 @@ function asked(config, status) {
   ].filter(Boolean);
 }
 
-// What Tiles knows of it by itself: the container or device it is, or whether its
-// address answers (found.js).
+// What Tiles knows of it by itself: the container or device it is (found.js).
 function known(entry) {
-  if (!entry) return [];
-  const { found, state, checked } = entry;
-  if (found) {
-    return [
-      { label: "Found", value: `${found.name}, ${whereIs(found)}` },
-      { label: "State", value: state.text, up: state.up },
-      { label: "Image", value: found.image },
-    ];
-  }
-  if (checked === false) return [{ label: "Address check", value: "Off for this one" }];
-  return checked ? [{ label: "Address check", value: state.detail || "Not asked yet", up: state.detail ? state.up : null }] : [];
+  const found = entry && entry.found;
+  return found ? [
+    { label: "Found", value: `${found.name}, ${whereIs(found)}` },
+    { label: "State", value: entry.state.text, up: entry.state.up },
+    { label: "Image", value: found.image },
+  ] : [];
 }
 
 // tileOf(cell): { item, name, entry, status } for a link's cell, or nothing.

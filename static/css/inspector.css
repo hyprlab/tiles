@@ -92,3 +92,8 @@
 .side-grip:focus-visible { outline: none; }
 html.is-widening, html.is-widening * { cursor: col-resize !important; user-select: none; }
 @media (max-width: 700px) { .side-grip { display: none; } }
+
+/* Service status: a switch for each check, its field under it once on (status-field.js). */
+.status-field { display: grid; gap: 10px; justify-items: start; }
+.status-field .label { margin-bottom: 0; }
+.status-field .input { justify-self: stretch; margin-bottom: 4px; }

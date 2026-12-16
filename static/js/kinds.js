@@ -7,11 +7,11 @@ export const KINDS = {
     item: "service",
     group: "section",
     groups: "sections",
-    fields: ["icon", "href", "description", "ping"],
+    fields: ["icon", "href", "description", "ping", "siteMonitor"],
     url: "/api/config",
     base: "/api",
     moreTitle: "Widget and other settings",
-    moreHint: "Anything else Homepage accepts for a service, as YAML: widget, server, container, siteMonitor.",
+    moreHint: "Anything else Homepage accepts for a service, as YAML: widget, server, container.",
     morePlaceholder: "widget:\n  type: plex\n  url: http://plex.lan:32400\n  key: your-token",
   },
   bookmarks: {

@@ -1,38 +1,26 @@
-"""The card by a link on the dashboard: everything asked of it, with a triangle to
-the link; and an entry whose address Tiles visits, said as Running."""
-
-import json
+"""Peek, the card by a link on the dashboard: everything asked of it, with a
+triangle to the link; and a site monitor that answers, said as Running."""
 
 from playwright.sync_api import expect
 
-from .conftest import PHONE, tile, until
+from .conftest import PHONE
 
 SERVICES = """---
 - Media:
     - Plex: {href: "http://plex.lan", ping: plex.lan, description: Films}
 - Network:
-    - Printer: {href: "http://printer.lan"}
+    - Printer: {href: "http://printer.lan", siteMonitor: "http://printer.lan"}
 """
-ANSWERED = {"up": True, "text": "Running", "detail": "Answered in 12 ms"}
+ANSWERS = {
+    "ping": {"plex.lan": {"up": False, "text": "No answer"}},
+    "site": {"http://printer.lan": {"up": True, "text": "12 ms"}},
+    "container": {},
+}
 
 
-def with_answers(page, state=ANSWERED):
-    """The server's word on each entry, with the printer's address answering."""
-
-    def answer(route):
-        found = route.fetch().json()
-        for entry in found["entries"]:
-            if entry["name"] == "Printer":
-                entry["state"] = state
-        route.fulfill(json=found)
-
-    page.route("**/api/dynamic", answer)
-    page.route(
-        "**/api/dashboard/status",
-        lambda route: route.fulfill(
-            json={"ping": {"plex.lan": {"up": False, "text": "No answer"}}, "site": {}, "container": {}}
-        ),
-    )
+def with_answers(page):
+    """Plex's ping doesn't answer; the printer's site monitor does."""
+    page.route("**/api/dashboard/status", lambda route: route.fulfill(json=ANSWERS))
     page.reload()
 
 
@@ -91,28 +79,14 @@ def test_on_a_phone_it_opens_under_or_over(site):
     assert box["y"] >= link["y"] + link["height"] or box["y"] + box["height"] <= link["y"]
 
 
-def test_an_address_that_answers_is_running(site):
+def test_a_site_monitor_that_answers_is_running(site):
     page = opened(site, "dashboard")
     printer = page.locator(".dash-tile", has_text="Printer")
     expect(printer.locator(".dash-state")).to_have_text("Running")
     printer.hover()
-    expect(page.locator("#dash-peek dd", has_text="Answered in 12 ms")).to_have_attribute("data-up", "true")
-
-
-def test_the_check_is_turned_off_for_one_entry_in_its_panel(site):
-    page = opened(site, "services")
-    sent = []
-
-    def check(route):
-        sent.append(json.loads(route.request.post_data))
-        route.fulfill(json={})
-
-    page.route("**/api/dynamic/check", check)
-    tile(page, "Printer").click()
-    switch = page.locator("#f-address-check")
-    expect(switch).to_be_checked()
-    switch.click()
-    until(page, lambda: sent == [{"entry": "s:services:Printer", "check": False}])
+    expect(page.locator("#dash-peek dd", has_text="http://printer.lan: 12 ms")).to_have_attribute(
+        "data-up", "true"
+    )
 
 
 def test_peek_is_turned_off_in_settings(site):

@@ -129,17 +129,19 @@ search.addEventListener("keydown", (e) => {
 // ————— Up or down —————
 
 // What a service asks to have checked, and what its container or device says of itself.
-const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key]).filter(Boolean) : []);
+const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key] && { ...status[kind][key], kind }).filter(Boolean) : []);
 const entryFor = (tile) => (tile.section.dataset.kind === "services" && isPlain(tile.item) ? entryOf(tile.section.dataset.name, tile.item.name) : null);
 function answersFor(tile) {
   const found = entryFor(tile);
   return [...asked(tile), ...(found && found.state.up !== null ? [found.state] : [])];
 }
 
-// A name is worth more room than the reason, which is there to be pointed at.
-function wordFor({ up, text }) {
+// A name is worth more room than the reason, which is in Peek. A site monitor
+// that answers is running, like a container; a ping says how fast.
+function wordFor({ up, text, kind }) {
   if (up === false) return "Down";
-  return up && config.style.status === "words" ? "Up" : text;
+  if (up && config.style.status === "words") return "Up";
+  return up && kind === "site" ? "Running" : text;
 }
 
 function drawState(tile) {

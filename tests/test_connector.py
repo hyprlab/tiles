@@ -141,23 +141,20 @@ def test_tiles_asks_with_the_token_and_says_what_went_wrong(monkeypatch):
         machines.scan(nas, None)
 
 
-def test_only_what_is_on_the_network_here_is_called_on(monkeypatch):
-    assert links.on_this_network("http://10.0.0.5:8080") and links.on_this_network("http://127.0.0.1")
-    assert not links.on_this_network("https://1.1.1.1") and not links.on_this_network(
-        "http://no.such.host.invalid"
-    )
+def test_only_a_site_monitor_is_called_on(monkeypatch):
     monkeypatch.setattr(links.probes, "visit", lambda url: {"up": True, "text": url})
-    found = links.ask(
+    rows = [
+        {"entry": {"key": "a", "href": "http://10.0.0.5", "monitor": ""}, "found": None},
         {
-            "a": {"href": "http://10.0.0.5"},
-            "b": {"href": "https://1.1.1.1"},
-            "c": {"href": "https://1.1.1.1", "monitor": "https://1.1.1.1/health"},
-        }
-    )
-    assert found == {
-        "a": {"up": True, "text": "http://10.0.0.5"},
-        "c": {"up": True, "text": "https://1.1.1.1/health"},
-    }
+            "entry": {"key": "b", "href": "https://1.1.1.1", "monitor": "https://1.1.1.1/health"},
+            "found": None,
+        },
+        {
+            "entry": {"key": "c", "href": "http://nas.lan", "monitor": "http://nas.lan"},
+            "found": {"key": "c:1"},
+        },
+    ]
+    assert links.ask(links.watched(rows)) == {"b": {"up": True, "text": "https://1.1.1.1/health"}}
 
 
 def test_what_begins_to_wait_is_posted_where_asked(monkeypatch):

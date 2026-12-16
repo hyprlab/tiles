@@ -31,6 +31,9 @@ EARLIER = (
     "seen",
     "homepage_sorted",
     "ready",
+    # Entries whose address Tiles checked by itself was turned off for, before only
+    # a site monitor was watched.
+    "unchecked",
 )
 log = logging.getLogger(__name__)
 
@@ -47,9 +50,7 @@ class Dynamic:
         self.turn = threading.Lock()  # one round at a time
         self.live = {}  # key -> what changes by the minute, from the last round
         self.heard = {}  # machine id -> how it last answered
-        self.answers = {}  # entry key -> whether an entry that is nothing found answered
-        self.asked_at = 0.0
-        self.visited = False  # whether self.answers holds a whole round of them
+        self.asked_at = 0.0  # when the site monitors were last visited
         self.found_at = 0.0  # when the machines last looked around their networks
         self.around = {}  # machine id -> how that went
         self.at = 0.0
@@ -63,10 +64,6 @@ class Dynamic:
     def options(self) -> dict:
         kept = {key: value for key, value in self.get("options", {}).items() if key in choices.DEFAULTS}
         return {**choices.DEFAULTS, **kept}
-
-    def unchecked(self) -> set:
-        """The entries whose address isn't visited, though it could be."""
-        return set(self.get("unchecked", []))
 
     def by_id(self) -> dict:
         return {machine["id"]: machine for machine in self.get("machines", [])}
@@ -97,9 +94,9 @@ class Dynamic:
         if looking and now - self.found_at >= network.EVERY:
             self.found_at = now
             got.devices = network.ask(looking, self.docker)
-        if self.options()["links"] and now - self.asked_at >= links.EVERY:
+        if now - self.asked_at >= links.EVERY:
             self.asked_at = now
-            got.answers = links.ask(links.alone(self.paired(by_id=by_id).rows, self.unchecked()))
+            got.answers = links.ask(links.watched(self.paired(by_id=by_id).rows))
         return got
 
     def _containers(self, got: gather.Gathered, tank: Tank, by_id: dict) -> dict:
@@ -138,11 +135,9 @@ class Dynamic:
         tank.watch({row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}, by_id)
         was["links"] = self._follow(paired, tank, by_id, was["links"])
         self._unplaced(paired, tank, got, quiet)
-        alone = links.alone(paired.rows, self.unchecked())
-        if got.answers is not None or not self.options()["links"]:
-            self.answers = {key: answer for key, answer in (got.answers or {}).items() if key in alone}
-            self.visited = got.answers is not None
-        tank.links(alone, {key: answer["up"] for key, answer in (got.answers or {}).items()})
+        tank.links(
+            links.watched(paired.rows), {key: answer["up"] for key, answer in (got.answers or {}).items()}
+        )
         was["looked"] = {key: each for key, each in got.looked.items() if key in tank.known}
         for key in set(got.looked) - set(was["looked"]):
             self.icons.forget(got.looked[key].get("icon", ""))
@@ -229,9 +224,7 @@ class Dynamic:
 
     def told(self, by_id: dict) -> view.Told:
         told = view.Told(self.get("known", {}), self.get("looked", {}), by_id, self.get("links", {}))
-        told.live, told.heard, told.answers = self.live, self.heard, self.answers
-        told.unchecked, told.checking = self.unchecked(), self.options()["links"]
-        told.visited = self.visited
+        told.live, told.heard = self.live, self.heard
         told.library = self.icons.from_library
         return told
 

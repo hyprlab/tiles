@@ -34,7 +34,7 @@ def test_an_entry_kept_up_to_date_follows_its_container_and_can_be_put_back(site
     lab.connect()
     page = site.open("/?view=services")
     tile(page, "Sonarr").click()
-    page.locator("#found-link").get_by_role("switch", name="Keep it up to date").check()
+    page.locator("#found-link").get_by_role("switch", name="Follow it when it moves").check()
     until(page, lambda: next(e for e in lab.setup()["entries"] if e["name"] == "Sonarr")["keep"])
     lab.has(
         "nas.test",
@@ -77,7 +77,7 @@ def test_the_panel_says_what_an_entry_is(site, lab):
     page.locator("[data-iid]", has_text="Films").click()
     box = page.locator("#found-link")
     expect(box).to_contain_text("Plex, on nas: Running")
-    box.get_by_role("switch", name="Keep it up to date").check()
+    box.get_by_role("switch", name="Follow it when it moves").check()
     until(page, lambda: lab.setup()["entries"][0]["keep"])
     page.locator("[data-iid]", has_text="Router").click()
     expect(box).to_be_hidden()
