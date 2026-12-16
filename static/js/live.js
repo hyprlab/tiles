@@ -1,16 +1,19 @@
 /* What moves on the dashboard by itself: the clock, the weather, how busy the
  * server is, what is up, and the files if something else changes them. It only
- * asks while the dashboard is on the screen. */
+ * asks while the dashboard is on the screen, and asks again the moment it is back
+ * on it. */
 import { api } from "./api.js";
-import { setStatus, showDown, tally } from "./dashboard.js";
+import { showDown, tally } from "./dashboard.js";
 import { config, loadConfig } from "./dashboard-config.js";
 import { $, h, setChildren, setText, svg } from "./dom.js";
-import { checkAgain } from "./recheck.js";
+import { loadFound, model } from "./found.js";
+import { checkAgain, followStatus } from "./recheck.js";
 import { catchUp } from "./save.js";
 import { app, onChange, unsaved } from "./store.js";
 
 const row = $("#dash-stats");
 const SECOND = 1000;
+const BACK = 5 * SECOND;   // looked at again sooner than this, what was asked still stands
 
 // ————— The figures at the top —————
 
@@ -97,11 +100,14 @@ function drawClock() {
 
 // ————— Asking —————
 
+// back: the dashboard has just come into view again. Weather changes slowly, and
+// what the machines run is otherwise asked by the server itself every minute.
 const JOBS = [
   { every: 5 * SECOND, when: () => config.resources, run: () => api("/api/dashboard/resources").then(drawResources) },
-  { every: 30 * SECOND, when: () => true, run: () => api("/api/dashboard/status").then(setStatus).then(drawDown) },
+  { every: 30 * SECOND, when: () => true, run: (back) => followStatus(back ? BACK / SECOND : undefined, drawDown) },
   { every: 60 * SECOND, when: () => true, run: () => Promise.all([loadConfig(), catchUp()]) },
-  { every: 900 * SECOND, when: () => config.weather, run: () => api("/api/dashboard/weather").then(drawWeather) },
+  { every: Infinity, when: () => model.machines.length, run: () => api("/api/dynamic/scan", { method: "POST" }).then(loadFound) },
+  { every: 900 * SECOND, back: false, when: () => config.weather, run: () => api("/api/dashboard/weather").then(drawWeather) },
 ];
 
 // Signed out: to the sign-in page and back, unless there is work to lose. Any
@@ -110,21 +116,24 @@ function onTrouble(err) {
   if (err.status === 401 && !unsaved().length) location.reload();
 }
 
-async function start(job) {
+async function start(job, back) {
   job.busy = true;
   job.last = Date.now();
-  await job.run().catch(onTrouble);
+  await job.run(back).catch(onTrouble);
   job.busy = false;
 }
 
-function tick() {
+function tick(back = false) {
   if (!app.dashboard || document.hidden) return;
   drawClock();
-  JOBS.filter((job) => !job.busy && job.when() && Date.now() - (job.last || 0) >= job.every).forEach(start);
+  const due = (job) => Date.now() - (job.last || 0) >= (back && job.back !== false ? BACK : job.every);
+  JOBS.filter((job) => !job.busy && job.when() && due(job)).forEach((job) => start(job, back));
 }
 
 setInterval(tick, SECOND);
-document.addEventListener("visibilitychange", tick);
+// Another tab, another window or another app, and back: as Homepage does.
+document.addEventListener("visibilitychange", () => tick(true));
+window.addEventListener("focus", () => tick(true));
 onChange((why) => {
   // Another place chosen, or something else to check: don't wait for the next round.
   if (why === "dashboard") JOBS.forEach((job) => { if (job.every !== 60 * SECOND) job.last = 0; });

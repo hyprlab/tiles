@@ -8,13 +8,14 @@ Each gives {"up": bool, "text": str}; up is None when it couldn't be checked.
 Only what services.yaml names is ever asked.
 """
 
+import logging
 import os
 import socket
 import struct
 import threading
 import time
 import warnings
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import quote, urlsplit
 
 import requests
@@ -27,6 +28,8 @@ import discovery
 PING_WAIT = 1.5
 SITE_WAIT = 6
 FRESH = 20  # seconds a round of checks is good for, however many pages ask
+
+log = logging.getLogger(__name__)
 
 
 def _checksum(data: bytes) -> int:
@@ -147,12 +150,75 @@ def entries(node):
                 yield from entries(value)
 
 
+KINDS = ("ping", "site", "container")
+LONGEST = 30  # seconds the slowest check could take, with room to spare
+
+
+class Round:
+    """Every check asked once, all at the same time. Any number of pages may
+    follow it and be given each answer as it comes."""
+
+    def __init__(self, jobs: dict, wanted: str = ""):
+        self.wanted = wanted
+        self.started = time.monotonic()
+        self.answers = {kind: {} for kind in KINDS}
+        self._order = []  # (kind, key), as they were answered
+        self._total = len(jobs)
+        self._new = threading.Condition()
+        threading.Thread(target=self._ask, args=(jobs,), name="checks", daemon=True).start()
+
+    def _ask(self, jobs: dict):
+        with ThreadPoolExecutor(max_workers=32) as pool:
+            asked = {pool.submit(job[0], *job[1:]): where for where, job in jobs.items()}
+            for future in as_completed(asked):
+                try:
+                    answer = future.result()
+                except Exception:  # noqa: BLE001 - one broken check must not hold up the rest
+                    log.exception("A check failed")
+                    answer = {"up": None, "text": "Couldn't be checked"}
+                self.put(*asked[future], answer)
+
+    def put(self, kind: str, key: str, answer: dict):
+        with self._new:
+            self.answers[kind][key] = answer
+            self._order.append((kind, key))
+            self._new.notify_all()
+
+    @property
+    def done(self) -> bool:
+        return len(self._order) >= self._total
+
+    def follow(self):
+        """What is answered so far, then what is answered after it, until all is."""
+        seen = 0
+        while True:
+            with self._new:
+                part = {kind: {} for kind in KINDS}
+                for kind, key in self._order[seen:]:
+                    part[kind][key] = self.answers[kind][key]
+                seen = len(self._order)
+            yield part
+            if seen >= self._total or not self._more(seen):
+                return
+
+    def _more(self, seen: int) -> bool:
+        """Waits for an answer after the first seen; False if none comes."""
+        with self._new:
+            return self._new.wait_for(lambda: len(self._order) > seen, LONGEST)
+
+    def wait(self) -> dict:
+        for _ in self.follow():
+            pass
+        with self._new:
+            return {kind: dict(answers) for kind, answers in self.answers.items()}
+
+
 class Rounds:
-    """Every check the file asks for, at once, and no more often than FRESH."""
+    """The latest round, shared by every page that asks."""
 
     def __init__(self):
         self._lock = threading.Lock()
-        self._last = (None, 0.0, None)
+        self._round = None
 
     @staticmethod
     def _jobs(configs, servers: dict, config_dir: str) -> dict:
@@ -171,31 +237,26 @@ class Rounds:
                 jobs["container", f"{server}/{name}"] = (container, name, where, config_dir)
         return jobs
 
-    def run(self, services, servers: dict, config_dir: str, now: bool = False) -> dict:
-        """now: ask again, however fresh the last round is."""
+    def latest(self, services, servers: dict, config_dir: str, within: float = FRESH) -> Round:
+        """The round going on, or one begun within that many seconds, or else a new one."""
         jobs = self._jobs(entries(services), servers, config_dir)
         wanted = repr(sorted(jobs.items(), key=lambda job: job[0]))
         with self._lock:
-            before, at, result = self._last
-            if now or before != wanted or time.monotonic() - at > FRESH:
-                result = self._ask(jobs)
-                self._last = (wanted, time.monotonic(), result)
-        return result
+            last = self._round
+            stale = last is None or (last.done and time.monotonic() - last.started > within)
+            if stale or last.wanted != wanted:
+                self._round = Round(jobs, wanted)
+            return self._round
+
+    def run(self, services, servers: dict, config_dir: str, now: bool = False) -> dict:
+        """Every answer. now: asked again, however fresh the last round is."""
+        return self.latest(services, servers, config_dir, 0 if now else FRESH).wait()
 
     def again(self, config: dict, services, servers: dict, config_dir: str) -> dict:
         """One service's checks asked again now, and put in with the last round's."""
-        result = self.run(services, servers, config_dir)
-        fresh = self._ask(self._jobs([config], servers, config_dir))
-        with self._lock:
-            for kind, answers in fresh.items():
-                result[kind].update(answers)
-        return result
-
-    @staticmethod
-    def _ask(jobs: dict) -> dict:
-        result = {"ping": {}, "site": {}, "container": {}}
-        with ThreadPoolExecutor(max_workers=32) as pool:
-            answers = pool.map(lambda job: job[0](*job[1:]), jobs.values())
-            for (kind, key), answer in zip(jobs, answers, strict=True):
-                result[kind][key] = answer
-        return result
+        last = self.latest(services, servers, config_dir)
+        last.wait()
+        for kind, answers in Round(self._jobs([config], servers, config_dir)).wait().items():
+            for key, answer in answers.items():
+                last.put(kind, key, answer)
+        return last.wait()

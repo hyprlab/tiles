@@ -196,6 +196,14 @@ export function setStatus(found) {
   drawStatus();
 }
 
+// Answers as they come in: each stays until a newer one takes its place.
+export function addStatus(part) {
+  if (!Object.values(part).some((answers) => Object.keys(answers).length)) return;
+  status = { ...status };
+  Object.entries(part).forEach(([kind, answers]) => { status[kind] = { ...status[kind], ...answers }; });
+  drawStatus();
+}
+
 // All of it, in a card by the link the pointer rests on (dash-peek.js).
 dashPeeks($("#dashboard"), (el) => {
   const tile = tiles.find((each) => each.cell === el);

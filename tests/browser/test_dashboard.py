@@ -169,7 +169,7 @@ def test_what_is_down_stands_out(site):
     page = site.open("/?view=services")
     down = {"plex.lan": {"up": False, "text": "No answer"}, "10.0.0.1": {"up": True, "text": "3 ms"}}
     page.route(
-        "**/api/dashboard/status",
+        "**/api/dashboard/status*",
         lambda route: route.fulfill(json={"ping": down, "site": {}, "container": {}}),
     )
     engage(page)

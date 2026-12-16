@@ -263,6 +263,11 @@ link that names a view still opens that view.
 - **Refresh all:** the refresh button in the bar asks every check at once, and every
   machine for its containers and its network, rather than waiting for the next
   round (every 30 seconds for checks, every minute for containers).
+- **Up to date:** come back to the dashboard from another tab, window or app and it
+  asks again at once: every check, the files, the server's figures and every machine
+  for its containers. Each check's answer shows as it comes in, so one that answers
+  at once isn't held up by one that never does. Back within five seconds, what it
+  had stands.
 - **Sidebar:** it slides out of the way, and the button at the top left brings it
   back. To keep it, turn on Settings > Dashboard > **Always show the sidebar**.
   That choice is kept in your browser.

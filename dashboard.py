@@ -8,12 +8,13 @@ looks is dashboard_style.py.
 Homepage's files are only read here, never written.
 """
 
+import json
 import os
 import threading
 
 import requests
 import yaml
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, request
 
 import dashboard_style
 import host_stats
@@ -199,13 +200,15 @@ class Dashboard:
             self.settings.set(dashboard=ours)
         return self.options()
 
+    def _checked(self):
+        folder, file = os.path.split(self.services_path())
+        servers = read_yaml(folder, "docker.yaml")
+        return read_yaml(folder, file), servers if isinstance(servers, dict) else {}, folder
+
     def status(self, now: bool = False, group: str = "", name: str = "") -> dict:
         """What every check answered. now: asked again at once; with a group and a
         name, only that service's."""
-        folder, file = os.path.split(self.services_path())
-        servers = read_yaml(folder, "docker.yaml")
-        servers = servers if isinstance(servers, dict) else {}
-        services = read_yaml(folder, file)
+        services, servers, folder = self._checked()
         if not name:
             return self.rounds.run(services, servers, folder, now=now)
         # One in a group inside a group shows in the outer one's.
@@ -213,6 +216,10 @@ class Dashboard:
         if config is None:
             raise ValueError(f"There is no {name} in {group}. Reload the page.")
         return self.rounds.again(config, services, servers, folder)
+
+    def following(self, within: float):
+        """The answers of a round begun within that many seconds, as they come."""
+        return self.rounds.latest(*self._checked(), within).follow()
 
     def blueprint(self) -> Blueprint:
         bp = Blueprint("dashboard", __name__)
@@ -232,7 +239,10 @@ class Dashboard:
 
         @bp.get("/api/dashboard/status")
         def status():
-            return jsonify(self.status())
+            # A line of what is in so far, then a line as each answer comes.
+            parts = self.following(request.args.get("within", probes.FRESH, type=float))
+            lines = (json.dumps(part) + "\n" for part in parts)
+            return Response(lines, mimetype="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
         @bp.post("/api/dashboard/status")
         def status_now():

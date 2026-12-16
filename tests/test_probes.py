@@ -133,3 +133,12 @@ def test_a_service_is_found_by_its_group_and_name():
     assert dashboard.service_in(services, "Media", "Deep") is None
     assert dashboard.service_in(services, None, "Deep") == {"siteMonitor": "http://deep"}
     assert dashboard.service_in(services, "Media", "Nothing") is None
+
+
+def test_a_check_that_breaks_does_not_hold_up_the_round(monkeypatch):
+    def broken(target):
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(probes, "ping", broken)
+    found = probes.Rounds().run(yaml.safe_load(SERVICES), {}, "")
+    assert found["ping"]["127.0.0.1"] == {"up": None, "text": "Couldn't be checked"}

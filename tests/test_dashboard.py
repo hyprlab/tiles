@@ -1,5 +1,8 @@
 """What the dashboard takes from Homepage's files, and from its own settings."""
 
+import json
+import threading
+
 import pytest
 import requests
 
@@ -16,6 +19,10 @@ def write(config, app):
 
 def options(client):
     return client.get("/api/dashboard").get_json()
+
+
+def lines(resp):
+    return [json.loads(line) for line in resp.get_data(as_text=True).splitlines()]
 
 
 def test_with_nothing_to_go_by(client, write):
@@ -60,7 +67,7 @@ def test_files_that_make_no_sense_are_not_fatal(client, write, text):
     for name in ("settings.yaml", "widgets.yaml", "docker.yaml", "services.yaml"):
         write(name, text)
     assert client.get("/api/dashboard").status_code == 200
-    assert client.get("/api/dashboard/status").get_json() == {"ping": {}, "site": {}, "container": {}}
+    assert lines(client.get("/api/dashboard/status")) == [{"ping": {}, "site": {}, "container": {}}]
 
 
 def test_an_older_layout():
@@ -142,3 +149,32 @@ def test_checks_are_asked_again_on_demand(client, write, monkeypatch):
     assert client.post("/api/dashboard/status", json={}).status_code == 200
     gone = client.post("/api/dashboard/status", json={"group": "Lab", "name": "Gone"})
     assert gone.status_code == 400 and "Reload" in gone.get_json()["error"]
+
+
+def test_each_answer_is_sent_as_it_comes(client, write, monkeypatch):
+    slow, asked = threading.Event(), []
+
+    def ping(target):
+        asked.append(target)
+        if target == "10.0.0.2":
+            slow.wait(5)
+        return {"up": True, "text": target}
+
+    monkeypatch.setattr(dashboard.probes, "ping", ping)
+    write("docker.yaml", "")
+    write("services.yaml", "- Lab:\n  - Fast: {ping: 10.0.0.1}\n  - Slow: {ping: 10.0.0.2}\n")
+    resp = client.get("/api/dashboard/status?within=0")
+    parts = resp.iter_encoded()
+    seen = {}
+    while "10.0.0.1" not in seen:
+        seen.update(json.loads(next(parts))["ping"])
+    # The fast one is in while the slow one is still being asked.
+    assert "10.0.0.2" not in seen
+    slow.set()
+    for part in parts:
+        seen.update(json.loads(part)["ping"])
+    assert set(seen) == {"10.0.0.1", "10.0.0.2"} and len(asked) == 2
+    # Asked again within a few seconds, the same round is enough.
+    assert lines(client.get("/api/dashboard/status?within=5"))[0]["ping"] == seen and len(asked) == 2
+    lines(client.get("/api/dashboard/status?within=0"))
+    assert len(asked) == 4

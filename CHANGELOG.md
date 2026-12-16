@@ -26,6 +26,10 @@ of these sections.
   Notifications in a service's panel says what each does.
 
 ### Changed
+- The dashboard asks everything again the moment it comes back into view from another tab,
+  window or app, as Homepage does: every check, the files, the server's figures and the
+  machines' containers. Each check's answer shows as it comes in, there and after Refresh
+  all, instead of all of them waiting for the slowest.
 - The dashboard shows a chip for each check a service has (its container's or device's
   state, Ping and Site monitor), each colored by its own answer, instead of one chip for
   the worst of them. Each says which it is: Running or Container down for a container,

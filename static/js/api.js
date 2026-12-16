@@ -22,12 +22,37 @@ export async function api(url, { method, body, keepalive = false } = {}, retried
   if (status === 400 && data.error === BAD_TOKEN && !retried && (await freshToken())) {
     return api(url, { method, body, keepalive }, true);
   }
+  throw failure(status, data);
+}
+
+function failure(status, data) {
   const err = new ApiError(data.error || "Something went wrong on the server.", status, data);
   if (status === 401) {
     signedOut();
     err.told = true;   // toastError() has nothing to add
   }
-  throw err;
+  return err;
+}
+
+const UNREACHABLE = "Can't reach the server. Check that the container is running.";
+
+// A read answered a line at a time, as the server learns it: each line's JSON is
+// handed to each() as it comes, and it resolves once the last one is in.
+export async function apiLines(url, each) {
+  try {
+    const res = await fetch(url, { headers: { Accept: "application/x-ndjson" } });
+    if (!res.ok) throw failure(res.status, await res.json().catch(() => ({})));
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let rest = "";
+    for (let read = await reader.read(); !read.done; read = await reader.read()) {
+      const lines = (rest + read.value).split("\n");
+      rest = lines.pop();
+      lines.filter((line) => line.trim()).forEach((line) => each(JSON.parse(line)));
+    }
+    if (rest.trim()) each(JSON.parse(rest));
+  } catch (err) {
+    throw err instanceof ApiError ? err : new ApiError(UNREACHABLE, 0, {});
+  }
 }
 
 async function send(url, method, body, keepalive) {
@@ -40,7 +65,7 @@ async function send(url, method, body, keepalive) {
   try {
     res = await fetch(url, { method, headers, body, keepalive });
   } catch {
-    throw new ApiError("Can't reach the server. Check that the container is running.", 0, {});
+    throw new ApiError(UNREACHABLE, 0, {});
   }
   const data = await res.json().catch(() => ({}));
   return { status: res.status, ok: res.ok, data };

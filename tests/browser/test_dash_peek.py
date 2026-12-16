@@ -25,7 +25,7 @@ ANSWERS = {
 
 def with_answers(page):
     """Plex's ping doesn't answer; the printer's site monitor does."""
-    page.route("**/api/dashboard/status", lambda route: route.fulfill(json=ANSWERS))
+    page.route("**/api/dashboard/status*", lambda route: route.fulfill(json=ANSWERS))
     page.reload()
 
 
@@ -161,10 +161,13 @@ def answering(page, fresh):
         if route.request.method == "POST":
             asked.append(route.request.post_data_json)
             route.fulfill(json=fresh)
+        elif route.request.url.endswith("?within=0"):
+            asked.append("all")
+            route.fulfill(json=fresh)
         else:
             route.fulfill(json=ANSWERS)
 
-    page.route("**/api/dashboard/status", answer)
+    page.route("**/api/dashboard/status*", answer)
     return asked
 
 
@@ -208,5 +211,5 @@ def test_the_bar_checks_everything_again(site):
     asked = answering(page, FRESH)
     page.click("#dash-recheck")
     expect(page.locator(".dash-tile", has_text="Switch").locator(".dash-chip").nth(1)).to_have_text("Down")
-    assert asked == [{}]
+    assert asked == ["all"]
     expect(page.locator("#dash-recheck")).not_to_have_attribute("aria-busy", "true")

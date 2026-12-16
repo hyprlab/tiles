@@ -229,7 +229,13 @@ const tellOf = (d) => app.dashboard || toast(`${d.cfg.file} changed on disk. Thi
 // window. Coming back, take the new version unless there is work to lose;
 // then saving it will say so.
 const idle = (d) => d.loaded && !d.changes().count && !running;
-export async function catchUp() {
+let catching = null;   // one at a time: two would both see the change and load it twice
+export function catchUp() {
+  catching ||= takeNewer().finally(() => { catching = null; });
+  return catching;
+}
+
+async function takeNewer() {
   for (const d of Object.values(app.docs).filter(idle)) {
     const found = await api(d.cfg.url).catch(() => null);
     if (!found || found.mtime === d.mtime || !idle(d)) continue;

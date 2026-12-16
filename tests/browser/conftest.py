@@ -144,7 +144,7 @@ def answer_icons(context):
         route.fulfill(json={"icons": {n: {"body": body, "width": 24, "height": 24} for n in names}})
 
     context.route("**/api/iconify/icons?**", glyphs)
-    context.route("**/api/dashboard/status", lambda route: route.fulfill(json=STATUS))
+    context.route("**/api/dashboard/status*", lambda route: route.fulfill(json=STATUS))
     context.route(
         "**/api/iconify/search?**",
         lambda route: route.fulfill(json={"icons": ["mdi:plex", "fa6-solid:film"]}),
