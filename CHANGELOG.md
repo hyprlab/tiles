@@ -28,6 +28,7 @@ of these sections.
   the worst of them. Each says which it is: Running or Container down for a container,
   Online or Device offline for a device, how fast or Down for a ping, Site up or Site down for a site
   monitor.
+  The ping's chip is always last, at the far right.
 - A device's state says Online instead of On the network.
 - The Service status heading in a service's panel is now Service status chips.
 - The box in a service's panel for what Tiles found says it a line at a time: Container (or

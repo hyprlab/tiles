@@ -242,8 +242,8 @@ link that names a view still opens that view.
   edited in the file.
 - **Full screen:** the button at the top right, or `F`. After three seconds
   without the mouse or the keyboard, the bar and the pointer go away.
-- **Service status:** a chip for each check a service has, in the order its panel
-  lists them: the state of its container or device, then Ping, then Site monitor.
+- **Service status:** a chip for each check a service has: the state of its
+  container or device first, then Site monitor, with Ping always at the far right.
   Each is green or red by its own answer: a container says **Running** or
   **Container down**, a device **Online** or **Device offline**, a ping how fast or **Down**,
   and a site monitor **Site up** or **Site down**. Resting the pointer on a chip

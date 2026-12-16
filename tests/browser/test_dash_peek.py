@@ -118,10 +118,11 @@ def test_peek_is_turned_off_in_settings(site):
 def test_each_check_has_a_chip_of_its_own(site):
     page = opened(site, "dashboard")
     chips = page.locator(".dash-tile", has_text="Switch").locator(".dash-chip")
-    expect(chips).to_have_text(["2 ms", "Site down"])
-    expect(chips.nth(0)).to_have_class("dash-chip is-up")
-    expect(chips.nth(1)).to_have_class("dash-chip is-down")
-    expect(chips.nth(1)).to_have_attribute("title", "Site monitor: Error 500")
+    expect(chips).to_have_text(["Site down", "2 ms"])
+    # The ping is always last.
+    expect(chips.nth(1)).to_have_class("dash-chip is-up")
+    expect(chips.nth(0)).to_have_class("dash-chip is-down")
+    expect(chips.nth(0)).to_have_attribute("title", "Site monitor: Error 500")
 
 
 def test_on_a_card_the_chips_have_the_top_to_themselves(site):

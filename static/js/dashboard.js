@@ -137,7 +137,9 @@ function answersFor(tile) {
   const found = entryFor(tile);
   const shown = found && found.show !== false && found.state.up !== null;
   const own = shown ? [{ ...found.state, kind: found.found.source === "device" ? "Device state" : "Container state" }] : [];
-  return [...own, ...asked(tile)];
+  // Its own state first and the ping always last, at the far end: ONLINE, SITE UP, 1 MS.
+  const checks = asked(tile);
+  return [...own, ...checks.filter((a) => a.kind !== "ping"), ...checks.filter((a) => a.kind === "ping")];
 }
 
 // What each chip says, up and down: a ping says how fast, or Up in words, and Down.
