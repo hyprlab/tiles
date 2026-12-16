@@ -9,6 +9,9 @@ of these sections.
 
 ## Unreleased
 
+### Fixed
+- `PORT` sets the port Tiles listens on, so with `network_mode: host` it can stay on 5005.
+
 ## [2.7.0] - 2026-12-16
 
 ### Added

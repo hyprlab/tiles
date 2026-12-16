@@ -38,6 +38,10 @@ services:
     ports:
       # LAN access: http://<host>:${HOST_PORT}
       - "${HOST_PORT:-5005}:5000"
+    # To find the devices on this machine's network, use the host's network
+    # instead: uncomment the next line, remove ports: above, and add
+    # PORT=5005 to environment: so Tiles listens on 5005.
+    # network_mode: host
     volumes:
       # Mount your live Homepage config so edits land on the real services.yaml.
       # The setup wizard searches every mount for services.yaml, so this can be

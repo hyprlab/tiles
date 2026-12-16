@@ -14,5 +14,6 @@ ENV PORT=5000 \
 
 EXPOSE 5000
 
-# A single worker keeps file writes serialized; the workload is tiny.
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "--timeout", "60", "app:app"]
+# A single worker keeps file writes serialized; the workload is tiny. With no
+# --bind, gunicorn listens on 0.0.0.0:$PORT.
+CMD ["gunicorn", "--workers", "1", "--threads", "4", "--timeout", "60", "app:app"]
