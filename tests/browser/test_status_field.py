@@ -1,4 +1,4 @@
-"""Service status in the panel: Ping and Site monitor are switches, each showing
+"""Service status chips in the panel: Ping and Site monitor are switches, each showing
 its field filled in for you, and either can be changed by hand."""
 
 from playwright.sync_api import expect

@@ -81,7 +81,7 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   shows it. Or as a list, in light or dark, on a computer or a phone.
 - **Edit in place:** click a service and change it in a panel beside the list.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
-- **Service status, filled in:** Container state, Ping and Site monitor are
+- **Service status chips, filled in:** Container state, Ping and Site monitor are
   switches in the panel, each on or off by itself and explained on hover.
   Ping is filled in with an IP address when one is known, from the address or the
   device or machine the service was found on; Site monitor with its address.

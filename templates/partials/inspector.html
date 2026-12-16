@@ -48,7 +48,7 @@
     {# Three checks, each on or off by itself; Ping's and the site monitor's
        fields are filled in for you, and each says what it is on hover (status-field.js). #}
     <div class="field status-field" data-plain data-only="services">
-      <span class="label">Service status</span>
+      <span class="label">Service status chips</span>
       <label class="switch switch--small" id="state-row" hidden><input type="checkbox" role="switch" id="state-on"><span id="state-name"></span></label>
       <label class="switch switch--small" data-tip="Whether the host answers a ping, and how fast. Homepage shows it too. A host name pings whatever it points to, which may be a proxy in front of the service rather than the service itself."><input type="checkbox" role="switch" id="ping-on"><span>Ping</span></label>
       <input class="input" id="f-ping" autocomplete="off" spellcheck="false" placeholder="IP address" aria-label="Ping" hidden>

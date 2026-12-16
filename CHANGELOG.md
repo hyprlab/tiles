@@ -10,7 +10,7 @@ of these sections.
 ## Unreleased
 
 ### Added
-- Container state (or Device state), a switch in Service status for an entry matched to a
+- Container state (or Device state), a switch in Service status chips for an entry matched to a
   container or device: whether the dashboard shows if it is running, or on the network.
 - Notifications, a switch beside Follow it when it moves: whether Notifications tells you
   when the entry's container stops or goes missing, its device isn't seen, or either moves.
@@ -29,6 +29,7 @@ of these sections.
   Online or Device offline for a device, how fast or Down for a ping, Site up or Site down for a site
   monitor.
 - A device's state says Online instead of On the network.
+- The Service status heading in a service's panel is now Service status chips.
 - The pencil on the dashboard is in the lower corner of what is pointed at, so its chips stay
   in view and can be pointed at too. On cards, the name and icon are centered in every card, chips
   or not.

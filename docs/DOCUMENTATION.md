@@ -188,7 +188,7 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   back. Everything else saves itself a moment later: dragging, sorting, deleting,
   duplicating and undoing. Yellow squares mark what isn't saved yet, and the bar says
   **Not saved** if the panel was left with changes in it. Click that to go back.
-- **Service status:** three checks, each turned on or off by itself, and each
+- **Service status chips:** three checks, each turned on or off by itself, and each
   explained when the pointer rests on it.
   - **Container state** (or **Device state**), for an entry Tiles matched to a
     container or device: whether the dashboard shows if it is running, or on the

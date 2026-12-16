@@ -1,4 +1,4 @@
-/* Service status in the panel: three checks, each on or off by itself. The state
+/* Service status chips in the panel: three checks, each on or off by itself. The state
  * of the container or device Tiles matched the entry to is shown on the dashboard
  * while its switch is on; whether you are told about it is Notifications, beside
  * Follow it when it moves (link-field.js). Ping and the site monitor are
