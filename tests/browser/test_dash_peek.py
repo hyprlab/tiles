@@ -128,11 +128,12 @@ def test_on_a_card_the_chips_have_the_top_to_themselves(site):
     assert name["y"] >= chips["y"] + chips["height"]
     # The name has the whole width beside the icon, none of it kept for the chips.
     assert switch.locator(".dash-label").evaluate("(el) => getComputedStyle(el).marginRight") == "0px"
-    # A card with no chips has its name as far down, so the names line up.
+    # A card with no chips has its name as far down, and in each, the name and the icon
+    # are in the middle.
     plain = page.locator(".dash-tile", has_text="Wiki")
     expect(plain.locator(".dash-chip")).to_have_count(0)
-
-    def top(tile):
-        return tile.locator(".dash-label").bounding_box()["y"] - tile.bounding_box()["y"]
-
-    assert abs(top(plain) - top(switch)) < 1
+    for tile in (plain, switch):
+        box = tile.bounding_box()
+        for part in (".dash-words", ".plate"):
+            at = tile.locator(part).bounding_box()
+            assert abs((at["y"] - box["y"]) - (box["y"] + box["height"] - at["y"] - at["height"])) < 2
