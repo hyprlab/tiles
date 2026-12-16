@@ -80,7 +80,7 @@ def _for_the_setup(bp: Blueprint, dyn):
             lambda ident: edits.remove_machine(dyn, ident),
         ),
         ("POST", "/api/dynamic/keep", "keep", lambda: edits.keep(dyn, _sent())),
-        ("POST", "/api/dynamic/show", "show", lambda: edits.show(dyn, _sent())),
+        ("POST", "/api/dynamic/watch", "watch", lambda: edits.watch(dyn, _sent())),
         ("POST", "/api/dynamic/unlink", "unlink", lambda: edits.unlink(dyn, _sent())),
         ("POST", "/api/dynamic/ignore", "ignore", lambda: edits.ignore(dyn, _sent())),
     )

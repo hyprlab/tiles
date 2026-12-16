@@ -132,7 +132,9 @@ class Dynamic:
             quiet = _first_looks(was["devices"], got.devices, begun)
             self.kept.set(devices=was["devices"], around_begun=sorted(begun | set(got.devices)))
         paired = self.paired(tank.known, by_id)
-        tank.watch({row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}, by_id)
+        found = {row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}
+        unwatched = {key for key in found if was["links"].get(key, {}).get("watch") is False}
+        tank.watch(found, by_id, unwatched)
         was["links"] = self._follow(paired, tank, by_id, was["links"])
         self._unplaced(paired, tank, got, quiet)
         tank.links(

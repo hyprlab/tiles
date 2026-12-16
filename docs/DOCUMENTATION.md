@@ -192,8 +192,9 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   explained when the pointer rests on it.
   - **Container state** (or **Device state**), for an entry Tiles matched to a
     container or device: whether the dashboard shows if it is running, or on the
-    network. Tiles watches it either way, and tells you when it stops or goes
-    missing. Only Tiles shows it, not Homepage.
+    network, and whether Notifications tells you when a container stops or goes
+    missing. Turned off, neither: what waits about it is taken away. Only Tiles
+    shows it, not Homepage.
   - **Ping** shows its field filled in with an IP address when one is known: the
     address's own, or that of the device or machine Tiles found the service on. A
     host name works too, but pings whatever it stands for, often a proxy in front
@@ -509,8 +510,8 @@ out of `services.yaml` without you:
 | A container or device is found that isn't in `services.yaml` | Waits | Add it to a section, which opens it in the panel, or ignore it |
 | An entry that follows what it is moved | Changes the entry | Put it back |
 | An entry that doesn't follow it moved | Waits | Update the entry or leave it |
-| An entry's container is gone for 10 minutes | Marks it down on the dashboard | Remove the entry or keep it |
-| An entry's container has been stopped for 7 days | Leaves it as it is | Remove the entry or keep it |
+| An entry's container is gone for 10 minutes, with its Container state on | Marks it down on the dashboard | Remove the entry or keep it |
+| An entry's container has been stopped for 7 days, with its Container state on | Leaves it as it is | Remove the entry or keep it |
 | An entry's site monitor hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
 | A machine stops answering | Shows its containers as they last were | Check its connector |
 

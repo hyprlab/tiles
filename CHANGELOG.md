@@ -11,8 +11,9 @@ of these sections.
 
 ### Added
 - Container state, a switch in Service status for an entry matched to a container or
-  device: whether the dashboard and Peek show if it is running, or on the network. Tiles
-  watches it and tells you when it stops or goes missing either way.
+  device: whether the dashboard shows if it is running, or on the network, and whether
+  Notifications tells you when a container stops or goes missing. It is on until you turn
+  it off; turning it off also takes away what waits about it.
 - Resting the pointer on Container state, Ping or Site monitor in a service's panel says
   what each checks and where it shows.
 

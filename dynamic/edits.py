@@ -115,9 +115,10 @@ def keep(dyn, body: dict):
     _choose(dyn, body, "keep")
 
 
-def show(dyn, body: dict):
-    """Whether the dashboard says how what an entry is is doing. Raises ValueError."""
-    _choose(dyn, body, "show")
+def watch(dyn, body: dict):
+    """Whether Tiles watches what an entry is: shows how it is doing, and tells you
+    when it stops or goes missing. Raises ValueError."""
+    _choose(dyn, body, "watch")
 
 
 def unlink(dyn, body: dict):

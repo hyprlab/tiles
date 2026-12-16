@@ -127,10 +127,11 @@ class Tank:
             elif machine in answered:
                 entry.setdefault("gone", self.now)
 
-    def watch(self, paired: dict, machines: dict):
+    def watch(self, paired: dict, machines: dict, unwatched: set = frozenset()):
         """paired: {container key: the entry it is}. Of those, one gone or stopped
-        long enough waits to be removed from the file; one that is no entry's is
-        forgotten once it is gone long enough."""
+        long enough waits to be removed from the file, unless its entry isn't
+        watched (unwatched); one that is no entry's is forgotten once it is gone
+        long enough."""
         missing = self.options["missing_minutes"] * MINUTE
         for key, entry in list(self.known.items()):
             if not key.startswith("c:"):
@@ -145,6 +146,8 @@ class Tank:
                     if flag == "gone" and self.now - entry["gone"] >= missing:
                         self.forget(key)
                         break
+                elif key in unwatched:
+                    self._drop(kind, key)
                 else:
                     wait = missing if flag == "gone" else self.options["stopped_days"] * DAY
                     if self._due(entry, flag, wait, kind, key):
