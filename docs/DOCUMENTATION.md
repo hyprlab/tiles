@@ -243,7 +243,7 @@ link that names a view still opens that view.
 - **Service status:** a chip for each check a service has, in the order its panel
   lists them: the state of its container or device, then Ping, then Site monitor.
   Each is green or red by its own answer: a container says **Running** or
-  **Down**, a device **Online** or **Down**, a ping how fast or **Ping failed**,
+  **Container down**, a device **Online** or **Device offline**, a ping how fast or **Ping failed**,
   and a site monitor **Site up** or **Site down**. Resting the pointer on a chip
   says which check it is and what it answered. A service with any check down
   counts as down.

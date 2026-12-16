@@ -106,3 +106,12 @@ def test_notifications_stay_on_while_it_follows_it(site, lab):
     until(page, lambda: not sonarr()["keep"] and not sonarr()["notify"])
     expect(notify).not_to_be_checked()
     expect(box.get_by_role("switch", name="Follow it when it moves")).not_to_be_checked()
+
+
+def test_a_container_that_is_gone_says_so_on_its_chip(site, lab):
+    lab.connect()
+    lab.gone("sonarr")
+    page = site.open("/?view=dashboard")
+    chip = page.locator(".dash-tile", has_text="Sonarr").locator(".dash-chip")
+    expect(chip).to_have_text("Container down")
+    expect(chip).to_have_attribute("title", "Container state: Missing")

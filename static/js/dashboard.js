@@ -145,7 +145,8 @@ function answersFor(tile) {
 const WORDS = {
   site: ["Site up", "Site down"],
   ping: [null, "Ping failed"],
-  "Container state": ["Running", "Down"],
+  "Container state": ["Running", "Container down"],
+  "Device state": ["Online", "Device offline"],
 };
 function wordFor({ up, text, kind }) {
   const [yes, no] = WORDS[kind] || [null, "Down"];
