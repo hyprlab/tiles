@@ -140,12 +140,18 @@ function answersFor(tile) {
   return [...own, ...asked(tile)];
 }
 
-// A name is worth more room than the reason, which is in Peek. A site monitor
-// that answers is running, like a container; a ping says how fast.
+// What each chip says, up and down, so two of them never read the same: a ping
+// says how fast, or Up in words. The reason is in the chip's title and in Peek.
+const WORDS = {
+  site: ["Site up", "Site down"],
+  ping: [null, "Ping failed"],
+  "Container state": ["Running", "Down"],
+};
 function wordFor({ up, text, kind }) {
-  if (up === false) return "Down";
-  if (up && config.style.status === "words") return "Up";
-  return up && kind === "site" ? "Running" : text;
+  const [yes, no] = WORDS[kind] || [null, "Down"];
+  if (up === false) return no;
+  if (up && yes) return yes;
+  return up && config.style.status === "words" ? "Up" : text;
 }
 
 const chipOf = (answer) => h("span", {

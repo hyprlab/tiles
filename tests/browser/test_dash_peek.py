@@ -1,5 +1,5 @@
 """Peek, the card by a link on the dashboard: everything asked of it, with a
-triangle to the link; and a site monitor that answers, said as Running."""
+triangle to the link; and a chip for each check, saying which it is."""
 
 from playwright.sync_api import expect
 
@@ -38,7 +38,7 @@ def opened(site, view):
 def test_resting_on_a_link_shows_all_of_it_with_a_triangle_to_it(site):
     page = opened(site, "dashboard")
     plex = page.locator(".dash-tile", has_text="Plex")
-    expect(plex.locator(".dash-state")).to_have_text("Down")
+    expect(plex.locator(".dash-state")).to_have_text("Ping failed")
     assert plex.get_attribute("title") is None
     plex.hover()
     peek = page.locator("#dash-peek")
@@ -83,10 +83,10 @@ def test_on_a_phone_it_opens_under_or_over(site):
     assert box["y"] >= link["y"] + link["height"] or box["y"] + box["height"] <= link["y"]
 
 
-def test_a_site_monitor_that_answers_is_running(site):
+def test_a_site_monitor_that_answers_says_site_up(site):
     page = opened(site, "dashboard")
     printer = page.locator(".dash-tile", has_text="Printer")
-    expect(printer.locator(".dash-state")).to_have_text("Running")
+    expect(printer.locator(".dash-state")).to_have_text("Site up")
     printer.hover()
     expect(page.locator("#dash-peek dd", has_text="http://printer.lan: 12 ms")).to_have_attribute(
         "data-up", "true"
@@ -110,7 +110,7 @@ def test_peek_is_turned_off_in_settings(site):
 def test_each_check_has_a_chip_of_its_own(site):
     page = opened(site, "dashboard")
     chips = page.locator(".dash-tile", has_text="Switch").locator(".dash-chip")
-    expect(chips).to_have_text(["2 ms", "Down"])
+    expect(chips).to_have_text(["2 ms", "Site down"])
     expect(chips.nth(0)).to_have_class("dash-chip is-up")
     expect(chips.nth(1)).to_have_class("dash-chip is-down")
     expect(chips.nth(1)).to_have_attribute("title", "Site monitor: Error 500")

@@ -242,8 +242,11 @@ link that names a view still opens that view.
   without the mouse or the keyboard, the bar and the pointer go away.
 - **Service status:** a chip for each check a service has, in the order its panel
   lists them: the state of its container or device, then Ping, then Site monitor.
-  Each is green or red by its own answer, and says which check it is when the
-  pointer rests on it. A service with any check down counts as down.
+  Each is green or red by its own answer: a container says **Running** or
+  **Down**, a device **Online** or **Down**, a ping how fast or **Ping failed**,
+  and a site monitor **Site up** or **Site down**. Resting the pointer on a chip
+  says which check it is and what it answered. A service with any check down
+  counts as down.
 - **What is down:** the count is at the top. Press it to see only those, and again
   for everything.
 - **Peek:** rest the pointer on a service or bookmark, or move to it with the
@@ -539,8 +542,7 @@ everything that was seen to.
 Settings > Notifications has the times in that table. An entry that is no
 container or device is watched only by its **Site monitor**: visited every five
 minutes, and asked about once it hasn't answered for that long. On the dashboard
-a site monitor that answers says **Running**, like a container; how fast is in
-Peek. Two switches, both off until you turn them on, send each
+a site monitor that answers says **Site up**; how fast is in Peek. Two switches, both off until you turn them on, send each
 new notification somewhere else too; turned off, each keeps what was filled in for
 the next time.
 
