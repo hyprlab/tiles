@@ -69,7 +69,7 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | `HOMEPAGE_CONTAINER` | `homepage` | Container restarted to load new icons (detected during setup) |
 | `DOCKER_SOCK` | `/var/run/docker.sock` | Docker socket used for detection and the restart |
 | `SOURCE_URL` | this repository | Source link shown in the app, and where it looks for releases if it's on GitHub; set it to your fork if you modify it |
-| `PORT` | `5000` | Port Tiles listens on: inside the container, mapped by compose, or on the host itself with `network_mode: host` |
+| `PORT` | `5000` | Port Tiles listens on; `compose.yaml` sets it to `HOST_PORT` |
 | `DATA_DIR` | `$HOMEPAGE_CONFIG_DIR/.tiles` | Holds the account database, session key, `settings.json`, and `dynamic.json` with what was found on your machines, and their icons |
 | `SECRET_KEY` | generated in `DATA_DIR` | Session signing key |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty (off) | Cloudflare Turnstile on the sign-in; see [Turnstile](#cloudflare-turnstile) |
@@ -84,7 +84,7 @@ These are set in `compose.yaml`'s `environment:` (container side) and `.env`
 | --- | --- | --- |
 | `HOST_CONFIG_DIR` | `/srv/homepage/config` | Host path mounted to `/config`; the wizard can tell you this one |
 | `HOST_ICONS_DIR` | `/srv/homepage/icons` | Host path mounted to `/icons` |
-| `HOST_PORT` | `5005` | Host port mapped to the container's `5000` |
+| `HOST_PORT` | `5005` | Port Tiles listens on, on the host's network |
 | `HOMEPAGE_CONTAINER` | `homepage` | Passed through for the restart |
 | `IMAGE` | `hyprlab/tiles:2.0.0` | Pin an image tag |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | `0x4AAA...` | Cloudflare Turnstile on the sign-in |
@@ -469,9 +469,9 @@ An entry is taken to be a device by what the two share, the strongest first:
 A device not seen for a week is forgotten.
 
 Looking around needs the machine's own network: a connector has it, with
-`--network host`. Tiles itself has it only if it runs with `network_mode: host`
-(`compose.yaml` shows how: remove `ports:` and set `PORT=5005`, since nothing is
-mapped); otherwise **Find devices** on this machine says it can't see the network, and a
+`--network host`. Tiles has it with `network_mode: host`, as `compose.yaml` runs
+it. An older compose file maps a port with `ports:` instead: remove that, and add
+`network_mode: host` and `PORT=${HOST_PORT:-5005}`. Without it, **Find devices** on this machine says it can't see the network, and a
 connector on a machine on that network finds the same devices.
 
 ### Notifications

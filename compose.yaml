@@ -10,6 +10,8 @@ services:
     user: "0:0"
     environment:
       - HOMEPAGE_CONFIG_DIR=/config
+      # The port Tiles listens on, the same as HOST_PORT on the host network.
+      - PORT=${HOST_PORT:-5005}
       # bookmarks.yaml is the one beside whichever services.yaml is in use.
       # Uncomment only if yours lives somewhere else.
       # - BOOKMARKS_PATH=/config/bookmarks.yaml
@@ -35,13 +37,13 @@ services:
       # per-icon from api.iconify.design, which rate-limits by IP.
       - ICON_CACHE_DIR=${ICON_CACHE_DIR:-}
       - ICON_CACHE_MAX=${ICON_CACHE_MAX:-20000}
-    ports:
-      # LAN access: http://<host>:${HOST_PORT}
-      - "${HOST_PORT:-5005}:5000"
-    # To find the devices on this machine's network, use the host's network
-    # instead: uncomment the next line, remove ports: above, and add
-    # PORT=5005 to environment: so Tiles listens on 5005.
-    # network_mode: host
+    # The host's own network, so Find devices (Settings > Machines) can see the
+    # devices on it. Tiles listens on HOST_PORT directly: browse to
+    # http://<host>:${HOST_PORT}. On Docker Desktop, or to keep Tiles in a
+    # bridge network, remove network_mode and map the port instead:
+    #   ports:
+    #     - "${HOST_PORT:-5005}:${HOST_PORT:-5005}"
+    network_mode: host
     volumes:
       # Mount your live Homepage config so edits land on the real services.yaml.
       # The setup wizard searches every mount for services.yaml, so this can be

@@ -8,7 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 docker compose up -d --build
-port=$(docker compose port tiles 5000 | cut -d: -f2)
+# Tiles is on the host's network and listens on HOST_PORT from .env.
+port=$(sed -n 's/^HOST_PORT=//p' .env 2>/dev/null | tail -1)
+port=${port:-5005}
 # /api/health answers without a session, so it works before setup too.
 for _ in $(seq 1 30); do
     code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/api/health" || true)

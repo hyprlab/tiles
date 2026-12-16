@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Changed
+- `compose.yaml` runs Tiles on the host's network, so Find devices works on its own machine.
+  It still listens on `HOST_PORT`. An existing compose file keeps working as it is.
+
 ### Fixed
 - `PORT` sets the port Tiles listens on, so with `network_mode: host` it can stay on 5005.
 
