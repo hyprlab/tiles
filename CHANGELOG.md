@@ -29,6 +29,9 @@ of these sections.
   Online or Device offline for a device, how fast or Down for a ping, Site up or Site down for a site
   monitor.
 - A device's state says Online instead of On the network.
+- The pencil on the dashboard is in the lower corner of what is pointed at, so its chips stay
+  in view and can be pointed at too. On cards, every name sits at the same height, chips or
+  not.
 
 ## [2.8.0] - 2026-12-16
 

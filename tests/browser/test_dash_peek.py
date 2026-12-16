@@ -11,6 +11,7 @@ SERVICES = """---
 - Network:
     - Printer: {href: "http://printer.lan", siteMonitor: "http://printer.lan"}
     - Switch: {href: "http://10.0.0.2", ping: 10.0.0.2, siteMonitor: "http://10.0.0.2"}
+    - Wiki: {href: "http://wiki.lan"}
 """
 ANSWERS = {
     "ping": {"plex.lan": {"up": False, "text": "No answer"}, "10.0.0.2": {"up": True, "text": "2 ms"}},
@@ -127,3 +128,11 @@ def test_on_a_card_the_chips_have_the_top_to_themselves(site):
     assert name["y"] >= chips["y"] + chips["height"]
     # The name has the whole width beside the icon, none of it kept for the chips.
     assert switch.locator(".dash-label").evaluate("(el) => getComputedStyle(el).marginRight") == "0px"
+    # A card with no chips has its name as far down, so the names line up.
+    plain = page.locator(".dash-tile", has_text="Wiki")
+    expect(plain.locator(".dash-chip")).to_have_count(0)
+
+    def top(tile):
+        return tile.locator(".dash-label").bounding_box()["y"] - tile.bounding_box()["y"]
+
+    assert abs(top(plain) - top(switch)) < 1

@@ -25,16 +25,21 @@ def opacity(locator):
     return float(locator.evaluate("(el) => getComputedStyle(el).opacity"))
 
 
-def test_it_shows_in_the_corner_under_the_pointer(dash):
+def test_it_shows_in_the_lower_corner_under_the_pointer(dash):
     router = cell(dash, "Router")
-    expect(router.locator(".dash-state")).to_have_text("3 ms")
+    state = router.locator(".dash-state")
+    expect(state).to_have_text("3 ms")
     assert opacity(router.locator(".dash-edit")) == 0
     router.hover()
     assert opacity(router.locator(".dash-edit")) == 1
-    assert opacity(router.locator(".dash-state")) == 0
     assert opacity(cell(dash, "Plex").locator(".dash-edit")) == 0
     box, at = router.bounding_box(), router.locator(".dash-edit").bounding_box()
-    assert box["x"] + box["width"] - (at["x"] + at["width"]) < 8 and at["y"] - box["y"] < 8
+    assert box["x"] + box["width"] - (at["x"] + at["width"]) < 8
+    assert box["y"] + box["height"] - (at["y"] + at["height"]) < 8
+    # The chips stay, clear of it, to be rested on.
+    assert opacity(state) == 1
+    chips = state.bounding_box()
+    assert chips["x"] + chips["width"] <= at["x"]
 
 
 def test_it_shows_for_a_mouse_whatever_the_browser_says(site):
