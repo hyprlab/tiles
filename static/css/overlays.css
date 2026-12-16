@@ -55,8 +55,8 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* A card with everything known about something, beside it (peek.js). */
 .peek {
-  position: fixed; inset: auto; width: min(320px, calc(100vw - 16px)); margin: 0; padding: 14px 16px; overflow: visible;
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink);
+  position: fixed; inset: auto; width: min(320px, calc(100vw - 16px)); margin: 0; padding: 14px var(--peek-pad, 16px); overflow: visible;
+  border: 1px solid var(--line); border-radius: var(--peek-radius, var(--r-md)); background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2); font-size: 13px; pointer-events: none;
 }
 .peek:popover-open { animation: peek-in .14s var(--ease); }

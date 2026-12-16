@@ -9,23 +9,46 @@ import { paint } from "./icon-render.js";
 const WAIT = 350;   // ms the pointer rests before it shows
 const EDGE = 8;     // px it keeps from the window's edges
 
-// Where the card stands on each side of the thing, and whether it fits there.
+// Where the card stands on each side of the thing, and whether it fits there. fit:
+// what it spans beside the thing ({left, right}), and its top there, when they are
+// said. Said, a side with nothing to span has no room.
+const beside = (at, fit) => fit.top ?? at.top + at.height / 2 - 24;
+const lined = (fit, side, left, width) => (fit.span ? !!fit.span[side] : true) && left >= EDGE && left + width <= innerWidth - EDGE;
 const SIDES = {
-  left: (at, width) => ({ left: at.left - GAP - width, top: at.top + at.height / 2 - 24, fits: at.left - GAP - width >= EDGE }),
-  right: (at, width) => ({ left: at.right + GAP, top: at.top + at.height / 2 - 24, fits: at.right + GAP + width <= innerWidth - EDGE }),
+  left: (at, width, height, fit) => {
+    const left = fit.span?.left ? fit.span.left.left : at.left - GAP - width;
+    return { left, top: beside(at, fit), fits: lined(fit, "left", left, width) };
+  },
+  right: (at, width, height, fit) => {
+    const left = fit.span?.right ? fit.span.right.left : at.right + GAP;
+    return { left, top: beside(at, fit), fits: lined(fit, "right", left, width) };
+  },
   below: (at, width, height) => ({ left: at.left + (at.width - width) / 2, top: at.bottom + GAP, fits: at.bottom + GAP + height <= innerHeight - EDGE }),
   above: (at, width, height) => ({ left: at.left + (at.width - width) / 2, top: at.top - GAP - height, fits: at.top - GAP - height >= EDGE }),
 };
 
 const within = (n, size, room) => Math.max(EDGE, Math.min(n, room - size - EDGE));
 
+// Its width on that side, its least height, and the custom properties its look takes,
+// when said; then where it would stand there.
+function trial(card, at, fit, side) {
+  const span = fit.span && fit.span[side];
+  const width = span ? span.right - span.left : fit.width;
+  card.style.width = width ? `${width}px` : "";
+  card.style.minHeight = fit.minHeight ? `${fit.minHeight}px` : "";
+  for (const [name, value] of Object.entries(fit.vars || {})) card.style.setProperty(name, value);
+  const box = card.getBoundingClientRect();
+  return { ...SIDES[side](at, box.width, box.height, fit), width: box.width, height: box.height };
+}
+
 // On the first of the sides that has room, or the last; always on screen.
-function place(card, el, choose) {
+// fitting(el, box): how it fits in with what it is beside (trial(), SIDES), if at all.
+function place(card, el, choose, fitting) {
   const at = el.getBoundingClientRect();
-  const { width, height } = card.getBoundingClientRect();
+  const fit = (fitting && fitting(el, at)) || {};
   const sides = typeof choose === "function" ? choose() : choose;
-  const side = sides.find((each) => SIDES[each](at, width, height).fits) || sides.at(-1);
-  const { left, top } = SIDES[side](at, width, height);
+  const side = sides.find((each) => trial(card, at, fit, each).fits) || sides.at(-1);
+  const { left, top, width, height } = trial(card, at, fit, side);
   card.style.left = `${within(left, width, innerWidth)}px`;
   card.style.top = `${within(top, height, innerHeight)}px`;
   point(card, at, side);
@@ -48,8 +71,8 @@ function parts({ icon, name, about, facts, notes = [], text }) {
 
 // A card for every match of selector under root, now and later.
 // lookup(el): what parts() takes, or nothing to show none. sides: where it may go,
-// in turn, or a function that says so when it shows.
-export function peeks(root, { id, selector, lookup, sides }) {
+// in turn, or a function that says so when it shows. fit: as place() takes it.
+export function peeks(root, { id, selector, lookup, sides, fit }) {
   const card = h("div", { class: "peek", popover: "manual", role: "tooltip", id });
   root.append(card);
   let timer = null;
@@ -66,7 +89,7 @@ export function peeks(root, { id, selector, lookup, sides }) {
     if (!said) return;
     setChildren(card, parts(said));
     if (!card.matches(":popover-open")) card.showPopover();
-    place(card, el, sides);
+    place(card, el, sides, fit);
   }
 
   const of = (target) => target instanceof Element && target.closest(selector);

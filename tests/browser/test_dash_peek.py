@@ -52,6 +52,10 @@ def test_resting_on_a_link_shows_all_of_it_with_a_triangle_to_it(site):
     assert box["x"] >= link["x"] + link["width"]
     assert peek.get_attribute("data-arrow") == "right"
     assert abs(box["y"] + arrow_at(peek) - (link["y"] + link["height"] / 2)) < 2
+    # In line with the tiles: over the next column's, its top on the link's.
+    beside = page.locator(".dash-cell", has_text="Printer").bounding_box()
+    assert abs(box["x"] - beside["x"]) < 1 and abs(box["width"] - beside["width"]) < 1
+    assert abs(box["y"] - link["y"]) < 1 and box["height"] >= link["height"] - 1
     page.mouse.move(0, 0)
     expect(peek).to_be_hidden()
 
@@ -69,7 +73,10 @@ def test_by_the_edge_of_the_window_it_opens_to_the_left(site):
     peek = page.locator("#dash-peek")
     expect(peek).to_be_visible()
     assert peek.get_attribute("data-arrow") == "left"
-    assert peek.bounding_box()["x"] + peek.bounding_box()["width"] <= last.bounding_box()["x"]
+    box, before = peek.bounding_box(), page.locator(".dash-cell", has_text="C app").bounding_box()
+    assert (
+        abs(box["x"] - before["x"]) < 1 and abs(box["x"] + box["width"] - before["x"] - before["width"]) < 1
+    )
 
 
 def test_on_a_phone_it_opens_under_or_over(site):

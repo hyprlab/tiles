@@ -11,7 +11,38 @@ import { peeks } from "./peek.js";
 // there is no room beside it, under it or over it.
 const phone = window.matchMedia("(max-width: 760px)");
 const SIDES = () => (phone.matches ? ["below", "above"] : ["right", "left", "below", "above"]);
+const WIDEST = 280;   // px it needs at least, so small tiles have it span two or more
 
+// The tiles in line beside the link, nearest first, as many as it takes to be wide
+// enough: what they span, from the edge of the first to the far edge of the last.
+// Nothing, if there aren't enough.
+function spanned(columns, from, toward) {
+  const near = toward > 0 ? (box) => box.left - from : (box) => from - box.right;
+  const lined = columns.filter((box) => near(box) >= 0).sort((a, b) => near(a) - near(b));
+  const end = lined.findIndex((box) => Math.abs(toward > 0 ? box.right - lined[0].left : lined[0].right - box.left) >= WIDEST);
+  if (end < 0) return undefined;
+  const last = lined[end];
+  return toward > 0 ? { left: lined[0].left, right: last.right } : { left: last.left, right: lined[0].right };
+}
+
+// In line with the tiles: over the ones beside the link, its top on the link's,
+// with their corners and padding. Where there are none, as wide as the link.
+function fit(cell, at) {
+  const seen = new Map();
+  for (const each of cell.closest(".dashboard").querySelectorAll(".dash-cell")) {
+    const box = each.getBoundingClientRect();
+    if (box.width) seen.set(`${Math.round(box.left)}:${Math.round(box.right)}`, box);
+  }
+  const columns = [...seen.values()];
+  const look = getComputedStyle(cell.querySelector(".dash-tile") || cell);
+  return {
+    span: { right: spanned(columns, at.right, 1), left: spanned(columns, at.left, -1) },
+    width: Math.min(Math.max(at.width, WIDEST), innerWidth - 16),
+    minHeight: at.height,
+    top: at.top,
+    vars: { "--peek-radius": look.borderTopLeftRadius, "--peek-pad": `max(12px, ${look.paddingLeft})` },
+  };
+}
 
 // What the server says of each check services.yaml asks for (probes.py).
 function asked(config, status) {
@@ -42,6 +73,7 @@ export function dashPeeks(root, tileOf) {
     // The link and its pencil, which may cover much of it.
     selector: ".dash-cell",
     sides: SIDES,
+    fit,
     lookup: (el) => {
       const tile = dashboard.peek && tileOf(el);
       if (!tile) return null;

@@ -32,6 +32,9 @@ of these sections.
 - The pencil on the dashboard is in the lower corner of what is pointed at, so its chips stay
   in view and can be pointed at too. On cards, the name and icon are centered in every card, chips
   or not.
+- Peek lines up with the tiles: it covers the next column's tile exactly, or as many small
+  tiles as it needs, with its top level with the tile pointed at and the tiles' corners and
+  padding.
 
 ## [2.8.0] - 2026-12-16
 
