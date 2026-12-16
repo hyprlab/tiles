@@ -30,9 +30,11 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   <img src="../assets/dashboard-glass.jpg" width="900" alt="Customizing the dashboard, with the Glass look">
 </p>
 
-- **Service status at a glance:** services are checked by `ping`, `siteMonitor` or
+- **Service status at a glance:** a chip for each check on a service: the state of
+  the container or device Tiles found it to be, its `ping`, `siteMonitor` and
   `container`. A ping says how fast; a site monitor or container that answers says
-  Running. The count of what is down is at the top; press it to see only those.
+  Running, a device Online. The count of what is down is at the top; press it to
+  see only those.
 - **Peek:** rest the pointer on a service or bookmark and a card beside it shows its
   address and every check with its answer, the container or device it is, and its
   widget. It opens to the right, or to the left by the edge of the window, and can

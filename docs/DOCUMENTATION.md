@@ -240,6 +240,10 @@ link that names a view still opens that view.
   edited in the file.
 - **Full screen:** the button at the top right, or `F`. After three seconds
   without the mouse or the keyboard, the bar and the pointer go away.
+- **Service status:** a chip for each check a service has, in the order its panel
+  lists them: the state of its container or device, then Ping, then Site monitor.
+  Each is green or red by its own answer, and says which check it is when the
+  pointer rests on it. A service with any check down counts as down.
 - **What is down:** the count is at the top. Press it to see only those, and again
   for everything.
 - **Peek:** rest the pointer on a service or bookmark, or move to it with the

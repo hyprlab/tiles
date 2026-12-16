@@ -103,7 +103,7 @@ def test_the_time_is_a_chip_hanging_from_a_card_as_on_homepage(site, items):
     site.write("services", "- Network:\n  - The router in the cupboard under the stairs: {ping: 10.0.0.1}\n")
     page = dressed(site, {"items": items})
     router = page.locator(".dash-tile", has_text="router")
-    chip = router.locator(".dash-state")
+    chip = router.locator(".dash-chip")
     expect(chip).to_have_text("3 ms")
     card, tab, name = (
         router.locator(part).bounding_box() for part in ("xpath=.", ".dash-state", ".dash-label")

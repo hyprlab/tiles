@@ -23,6 +23,9 @@ of these sections.
   Notifications in a service's panel says what each does.
 
 ### Changed
+- The dashboard shows a chip for each check a service has (its container's or device's
+  state, Ping and Site monitor), each colored by its own answer, instead of one chip for
+  the worst of them.
 - A device's state says Online instead of On the network.
 
 ## [2.8.0] - 2026-12-16

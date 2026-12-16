@@ -10,10 +10,14 @@ SERVICES = """---
     - Plex: {href: "http://plex.lan", ping: plex.lan, description: Films}
 - Network:
     - Printer: {href: "http://printer.lan", siteMonitor: "http://printer.lan"}
+    - Switch: {href: "http://10.0.0.2", ping: 10.0.0.2, siteMonitor: "http://10.0.0.2"}
 """
 ANSWERS = {
-    "ping": {"plex.lan": {"up": False, "text": "No answer"}},
-    "site": {"http://printer.lan": {"up": True, "text": "12 ms"}},
+    "ping": {"plex.lan": {"up": False, "text": "No answer"}, "10.0.0.2": {"up": True, "text": "2 ms"}},
+    "site": {
+        "http://printer.lan": {"up": True, "text": "12 ms"},
+        "http://10.0.0.2": {"up": False, "text": "Error 500"},
+    },
     "container": {},
 }
 
@@ -101,3 +105,12 @@ def test_peek_is_turned_off_in_settings(site):
     page.locator(".dash-cell", has_text="Plex").hover()
     page.wait_for_timeout(600)
     expect(page.locator("#dash-peek")).to_be_hidden()
+
+
+def test_each_check_has_a_chip_of_its_own(site):
+    page = opened(site, "dashboard")
+    chips = page.locator(".dash-tile", has_text="Switch").locator(".dash-chip")
+    expect(chips).to_have_text(["2 ms", "Down"])
+    expect(chips.nth(0)).to_have_class("dash-chip is-up")
+    expect(chips.nth(1)).to_have_class("dash-chip is-down")
+    expect(chips.nth(1)).to_have_attribute("title", "Site monitor: Error 500")

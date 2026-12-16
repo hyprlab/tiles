@@ -128,14 +128,16 @@ search.addEventListener("keydown", (e) => {
 
 // ————— Up or down —————
 
-// What a service asks to have checked, and what its container or device says of
-// itself unless its panel says not to show that.
+// What its container or device says of itself, unless its panel says not to show
+// that, then each check the service asks for, in the panel's order.
+const CHECKS = { ping: "Ping", site: "Site monitor", container: "Container" };
 const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key] && { ...status[kind][key], kind }).filter(Boolean) : []);
 const entryFor = (tile) => (tile.section.dataset.kind === "services" && isPlain(tile.item) ? entryOf(tile.section.dataset.name, tile.item.name) : null);
 function answersFor(tile) {
   const found = entryFor(tile);
   const shown = found && found.show !== false && found.state.up !== null;
-  return [...asked(tile), ...(shown ? [found.state] : [])];
+  const own = shown ? [{ ...found.state, kind: found.found.source === "device" ? "Device state" : "Container state" }] : [];
+  return [...own, ...asked(tile)];
 }
 
 // A name is worth more room than the reason, which is in Peek. A site monitor
@@ -146,14 +148,19 @@ function wordFor({ up, text, kind }) {
   return up && kind === "site" ? "Running" : text;
 }
 
+const chipOf = (answer) => h("span", {
+  class: `dash-chip${answer.up === true ? " is-up" : answer.up === false ? " is-down" : ""}`,
+  title: `${CHECKS[answer.kind] || answer.kind}: ${answer.text}`,
+}, wordFor(answer));
+
+// A chip for each answer; the link is down if any of them is.
 function drawState(tile) {
-  const answers = answersFor(tile);
-  const worst = answers.find((a) => a.up === false) || answers.find((a) => a.up) || answers[0] || { text: "" };
-  const state = $(".dash-state", tile.el);
-  tile.down = worst.up === false;
+  const answers = answersFor(tile).filter((a) => a.text);
+  tile.down = answers.some((a) => a.up === false);
   tile.el.classList.toggle("is-down", tile.down);
-  tile.el.classList.toggle("is-up", worst.up === true);
-  setText(state, wordFor(worst));
+  tile.el.classList.toggle("is-up", !tile.down && answers.some((a) => a.up === true));
+  tile.el.style.setProperty("--chips", answers.length || 1);
+  setChildren($(".dash-state", tile.el), answers.map(chipOf));
 }
 
 // How many are checked and which are down, for the figure at the top.
