@@ -10,25 +10,49 @@ of these sections.
 ## Unreleased
 
 ### Added
-- Peek: resting the pointer on a service or bookmark on the dashboard shows a card
-  beside it with everything about it: its address, and each check with its answer.
-  It can be turned off in Settings > Dashboard.
-- Service status in a service's panel: Ping and Site monitor switches, each showing its field
-  filled in for you, Ping with an IP address when one is known.
+- Peek: rest the pointer on a service or bookmark on the dashboard, or move to it with the
+  keyboard, and a card beside it shows everything about it: its address, its ping, site
+  monitor and container with each answer, the container or device Tiles paired it with, and
+  its widget. It opens to the right of the link, to the left by the edge of the window, and
+  under or over it on a phone, with a small triangle pointing at the link. Turn it off in
+  Settings > Dashboard > Peek.
+- Service status in a service's panel: a switch for Ping and one for Site monitor. Turned on,
+  Ping is filled in with an IP address when one is known (the address's own, or that of the
+  device or machine Tiles found the service on) and Site monitor with the service's address.
+  Either can be changed, a host name in Ping included, and turning one off takes it out of
+  services.yaml when you save.
+- Find devices works on the machine Tiles runs on, with no connector: `compose.yaml` runs
+  Tiles on the host's network.
 
 ### Changed
-- A device found on the network says which network, such as 10.0.1.0/24, instead of "your network".
+- `compose.yaml` runs Tiles on the host's network (`network_mode: host`). It still listens
+  on `HOST_PORT`, 5005 unless you changed it. If you run the repository's `compose.yaml`,
+  `git pull` before updating to take this on; a compose file of your own keeps working as it
+  is, and docs/INSTALLING.md says how to take it on. On the host's network, a firewall on
+  the host such as ufw applies to Tiles' port. On Docker Desktop, map a port instead.
+- Tiles no longer checks the address of every entry on your network by itself. Only an
+  entry's site monitor is watched, every five minutes, and you are told once it hasn't
+  answered for the days set in Settings > Notifications, whose switch for the old check is
+  gone. To keep watching an entry that is no container or device, turn on its Site monitor.
+- On the dashboard, a site monitor that answers says Running, as a container does; how fast
+  it answered is in Peek. A ping still says how fast.
+- A device found on the network says which network it is on, such as 10.0.1.0/24, instead
+  of "your network": in Peek, the panel, Found services and Notifications. A connector from
+  before 2.8.0 doesn't say, and its devices keep "your network" until it is updated.
+- "Keep it up to date", in the panel of an entry that is a container or device, is now
+  "Follow it when it moves". It works as before: when the container moves to another port
+  or machine, or the device to another address, the entry follows in services.yaml.
 - Customize calls the up-or-down choice Service status.
-- What is turned on or off in Settings, Customize and the icon chooser is a switch, not a checkbox.
-- Tiles no longer checks an entry's address by itself: only a site monitor is watched, and
-  the switch for it in Settings > Notifications is gone. A site monitor that answers says
-  Running on the dashboard, as a container does; how fast is in Peek.
-- "Keep it up to date" is now "Follow it when it moves".
-- `compose.yaml` runs Tiles on the host's network, so Find devices works on its own machine.
-  It still listens on `HOST_PORT`. An existing compose file keeps working as it is.
+- Every choice that is on or off in Settings, Customize and the icon chooser is a switch
+  instead of a checkbox.
+- The dashboard's links no longer show the browser's own tooltip; Peek replaces it.
+- The hint lines under Ping, under Peek's setting and under the old address check are gone.
 
 ### Fixed
-- `PORT` sets the port Tiles listens on, so with `network_mode: host` it can stay on 5005.
+- `PORT` sets the port Tiles listens on, as the documentation said. The image listened on
+  5000 whatever it was set to.
+- In a service's panel, the box saying what the entry is had no room between it and the
+  name above it.
 
 ## [2.7.0] - 2026-12-16
 

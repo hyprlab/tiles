@@ -35,6 +35,7 @@ sign-in you set up on first start. Tiles was called Homepage GUI until version 2
 
 - A dashboard of your services and bookmarks, each checked by `ping`,
   `siteMonitor` or `container`, with the count of what is down at the top.
+  Peek: rest the pointer on one to see its address and every check with its answer.
 - The server's CPU, memory and disk, the time and the weather on the dashboard,
   each of which can be turned off.
 - Customize the dashboard while you look at it: a list, cards or tiles, 22
@@ -43,12 +44,13 @@ sign-in you set up on first start. Tiles was called Homepage GUI until version 2
 - Homepage's theme, color, background and layout from `settings.yaml`, and your
   `custom.css`, are brought along.
 - Finds the containers on your machines and the devices on your network, for you
-  to drag into `services.yaml`, then keeps those entries up to date and shows
-  whether each is running. Nothing is added or removed by itself.
+  to drag into `services.yaml`, then follows those entries when they move and
+  shows whether each is running. Nothing is added or removed by itself.
 - Other machines run a small read-only connector, on Linux or TrueNAS SCALE.
 - An editor laid out like your dashboard, with drag and drop for services and
   whole sections, and bookmarks edited with the same tools.
-- Widgets, `server`, `container` and any other keys a service has are kept, and
+- Ping and Site monitor are switches in a service's panel, filled in for you.
+  Widgets, `server`, `container` and any other keys a service has are kept, and
   edited as YAML.
 - Icon search across Dashboard Icons, Material Design Icons, Font Awesome and
   200,000 more, or upload your own.

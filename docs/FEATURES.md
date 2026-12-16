@@ -30,8 +30,13 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   <img src="../assets/dashboard-glass.jpg" width="900" alt="Customizing the dashboard, with the Glass look">
 </p>
 
-- **Up or down at a glance:** services are checked by `ping`, `siteMonitor` or
-  `container`. The count of what is down is at the top; press it to see only those.
+- **Service status at a glance:** services are checked by `ping`, `siteMonitor` or
+  `container`. A ping says how fast; a site monitor or container that answers says
+  Running. The count of what is down is at the top; press it to see only those.
+- **Peek:** rest the pointer on a service or bookmark and a card beside it shows its
+  address and every check with its answer, the container or device it is, and its
+  widget. It opens to the right, or to the left by the edge of the window, and can
+  be turned off in Settings > Dashboard.
 - **The server and the day:** CPU, memory, disk, the time and the weather, each of
   which can be turned off.
 - **Customize it while you look at it:** a list, cards or tiles, a card around each
@@ -48,15 +53,19 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
 - **Finds what you run:** every minute Tiles asks Docker on each of your machines
   what is running, with a name, an address and an icon worked out for each app.
 - **And what is on your network:** routers, access points, NAS, printers and
-  cameras, found by listening and knocking lightly, never by sweeping addresses.
+  cameras, found by listening and knocking lightly, never by sweeping addresses,
+  each under the network it was found on, such as `10.0.1.0/24`. Tiles runs on its
+  machine's own network, so it finds that network's devices with no connector.
 - **Any number of machines:** the one Tiles is on is asked directly. Each other one
   runs a small read-only connector, on Linux or TrueNAS SCALE.
 - **You place everything:** what isn't in `services.yaml` is listed beside its
   groups, to drag where you want it. Nothing is added by itself.
-- **Kept up to date:** an entry made from something found follows it to a new port
-  or address, and the dashboard shows whether it is running.
-- **A bin for what is new:** what is found later, and what moves, stops or goes
-  missing, waits there for you. Nothing is removed without asking.
+- **Follows it when it moves:** an entry made from something found follows it to a
+  new port or address, and the dashboard shows whether it is running.
+- **Notifications for what is new:** what is found later, and what moves, stops,
+  goes missing or whose site monitor stops answering, waits there for you. Nothing
+  is removed without asking. Each can also go to another app (Discord, Slack,
+  Gotify, ntfy or a webhook) or by email through your own mail server.
 
 [How it works, and the connector](DOCUMENTATION.md#your-machines-and-network).
 
@@ -70,10 +79,15 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   shows it. Or as a list, in light or dark, on a computer or a phone.
 - **Edit in place:** click a service and change it in a panel beside the list.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
+- **Service status, filled in:** Ping and Site monitor are switches in the panel.
+  Ping is filled in with an IP address when one is known, from the address or the
+  device or machine the service was found on; Site monitor with its address.
 - **Drag and drop** services within a section, between sections, or onto a section
   in the sidebar. Drag whole sections by their headings.
 - **Save what you edit, the rest saves itself:** a service's changes wait for Save in
-  its panel; dragging, deleting and undoing are written at once.
+  its panel; dragging, deleting and undoing are written at once. **Save all** saves
+  every service still waiting.
+- **The whole file as YAML,** in a panel beside the page, to read or type in.
 - **Bookmarks too,** with the same tools.
 - **Icons:** search Dashboard Icons, Material Design Icons, Font Awesome and
   200,000 more at once, color the ones Homepage can recolor, or upload your own.

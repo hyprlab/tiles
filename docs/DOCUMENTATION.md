@@ -303,8 +303,8 @@ The dashboard is behind the same sign-in as the editor.
 Tiles can ask Docker on each of your machines what is running, and look around
 their networks for routers, access points, NAS, printers and the like. What it
 finds is offered for `services.yaml`, and never put there by itself: you choose
-what goes in, and in which section. An entry made from something found can then be
-kept up to date with it, and the dashboard shows whether it is running.
+what goes in, and in which section. An entry made from something found then
+follows it when it moves, and the dashboard shows whether it is running.
 
 ### Connecting your machines
 
@@ -321,8 +321,8 @@ too: see [Devices on your network](#devices-on-your-network).
 
 The server button in the bar, in Edit Mode on services, opens **Found services**
 on the right of your sections, where the panel a service is edited in opens too: the two take turns. The containers on your machines, and the devices
-on their networks, that no entry is yet, under the machine they are on or **Your
-network**. The bell beside it opens [Notifications](#notifications), which has a
+on their networks, that no entry is yet, under the machine they are on or the
+network they were found on, such as `10.0.1.0/24`. The bell beside it opens [Notifications](#notifications), which has a
 **Found services** button too.
 
 Drag something from the panel into a section, where you want it among the entries
