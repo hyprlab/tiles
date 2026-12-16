@@ -44,8 +44,9 @@ sidebar, one settings window) with this app's own two colors.
   for a decision, and says in words what that decision will do.
 - **Errors say what happened and what to do.** Success is mostly silent: the
   result is on the screen.
-- **On or off is a switch.** In Settings, and in the panels, a choice that is
-  on or off is a switch (`.switch`, in `base`), never a checkbox.
+- **On or off is a switch.** In Settings, the panels, Customize and the icon
+  chooser, a choice that is on or off is a switch (`.switch`, in `base`), never a
+  checkbox.
 - **Plain words.** Sentence case, no all-capitals labels, no jargon the
   dashboard's owner doesn't already use.
 

@@ -16,7 +16,7 @@ of these sections.
 - An entry's panel can stop Tiles checking that its address answers, for that entry alone.
 
 ### Changed
-- What is turned on or off in Settings is a switch, not a checkbox.
+- What is turned on or off in Settings, Customize and the icon chooser is a switch, not a checkbox.
 - An entry whose address Tiles checks says Running on the dashboard while it answers,
   as a container does, instead of how many milliseconds it took. That is in its card.
 - `compose.yaml` runs Tiles on the host's network, so Find devices works on its own machine.

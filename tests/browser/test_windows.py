@@ -22,6 +22,8 @@ def choose_icon(page, name):
 
 def test_choose_an_icon(site, page):
     choose_icon(page, "Plex")
+    expect(page.get_by_role("switch", name="Color")).to_be_attached()
+    assert page.locator("#chooser input[type=checkbox]:not([role=switch])").count() == 0
     page.fill("#icon-search", "plex")
     results = page.locator(".result[data-value]")
     expect(results).to_have_count(4)

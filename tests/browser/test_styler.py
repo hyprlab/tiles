@@ -272,3 +272,8 @@ def test_icons_keep_their_colors_without_a_backing(site, color, theme, backed):
     assert icon.evaluate("(el) => getComputedStyle(el).filter") == "none"
     behind = style_of(page, "[data-kind=services] .plate", "backgroundColor")
     assert (behind != "rgba(0, 0, 0, 0)") == backed
+
+
+def test_what_is_on_or_off_is_a_switch(styler):
+    assert styler.locator("#styler input[type=checkbox][role=switch]").count() >= 6
+    assert styler.locator("#styler input[type=checkbox]:not([role=switch])").count() == 0

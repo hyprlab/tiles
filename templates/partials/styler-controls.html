@@ -19,7 +19,7 @@
 {% endmacro %}
 
 {% macro switch(name, label, when="") %}
-<label class="check"{% if when %} data-when="{{ when }}"{% endif %}><input type="checkbox" autocomplete="off" data-style="{{ name }}"> {{ label }}</label>
+<label class="switch switch--plain"{% if when %} data-when="{{ when }}"{% endif %}><input type="checkbox" role="switch" autocomplete="off" data-style="{{ name }}"><span>{{ label }}</span></label>
 {% endmacro %}
 
 {% macro color(name, label, when="") %}
