@@ -266,3 +266,15 @@ def test_the_first_run(browser, tmp_path):
         context.close()
         process.terminate()
         process.wait(timeout=10)
+
+
+def test_every_choice_in_settings_that_is_on_or_off_is_a_switch(page):
+    page.click(".sidebar [data-settings]")
+    expect(page.locator(".settings[open]")).to_be_visible()
+    boxes = page.locator(".settings input[type=checkbox]")
+    assert boxes.count() > 5
+    assert page.locator(".settings input[type=checkbox]:not([role=switch])").count() == 0
+    assert (
+        page.locator(".settings .switch--plain").first.evaluate("el => getComputedStyle(el).display")
+        == "flex"
+    )
