@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.9.0] - 2026-12-17
+
 ### Added
 - Go to tile, on a notification about an entry still in services.yaml: it scrolls to the
   tile and lights it for a moment, on the dashboard or in Edit Mode, and Notifications stays
