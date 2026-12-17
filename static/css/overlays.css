@@ -50,8 +50,10 @@ html:has(dialog[open]) { overflow: hidden; }
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-2);
   animation: window-in .12s var(--ease) both;
 }
-/* Above the triangle, so an entry pointed at shows over it. */
-.menu-list { position: relative; max-height: min(420px, 70vh); overflow-y: auto; padding: 5px; border-radius: inherit; }
+/* Above the triangle, so an entry pointed at shows over it. Its scrollbar is
+   square: kept in from the menu's rounded corners by a margin, which the padding
+   makes up for, since clipping the menu would cut off the triangle. */
+.menu-list { position: relative; max-height: min(420px, 70vh); overflow-y: auto; margin: 5px 2px; padding: 0 3px; border-radius: inherit; }
 
 /* A card with everything known about something, beside it (peek.js). */
 .peek {
@@ -115,7 +117,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .menu:has(.menu-find) { width: 300px; }
 /* The field over a long list, outside what scrolls (menu.js, finder). */
 .menu-finder { position: relative; padding: 8px; border-bottom: 1px solid var(--line); border-radius: var(--r-md) var(--r-md) 0 0; background: var(--surface); }
-.menu-finder + .menu-list { border-top-left-radius: 0; border-top-right-radius: 0; }
 .menu:has(.menu-detail) { width: 340px; max-width: calc(100vw - 16px); }
 /* An entry with a second line, to tell two of the same name apart. */
 .menu button:has(.menu-detail) { height: auto; min-height: 33px; padding: 6px 10px; }

@@ -181,3 +181,6 @@ def beside_the_panel(page, item):
     # Only the list scrolls, under the field and its scrollbar with it.
     field, scrolled = page.locator(".menu-finder").bounding_box(), page.locator(".menu-list").bounding_box()
     assert scrolled["y"] >= field["y"] + field["height"] - 1
+    # And clear of the rounded corners, its scrollbar too.
+    assert scrolled["x"] + scrolled["width"] <= box["x"] + box["width"] - 3
+    assert scrolled["y"] + scrolled["height"] <= box["y"] + box["height"] - 6
