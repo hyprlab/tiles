@@ -155,3 +155,22 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     movies = next(row for row in lab.setup()["entries"] if row["name"] == "Movies")
     assert movies["found"]["container"] == "radarr"
     assert site.text() == before
+
+
+def test_one_found_is_added_to_a_section_chosen_beside_it(site, lab):
+    lab.connect()
+    lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
+    lab.scan()
+    page = site.open("/?view=services")
+    page.click("#tank-open")
+    found = page.locator("#tank-waiting .tank-item", has_text="Radarr was found")
+    found.get_by_role("button", name="Add to a group").click()
+    menu, beside = page.locator(".menu"), found.bounding_box()
+    box = menu.bounding_box()
+    assert box["x"] + box["width"] < beside["x"] and abs(box["y"] - beside["y"]) < 1
+    expect(menu).to_have_attribute("data-arrow", "left")
+    expect(menu.locator("button", has_text="Media")).to_contain_text("2 services")
+    page.fill(".menu-find", "netw")
+    page.keyboard.press("Enter")
+    expect(page.locator("#f-name")).to_have_value("Radarr")
+    expect(tile(page, "Radarr")).to_be_visible()

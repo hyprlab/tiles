@@ -8,7 +8,7 @@
 import { api } from "./api.js";
 import { matches, tileOf } from "./board.js";
 import { reveal } from "./dashboard.js";
-import { $, h, lightUp, svg } from "./dom.js";
+import { $, h, lightUp, plural, svg } from "./dom.js";
 import { loadFound, model, open } from "./found.js";
 import { entryMenu } from "./match.js";
 import { openMenu } from "./menu.js";
@@ -63,7 +63,11 @@ function placeIn(item, button) {
   };
   const into = groups();
   if (!into.length) toast("services.yaml has no sections yet. Add one first.", { error: true });
-  else openMenu(button, into.map((group) => ({ label: group.name || "Untitled section", run: run(group) })));
+  else {
+    const entries = into.map((group) => ({ label: group.name || "Untitled section", detail: plural(group.items.length, "service"), run: run(group) }));
+    // Beside the notification, as Match to a service is.
+    openMenu(button, entries, { align: "start", find: "Find the section", beside: button.closest(".tank-item") });
+  }
 }
 
 const when = (at) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
