@@ -34,6 +34,9 @@ of these sections.
   Notifications in a service's panel says what each does.
 
 ### Changed
+- Reworded tooltips in a service's panel (Follow it when it moves, Notifications, Ping,
+  Site monitor and the state switches), the Save changes button, and a few hints in
+  Settings and the setup page.
 - Notifications shows each one as a card. Add to a group and Match to a service open their
   list beside the notification, which is lit while the list is open, with a field over it
   to find a section or a service. A notification about something found says only that it
