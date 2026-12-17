@@ -20,11 +20,9 @@ const words = ({ label, detail }) => (detail
   ? h("span", { class: "menu-words" }, h("span", {}, label), lines(detail))
   : label);
 
-// entries: [{ label, detail, icon, run, danger, disabled }], null for a rule between,
-// or { note, detail } for words at the top that can't be chosen.
+// entries: [{ label, detail, icon, run, danger, disabled }], null for a rule between.
 // The list scrolls inside the menu, so the triangle on its edge isn't cut off.
 const made = (entries) => h("div", { class: "menu", role: "menu" }, h("div", { class: "menu-list" }, entries.map((entry) => entry === null ? h("hr") :
-  entry.note ? h("div", { class: "menu-note" }, h("strong", {}, entry.note), lines(entry.detail)) :
   h("button", {
     type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
     onclick: () => { closeMenu(); entry.run(); },

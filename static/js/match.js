@@ -126,7 +126,6 @@ export async function entryMenu(anchor, item, after) {
   const choice = ({ entry, config }) => ({ label: entry.name, detail: [entry.group, factsOfEntry(config)], run: () => tie(entry, found, after) });
   const likely = rows.filter((row) => row.alike).map(choice);
   const rest = rows.filter((row) => !row.alike).map(choice);
-  const note = { note: `${found.name}, ${whereIs(found)}`, detail: detail(found) };
   const between = likely.length && rest.length ? [null] : [];
-  openMenu(anchor, [note, ...likely, ...between, ...rest], { align: "start", find: "Find the service" });
+  openMenu(anchor, [...likely, ...between, ...rest], { align: "start", find: "Find the service" });
 }

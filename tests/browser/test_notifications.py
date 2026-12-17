@@ -129,12 +129,11 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     before = site.text()
     page.click("#tank-open")
     found = page.locator("#tank-waiting .tank-item", has_text="Radarr was found")
+    # What tells it apart is in the notification, to compare with the list.
+    expect(found.locator(".tank-facts")).to_have_text("lscr.io/linuxserver/radarr · nas.test:7878")
     found.get_by_role("button", name="Match to a service").click()
-    # What was found, and where, over the list.
-    note = page.locator(".menu .menu-note")
-    expect(note).to_contain_text("Radarr, on nas")
-    expect(note).to_contain_text("lscr.io/linuxserver/radarr")
-    expect(note).to_contain_text("nas.test:7878")
+    # Under the notification, which stays in view.
+    assert page.locator(".menu").bounding_box()["y"] > found.locator(".tank-facts").bounding_box()["y"]
     # Only what is nothing found yet (Films and Sonarr already are), and the one
     # on the same host first, with where each is.
     offered = page.locator(".menu button")

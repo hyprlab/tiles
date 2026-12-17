@@ -86,6 +86,8 @@ def test_something_new_waits_in_the_bin_until_it_is_placed_or_ignored(lab, nas):
     lab.round()
     (item,) = lab.get("/tank")["waiting"]
     assert item["title"] == "Sonarr was found on nas" and [a["id"] for a in item["actions"]] == ["ignore"]
+    # What tells it apart: its image and address (its container is called what it is).
+    assert item["facts"] == ["sonarr", "10.0.0.5:8989"]
     assert lab.get()["waiting"] == 1 and "Sonarr" in lab.unplaced()
     answer = lab.post(f"/tank/{item['id']}", {"action": "ignore"}).get_json()
     assert answer["item"]["outcome"] == "Ignored" and answer["waiting"] == []

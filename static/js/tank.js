@@ -104,7 +104,11 @@ function buttons(item) {
   const add = h("button", { type: "button", class: "btn btn--small btn--main", "aria-haspopup": "menu" }, "Add to a group");
   add.addEventListener("click", () => placeIn(item, add));
   const match = h("button", { type: "button", class: "btn btn--small", "aria-haspopup": "menu" }, "Match to a service");
-  match.addEventListener("click", () => entryMenu(match, item, matched));
+  match.addEventListener("click", () => {
+    // At the top, so the list opens under it and leaves what was found in view.
+    match.closest(".tank-item").scrollIntoView({ block: "start" });
+    entryMenu(match, item, matched);
+  });
   return [add, match, ...own];
 }
 
@@ -112,6 +116,7 @@ function row(item) {
   const actions = buttons(item);
   return h("li", { class: "tank-item", dataset: { kind: item.kind } },
     h("div", { class: "tank-words" }, h("strong", {}, item.title), h("p", {}, item.text),
+      item.facts.length > 0 && h("p", { class: "tank-facts" }, item.facts.join(" · ")),
       h("span", { class: "note" }, [item.outcome, when(item.at)].filter(Boolean).join(", "))),
     h("button", { type: "button", class: "iconbtn iconbtn--small tank-dismiss", "aria-label": `Dismiss: ${item.title}`, title: "Dismiss", onclick: () => dismiss(item) }, svg("close")),
     actions.length > 0 && h("div", { class: "tank-actions" }, actions));

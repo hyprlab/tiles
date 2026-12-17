@@ -554,8 +554,8 @@ everything that was seen to.
 
 **Match to a service**, on something found, is for an entry that is already in
 `services.yaml` but wasn't paired with it: pick the entry from the services that
-are nothing found yet. Over the list is what was found: its container, image and
-address, or a device's addresses. Under each service is its section, address,
+are nothing found yet. The notification says what was found: its container, image
+and address, or a device's addresses. Under each service is its section, address,
 ping, container and site monitor, and those most like what was found come first:
 the same container, the same address and port, the same host, a name in common, or
 part of the container's name in the service's address. Typing narrows the list by

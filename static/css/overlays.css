@@ -121,9 +121,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .menu-detail { font-size: 12px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
 .menu-find { position: sticky; top: 0; z-index: 1; width: calc(100% + 10px); height: 38px; margin: 0 -5px 5px; border-width: 0 0 1px; border-radius: 0; background: var(--surface); }
 .menu-find:focus { box-shadow: none; }
-/* What the choice is about, over the list: a wider menu, to read it beside. */
-.menu:has(.menu-note) { width: 400px; }
-.menu-note { display: flex; flex-direction: column; gap: 1px; margin: 0 0 5px; padding: 6px 10px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+/* Services to match something found to, with where each is: room to read them. */
+.menu:has(.menu-detail + .menu-detail) { width: 380px; }
 
 /* ————— Messages ————— */
 /* Bottom center: clear of the Save button, the inspector and the sidebar. */

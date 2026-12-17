@@ -23,6 +23,8 @@
 .tank-words { min-width: 0; }
 .tank-words strong { display: block; font-weight: 650; text-wrap: balance; }
 .tank-words p { margin: 2px 0 3px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
+/* What tells something found apart: its container, image and address. */
+.tank-words .tank-facts { color: var(--ink); font-size: 13px; }
 .tank-dismiss { margin: -4px -6px 0 0; }
 .tank-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 #tank-done strong { font-weight: 550; }

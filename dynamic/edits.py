@@ -221,7 +221,9 @@ def clear_done(dyn):
 
 def tank_shown(dyn) -> dict:
     """What waits, oldest first, and what was done, newest first."""
-    items = [described(item) for item in current(dyn.get("tank", []))]
+    with dyn.lock:
+        unplaced = {app["key"]: app for app in dyn.paired().unplaced}
+    items = [described(item, unplaced.get(item["key"])) for item in current(dyn.get("tank", []))]
     return {
         "waiting": [item for item in items if item["waiting"]],
         "done": [item for item in reversed(items) if not item["waiting"]],

@@ -1,5 +1,6 @@
 """The bin's items in words: what each says, and what can be done about it."""
 
+import re
 from datetime import UTC, datetime
 
 LABELS = {"href": "Address", "icon": "Icon", "ping": "Ping"}
@@ -94,8 +95,23 @@ def _actions(item: dict) -> list[dict]:
     return []
 
 
-def described(item: dict) -> dict:
-    """An item as the page shows it."""
+def _facts(found: dict | None) -> list[str]:
+    """What tells something found apart: a device's addresses; a container's own
+    name, its image and its address."""
+    if not found:
+        return []
+    page = re.sub(r"^https?://", "", str(found.get("href") or "")).rstrip("/")
+    if found.get("source") == "device":
+        facts = [found.get("ip"), found.get("mac"), page if page != found.get("ip") else ""]
+    else:
+        own = str(found.get("container") or "")
+        facts = [own if own.lower() != str(found.get("name", "")).lower() else "", found.get("image"), page]
+    return [str(fact) for fact in facts if fact]
+
+
+def described(item: dict, found: dict | None = None) -> dict:
+    """An item as the page shows it. found: what it is about, while it is something
+    found that no entry is."""
     title, text = _title(item)
     waiting = item["status"] == "waiting"
     return {
@@ -111,4 +127,5 @@ def described(item: dict) -> dict:
         "actions": _actions(item),
         "device": bool(item.get("device")),
         "static": item.get("static"),
+        "facts": _facts(found) if waiting and item["kind"] == "found" else [],
     }
