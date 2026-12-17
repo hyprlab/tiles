@@ -141,9 +141,8 @@ class Dynamic:
         tank.devices(seen, silent)
         was["links"] = self._follow(paired, tank, by_id, was["links"])
         self._unplaced(paired, tank, got, quiet)
-        tank.links(
-            links.watched(paired.rows), {key: answer["up"] for key, answer in (got.answers or {}).items()}
-        )
+        answers = {key: answer["up"] for key, answer in (got.answers or {}).items()}
+        tank.links(links.watched(paired.rows), answers, set(self.get("hushed", [])))
         was["looked"] = {key: each for key, each in got.looked.items() if key in tank.known}
         for key in set(got.looked) - set(was["looked"]):
             self.icons.forget(got.looked[key].get("icon", ""))
@@ -230,6 +229,7 @@ class Dynamic:
 
     def told(self, by_id: dict) -> view.Told:
         told = view.Told(self.get("known", {}), self.get("looked", {}), by_id, self.get("links", {}))
+        told.hushed = set(self.get("hushed", []))
         told.live, told.heard = self.live, self.heard
         told.library = self.icons.from_library
         return told

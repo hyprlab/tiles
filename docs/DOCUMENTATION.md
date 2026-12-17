@@ -202,6 +202,9 @@ Your `services.yaml`, backups and uploaded icons are untouched.
     of the service.
   - **Site monitor** shows its field filled in with the service's address, and asks
     it for a page, through any proxy in front of it. It is `siteMonitor` in the file.
+    For an entry that isn't matched to anything Tiles found, the site monitor is how
+    Tiles watches it, and **Notifications**, under **Not matched to anything Tiles
+    found**, is whether you are told when it hasn't answered for days.
 
   Ping and the site monitor are Homepage's own checks: either field can be changed,
   and turning one off takes it out of the file.
@@ -536,7 +539,7 @@ out of `services.yaml` without you:
 | An entry's container is gone for 10 minutes, with its Notifications on | Marks it down on the dashboard | Remove the entry or keep it |
 | An entry's container has been stopped for 7 days, with its Notifications on | Leaves it as it is | Remove the entry or keep it |
 | An entry's device hasn't been seen for 24 hours, with its Notifications on | Leaves it as it is | Remove the entry or keep it |
-| An entry's site monitor hasn't answered for 3 days | Leaves it as it is | Remove the entry or keep it |
+| An entry's site monitor hasn't answered for 3 days, with its Notifications on | Leaves it as it is | Remove the entry or keep it |
 | A machine stops answering | Shows its containers as they last were | Check its connector |
 
 What was there the first time a machine was asked, or first looked around, is

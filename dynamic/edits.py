@@ -131,7 +131,15 @@ def show(dyn, body: dict):
 
 def notify(dyn, body: dict):
     """Whether Notifications tells you when what an entry is stops, goes missing,
-    isn't seen or moves. Not while it follows what it is. Raises ValueError."""
+    isn't seen or moves. Not while it follows what it is. For an entry that is
+    nothing found: when its site monitor stops answering. Raises ValueError."""
+    entry = str(body.get("entry") or "")
+    with dyn.lock:
+        row = next((row for row in dyn.paired().rows if row["entry"]["key"] == entry), None)
+        if row is not None and row["found"] is None:
+            hushed = set(dyn.get("hushed", [])) - {entry}
+            dyn.kept.set(hushed=sorted(hushed if body.get("notify") else hushed | {entry}))
+            return
 
     def change(link):
         if not body.get("notify") and link.get("keep"):

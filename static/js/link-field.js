@@ -2,7 +2,8 @@
  * found on the network: what it is, how it is doing, whether it follows it when
  * it moves, whether Notifications tells you about it (always, while it follows
  * it: the switch is on and can't be changed until Follow is off), and a way to say
- * it isn't that at all; for one that is nothing found, a way to say what it is. */
+ * it isn't that at all; for one that is nothing found, a way to say what it is,
+ * and, with a site monitor, whether Notifications tells you when that stops answering. */
 import { $, setText } from "./dom.js";
 import { entryOf, factsOf, model, tell } from "./found.js";
 import { isPlain } from "./kinds.js";
@@ -33,6 +34,8 @@ function draw() {
   box.hidden = !shown;
   alone = unmatched(row);
   $("#found-none").hidden = !alone;
+  $("#found-quiet-row").hidden = !(alone && at.item.config.siteMonitor);
+  if (alone) $("#found-quiet").checked = alone.notify !== false;
   if (!shown) return;
   const { found, state, keep, notify } = shown;
   drawFacts(found, state);
@@ -56,5 +59,6 @@ $("#found-keep").addEventListener("change", (e) => {
 });
 $("#found-notify").addEventListener("change", (e) => shown && tell("/api/dynamic/notify", { entry: shown.key, notify: e.target.checked }));
 $("#found-unlink").addEventListener("click", () => shown && tell("/api/dynamic/unlink", { entry: shown.key }));
-onChange((why) => { if (["select", "found", "load", "saved", "history"].includes(why)) draw(); });
+onChange((why) => { if (["select", "edit", "found", "load", "saved", "history"].includes(why)) draw(); });
+$("#found-quiet").addEventListener("change", (e) => alone && tell("/api/dynamic/notify", { entry: alone.key, notify: e.target.checked }));
 $("#found-match").addEventListener("click", (e) => alone && matchMenu(e.currentTarget, alone));

@@ -231,13 +231,16 @@ class Tank:
         for key in [key for key in self.known if key.startswith("d:") and key not in paired]:
             self.forget(key)
 
-    def links(self, entries: dict, answers: dict):
+    def links(self, entries: dict, answers: dict, silent: set = frozenset()):
         """entries: {key: entry} for the entries that are no container or device.
-        answers: {key: whether its address answered}, for those that were asked."""
+        answers: {key: whether its address answered}, for those that were asked.
+        silent: entries whose notifications are off, about which nothing waits."""
+        for key in silent:
+            self._drop("quiet", key)
         for key, up in answers.items():
             app = entries.get(key)
             entry = self.known.get(key)
-            if app is None or (up and entry is None):
+            if app is None or key in silent or (up and entry is None):
                 continue
             entry = self.known.setdefault(key, {"app": {"name": app["name"]}})
             if up:

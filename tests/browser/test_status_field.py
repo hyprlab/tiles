@@ -136,3 +136,24 @@ def test_checked_again_a_container_is_asked_of_its_machine(site, lab):
     assert scan.value.method == "POST"
     expect(peek.locator(".peek-action")).not_to_have_attribute("aria-busy", "true")
     expect(peek.locator("dd", has_text="Running")).to_be_visible()
+
+
+def test_one_watched_only_by_its_site_monitor_can_be_kept_quiet(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    tile(page, "Router").click()
+    quiet = page.locator("#found-none").get_by_role("switch", name="Notifications")
+    # With nothing to tell of, there is nothing to turn off.
+    expect(page.locator("#found-none")).to_be_visible()
+    expect(quiet).to_be_hidden()
+    page.get_by_role("switch", name="Site monitor").check()
+    expect(quiet).to_be_checked()
+    keep(page)
+    quiet.uncheck()
+    until(
+        page,
+        lambda: next(row for row in lab.setup()["entries"] if row["name"] == "Router")["notify"] is False,
+    )
+    page.reload()
+    tile(page, "Router").click()
+    expect(quiet).not_to_be_checked()

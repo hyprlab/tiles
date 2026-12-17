@@ -18,6 +18,9 @@ class Told:
     live: dict = field(default_factory=dict)
     heard: dict = field(default_factory=dict)
     library: object = lambda slugs: ""
+    hushed: set = field(
+        default_factory=set
+    )  # entries that are nothing found, whose site monitor isn't told of
 
 
 def state(found: dict | None, told: Told) -> dict:
@@ -82,9 +85,10 @@ def entry_shown(row: dict, told: Told) -> dict:
         "found": found_shown(found, told) if found else None,
         "keep": bool(link.get("keep")),
         # Whether the dashboard says how the container or device is doing, and
-        # whether Notifications tells you when it stops, goes missing or moves.
+        # whether Notifications tells you when it stops, goes missing or moves;
+        # for one that is nothing found, when its site monitor stops answering.
         "show": bool(link.get("show", True)),
-        "notify": bool(link.get("notify", True)),
+        "notify": bool(link.get("notify", True)) if found else entry["key"] not in told.hushed,
         "state": state(found, told),
     }
 
