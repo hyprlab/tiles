@@ -189,3 +189,25 @@ def beside_the_panel(page, item):
     # And clear of the rounded corners, its scrollbar too.
     assert scrolled["x"] + scrolled["width"] <= box["x"] + box["width"] - 3
     assert scrolled["y"] + scrolled["height"] <= box["y"] + box["height"] - 6
+
+
+def test_the_bell_s_dot_is_the_kit_s_color_for_attention_in_every_view(site, lab):
+    lab.connect()
+    lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
+    lab.scan()
+    for view in ("services", "dashboard"):
+        page = site.open(f"/?view={view}")
+        dot = page.locator("#tank-dot")
+        expect(dot).to_be_visible()
+        alert = page.evaluate(ALERT)
+        assert dot.evaluate("el => getComputedStyle(el).backgroundColor") == alert
+
+
+# The kit's color for what needs attention, as the page draws it.
+ALERT = """() => {
+  const probe = document.body.appendChild(document.createElement("i"));
+  probe.style.background = "var(--danger)";
+  const color = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return color;
+}"""

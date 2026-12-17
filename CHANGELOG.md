@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Changed
+- The dot on Notifications while something waits is red, the Hyprlab UI kit's color for
+  what needs attention, in every view and theme, instead of the accent.
+
 ## [2.11.0] - 2026-12-17
 
 ### Added

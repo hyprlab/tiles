@@ -2,11 +2,12 @@
    Settings, and what the panel says of an entry that is one of them. */
 
 /* ————— In the bar ————— */
-/* A dot while something waits for you, like the one on the sidebar's button. */
+/* A dot while something waits for you, in the kit's color for what needs
+   attention (its .count--alert): the same in every view, whatever the accent. */
 .tank-open { position: relative; }
 .tank-dot {
   position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+  background: var(--danger); box-shadow: 0 0 0 2px var(--bg);
 }
 
 /* ————— Notifications ————— */
