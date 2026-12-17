@@ -22,7 +22,7 @@ of these sections.
   the settings window, dialogs and messages of the kit, and sign-in and setup pages to
   match. What isn't saved yet is marked in orange instead of yellow, so it never looks
   like the dark theme's accent. The dashboard's own looks are unchanged, though with no
-  accent of its own chosen it now takes the new one
+  accent of its own chosen it now takes the new one.
 - Cards with status chips have less room over and under what is in them: a chip's height
   and a pixel, instead of 5px more each way.
 - Update matched services automatically is off at first, so entries that followed their
