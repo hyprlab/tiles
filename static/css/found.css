@@ -10,22 +10,26 @@
 }
 
 /* ————— Notifications ————— */
-/* A panel on the right (layout.css, .side-panel). Each item: what happened, with
-   a button to dismiss it in its corner and what can be done under it. */
+/* A panel on the right (layout.css, .side-panel). Each item a card: what happened,
+   with a button to dismiss it in its corner and what can be done under it. */
 .tank .side-bar { gap: 6px; }
 .tank-body { flex: 1; min-height: 0; padding: 0 18px 24px; }
 .tank-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
 .tank-head:first-child { margin-top: 4px; }
 .tank-head .quiet-title { margin: 0; }
-.tank-list { border-top: 1px solid var(--line); }
-.tank-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.tank-start { border-bottom: 0; }
+.tank-list { display: grid; gap: 8px; }
+.tank-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); transition: border-color .12s, box-shadow .12s;
+}
+/* A list open beside it, to add it to a section or match it: this is the one. */
+.tank-item:has([aria-expanded="true"]) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .tank-words { min-width: 0; }
 .tank-words strong { display: block; font-weight: 650; text-wrap: balance; }
 .tank-words p { margin: 2px 0 3px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
 /* What tells something found apart: its container, image and address. */
 .tank-words .tank-facts { color: var(--ink); font-size: 13px; }
-.tank-dismiss { margin: -4px -6px 0 0; }
+.tank-dismiss { margin: -5px -8px 0 0; }
 .tank-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 #tank-done strong { font-weight: 550; }
 
