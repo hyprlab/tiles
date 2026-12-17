@@ -41,14 +41,16 @@ function finder(el, placeholder) {
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && shown(el)[0]) { e.preventDefault(); shown(el)[0].click(); }
   });
-  el.firstChild.prepend(input);
+  el.firstChild.prepend(h("div", { class: "menu-finder" }, input));
   return input;
 }
 
 // Under what it belongs to, or over it when there is no room below, and always
 // on screen, with a triangle to it. Its right edge is the anchor's, or with align
-// "start" its left; at a point, it starts there.
-function place(el, at, align) {
+// "start" its left; at a point, it starts there. beside: to the left of that instead,
+// where there is room.
+function place(el, at, align, beside) {
+  if (beside && placeLeft(el, beside)) return;
   const box = at instanceof Element ? at.getBoundingClientRect() : { left: at.x, right: at.x, top: at.y, bottom: at.y, width: 0, height: 0 };
   const wanted = align === "start" || !(at instanceof Element) ? box.left : box.right - el.offsetWidth;
   const below = box.bottom + GAP + el.offsetHeight < innerHeight;
@@ -57,9 +59,22 @@ function place(el, at, align) {
   point(el, box, below ? "below" : "above");
 }
 
+// To the left of what it is about, its top level with it, with the triangle to
+// it; false when there is no room there.
+function placeLeft(el, beside) {
+  const box = beside.getBoundingClientRect();
+  const left = box.left - GAP - el.offsetWidth;
+  if (left < 8) return false;
+  el.style.left = `${left}px`;
+  el.style.top = `${Math.max(8, Math.min(box.top, innerHeight - el.offsetHeight - 8))}px`;
+  point(el, box, "left");
+  return true;
+}
+
 // at: the button it belongs to, or { x, y }. find: a placeholder, for a field
-// that narrows the list.
-export function openMenu(at, entries, { align = "end", find = "" } = {}) {
+// that narrows the list. beside: what it is about, for it to open to the left of
+// that rather than under the button, where there is room.
+export function openMenu(at, entries, { align = "end", find = "", beside = null } = {}) {
   const again = open && open.anchor === at;
   closeMenu();
   if (again) return;
@@ -68,7 +83,7 @@ export function openMenu(at, entries, { align = "end", find = "" } = {}) {
   const input = find && finder(el, find);
   // Inside a window that is open, or it would be drawn under it.
   ((anchor && anchor.closest("dialog[open]")) || document.body).append(el);
-  place(el, at, align);
+  place(el, at, align, beside);
   if (anchor) anchor.setAttribute("aria-expanded", "true");
   open = { el, anchor };
   const first = input || el.querySelector("button:enabled");

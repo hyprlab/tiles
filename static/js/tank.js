@@ -104,11 +104,7 @@ function buttons(item) {
   const add = h("button", { type: "button", class: "btn btn--small btn--main", "aria-haspopup": "menu" }, "Add to a group");
   add.addEventListener("click", () => placeIn(item, add));
   const match = h("button", { type: "button", class: "btn btn--small", "aria-haspopup": "menu" }, "Match to a service");
-  match.addEventListener("click", () => {
-    // At the top, so the list opens under it and leaves what was found in view.
-    match.closest(".tank-item").scrollIntoView({ block: "start" });
-    entryMenu(match, item, matched);
-  });
+  match.addEventListener("click", () => entryMenu(match, item, matched));
   return [add, match, ...own];
 }
 

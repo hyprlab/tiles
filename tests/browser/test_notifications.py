@@ -132,8 +132,11 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     # What tells it apart is in the notification, to compare with the list.
     expect(found.locator(".tank-facts")).to_have_text("lscr.io/linuxserver/radarr · nas.test:7878")
     found.get_by_role("button", name="Match to a service").click()
-    # Under the notification, which stays in view.
-    assert page.locator(".menu").bounding_box()["y"] > found.locator(".tank-facts").bounding_box()["y"]
+    # To the left of the notification, which stays in view, with a triangle to it.
+    menu, beside = page.locator(".menu"), found.bounding_box()
+    box = menu.bounding_box()
+    assert box["x"] + box["width"] < beside["x"] and abs(box["y"] - beside["y"]) < 1
+    expect(menu).to_have_attribute("data-arrow", "left")
     # Only what is nothing found yet (Films and Sonarr already are), and the one
     # on the same host first, with where each is.
     offered = page.locator(".menu button")

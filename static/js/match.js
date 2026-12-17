@@ -127,5 +127,7 @@ export async function entryMenu(anchor, item, after) {
   const likely = rows.filter((row) => row.alike).map(choice);
   const rest = rows.filter((row) => !row.alike).map(choice);
   const between = likely.length && rest.length ? [null] : [];
-  openMenu(anchor, [...likely, ...between, ...rest], { align: "start", find: "Find the service" });
+  // Beside the notification, which says what was found, to compare.
+  const beside = anchor.closest(".tank-item");
+  openMenu(anchor, [...likely, ...between, ...rest], { align: "start", find: "Find the service", beside });
 }
