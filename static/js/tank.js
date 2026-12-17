@@ -13,7 +13,7 @@ import { loadFound, model, open } from "./found.js";
 import { entryMenu } from "./match.js";
 import { openMenu } from "./menu.js";
 import { slidePanel } from "./panel.js";
-import { groups, placeFound } from "./place.js";
+import { groups, itemOf, placeFound } from "./place.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
 import { claim, side } from "./sides.js";
@@ -72,11 +72,7 @@ const look = (action, first) => (action.danger ? "btn--danger" : first ? "btn--m
 // The entry an item is about, as it is in services.yaml now; none once it is gone.
 function entryIn(item) {
   const where = item.static || model.entries.find((each) => each.found && each.found.key === item.key);
-  if (!where) return null;
-  const named = (group) => group.items.find((each) => each.name === where.name);
-  const groups = app.docs.services.groups;
-  const group = groups.find((each) => each.name === where.group && named(each)) || groups.find(named);
-  return group ? named(group) : null;
+  return where ? itemOf(where) : null;
 }
 
 // To its tile, lit up where it is: the panel stays open for the next one.

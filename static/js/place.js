@@ -12,6 +12,14 @@ const listeners = [];
 // The groups an entry can be put in: services.yaml's own, not one kept as it was written.
 export const groups = () => app.docs.services.groups.filter((group) => group.type !== "raw");
 
+// The item of services.yaml at { group, name }, as the page has it now; the first
+// by that name anywhere if its group has none.
+export function itemOf(where) {
+  const named = (group) => group.items.find((each) => each.name === where.name);
+  const group = groups().find((each) => each.name === where.group && named(each)) || groups().find(named);
+  return group ? named(group) : null;
+}
+
 // Resolves to the new item, in the group with this id: at `at` among its items,
 // else at its end, so at its foot on the dashboard.
 export async function placeFound(key, gid, at) {

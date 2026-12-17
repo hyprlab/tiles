@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import tile
-from .lab import NAS, running
+from .lab import NAS, SERVICES, running
 
 
 def test_it_opens_on_the_right_and_takes_turns_with_the_other_panels(site, lab):
@@ -122,6 +122,7 @@ def test_one_about_a_machine_goes_to_machines(site, lab):
 
 def test_one_found_can_be_matched_to_a_service(site, lab):
     lab.connect()
+    site.write("services", SERVICES + "  - Movies:\n      href: http://nas.test:7879\n      ping: nas.test\n")
     lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
     lab.scan()
     page = site.open("/?view=services")
@@ -129,15 +130,26 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     page.click("#tank-open")
     found = page.locator("#tank-waiting .tank-item", has_text="Radarr was found")
     found.get_by_role("button", name="Match to a service").click()
-    # Only what is nothing found yet: Films and Sonarr already are.
+    # What was found, and where, over the list.
+    note = page.locator(".menu .menu-note")
+    expect(note).to_contain_text("Radarr, on nas")
+    expect(note).to_contain_text("lscr.io/linuxserver/radarr")
+    expect(note).to_contain_text("nas.test:7878")
+    # Only what is nothing found yet (Films and Sonarr already are), and the one
+    # on the same host first, with where each is.
     offered = page.locator(".menu button")
-    expect(offered.filter(has_text="Router")).to_be_visible()
-    expect(offered.filter(has_text="Films")).to_have_count(0)
-    offered.filter(has_text="Router").click()
+    expect(offered).to_have_count(2)
+    expect(offered.first).to_contain_text("Movies")
+    expect(offered.first).to_contain_text("nas.test:7879 · ping nas.test")
+    expect(offered.last).to_contain_text("router.lan")
+    page.fill(".menu-find", "router.lan")
+    expect(offered.filter(visible=True)).to_have_count(1)
+    page.fill(".menu-find", "")
+    offered.first.click()
     expect(page.locator("#tank-waiting")).to_have_count(0)
     done = page.locator("#tank-done .tank-item", has_text="Radarr")
     done.get_by_role("button", name="Go to tile").click()
-    expect(tile(page, "Router")).to_have_class(re.compile(r"\bis-shown\b"))
-    router = next(row for row in lab.setup()["entries"] if row["name"] == "Router")
-    assert router["found"]["container"] == "radarr"
+    expect(tile(page, "Movies")).to_have_class(re.compile(r"\bis-shown\b"))
+    movies = next(row for row in lab.setup()["entries"] if row["name"] == "Movies")
+    assert movies["found"]["container"] == "radarr"
     assert site.text() == before

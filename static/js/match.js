@@ -7,6 +7,7 @@ import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
 import { model, whereIs } from "./found.js";
 import { openMenu } from "./menu.js";
+import { itemOf } from "./place.js";
 import { toast, toastError } from "./toast.js";
 
 // What is worth offering first: what isn't hidden, then by name.
@@ -49,23 +50,83 @@ export async function matchMenu(anchor, row) {
   openMenu(anchor, entries, { align: "start", find: "Find what it is" });
 }
 
-// found: something found that no entry is, as Notifications lists it. The entries
-// offered are those that are nothing found yet. after: once it is one of them.
-export function entryMenu(anchor, found, after) {
-  const free = model.entries.filter((entry) => !entry.found).sort((a, b) => a.name.localeCompare(b.name));
+// ————— From Notifications: which entry something found is —————
+
+const bare = (url) => String(url).replace(/^\w+:\/\//, "").replace(/\/$/, "");
+function urlOf(text) {
+  try {
+    return new URL(/^\w+:\/\//.test(text) ? text : `http://${text}`);
+  } catch {
+    return null;
+  }
+}
+
+// What an entry says of where it is: its address, and what it is checked by.
+function factsOfEntry(config) {
+  const facts = [
+    config.href && bare(config.href),
+    config.ping && `ping ${config.ping}`,
+    config.container && `container ${config.container}${config.server ? ` on ${config.server}` : ""}`,
+    config.siteMonitor && config.siteMonitor !== config.href && `monitor ${bare(config.siteMonitor)}`,
+  ];
+  return facts.filter(Boolean).join(" · ");
+}
+
+// How alike they look: the same container, the same address and port or only the
+// same host, one's name in the other's, or part of the container's name in the
+// entry's address (wordpress-blog, blog.example.com). Nothing alike is 0.
+const lower = (text) => String(text || "").toLowerCase();
+const urlsOf = (texts) => texts.filter(Boolean).map(urlOf).filter(Boolean);
+
+// 3 for the same address and port, 1 for only the same host.
+function nearness(ours, theirs) {
+  const same = (test) => ours.some((a) => theirs.some((b) => test(a, b)));
+  if (same((a, b) => a.host === b.host && a.port)) return 3;
+  return same((a, b) => a.hostname === b.hostname) ? 1 : 0;
+}
+
+function likeness(found, config, name) {
+  const container = lower(config.container);
+  const sameContainer = container && [found.container, found.name].some((each) => lower(each) === container);
+  const theirs = urlsOf([config.href, config.siteMonitor, config.ping]);
+  const near = nearness(urlsOf([found.href, found.ip]), theirs);
+  const called = lower(found.name);
+  const named = lower(name).includes(called) || called.includes(lower(name));
+  const parts = lower(found.container).split(/[^a-z0-9]+/).filter((part) => part.length > 3 && part !== called);
+  const inAddress = theirs.some((url) => parts.some((part) => url.hostname.includes(part)));
+  return (sameContainer ? 4 : 0) + near + (named ? 2 : 0) + (inAddress ? 2 : 0);
+}
+
+async function tie(entry, found, after) {
+  try {
+    await api("/api/dynamic/placed", { body: { entry: entry.key, key: found.key } });
+    toast(`${entry.name} is ${found.name} now`);
+  } catch (err) {
+    toastError(err);
+  }
+  await after();
+}
+
+// item: something found that no entry is, as Notifications lists it. Offered: the
+// entries that are nothing found yet, those most like it first, each with where it
+// is. after: once it is one of them.
+export async function entryMenu(anchor, item, after) {
+  const free = model.entries.filter((entry) => !entry.found);
   if (!free.length) {
     toast("Every service is already matched to something found.");
     return;
   }
-  const tie = async (entry) => {
-    try {
-      await api("/api/dynamic/placed", { body: { entry: entry.key, key: found.key } });
-      toast(`${entry.name} is ${found.name} now`);
-    } catch (err) {
-      toastError(err);
-    }
-    await after();
-  };
-  const entries = free.map((entry) => ({ label: entry.name, detail: entry.group, run: () => tie(entry) }));
-  openMenu(anchor, entries, { align: "start", find: "Find the service" });
+  const unplaced = await api("/api/dynamic/setup").then((setup) => setup.unplaced, () => []);
+  const found = unplaced.find((each) => each.key === item.key) || { ...item, href: "", container: "", source: item.device ? "device" : "container" };
+  const rows = free.map((entry) => {
+    const config = (itemOf(entry) || {}).config || {};
+    return { entry, config, alike: likeness(found, config, entry.name) };
+  });
+  rows.sort((a, b) => b.alike - a.alike || a.entry.name.localeCompare(b.entry.name));
+  const choice = ({ entry, config }) => ({ label: entry.name, detail: [entry.group, factsOfEntry(config)], run: () => tie(entry, found, after) });
+  const likely = rows.filter((row) => row.alike).map(choice);
+  const rest = rows.filter((row) => !row.alike).map(choice);
+  const note = { note: `${found.name}, ${whereIs(found)}`, detail: detail(found) };
+  const between = likely.length && rest.length ? [null] : [];
+  openMenu(anchor, [note, ...likely, ...between, ...rest], { align: "start", find: "Find the service" });
 }
