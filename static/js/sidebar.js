@@ -33,10 +33,10 @@ function goTo(id) {
 
 function makeRow(id) {
   const row = h("button", {
-    class: "navrow", type: "button", dataset: { gid: id },
+    class: "navitem", type: "button", dataset: { gid: id },
     onclick: () => goTo(id),
     oncontextmenu: (e) => { e.preventDefault(); if (!app.dashboard) openMenu({ x: e.clientX, y: e.clientY }, groupMenu(id)); },
-  }, h("span", { class: "navrow-name" }), h("span", { class: "fresh", title: "Not saved yet" }), h("span", { class: "navrow-count" }));
+  }, h("span", { class: "navitem-name" }), h("span", { class: "fresh", title: "Not saved yet" }), h("span", { class: "navitem-count" }));
   rows.set(id, row);
   return row;
 }
@@ -44,8 +44,8 @@ function makeRow(id) {
 function drawRow(group, marks) {
   const row = rows.get(group.id) || makeRow(group.id);
   const found = app.filter ? group.items.filter(matches).length : group.items.length;
-  setText($(".navrow-name", row), group.name || `New ${shownDoc().cfg.group}`);
-  setText($(".navrow-count", row), group.type === "raw" ? "" : String(found));
+  setText($(".navitem-name", row), group.name || `New ${shownDoc().cfg.group}`);
+  setText($(".navitem-count", row), group.type === "raw" ? "" : String(found));
   $(".fresh", row).hidden = !(marks.groups.has(group.id) || group.items.some((item) => marks.items.has(item.id)));
   row.classList.toggle("is-empty-result", !!app.filter && !found);
   row.toggleAttribute("data-takes", group.type !== "raw");
@@ -53,13 +53,13 @@ function drawRow(group, marks) {
 }
 
 function drawFiles() {
-  $$(".navlist .navrow").forEach((row) => {
+  $$(".nav-primary .navitem").forEach((row) => {
     const { kind } = row.dataset;
     const d = app.docs[kind];
     const on = kind === (app.dashboard ? "dashboard" : app.kind);
     row.classList.toggle("is-active", on);
     if (on) row.setAttribute("aria-current", "page"); else row.removeAttribute("aria-current");
-    setText($(".navrow-count", row), d && d.loaded ? String(d.total()) : "");
+    setText($(".navitem-count", row), d && d.loaded ? String(d.total()) : "");
     $(".fresh", row).hidden = !(d && d.changes().count);
   });
 }
@@ -102,7 +102,7 @@ function markHere() {
   }
 }
 
-$$(".navlist .navrow").forEach((row) => row.addEventListener("click", (e) => {
+$$(".nav-primary .navitem").forEach((row) => row.addEventListener("click", (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;   // a new tab, as any link
   e.preventDefault();
   setSidebar(false);

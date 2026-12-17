@@ -4,17 +4,17 @@
   <script src="{{ static_url('js/setup.js') }}" type="module"></script>
 {% endblock %}
 {% block body %}
-  <main class="page">
-    <div class="page-col page-col--wide" id="setup">
-      <img class="page-mark" src="{{ static_url('img/logo.png') }}" alt="">
-      <div class="step-at" id="step-at" role="img"><i></i><i></i><i></i></div>
+  <main class="auth-body">
+    <div class="auth-card wizard" id="setup">
+      <div class="auth-mark"><img class="mark" src="{{ static_url('img/logo.png') }}" alt=""></div>
+      <div class="wiz-dots" id="step-at" role="img"><i class="wiz-dot"></i><i class="wiz-dot"></i><i class="wiz-dot"></i></div>
 
       <form class="step" data-step="account" novalidate>
-        <h1>Create your account</h1>
-        <p class="lead">It signs you in to this editor, which changes your
+        <h1 class="wiz-title">Create your account</h1>
+        <p class="wiz-text">It signs you in to this editor, which changes your
           <a class="textlink" href="{{ upstream_url }}" target="_blank" rel="noopener">Homepage</a> dashboard.
           There is no reset link so keep the password somewhere safe.</p>
-        <div class="form">
+        <div class="auth-form">
           <div class="two">
             <label class="field">
               <span class="label">Username</span>
@@ -37,21 +37,21 @@
           </div>
           <p class="error" role="alert"></p>
         </div>
-        <div class="step-nav"><button class="btn btn--main">Create account</button></div>
+        <div class="wiz-nav"><button class="btn btn--primary">Create account</button></div>
       </form>
 
       <form class="step" data-step="file" novalidate hidden>
-        <h1>Find your dashboard</h1>
-        <p class="lead">Homepage keeps its services in a file called services.yaml. This is the one that will be edited.</p>
+        <h1 class="wiz-title">Find your dashboard</h1>
+        <p class="wiz-text">Homepage keeps its services in a file called services.yaml. This is the one that will be edited.</p>
         <div id="finder"></div>
-        <div class="step-nav"><button class="btn btn--main">Use this file</button></div>
+        <div class="wiz-nav"><button class="btn btn--primary">Use this file</button></div>
       </form>
 
       <section class="step" data-step="done" hidden>
-        <h1>Ready</h1>
-        <p class="lead">Changes are saved as you make them, and the version before is backed up.</p>
+        <h1 class="wiz-title">Ready</h1>
+        <p class="wiz-text">Changes are saved as you make them, and the version before is backed up.</p>
         <dl class="done-list" id="done-list"></dl>
-        <div class="step-nav"><a class="btn btn--main" href="{{ url_for('index') }}">Open the editor</a></div>
+        <div class="wiz-nav"><a class="btn btn--primary" href="{{ url_for('index') }}">Open the editor</a></div>
       </section>
     </div>
   </main>

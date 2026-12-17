@@ -88,7 +88,7 @@ function makeSection(group) {
   const id = group.id;
   const raw = group.type === "raw";
   const more = h("button", {
-    class: "iconbtn iconbtn--small", "aria-label": `More for this ${cfg.group}`, "aria-haspopup": "menu",
+    class: "iconbtn iconbtn--sm", "aria-label": `More for this ${cfg.group}`, "aria-haspopup": "menu",
     onclick: () => openMenu(more, groupMenu(id)),
   }, svg("more"));
   const head = h("div", { class: "group-head" },
@@ -104,7 +104,7 @@ function makeSection(group) {
     }),
     h("span", { class: "group-count" }), h("span", { class: "fresh", title: "Not saved yet", hidden: true }),
     !raw && h("button", {
-      class: "iconbtn iconbtn--small", "aria-label": `Add a ${cfg.item} here`, title: `Add a ${cfg.item}`, onclick: () => addItem(id),
+      class: "iconbtn iconbtn--sm", "aria-label": `Add a ${cfg.item} here`, title: `Add a ${cfg.item}`, onclick: () => addItem(id),
     }, svg("plus")), more);
   const list = h("div", { class: "tiles", dataset: { gid: id } },
     h("button", { class: "tiles-empty", onclick: () => addItem(id) }, `Drop a ${cfg.item} here, or add one`));
@@ -143,7 +143,7 @@ export function matches(item) {
 }
 
 const blank = (title, text, label, run) => h("div", { class: "blank" },
-  h("h2", {}, title), h("p", {}, text), h("button", { class: "btn btn--main", onclick: run }, svg("plus"), label));
+  h("h2", {}, title), h("p", {}, text), h("button", { class: "btn btn--primary", onclick: run }, svg("plus"), label));
 
 function emptyBoard(d) {
   const { cfg } = d;

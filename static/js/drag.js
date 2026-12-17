@@ -12,7 +12,7 @@ let over = null;   // the sidebar row under the pointer
 
 function track(e) {
   const under = document.elementFromPoint(e.clientX, e.clientY);
-  const row = under && under.closest(".sections .navrow[data-takes]");
+  const row = under && under.closest(".sections .navitem[data-takes]");
   if (row === over) return;
   if (over) over.classList.remove("is-drop");
   over = row;

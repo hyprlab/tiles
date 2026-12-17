@@ -28,7 +28,7 @@ function fileRow(kind, label, { path, host, problem, note }) {
     host && host !== path && h("span", { class: "note" }, `On the host: ${host}`),
     note && h("span", { class: "note" }, note),
     problem && h("span", { class: "error" }, problem)),
-  h("button", { type: "button", class: "btn btn--small", id: `files-change-${kind}`, onclick: () => setFinding(kind) }, "Change"));
+  h("button", { type: "button", class: "btn btn--xs", id: `files-change-${kind}`, onclick: () => setFinding(kind) }, "Change"));
 }
 
 const trouble = (exists, writable) => (writable ? "" : exists ? "This container isn't allowed to write to it." : "This container can't create it.");
@@ -78,7 +78,7 @@ async function useFile() {
   app.selected = null;
   await Promise.all(Object.values(app.docs).map((d) => d.load())).catch(toastError);
   changed("load");
-  $("#settings").close();
+  $("#settings-modal").close();
   toast(`Now editing ${state[FILES[finding].now]}`);
 }
 

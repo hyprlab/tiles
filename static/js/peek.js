@@ -66,7 +66,7 @@ function parts({ icon, name, about, facts, notes = [], text, action }) {
     [h("dt", {}, label), h("dd", { dataset: up === undefined ? null : { up: String(up) } }, value)]);
   return [
     h("div", { class: "peek-head" }, plate, h("div", {}, h("strong", {}, name || "Untitled"), about && h("p", { class: "note" }, about)),
-      action && h("button", { type: "button", class: "iconbtn iconbtn--small peek-action", "aria-label": action.label, title: action.label }, svg("refresh"))),
+      action && h("button", { type: "button", class: "iconbtn iconbtn--sm peek-action", "aria-label": action.label, title: action.label }, svg("refresh"))),
     rows.length ? h("dl", {}, ...rows) : null,
     ...notes.map((note) => h("p", { class: "note peek-note" }, note)),
   ].filter(Boolean);

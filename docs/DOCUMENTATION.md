@@ -186,7 +186,7 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 - **Saving:** what you change in the panel shows as you type, and is written when
   you press **Save** at the foot of the panel (or `Ctrl/Cmd+S`); **Discard** puts it
   back. Everything else saves itself a moment later: dragging, sorting, deleting,
-  duplicating and undoing. Yellow squares mark what isn't saved yet, and the bar says
+  duplicating and undoing. Orange squares mark what isn't saved yet, and the bar says
   **Not saved** if the panel was left with changes in it. Click that to go back.
 - **Service status chips:** three checks, each turned on or off by itself, and each
   explained when the pointer rests on it.

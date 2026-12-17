@@ -107,10 +107,10 @@ const firstLink = () => tiles.find(({ el }) => !el.hidden && el.href);
 function blank() {
   if (!app.filter) {
     return h("div", { class: "blank" }, h("h2", {}, "Nothing on the dashboard yet"), h("p", {}, "Services and bookmarks show up here once you add some."),
-      h("button", { class: "btn btn--main", onclick: () => show("services") }, "Add services"));
+      h("button", { class: "btn btn--primary", onclick: () => show("services") }, "Add services"));
   }
   return h("div", { class: "blank" }, h("h2", {}, `Nothing here matches “${app.filter}”`),
-    config.engine && h("button", { class: "btn btn--main", onclick: webSearch }, `Search ${config.engine.name}`));
+    config.engine && h("button", { class: "btn btn--primary", onclick: webSearch }, `Search ${config.engine.name}`));
 }
 
 function drawFound() {

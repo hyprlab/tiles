@@ -45,7 +45,7 @@ def test_a_card_points_at_its_chip(site, lab):
 
 def test_a_segmented_control_is_rounded_one_pixel_more_than_its_choices(page):
     page.click("[data-settings]")
-    page.click("#tab-appearance")
+    page.click("#settings-tab-appearance")
     radii = page.evaluate(
         """() => [...document.querySelectorAll('.seg')].filter((seg) => seg.offsetParent).map((seg) => {
              const inner = seg.querySelector('button, span');
@@ -58,9 +58,9 @@ def test_a_segmented_control_is_rounded_one_pixel_more_than_its_choices(page):
 
 def test_the_default_view_is_named_plainly(page):
     page.click("[data-settings]")
-    page.click("#tab-appearance")
-    field = page.locator("#pane-appearance label.field", has=page.locator("#opens-on"))
+    page.click("#settings-tab-appearance")
+    field = page.locator("#settings-appearance label.field", has=page.locator("#opens-on"))
     expect(field.locator(".label")).to_have_text("Default view after login")
     expect(field.locator(".hint")).to_have_count(0)
-    expect(page.locator("#pane-appearance h4", has_text="layout")).to_have_text("Edit mode layout")
-    expect(page.locator("#pane-appearance .setting").last.locator("p.text")).to_have_count(0)
+    expect(page.locator("#settings-appearance h4", has_text="layout")).to_have_text("Edit mode layout")
+    expect(page.locator("#settings-appearance .setting").last.locator("p.text")).to_have_count(0)

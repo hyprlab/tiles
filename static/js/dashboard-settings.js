@@ -39,9 +39,9 @@ async function findTown() {
   try {
     const { places } = await api(`/api/dashboard/places?name=${encodeURIComponent(name)}`);
     towns.replaceChildren(...places.map((place) => h("button", {
-      type: "button", class: "navrow",
+      type: "button", class: "navitem",
       onclick: () => { towns.replaceChildren(); town.value = ""; change({ weather: { ...place, units: "metric" } }); },
-    }, h("span", { class: "navrow-name" }, place.name))));
+    }, h("span", { class: "navitem-name" }, place.name))));
     if (!places.length) towns.replaceChildren(h("p", { class: "note" }, `No place called ${name} was found.`));
   } catch (err) {
     toastError(err);

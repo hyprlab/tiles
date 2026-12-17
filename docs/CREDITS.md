@@ -14,7 +14,7 @@ what each person did. When outside work lands, add both
 ## Third-party work
 
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson, under the SIL Open Font
-  License 1.1, embedded in `static/fonts/`.
+  License 1.1, embedded in `static/ui/fonts/` with the Hyprlab UI kit.
 - [SortableJS](https://sortablejs.github.io/Sortable/) and
   [js-yaml](https://github.com/nodeca/js-yaml), under the MIT License, bundled
   in `static/vendor/`.

@@ -3,18 +3,19 @@
 How the interface is put together and the rules it follows. Read it before
 adding to the UI, and reuse what is here before making something new.
 
-It is the Hyprlab design system's structure (Inter, true neutral greys, a
-sidebar, one settings window) with this app's own two colors.
+Its look is the Hyprlab UI kit's (below), shared with every Hyprlab app, with
+orange added for what isn't saved.
 
 ## Principles
 
 - **The services are the page.** Each section is a column read from the top
   down, with up to four side by side, which is how Homepage sets them out: the
   order here is the order there. No boxes around them. Icons carry the look.
-- **Two colors, two meanings.** Both come from the app's mark. Blue is what is
-  selected, and the one main action. Yellow is what couldn't be saved,
-  shown on the very tile, section and file it belongs to. Nothing else is
-  colored, except red for what destroys and what is down.
+- **Two colors, two meanings.** The kit's accent (slate in the light theme,
+  yellow in the dark) is what is selected, and the one main action. Orange is
+  what couldn't be saved, shown on the very tile, section and file it belongs
+  to; it is never the accent's yellow. Nothing else is colored, except red for
+  what destroys and what is down.
 - **An edit is an edit.** Every keystroke in the panel is already the change,
   shown on the page at once, and the panel's Save writes it (`drafts.js`).
   Arranging, deleting and undoing need no Save: `save.js` writes them a moment
@@ -48,35 +49,56 @@ sidebar, one settings window) with this app's own two colors.
 - **On or off is a switch.** In Settings, the panels, Customize and the icon
   chooser, a choice that is on or off is a switch (`.switch`, in `base`), never a
   checkbox.
-- **Plain words.** Sentence case, no all-capitals labels, no jargon the
-  dashboard's owner doesn't already use.
+- **Plain words.** Sentence case, no jargon the dashboard's owner doesn't
+  already use. The one exception is the kit's: the small label over a list in
+  the sidebar is in capitals.
+
+## The UI kit
+
+The look every Hyprlab app shares is the Hyprlab UI kit: the tokens and both
+themes, the type, the controls (buttons, fields, segmented controls, switches),
+the shell, sidebar and bar, dialogs and toasts, the settings window, and the
+sign-in and setup pages. It lives in `static/ui/` and `templates/ui/`, copied
+from Hyprapp (hyprlab/hyprapp) by `tools/ui-kit.py sync` there, and is never
+edited here: `tests/test_ui_kit.py` fails when a copy no longer matches
+`kit.json`, and `tools/check-code.py` leaves it to Hyprapp's checks. Its
+reference, with every token and component, is Hyprapp's `docs/DESIGN.md`, "The
+UI kit".
+
+`base.html` links the kit's stylesheets first and Tiles' own after them. Every
+kit rule is in the `kit` cascade layer, so a rule of Tiles' always wins. The
+markup of the sidebar, the settings window (the kit's `settings_window`
+macro), dialogs (`.modal`), toasts and the sign-in and setup pages is the
+kit's; Tiles' own scripts drive them, so the kit's scripts are unused here.
+The kit draws every `svg` as a line icon, so `base.css` hands the icons from
+Iconify back to their own fills.
 
 ## Tokens
 
-In `static/css/tokens.css`, per theme on `html[data-theme]`.
+The kit's tokens are in `static/ui/css/tokens.css`. Tiles' own are in
+`static/css/tokens.css`, per theme on `html[data-theme]`:
 
 | Token | Use |
 | --- | --- |
-| `--accent`, `--accent-ink`, `--accent-wash` | Blue, text on it, and the ring around a focused field |
-| `--fresh`, `--fresh-ink` | Yellow: changed, and couldn't be saved |
-| `--bg`, `--panel`, `--surface`, `--field` | The page, the sidebar and rails, windows and the panel, inputs |
-| `--ink`, `--muted`, `--faint` | Text, in three strengths, each readable on every surface |
-| `--line`, `--line-strong` | Rules, and the borders of controls |
-| `--hover`, `--pressed`, `--raised` | A row under the pointer, the chosen row, the chosen side of a switch |
-| `--plate`, `--plate-pale`, `--plate-dark` | Behind an icon, and behind a logo that would vanish on the usual plate |
-| `--gutter` | From a rail's edge to its rows; the blue bar of the chosen one sits halfway |
-| `--r-lg`, `--r-md`, `--r-sm` | Corners: windows, tiles and menus, controls |
+| `--fresh` | Orange: changed, and couldn't be saved |
+| `--plate-pale`, `--plate-dark` | Behind a logo that would vanish on the usual plate |
+| `--fine`, `--added`, `--removed` | What is up, and the lines a diff adds and takes away |
+| `--r-lg`, `--r-md`, `--r-sm` | Corners: windows (the kit's `--radius`), tiles and menus, controls |
+| `--inspector-w`, `--gutter`, `--ease` | The panel's width, a rail's edge to its rows, and the curve things glide on |
+
+`data-tone` gives the dashboard the other theme (below), so the same file
+sets the kit's colors again for `[data-tone]`, kept level with the kit's.
 
 ## Stylesheets
 
-Linked by `templates/base.html` in this order; each may override the ones
-before it.
+Linked by `templates/base.html` after the kit's, in this order; each may
+override the ones before it.
 
 | File | What is in it |
 | --- | --- |
-| `tokens` | The font and every token |
-| `base` | The reset, icons, buttons, fields, switches, the yellow square |
-| `layout` | The shell, the sidebar, the bar, and how they fold up |
+| `tokens` | Tiles' own tokens |
+| `base` | What Tiles adds to the kit's controls: labels and notes, the segmented control's buttons, the color swatch, the orange square |
+| `layout` | The shell, Tiles' additions to the kit's sidebar, the bar, and how they fold up |
 | `board` | Sections, tiles, the list layout, plates, dragging, empty states |
 | `dashboard` | The dashboard: its top, its links, every look it can have, and the bar over it |
 | `inspector`, `styler` | The panels: a service's, and Customize |

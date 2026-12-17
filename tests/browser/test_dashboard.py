@@ -45,11 +45,11 @@ def test_nothing_on_it_changes_by_accident(page):
     for key in ("n", "Delete", "Alt+ArrowDown", "Control+d", "Control+z"):
         page.keyboard.press(key)
     page.click("#menu-open")
-    rows = page.locator("#sections .navrow")
+    rows = page.locator("#sections .navitem")
     drag(page, rows.nth(1), rows.first)
     rows.first.click(button="right")
     expect(page.get_by_role("menu")).to_have_count(0)
-    page.click(".navlist [data-kind=services]")
+    page.click(".nav-primary [data-kind=services]")
     assert names(page) == START
     saved(page)
 
@@ -89,9 +89,9 @@ def test_the_sidebar_can_be_kept(page):
     engage(page)
     page.click("#menu-open")
     page.click(".sidebar [data-settings]")
-    page.click("#tab-dashboard")
+    page.click("#settings-tab-dashboard")
     # Its headings say enough; one with a button beside it is level with it.
-    pane = page.locator("#pane-dashboard")
+    pane = page.locator("#settings-dashboard")
     expect(pane.locator(".setting", has_text="Sidebar").locator("p.text")).to_have_count(0)
     expect(pane.locator(".setting", has_text="Weather").locator("p.text")).to_have_text("From Open-Meteo")
     heading = pane.locator("h4", has_text="Appearance").bounding_box()
@@ -129,7 +129,7 @@ def test_it_opens_where_it_was_left_and_goes_back(page, site):
     page.goto(site.url + "/")
     expect(page.locator("#dashboard")).to_be_visible()
     page.click("#menu-open")
-    page.click(".navlist [data-kind=bookmarks]")
+    page.click(".nav-primary [data-kind=bookmarks]")
     assert names(page) == [["Developer", ["GitHub"]]]
     page.go_back()
     expect(page.locator("#dashboard")).to_be_visible()
@@ -195,7 +195,7 @@ def test_its_options(page):
     expect(page.locator("[data-stat=cpu] strong")).to_contain_text("%")
     page.click("#menu-open")
     page.click(".sidebar [data-settings]")
-    page.click("#tab-dashboard")
+    page.click("#settings-tab-dashboard")
     place = {"name": "Oslo, Norway", "latitude": 59.9, "longitude": 10.7}
     now = {"place": "Oslo", "temperature": 4, "high": 5, "low": -1, "words": "Clear", "icon": "moon"}
     page.route("**/api/dashboard/places?**", lambda route: route.fulfill(json={"places": [place]}))
@@ -206,7 +206,7 @@ def test_its_options(page):
     page.click("#dash-set-look")
     page.get_by_role("button", name="Oslo, Norway").click()
     expect(page.locator("#dash-set-place-name")).to_have_text("Oslo, Norway")
-    search = page.locator("#pane-dashboard .setting", has_text="Web search")
+    search = page.locator("#settings-dashboard .setting", has_text="Web search")
     expect(search.locator("p.text")).to_have_text(
         "When nothing on the dashboard matches what you type, pressing Enter searches here instead."
     )
@@ -230,7 +230,7 @@ def test_the_title_and_the_count_can_be_turned_off(page):
     expect(page.locator("[data-stat=down]")).to_contain_text("All 1 up")
     page.click("#menu-open")
     page.click(".sidebar [data-settings]")
-    page.click("#tab-dashboard")
+    page.click("#settings-tab-dashboard")
     page.uncheck("#dash-set-heading")
     page.uncheck("#dash-set-down")
     page.keyboard.press("Escape")

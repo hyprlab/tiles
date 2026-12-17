@@ -16,6 +16,13 @@ of these sections.
   greyed out in every service's panel.
 
 ### Changed
+- Tiles takes its look from the Hyprlab UI kit, shared with the other Hyprlab apps: a
+  slate accent in the light theme and yellow in the dark in place of blue, a wider sidebar
+  with the account in a card at its foot, field labels and fields as in the other apps,
+  the settings window, dialogs and messages of the kit, and sign-in and setup pages to
+  match. What isn't saved yet is marked in orange instead of yellow, so it never looks
+  like the dark theme's accent. The dashboard's own looks are unchanged, though with no
+  accent of its own chosen it now takes the new one
 - Cards with status chips have less room over and under what is in them: a chip's height
   and a pixel, instead of 5px more each way.
 - Update matched services automatically is off at first, so entries that followed their

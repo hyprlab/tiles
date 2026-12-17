@@ -176,7 +176,7 @@ export function closeStyler() {
 
 button.addEventListener("click", () => openStyler(panel.inert));
 $("#styler-close").addEventListener("click", closeStyler);
-$("#dash-set-customize").addEventListener("click", () => { $("#settings").close(); openStyler(); });
+$("#dash-set-customize").addEventListener("click", () => { $("#settings-modal").close(); openStyler(); });
 window.addEventListener("pagehide", () => keepNow(true));
 onStyle(fill);
 // Both panels stand in the same place.

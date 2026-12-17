@@ -1,24 +1,10 @@
-/* The settings window: a rail of sections, and the chosen one beside it. Its
-   size is fixed, so moving between sections never resizes it. */
-
-@media (min-width: 701px) { .settings { width: min(860px, calc(100vw - 32px)); height: min(640px, calc(100dvh - 48px)); } }
-.settings[open] { display: grid; grid-template-columns: 212px minmax(0, 1fr); overflow: hidden; }
-.settings-rail { padding: 0 var(--gutter) 12px; background: var(--panel); border-right: 1px solid var(--line); }
-.settings-rail h2 { display: flex; align-items: center; justify-content: space-between; height: 62px; flex: none; padding-left: 10px; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
-.settings-rail h2 .iconbtn, .settings-back { display: none; }
-.settings-rail .navrow { flex: none; margin-bottom: 2px; }
-.settings-rail .navrow .chev { display: none; }
-.settings-rule { width: 100%; margin: auto 0 10px; border: 0; border-top: 1px solid var(--line); }
-.settings-version { padding: 6px 10px 0; font-size: 12px; font-weight: 500; color: var(--faint); }
-.settings-head { display: flex; align-items: center; gap: 6px; flex: none; height: 62px; padding: 0 14px 0 26px; border-bottom: 1px solid var(--line); }
-.settings-head h3 { flex: 1; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
-.pane { padding: 22px 26px 30px; }
-.pane:focus-visible { outline-offset: -3px; }
+/* The settings window is the kit's (static/ui/css/settings.css); these are
+   the rules for what is in its panes. */
 
 .setting + .setting { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .setting h4 { margin: 0 0 4px; font-size: 14px; font-weight: 650; }
 .setting .text { font-size: 13.5px; }
-.setting-row { display: flex; align-items: center; gap: 16px; }
+.setting-row { display: flex; align-items: center; gap: 16px; margin-top: 0; }
 .setting-row > :first-child { flex: 1; min-width: 0; }
 /* With nothing under it, a heading is level with what is beside it. */
 .setting-row h4:last-child { margin-bottom: 0; }
@@ -59,32 +45,17 @@
 .place strong { font-weight: 600; }
 .place .path { font-weight: 600; }
 .place .input { margin-top: 9px; }
-.snippet { margin: 10px 0 0; padding: 11px 13px; border-radius: var(--r-sm); background: var(--hover); font-size: 12.5px; line-height: 1.6; overflow-x: auto; }
+.snippet { margin: 10px 0 0; padding: 11px 13px; border-radius: var(--r-sm); background: var(--tint); font-size: 12.5px; line-height: 1.6; overflow-x: auto; }
 
-/* ————— About ————— */
-.about { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13.5px; color: var(--muted); }
+/* ————— About: the kit's, with the mark over it ————— */
+.about { align-items: flex-start; font-size: 13.5px; color: var(--muted); }
 .about > img { width: 56px; height: 56px; }
-.about-name { margin-top: 8px; font-size: 19px; font-weight: 750; letter-spacing: -.03em; line-height: 1.4; color: var(--ink); }
+.about-name { line-height: 1.4; color: var(--ink); }
 .about .textlink { font-weight: 600; color: var(--ink); text-decoration-color: var(--accent); }
-/* The check's answer comes beside its button, so the button never moves. */
-.about-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.about-row { margin-top: 14px; }
 .about-row p { margin-left: 4px; }
 .about .btn { color: var(--ink); }
 
-/* On a phone: the list of sections first, then one at a time. */
-@media (max-width: 700px) {
-  .settings[open] { grid-template-columns: minmax(0, 1fr); }
-  .settings-rail { border: 0; }
-  .settings-rail h2 .iconbtn, .settings-back { display: inline-grid; }
-  .settings-rail .navrow { height: 46px; color: var(--ink); background: none; font-weight: 500; }
-  .settings-rail .navrow::before { display: none; }
-  .settings-rail .navrow .chev { display: block; width: 15px; color: var(--faint); }
-  .settings-main { display: none; }
-  .settings.is-showing-pane .settings-rail { display: none; }
-  .settings.is-showing-pane .settings-main { display: flex; }
-  .settings-head { padding-left: 10px; }
-  .pane { padding: 18px 18px 30px; }
-}
 /* Ask an AI model: where it is, which, and its key. */
 .dyn-ai { display: grid; gap: 12px; margin-top: 14px; }
 /* A line under a field's label, before the field. */

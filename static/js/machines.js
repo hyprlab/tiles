@@ -97,7 +97,7 @@ function row(machine) {
   const looking = h("input", { type: "checkbox", role: "switch", checked: machine.discover, onchange: (e) => setLooks(machine, e.target.checked, e.target) });
   return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "machine-facts" }, h("strong", {}, machine.name), said, plain(machine), around(machine)),
     h("label", { class: "switch switch--small", title: "Find the devices on its network" }, looking, h("span", {}, "Find devices")),
-    h("button", { type: "button", class: "btn btn--small", onclick: () => send(`/api/dynamic/machines/${machine.id}`, { method: "DELETE" }) }, "Remove"));
+    h("button", { type: "button", class: "btn btn--xs", onclick: () => send(`/api/dynamic/machines/${machine.id}`, { method: "DELETE" }) }, "Remove"));
 }
 
 function draw() {

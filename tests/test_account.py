@@ -54,15 +54,15 @@ def test_saving_the_profile(app, client, admin):
     }
     assert stored(app) == ("ada", "Ada Lovelace", "ada@example.com")
     page = client.get("/").data.decode()
-    assert '<strong id="account-name">Ada Lovelace</strong>' in page
-    assert '<span class="note" id="account-sub">ada@example.com</span>' in page
+    assert '<span class="user-name" id="account-name">Ada Lovelace</span>' in page
+    assert '<span class="user-email" id="account-sub">ada@example.com</span>' in page
 
 
 def test_with_no_name_or_email_the_username_stands_in(app, client, admin):
     resp = client.post("/api/account", json={"name": " ", "username": "ada", "email": ""})
     assert resp.get_json()["display_name"] == "ada"
     assert stored(app) == ("ada", None, None)
-    assert '<span class="note" id="account-sub">@ada</span>' in client.get("/").data.decode()
+    assert '<span class="user-email" id="account-sub">@ada</span>' in client.get("/").data.decode()
 
 
 @pytest.mark.parametrize(

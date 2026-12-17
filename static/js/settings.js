@@ -1,5 +1,6 @@
-/* The settings window: its rail, and one pane at a time. On a phone the rail
- * is a screen of its own, and Escape goes back to it. */
+/* The settings window, the UI kit's (templates/ui/settings.html): its rail,
+ * and one pane at a time. On a phone the rail is a screen of its own, and
+ * Escape goes back to it. */
 import { drawAccount } from "./account.js";
 import { drawBackups } from "./backups.js";
 import { drawDashboardSettings } from "./dashboard-settings.js";
@@ -9,18 +10,18 @@ import { drawHomepage } from "./homepage.js";
 import "./updates.js";
 import { setSidebar } from "./views.js";
 
-const dialog = $("#settings");
-const rail = $(".settings-rail");
+const dialog = $("#settings-modal");
+const rail = $(".settings-nav-tabs", dialog);
 const narrow = window.matchMedia("(max-width: 700px)");
 const DRAW = { account: drawAccount, homepage: drawHomepage, dashboard: drawDashboardSettings, machines: drawFoundSettings, notifications: drawFoundSettings, backups: drawBackups };
 let last = "homepage";
 
 function showPane(id) {
   last = id;
-  const tab = $(`#tab-${id}`);
+  const tab = $(`#settings-tab-${id}`);
   markTab(rail, tab);
-  $$(".pane", dialog).forEach((pane) => { pane.hidden = pane.id !== `pane-${id}`; });
-  setText($("#pane-title"), $(".navrow-name", tab).textContent);
+  $$(".settings-pane", dialog).forEach((pane) => pane.classList.toggle("is-active", pane.id === `settings-${id}`));
+  setText($("#settings-section-title"), $("span", tab).textContent);
   dialog.classList.add("is-showing-pane");
   if (DRAW[id]) DRAW[id]();
 }
@@ -34,12 +35,12 @@ export function openSettings(pane) {
 
 function back() {
   dialog.classList.remove("is-showing-pane");
-  $(`#tab-${last}`).focus();
+  $(`#settings-tab-${last}`).focus();
 }
 
-$$('[role="tab"]', rail).forEach((tab) => tab.addEventListener("click", () => showPane(tab.dataset.pane)));
-railKeys(rail, (tab) => showPane(tab.dataset.pane));
-$("#settings-back").addEventListener("click", back);
+$$('[role="tab"]', rail).forEach((tab) => tab.addEventListener("click", () => showPane(tab.dataset.section)));
+railKeys(rail, (tab) => showPane(tab.dataset.section));
+$(".settings-back", dialog).addEventListener("click", back);
 $$("[data-settings]").forEach((b) => b.addEventListener("click", () => openSettings()));
 $$("[data-settings-pane]").forEach((b) => b.addEventListener("click", () => openSettings(b.dataset.settingsPane)));
 dialog.addEventListener("cancel", (e) => {

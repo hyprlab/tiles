@@ -1,91 +1,93 @@
-/* Tiles. The structure is the Hyprlab design system's: Inter, true
-   neutral greys, and color that always means something.
+/* Tiles' own tokens, over the UI kit's (static/ui/css/tokens.css, synced from
+   Hyprapp), whose colors, the accent included, are every Hyprlab app's. Tiles
+   adds only what the kit has none of: orange for what has changed and isn't
+   saved yet, the plates behind icons, and the colors of a diff and of what is
+   up. Its identity is its mark.
 
-   Both colors come from the app's mark. Blue is the house: what is selected,
-   and the one main action. Yellow is its three tiles: what has changed and
-   isn't saved yet. Nothing else is colored.
-
-   The stylesheets load in this order, and it matters: tokens, base, layout,
-   board, inspector, overlays, chooser, settings, pages. */
-
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/InterVariable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+   The stylesheets load in this order, and it matters: the kit's, then tokens,
+   base, layout, board, dashboard, inspector, styler, overlays, chooser,
+   settings, found, found-panel, pages. */
 
 :root {
-  --font: "Inter", system-ui, -apple-system, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --fresh: #FFC914;             /* changed, not saved */
-  --fresh-ink: #2A2000;
-  --r-lg: 16px;                 /* windows */
+  --r-lg: var(--radius);        /* windows and cards */
   --r-md: 11px;                 /* tiles, menus */
   --r-sm: 8px;                  /* controls */
-  --topbar-h: 60px;
-  --sidebar-w: 256px;
   --inspector-w: 372px;
   --gutter: 12px;               /* from a rail's edge to its rows */
   --ease: cubic-bezier(.2, .8, .3, 1);
 }
 
 html[data-theme="light"], [data-tone="light"] {
-  color-scheme: light;
-  --accent: #2263EB;
-  --accent-ink: #FFFFFF;
-  --accent-wash: rgb(34 99 235 / .09);
-  --bg: #F7F7F7;
-  --panel: #EFEFEF;
-  --raised: #FFFFFF;            /* the chosen side of a switch */
-  --surface: #FFFFFF;
-  --field: #FFFFFF;
-  --ink: #191919;
-  --muted: #555555;
-  --faint: #6B6B6B;
-  --line: #E2E2E2;
-  --line-strong: #CFCFCF;
-  --hover: rgb(0 0 0 / .045);
-  --pressed: rgb(0 0 0 / .08);
-  --plate: #E9E9E9;
+  --fresh: #E36A0B;             /* changed, not saved: never the accent's yellow */
   --plate-pale: #2C2C2C;        /* behind a logo too pale for the usual one */
   --plate-dark: var(--plate);
-  --danger: #B3362D;
   --fine: #2E8B4F;              /* the dot of what is up, for who asks for dots */
-  --danger-wash: rgb(179 54 45 / .09);
-  --added: rgb(34 99 235 / .10);
-  --removed: rgb(179 54 45 / .09);
-  --scrim: rgb(25 25 25 / .34);
-  --shadow-1: 0 1px 2px rgb(20 20 20 / .06);
-  --shadow-2: 0 2px 6px rgb(20 20 20 / .07), 0 16px 40px rgb(20 20 20 / .13);
+  --added: rgb(46 139 79 / .11);
+  --removed: var(--danger-wash);
 }
 
 html[data-theme="dark"], [data-tone="dark"] {
-  color-scheme: dark;
-  --accent: #6AA3FF;
-  --accent-ink: #08152E;
-  --accent-wash: rgb(106 163 255 / .13);
-  --bg: #202020;
-  --panel: #1A1A1A;
-  --raised: #505050;
-  --surface: #2A2A2A;
-  --field: #232323;
-  --ink: #ECECEC;
-  --muted: #B3B3B3;
-  --faint: #9A9A9A;
-  --line: #353535;
-  --line-strong: #4A4A4A;
-  --hover: rgb(255 255 255 / .055);
-  --pressed: rgb(255 255 255 / .10);
-  --plate: #363636;
+  --fresh: #FF9A3D;
   --plate-pale: var(--plate);
   --plate-dark: #E4E4E4;        /* behind a logo too dark for the usual one */
-  --danger: #F08A80;
   --fine: #5FC788;
-  --danger-wash: rgb(240 138 128 / .13);
-  --added: rgb(106 163 255 / .14);
-  --removed: rgb(240 138 128 / .13);
-  --scrim: rgb(0 0 0 / .5);
-  --shadow-1: 0 1px 2px rgb(0 0 0 / .3);
-  --shadow-2: 0 2px 8px rgb(0 0 0 / .4), 0 18px 44px rgb(0 0 0 / .45);
+  --added: rgb(95 199 136 / .13);
+  --removed: var(--danger-wash);
+}
+
+/* The dashboard may take the other tone from the app's (dashboard-style.js):
+   the kit's colors for that tone, on that part of the page. Kept level with
+   static/ui/css/tokens.css. */
+[data-tone="light"] {
+  color-scheme: light;
+  --accent: #555577;
+  --accent-ink: #FFFFFF;
+  --wash: color-mix(in srgb, var(--accent) 10%, transparent);
+  --bg: #F6F6F6;
+  --panel: #EFEFEF;
+  --surface: #FFFFFF;
+  --field: #F3F3F3;
+  --ink: #191919;
+  --muted: #555555;
+  --faint: #616161;
+  --danger: #AC362E;
+  --line: #E4E4E4;
+  --line-strong: #D4D4D4;
+  --selected: #E2E2E2;
+  --hover: #E8E8E8;
+  --tint: rgb(0 0 0 / .055);
+  --pressed: rgb(0 0 0 / .08);
+  --raised: #FFFFFF;
+  --plate: #E9E9E9;
+  --danger-wash: rgb(172 54 46 / .09);
+  --scrim: rgb(25 25 25 / .40);
+  --shadow-1: 0 1px 2px rgb(20 20 20 / .04), 0 4px 16px rgb(20 20 20 / .05);
+  --shadow-2: 0 2px 6px rgb(20 20 20 / .07), 0 14px 34px rgb(20 20 20 / .10);
+}
+
+[data-tone="dark"] {
+  color-scheme: dark;
+  --accent: #F7DF1E;
+  --accent-ink: #171300;
+  --wash: color-mix(in srgb, var(--accent) 10%, transparent);
+  --bg: #202020;
+  --panel: #1A1A1A;
+  --surface: #292929;
+  --field: #222222;
+  --ink: #ECECEC;
+  --muted: #B0B0B0;
+  --faint: #9A9A9A;
+  --danger: #EC7A70;
+  --line: #373737;
+  --line-strong: #474747;
+  --selected: #2F2F2F;
+  --hover: #262626;
+  --tint: rgb(255 255 255 / .07);
+  --pressed: rgb(255 255 255 / .10);
+  --raised: #505050;
+  --plate: #363636;
+  --danger-wash: rgb(236 122 112 / .13);
+  --scrim: rgb(0 0 0 / .55);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .35), 0 6px 20px rgb(0 0 0 / .30);
+  --shadow-2: 0 2px 8px rgb(0 0 0 / .45), 0 18px 44px rgb(0 0 0 / .45);
 }

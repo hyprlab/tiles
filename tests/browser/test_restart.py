@@ -44,7 +44,7 @@ def test_it_stays_until_homepage_has_restarted(page, docker):
     upload(page, "one.svg", "two.svg")
     expect(waiting).to_contain_text("2 new icons")
     expect(waiting.locator(".plate img")).to_be_visible()
-    foot, above = page.locator(".account").bounding_box(), waiting.bounding_box()
+    foot, above = page.locator(".sidebar-foot").bounding_box(), waiting.bounding_box()
     assert above["y"] + above["height"] <= foot["y"]
     page.reload()
     expect(waiting).to_contain_text("Homepage shows them after a restart.")

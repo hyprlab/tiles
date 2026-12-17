@@ -132,7 +132,7 @@ def test_a_machine_finds_the_devices_on_its_network_and_is_removed(site, lab):
 
 def test_settings_says_what_machines_are_for_and_how_many_are_connected(site, lab):
     page = machines(site)
-    pane = page.locator("#pane-machines")
+    pane = page.locator("#settings-machines")
     expect(pane.locator(".setting").first.locator("p.text").first).to_have_text(
         "Connect Tiles to your Docker servers so it can monitor them and their networks for changes. Each "
         "machine runs a small connector used to communicate with Tiles. This connector is read-only."
@@ -149,11 +149,11 @@ def test_settings_says_what_machines_are_for_and_how_many_are_connected(site, la
 def test_notifications_have_a_pane_of_their_own(site):
     page = site.open("/?view=dashboard")
     settings(page)
-    expect(page.locator("#pane-machines")).not_to_contain_text("When to notify")
-    expect(page.locator("#pane-machines")).not_to_contain_text("ntfy")
-    page.click("#tab-notifications")
-    pane = page.locator("#pane-notifications")
-    expect(page.locator("#pane-title")).to_have_text("Notifications")
+    expect(page.locator("#settings-machines")).not_to_contain_text("When to notify")
+    expect(page.locator("#settings-machines")).not_to_contain_text("ntfy")
+    page.click("#settings-tab-notifications")
+    pane = page.locator("#settings-notifications")
+    expect(page.locator("#settings-section-title")).to_have_text("Notifications")
     expect(pane.locator("h4").first).to_have_text("When to notify")
     # Straight from the heading to the waits.
     expect(pane.locator(".setting").first.locator("> p.text")).to_have_count(0)
@@ -204,7 +204,7 @@ def test_notifications_can_be_emailed_through_a_mail_server(site):
     ):
         page.fill(f"#dyn-set-{key}", value)
         page.locator(f"#dyn-set-{key}").press("Tab")
-    page.locator('#pane-notifications input[name="smtp_security"][value="none"] + span').click()
+    page.locator('#settings-notifications input[name="smtp_security"][value="none"] + span').click()
     # The password is kept, and never comes back to the page.
     password = page.locator("#dyn-set-smtp_password")
     expect(password).to_have_attribute("placeholder", "Saved")

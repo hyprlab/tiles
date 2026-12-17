@@ -1,15 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Sign in to Tiles{% endblock %}
 {% block body %}
-  <main class="page">
-    <div class="page-col">
-      <img class="page-mark" src="{{ static_url('img/logo.png') }}" alt="">
-      <h1>Tiles</h1>
-      <p class="lead">Sign in to edit your dashboard.</p>
+  <main class="auth-body">
+    <div class="auth-card">
+      <div class="auth-mark">
+        <img class="mark" src="{{ static_url('img/logo.png') }}" alt="">
+        <h1 class="wordmark">Tiles</h1>
+        <p class="auth-tag">Sign in to edit your dashboard.</p>
+      </div>
       {% for category, message in get_flashed_messages(with_categories=true) %}
-        <p class="flash" role="alert">{{ message }}</p>
+        <p class="flash flash--error" role="alert">{{ message }}</p>
       {% endfor %}
-      <form method="post" class="form">
+      <form method="post" class="auth-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <label class="field">
           <span class="label">Username or email</span>
@@ -24,7 +26,7 @@
         {% if turnstile_site_key %}
           <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="auto"></div>
         {% endif %}
-        <button class="btn btn--main btn--wide">Sign in</button>
+        <button class="btn btn--primary btn--block">Sign in</button>
       </form>
     </div>
     <p class="page-foot">Version {{ app_version }}</p>

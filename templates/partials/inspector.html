@@ -29,7 +29,7 @@
     <div class="found-link" id="found-none" hidden>
       <p class="found-link-what"><span class="found-dot"></span>Not matched to anything Tiles found</p>
       <label class="switch switch--small" id="found-quiet-row" data-tip="Receive notifications when this service's site monitor hasn't answered for a few days." hidden><input type="checkbox" role="switch" id="found-quiet"><span>Notifications</span></label>
-      <button type="button" class="btn btn--small" id="found-match">Match to…</button>
+      <button type="button" class="btn btn--xs" id="found-match">Match to…</button>
     </div>
 
     <div class="suggest" id="icon-suggest" data-plain hidden></div>
@@ -47,7 +47,7 @@
 
     <label class="field">
       <span class="label" id="section-label"></span>
-      <select class="input" id="f-section"></select>
+      <select class="select" id="f-section"></select>
     </label>
 
     {# Three checks, each on or off by itself; Ping's and the site monitor's
@@ -78,7 +78,7 @@
     </label>
 
     <details class="more" id="more" data-plain>
-      <summary>{{ icon("chevron") }}<span id="more-title"></span><span class="note" id="more-keys"></span></summary>
+      <summary>{{ icon("chevron-right") }}<span id="more-title"></span><span class="note" id="more-keys"></span></summary>
       <textarea class="input input--code" id="f-more" spellcheck="false" aria-labelledby="more-title"></textarea>
       <p class="error" id="more-error"></p>
       <p class="hint" id="more-hint"></p>
@@ -88,6 +88,6 @@
   </div>
   <div class="inspector-foot" id="draft-bar" hidden>
     <button type="button" class="btn btn--quiet" id="draft-discard">Discard</button>
-    <button type="button" class="btn btn--main" id="draft-save" title="Save (Ctrl+S)">Save</button>
+    <button type="button" class="btn btn--primary" id="draft-save" title="Save (Ctrl+S)">Save</button>
   </div>
 </aside>

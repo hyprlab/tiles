@@ -248,7 +248,7 @@ def test_from_settings_and_on_a_phone(site):
     page = site.open(viewport=PHONE, has_touch=True, is_mobile=True)
     page.tap("#menu-open")
     page.tap(".sidebar [data-settings]")
-    page.tap("#tab-dashboard")
+    page.tap("#settings-tab-dashboard")
     page.tap("#dash-set-customize")
     expect(page.locator("#styler")).to_be_in_viewport()
     assert page.locator("#styler").bounding_box()["width"] == PHONE["width"]

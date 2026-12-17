@@ -171,4 +171,9 @@ def test_the_budgets_never_loosen():
     checks = settings["tool"]["tiles"]["checks"]
     assert checks["max_lines"] == {"py": 300, "js": 300, "css": 300, "html": 200, "sh": 300}
     assert (checks["max_function_lines"], checks["max_complexity"], checks["duplicate_lines"]) == (50, 10, 6)
-    assert checks["paths"] == [".", ":(exclude)static/vendor"]
+    assert checks["paths"] == [
+        ".",
+        ":(exclude)static/vendor",
+        ":(exclude)static/ui",
+        ":(exclude)templates/ui",
+    ]

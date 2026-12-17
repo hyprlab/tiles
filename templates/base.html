@@ -1,4 +1,5 @@
 <!doctype html>
+{% from "ui/head.html" import stylesheets with context %}
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -16,7 +17,9 @@
       document.documentElement.dataset.theme = pref === "light" || pref === "dark" ? pref : dark ? "dark" : "light";
     })();
   </script>
-  {# In this order: each file's rules may override the ones before it. #}
+  {#- The UI kit's stylesheets (synced from Hyprapp), then Tiles' own, in this
+      order: each file's rules may override the ones before it. #}
+  {{ stylesheets() }}
   {% for sheet in ("tokens", "base", "layout", "board", "dashboard", "inspector", "styler", "overlays", "chooser", "settings", "found", "found-panel", "pages") %}
   <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
   {% endfor %}

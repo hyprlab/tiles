@@ -85,7 +85,7 @@ def test_both_files(site, page):
     tile(page, "Printer").click()
     page.fill("#f-description", "Upstairs")
     keep(page)
-    page.click(".navlist [data-kind=bookmarks]")
+    page.click(".nav-primary [data-kind=bookmarks]")
     tile(page, "GitHub").click()
     page.fill("#f-description", "Code")
     page.keyboard.press("Control+s")
@@ -278,7 +278,7 @@ def test_signing_out_elsewhere_loses_nothing(site, page):
     login = opened.value
     login.fill("[name=username]", "ada")
     login.fill("[name=password]", "password1")
-    login.click("button.btn--main")
+    login.click("button.btn--primary")
     login.wait_for_selector(".tile")
     page.bring_to_front()
     page.click("#save-state")

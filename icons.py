@@ -13,7 +13,7 @@ PATHS = {
     "bell": '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
     "bookmarks": '<path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1Z"/>',
     "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-    "chevron": '<path d="m9 5 7 7-7 7"/>',
+    "chevron-right": '<path d="m9 5 7 7-7 7"/>',
     "close": '<path d="M6 6l12 12M18 6L6 18"/>',
     "code": '<path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/>',
     "copy": '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/>'

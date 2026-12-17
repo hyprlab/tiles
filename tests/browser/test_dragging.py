@@ -45,7 +45,7 @@ def test_drop_below_a_short_section(page):
 
 
 def test_drop_on_a_section_in_the_sidebar(page):
-    drag(page, tile(page, "Plex"), page.locator("#sections .navrow").nth(1))
+    drag(page, tile(page, "Plex"), page.locator("#sections .navitem").nth(1))
     assert names(page) == [["Media", ["Sonarr"]], ["Network", ["Router", "Printer", "Plex"]]]
     page.click("#undo")
     assert names(page) == START

@@ -181,7 +181,7 @@ class Site:
         page.set_default_timeout(5000)
         page.on("pageerror", lambda err: self.errors.append(str(err)))
         page.goto(self.url + path)
-        page.wait_for_selector(".tile:visible, .dash-tile:visible, .blank:visible, .settings[open]")
+        page.wait_for_selector(".tile:visible, .dash-tile:visible, .blank:visible, #settings-modal[open]")
         return page
 
 

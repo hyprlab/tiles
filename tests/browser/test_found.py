@@ -111,4 +111,4 @@ def test_with_no_machine_the_bin_leads_to_settings(site, lab):
     page = site.open("/?view=services")
     page.click("#tank-open")
     page.locator(".tank-start").get_by_role("button", name="Connect").click()
-    expect(page.locator("#pane-machines")).to_be_visible()
+    expect(page.locator("#settings-machines")).to_be_visible()

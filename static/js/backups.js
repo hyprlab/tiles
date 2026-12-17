@@ -20,9 +20,9 @@ export function when(seconds) {
 function backupRow(d, backup) {
   return h("div", { class: "row" },
     h("div", {}, h("strong", {}, when(backup.mtime)), h("span", { class: "note" }, `${(backup.size / 1024).toFixed(1)} KB`)),
-    h("button", { class: "btn btn--small btn--quiet", onclick: () => see(d, backup).catch(toastError) }, "Compare"),
-    h("button", { class: "btn btn--small btn--quiet", onclick: () => download(d, backup).catch(toastError) }, "Download"),
-    h("button", { class: "btn btn--small", onclick: () => restore(d, backup).catch(toastError) }, "Restore"));
+    h("button", { class: "btn btn--xs btn--quiet", onclick: () => see(d, backup).catch(toastError) }, "Compare"),
+    h("button", { class: "btn btn--xs btn--quiet", onclick: () => download(d, backup).catch(toastError) }, "Download"),
+    h("button", { class: "btn btn--xs", onclick: () => restore(d, backup).catch(toastError) }, "Restore"));
 }
 
 const textOf = async (d, backup) => (await api(`${d.cfg.base}/backups/${encodeURIComponent(backup.name)}`)).yaml;
@@ -54,7 +54,7 @@ async function restore(d, backup) {
   await d.load();
   app.selected = null;
   changed("load");
-  $("#settings").close();
+  $("#settings-modal").close();
   toast(`Restored ${d.cfg.file} from ${when(backup.mtime)}`);
 }
 

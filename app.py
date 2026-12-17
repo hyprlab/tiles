@@ -231,9 +231,9 @@ icons_cache = IconCache(ICON_CACHE_DIR, max_icons=ICON_CACHE_MAX)
 docker = discovery.Docker(DOCKER_SOCK)
 
 
-@app.context_processor
-def inject_static_version():
-    return {"static_url": static_url, "import_map": import_map, "icon": icon, "icon_sprite": icon_sprite}
+# Globals rather than context, so the UI kit's macros see them when imported
+# without it.
+app.jinja_env.globals.update(static_url=static_url, import_map=import_map, icon=icon, icon_sprite=icon_sprite)
 
 
 # ---------------------------------------------------------------------------
@@ -304,6 +304,7 @@ def inject_globals():
     return {
         "csrf_token": csrf_token,
         "turnstile_site_key": app.config["TURNSTILE_SITE_KEY"],
+        "app_name": "Tiles",
         "app_version": APP_VERSION,
         "source_url": app.config["SOURCE_URL"],
         **updates.github_urls(),

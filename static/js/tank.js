@@ -77,7 +77,7 @@ function placeIn(item, button) {
 }
 
 const when = (at) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-const look = (action, first) => (action.danger ? "btn--danger" : first ? "btn--main" : "");
+const look = (action, first) => (action.danger ? "btn--danger" : first ? "btn--primary" : "");
 
 // The entry an item is about, as it is in services.yaml now; none once it is gone.
 function entryIn(item) {
@@ -99,21 +99,21 @@ function goTo(entry) {
 
 function goButton(item) {
   if (item.kind === "machine") {
-    return h("button", { type: "button", class: "btn btn--small", onclick: () => openSettings("machines") }, "Go to machine");
+    return h("button", { type: "button", class: "btn btn--xs", onclick: () => openSettings("machines") }, "Go to machine");
   }
   const entry = entryIn(item);
-  return entry && h("button", { type: "button", class: "btn btn--small", onclick: () => goTo(entry) }, "Go to tile");
+  return entry && h("button", { type: "button", class: "btn btn--xs", onclick: () => goTo(entry) }, "Go to tile");
 }
 
 function buttons(item) {
   const own = item.actions.map((action, i) =>
-    h("button", { type: "button", class: `btn btn--small ${look(action, !i && item.kind !== "found")}`, onclick: () => decide(item, action.id) }, action.label));
+    h("button", { type: "button", class: `btn btn--xs ${look(action, !i && item.kind !== "found")}`, onclick: () => decide(item, action.id) }, action.label));
   const go = goButton(item);
   if (go) own.push(go);
   if (item.kind !== "found" || !item.waiting) return own;
-  const add = h("button", { type: "button", class: "btn btn--small btn--main", "aria-haspopup": "menu" }, "Add to a group");
+  const add = h("button", { type: "button", class: "btn btn--xs btn--primary", "aria-haspopup": "menu" }, "Add to a group");
   add.addEventListener("click", () => placeIn(item, add));
-  const match = h("button", { type: "button", class: "btn btn--small", "aria-haspopup": "menu" }, "Match to a service");
+  const match = h("button", { type: "button", class: "btn btn--xs", "aria-haspopup": "menu" }, "Match to a service");
   match.addEventListener("click", () => entryMenu(match, item, besideOf(match), matched));
   return [add, match, ...own];
 }
@@ -124,7 +124,7 @@ function row(item) {
     h("div", { class: "tank-words" }, h("strong", {}, item.title), h("p", {}, item.text),
       item.facts.length > 0 && h("p", { class: "tank-facts" }, item.facts.join(" · ")),
       h("span", { class: "note" }, [item.outcome, when(item.at)].filter(Boolean).join(", "))),
-    h("button", { type: "button", class: "iconbtn iconbtn--small tank-dismiss", "aria-label": `Dismiss: ${item.title}`, title: "Dismiss", onclick: () => dismiss(item) }, svg("close")),
+    h("button", { type: "button", class: "iconbtn iconbtn--sm tank-dismiss", "aria-label": `Dismiss: ${item.title}`, title: "Dismiss", onclick: () => dismiss(item) }, svg("close")),
     actions.length > 0 && h("div", { class: "tank-actions" }, actions));
 }
 
@@ -135,7 +135,7 @@ function start() {
   return h("div", { class: "tank-item tank-start" },
     h("div", { class: "tank-words" }, h("strong", {}, "No machines yet"),
       h("p", {}, "Connect your machines to find the containers that run on them, and the devices on their networks.")),
-    h("div", { class: "tank-actions" }, h("button", { type: "button", class: "btn btn--small btn--main", onclick: () => openSettings("machines") }, "Connect")));
+    h("div", { class: "tank-actions" }, h("button", { type: "button", class: "btn btn--xs btn--primary", onclick: () => openSettings("machines") }, "Connect")));
 }
 
 function draw({ waiting, done }) {

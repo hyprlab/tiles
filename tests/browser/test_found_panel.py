@@ -88,7 +88,7 @@ def test_one_let_go_over_a_section_in_the_sidebar_goes_at_its_end(site, lab):
     lab.connect()
     page = found(site, "services")
     page.evaluate("import('/static/js/preferences.js').then((m) => m.setPreference('layout', 'list'))")
-    network = page.locator(".sections .navrow", has_text="Network")
+    network = page.locator(".sections .navitem", has_text="Network")
     garage = page.locator("#bin-found .app-chip", has_text="Garage")
     a = garage.bounding_box()
     page.mouse.move(a["x"] + 12, a["y"] + a["height"] / 2)
@@ -97,7 +97,7 @@ def test_one_let_go_over_a_section_in_the_sidebar_goes_at_its_end(site, lab):
     b = network.bounding_box()
     page.mouse.move(b["x"] + 30, b["y"] + b["height"] / 2, steps=16)
     expect(network).to_have_class(re.compile("is-drop"))
-    label = network.locator(".navrow-count").evaluate("el => getComputedStyle(el, '::after').content")
+    label = network.locator(".navitem-count").evaluate("el => getComputedStyle(el, '::after').content")
     assert label == '"Add here"'
     page.mouse.up()
     expect(page.get_by_role("status")).to_contain_text("Added Garage to Network")
@@ -132,9 +132,9 @@ def test_it_is_only_beside_services_being_edited(site, lab):
     expect(page.locator("#found-start")).to_contain_text("Connect your machines")
     expect(page.locator("#found-lists")).to_be_hidden()
     page.click("#found-connect")
-    expect(page.locator("#pane-machines")).to_be_visible()
+    expect(page.locator("#settings-machines")).to_be_visible()
     page.keyboard.press("Escape")
-    page.locator(".navlist .navrow", has_text="Bookmarks").click()
+    page.locator(".nav-primary .navitem", has_text="Bookmarks").click()
     expect(page.locator("#found-panel")).to_be_hidden()
     expect(page.locator("#found-open")).to_be_hidden()
 
@@ -198,7 +198,7 @@ def test_a_dot_is_green_when_running_and_red_when_stopped(site, lab):
     dot = "el => getComputedStyle(el, '::after').backgroundColor"
     up, down = page.locator(".app-chip", has_text="Garage"), page.locator(".app-chip", has_text="Gitea")
     expect(down).to_have_attribute("data-up", "false")
-    assert down.evaluate(dot) == "rgb(179, 54, 45)"
+    assert down.evaluate(dot) == "rgb(172, 54, 46)"
     assert up.evaluate(dot) == "rgb(46, 139, 79)"
 
 

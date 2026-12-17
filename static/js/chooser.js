@@ -92,7 +92,7 @@ function makeResult(icon) {
     class: "result", role: "button", tabindex: 0, title: icon.value, dataset: { key: icon.value, value: icon.value },
   }, plate, h("span", { class: "result-name" }, icon.label), icon.from && source === "all" && h("span", { class: "result-from" }, icon.from),
   icon.upload && h("button", {
-    class: "iconbtn iconbtn--small iconbtn--danger result-delete", "aria-label": `Delete ${icon.upload}`, title: "Delete this upload",
+    class: "iconbtn iconbtn--sm iconbtn--danger result-delete", "aria-label": `Delete ${icon.upload}`, title: "Delete this upload",
     onclick: async (e) => { e.stopPropagation(); if (await deleteUpload(icon.upload)) { countUploads(); results.replaceChildren(); run(); } },
   }, svg("close")));
   tint(el);
@@ -119,7 +119,7 @@ function showBlank(title, text, actions = []) {
   results.replaceChildren();
   setText($("#chooser-status"), "");
   blank.replaceChildren(h("h3", {}, title), h("p", {}, text), h("div", {}, actions.map(([label, run]) =>
-    h("button", { class: "btn btn--small", onclick: run }, label))));
+    h("button", { class: "btn btn--xs", onclick: run }, label))));
   showResults(false);
 }
 

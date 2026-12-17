@@ -75,7 +75,7 @@ def test_compare_and_restore_a_backup(site, page):
     page.fill("#f-name", "Plex Media Server")
     keep(page)
     page.click(".sidebar [data-settings]")
-    page.click("#tab-backups")
+    page.click("#settings-tab-backups")
     expect(page.locator("#backups-text")).to_have_text(
         "Before Tiles saves your changes to services.yaml, it keeps a copy of the file as it was. "
         "Each copy is kept here for 14 days."
@@ -100,7 +100,7 @@ def test_use_a_different_file(site, page):
     (site.config / "other").mkdir(exist_ok=True)
     (site.config / "other" / "services.yaml").write_text("---\n- Lab:\n  - Pi: {href: http://pi}\n")
     page.click(".sidebar [data-settings]")
-    page.click("#tab-homepage")
+    page.click("#settings-tab-homepage")
     page.click("#files-change-services")
     # It looks through every mount, for up to six seconds.
     page.locator(".place", has_text="/other/services.yaml").click(timeout=15000)
@@ -118,13 +118,13 @@ def test_bookmarks_can_be_kept_elsewhere(site, page):
     (site.config / "links").mkdir(exist_ok=True)
     chosen = str(site.config / "links" / "bookmarks.yaml")
     page.click(".sidebar [data-settings]")
-    page.click("#tab-homepage")
-    intro = page.locator("#pane-homepage .setting").first
+    page.click("#settings-tab-homepage")
+    intro = page.locator("#settings-homepage .setting").first
     expect(intro).to_contain_text("Use this panel to change their location from the one picked during setup.")
     expect(intro.get_by_role("link", name="Homepage's")).to_have_attribute(
         "href", "https://github.com/gethomepage/homepage"
     )
-    expect(page.locator("#pane-homepage .label-sub")).to_have_text(
+    expect(page.locator("#settings-homepage .label-sub")).to_have_text(
         "Name of your Homepage container on this system. Typically this shouldn't need to be changed."
     )
     bookmarks = page.locator("#files-now .row", has_text="Bookmarks")
@@ -164,9 +164,9 @@ def test_the_sign_in_page_shows_only_the_version(site):
 
 def test_about(page):
     page.click(".sidebar [data-settings]")
-    page.click("#tab-about")
+    page.click("#settings-tab-about")
     version = page.locator(".about-version").inner_text().removeprefix("Version ")
-    expect(page.locator(".settings-version")).to_have_text(f"Tiles {version}")
+    expect(page.locator(".settings-nav-version")).to_have_text(f"Tiles {version}")
     repo = "https://github.com/hyprlab/tiles"
     for name, href in {
         "GNU AGPL-3.0": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -175,7 +175,7 @@ def test_about(page):
         "Source code": repo,
         "Report an issue": f"{repo}/issues",
     }.items():
-        link = page.locator("#pane-about").get_by_role("link", name=name, exact=True)
+        link = page.locator("#settings-about").get_by_role("link", name=name, exact=True)
         expect(link).to_have_attribute("href", href)
         expect(link).to_have_attribute("target", "_blank")
 
@@ -191,7 +191,7 @@ def test_about(page):
 def test_checking_for_updates(page, status, body, says, how):
     page.route("**/api/updates", lambda route: route.fulfill(status=status, json=body))
     page.click(".sidebar [data-settings]")
-    page.click("#tab-about")
+    page.click("#settings-tab-about")
     button = page.locator("#update-check")
     before = button.bounding_box()
     button.click()
@@ -213,7 +213,7 @@ def test_on_a_phone(site):
     page = site.open(viewport=PHONE, has_touch=True, is_mobile=True)
     assert page.evaluate("document.documentElement.scrollWidth") == PHONE["width"]
     page.tap("#menu-open")
-    page.locator("#sections .navrow").nth(1).tap()
+    page.locator("#sections .navitem").nth(1).tap()
     expect(page.locator("#sidebar")).not_to_be_in_viewport()
     tile(page, "Router").tap()
     assert page.locator("#inspector").bounding_box()["width"] == PHONE["width"]
@@ -224,11 +224,11 @@ def test_on_a_phone(site):
     assert "Hall cupboard" in site.text()
     page.tap("#menu-open")
     page.tap(".sidebar [data-settings]")
-    expect(page.locator("#tab-backups")).to_be_visible()
-    page.tap("#tab-backups")
-    expect(page.locator("#tab-backups")).to_be_hidden()
+    expect(page.locator("#settings-tab-backups")).to_be_visible()
+    page.tap("#settings-tab-backups")
+    expect(page.locator("#settings-tab-backups")).to_be_hidden()
     page.keyboard.press("Escape")
-    expect(page.locator("#tab-backups")).to_be_visible()
+    expect(page.locator("#settings-tab-backups")).to_be_visible()
 
 
 @pytest.mark.parametrize("width", [1440, 1100, 900, 780])
@@ -272,7 +272,7 @@ def test_the_first_run(browser, tmp_path):
 
 def test_every_choice_in_settings_that_is_on_or_off_is_a_switch(page):
     page.click(".sidebar [data-settings]")
-    expect(page.locator(".settings[open]")).to_be_visible()
+    expect(page.locator("#settings-modal[open]")).to_be_visible()
     boxes = page.locator(".settings input[type=checkbox]")
     assert boxes.count() > 5
     assert page.locator(".settings input[type=checkbox]:not([role=switch])").count() == 0

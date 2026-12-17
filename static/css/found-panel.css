@@ -33,7 +33,7 @@
   transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
 }
 .app-chip:hover { border-color: var(--line-strong); }
-.app-chip:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.app-chip:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
 .app-chip .plate { --size: 24px; flex: none; border-radius: 6px; }
 .app-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Up or down, when that is known, at its end. The two weigh the same, so down is red. */
@@ -41,13 +41,13 @@
 .app-chip[data-up="false"]::after { background: var(--danger); }
 /* Carried, and where it will land: in a section, as wide as a tile there. */
 .app-chip.is-lifted { width: auto !important; box-shadow: var(--shadow-2); opacity: 1 !important; cursor: grabbing; }
-.app-chip.is-landing { border: 1.5px dashed var(--accent); background: var(--accent-wash); box-shadow: none; }
+.app-chip.is-landing { border: 1.5px dashed var(--accent); background: var(--wash); box-shadow: none; }
 .app-chip.is-landing > * { opacity: .35; }
 .tiles > .app-chip { display: flex; width: 100%; height: auto; min-height: 54px; padding: 8px 10px; border-radius: var(--r-md); }
 .tiles > .app-chip .plate { --size: 38px; border-radius: 10px; }
 .board[data-layout="list"] .tiles > .app-chip { min-height: 41px; padding: 6px 8px; border-radius: var(--r-sm); }
 .board[data-layout="list"] .tiles > .app-chip .plate { --size: 28px; }
-.tiles > .app-chip.sortable-ghost { border-color: transparent; background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.tiles > .app-chip.sortable-ghost { border-color: transparent; background: var(--wash); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .tiles > .app-chip.sortable-ghost > *, .tiles > .app-chip.sortable-ghost::after { opacity: .25; }
 /* Over a section in the sidebar, it is added there rather than moved. */
-html.is-adding .sections .navrow.is-drop .navrow-count::after { content: "Add here"; }
+html.is-adding .sections .navitem.is-drop .navitem-count::after { content: "Add here"; }

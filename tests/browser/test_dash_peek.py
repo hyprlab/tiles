@@ -105,7 +105,7 @@ def test_peek_is_turned_off_in_settings(site):
     page = opened(site, "dashboard")
     page.click("#menu-open")
     page.click(".sidebar [data-settings]")
-    page.click("#tab-dashboard")
+    page.click("#settings-tab-dashboard")
     switch = page.locator("#dash-set-peek")
     expect(switch).to_be_checked()
     switch.uncheck()

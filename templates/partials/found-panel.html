@@ -4,19 +4,19 @@
 <aside class="side-panel found-panel" id="found-panel" aria-labelledby="found-title" inert>
   <div class="side-bar">
     <h2 class="quiet-title" id="found-title">Found services <span class="note" id="bin-count"></span></h2>
-    <button type="button" class="iconbtn iconbtn--small" id="bin-refresh" aria-label="Re-scan machines and networks"
+    <button type="button" class="iconbtn iconbtn--sm" id="bin-refresh" aria-label="Re-scan machines and networks"
       title="Re-scan machines and networks">{{ icon("refresh") }}</button>
     <button type="button" class="iconbtn" id="found-close" aria-label="Close" title="Close">{{ icon("close") }}</button>
   </div>
   <div class="found-start" id="found-start" hidden>
     <p class="text">Connect your machines to find the containers that run on them and the devices on their networks.</p>
-    <button type="button" class="btn btn--main" id="found-connect">Connect a machine</button>
+    <button type="button" class="btn btn--primary" id="found-connect">Connect a machine</button>
   </div>
   <div class="found-lists" id="found-lists">
     <p class="note found-lead">Not in services.yaml yet. Drag one into a section to add it, or click it to choose one.</p>
     <label class="found-kinds" id="found-kinds" hidden>
       <span class="note">Show</span>
-      <select class="input" id="bin-show">
+      <select class="select" id="bin-show">
         <option value="containers" title="What runs in Docker on your machines">Containers</option>
         <option value="infrastructure" title="Routers, access points, switches, servers, NAS, printers and cameras">Network Infrastructure</option>
         <option value="endpoints" title="All end-points including phones, computers, TVs and speakers">End points</option>

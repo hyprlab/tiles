@@ -31,53 +31,33 @@
 }
 
 /* ————— Sidebar ————— */
-.sidebar {
-  z-index: 50; background: var(--panel); border-right: 1px solid var(--line);
-  transition: transform .28s var(--ease), visibility 0s;
-}
-.brand { display: flex; align-items: center; gap: 10px; height: var(--topbar-h); flex: none; padding: 0 12px 0 18px; }
-.brand img { width: 28px; height: 28px; }
-.brand strong { flex: 1; font-size: 16px; font-weight: 750; letter-spacing: -.025em; }
+/* The kit's sidebar (static/ui/css/sidebar.css): its head, the views, the
+   sections, which scroll, and the account card at its foot. */
+.sidebar { z-index: 50; transition: transform .28s var(--ease), visibility 0s; }
+.brand .mark { display: block; width: 28px; height: 28px; object-fit: contain; filter: none; }
+.sidebar-label h2 { font: inherit; letter-spacing: inherit; }
+.navitem-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navitem-count { font-size: 12px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
 
-.navlist { flex: none; padding: 4px var(--gutter) 0; }
-.navrow {
-  position: relative;
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 0 10px; height: 34px; border-radius: var(--r-sm);
-  font-weight: 500; color: var(--muted);
-  transition: background .12s, color .12s;
-}
-.navrow:hover { background: var(--hover); color: var(--ink); }
-.navrow.is-active { background: var(--pressed); color: var(--ink); font-weight: 650; }
-/* The house marker for the chosen row: a short bar halfway between the row and
-   the edge of the sidebar or window. */
-.navrow.is-active::before {
-  content: ""; position: absolute; left: calc((var(--gutter) + 4px) / -2); top: 20%; bottom: 20%;
-  width: 4px; border-radius: 9px; background: var(--accent);
-}
-.navrow-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.navrow-count { font-size: 12px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
-
-.sections-head { display: flex; align-items: center; justify-content: space-between; flex: none; padding: 18px 12px 4px 22px; }
-.sections { padding: 0 var(--gutter) 12px; }
-.sections .navrow { height: 31px; font-size: 13.5px; }
-.sections .navrow.is-active { font-weight: 600; background: none; }
-.sections .navrow.is-active:hover { background: var(--hover); }
-.sections .navrow::before { display: none; }
-.sections .navrow.is-empty-result { opacity: .4; }
+/* A section is a place on the page, not a view: bold when in sight, no bar. */
+.sections .navitem { padding-block: 6px; font-size: 13.5px; }
+.sections .navitem.is-active { font-weight: 600; background: none; }
+.sections .navitem.is-active:hover { background: var(--hover); }
+.sections .navitem::before { display: none; }
+.sections .navitem.is-empty-result { opacity: .4; }
 /* A service held over a section: let go and it moves there. */
-.sections .navrow.is-drop { background: var(--accent); color: var(--accent-ink); }
-.sections .navrow.is-drop .navrow-count { font-size: 0; }
-.sections .navrow.is-drop .navrow-count::after { content: "Move here"; font-size: 12px; font-weight: 600; color: var(--accent-ink); }
+.sections .navitem.is-drop { background: var(--accent); color: var(--accent-ink); }
+.sections .navitem.is-drop .navitem-count { font-size: 0; }
+.sections .navitem.is-drop .navitem-count::after { content: "Move here"; font-size: 12px; font-weight: 600; color: var(--accent-ink); }
 /* The tile in hand would cover the name being aimed for. */
 html.is-dropping .is-lifted { opacity: 0 !important; }
 .sections .sortable-ghost { opacity: .35; }
 
-/* New icons that Homepage has to restart for, in a card like the one below it. */
+/* New icons that Homepage has to restart for, in a card like the account's. */
 .waiting {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 10px 9px; flex: none;
-  margin: 8px 8px 0; padding: 9px;
-  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg);
+  margin-top: 12px; padding: 9px;
+  border: 1px solid var(--line-strong); border-radius: 16px; background: var(--bg);
   transition: opacity .25s, translate .25s var(--ease), display .25s allow-discrete;
 }
 .waiting[hidden] { opacity: 0; translate: 0 10px; }
@@ -93,52 +73,28 @@ html.is-dropping .is-lifted { opacity: 0 !important; }
 .has-waiting .topbar-menu { position: relative; }
 .has-waiting .topbar-menu::after { content: ""; position: absolute; top: 6px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 
-/* Who is signed in, and what is theirs to set. */
-.account {
-  display: flex; align-items: center; flex: none;
-  margin: 8px; padding: 4px 6px 4px 4px;
-  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg);
-}
-.account form { display: contents; }
-.account .iconbtn { width: 30px; height: 32px; }
-.avatar {
-  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px;
-  font-size: 16px; font-weight: 700; color: var(--ink); background: var(--plate);
-}
-/* The name is a way to the account: a pill under the pointer. */
-.who {
-  display: flex; align-items: center; flex: 1; min-width: 0; margin-right: 4px; padding: 5px 8px 5px 5px;
-  border-radius: var(--r-md); transition: background .12s;
-}
-.who:hover { background: var(--hover); }
-.who:active { background: var(--pressed); }
-.who-words { flex: 1; min-width: 0; padding-left: 9px; line-height: 1.3; }
-.who-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who strong { font-weight: 700; letter-spacing: -.01em; }
 html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { display: none; }
 
-.scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
+.scrim { z-index: 45; backdrop-filter: none; }
 
 /* ————— The bar over the page ————— */
 /* glide.js keeps the place when things move; the browser would do it twice. */
 .main { container: main / inline-size; min-width: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; }
+/* The kit's bar, solid: a blur is drawn again for every frame that moves under it. */
 .topbar {
-  position: sticky; top: 0; z-index: 30;
-  display: flex; align-items: center; gap: 8px;
-  height: var(--topbar-h); padding: 0 clamp(14px, 2.4vw, 28px);
-  background: var(--bg);        /* solid: a blur is drawn again for every frame that moves under it */
-  border-bottom: 1px solid var(--line);
+  gap: 8px; height: var(--topbar-h); padding-block: 0;
+  background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none;
 }
 .search { position: relative; flex: 0 1 320px; min-width: 0; display: flex; align-items: center; }
 .search > .i { position: absolute; left: 10px; width: 16px; height: 16px; color: var(--faint); pointer-events: none; }
 .search input {
-  width: 100%; height: 36px; padding: 0 34px; border-radius: var(--r-sm);
-  border: 1px solid transparent; background: var(--hover);
+  width: 100%; height: 36px; padding: 0 34px; border-radius: var(--radius-sm);
+  border: 1px solid transparent; background: var(--tint);
   transition: background .12s, border-color .12s, box-shadow .12s;
 }
 .search input::placeholder { color: var(--faint); text-overflow: ellipsis; }
 .search input:hover { background: var(--pressed); }
-.search input:focus { outline: none; background: var(--field); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.search input:focus { outline: none; background: var(--field); border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
 .search kbd, .search .iconbtn { position: absolute; right: 8px; }
 .search .iconbtn { right: 4px; }
 .search input:focus ~ kbd { visibility: hidden; }
@@ -154,7 +110,7 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
   transition: background .12s, color .12s;
 }
 .save-state:disabled { color: var(--faint); font-weight: 500; cursor: default; }
-.save-state:enabled:hover { background: var(--hover); color: var(--ink); }
+.save-state:enabled:hover { background: var(--tint); color: var(--ink); }
 
 /* ————— Smaller screens ————— */
 /* A drawer in a narrow window, and beside the dashboard unless it is asked to

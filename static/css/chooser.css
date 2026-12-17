@@ -9,7 +9,7 @@
 .chooser-find { flex: none; margin-bottom: 12px; }
 .chooser-find input { background: var(--field); border-color: var(--line-strong); }
 .chooser-rail { display: flex; flex-direction: column; gap: 3px; flex: none; }
-.chooser-rail .navrow { flex: none; }
+.chooser-rail .navitem { flex: none; }
 .chooser-rail hr { width: calc(100% - 20px); margin: 8px 10px; border: 0; border-top: 1px solid var(--line); }
 .tint { margin-top: auto; padding: 14px 10px 4px; }
 .tint-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -27,7 +27,7 @@
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
   min-width: 0; padding: 12px 6px 9px; border-radius: var(--r-md); cursor: pointer;
 }
-.result:hover { background: var(--hover); }
+.result:hover { background: var(--tint); }
 .result:focus-visible { outline-offset: -2px; }
 .result.is-current { box-shadow: 0 0 0 2px var(--accent); }
 .result .plate { --size: 52px; }
@@ -56,6 +56,6 @@
   .chooser-side { padding: 10px 12px 8px; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
   .chooser-find { margin-bottom: 8px; }
   .chooser-rail { flex-direction: row; gap: 4px; overflow-x: auto; }
-  .chooser-rail .navrow { width: auto; }
-  .chooser-rail .navrow.is-active::before, .chooser-rail hr, .tint { display: none; }
+  .chooser-rail .navitem { width: auto; }
+  .chooser-rail .navitem.is-active::before, .chooser-rail hr, .tint { display: none; }
 }

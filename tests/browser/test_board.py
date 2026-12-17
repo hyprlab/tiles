@@ -9,8 +9,8 @@ from .conftest import START, drag, names, saved, tile
 def test_it_shows_the_file(page):
     assert names(page) == START
     expect(page.locator("#save-state")).to_be_hidden()
-    expect(page.locator(".navlist [data-kind=services] .navrow-count")).to_have_text("4")
-    expect(page.locator(".navlist [data-kind=bookmarks] .navrow-count")).to_have_text("1")
+    expect(page.locator(".nav-primary [data-kind=services] .navitem-count")).to_have_text("4")
+    expect(page.locator(".nav-primary [data-kind=bookmarks] .navitem-count")).to_have_text("1")
 
 
 def test_editing_shows_as_it_is_typed_and_undoes_as_one(page):
@@ -126,7 +126,7 @@ def test_duplicates_get_names_of_their_own(site, page):
 
 
 def test_add_goes_to_the_section_last_used(page):
-    page.locator("#sections .navrow").nth(1).click()
+    page.locator("#sections .navitem").nth(1).click()
     page.click("#add-item")
     page.keyboard.type("Switch")
     assert names(page)[1][1] == ["Router", "Printer", "Switch"]
@@ -142,7 +142,7 @@ def test_sections_are_added_renamed_ordered_and_deleted(page):
     page.click("#add-section")
     page.keyboard.type("Home")
     assert names(page)[2] == ["Home", []]
-    drag(page, page.locator("#sections .navrow").nth(2), page.locator("#sections .navrow").first)
+    drag(page, page.locator("#sections .navitem").nth(2), page.locator("#sections .navitem").first)
     assert [group for group, _ in names(page)][0] == "Home"
     page.locator(".group", has_text="Plex").get_by_label("More for this section").click()
     page.get_by_role("menuitem", name="Delete section").click()
@@ -198,7 +198,7 @@ def test_the_keyboard_alone(page):
 def test_undo_stays_with_its_file(page):
     tile(page, "Plex").click()
     page.click("#item-delete")
-    page.click(".navlist [data-kind=bookmarks]")
+    page.click(".nav-primary [data-kind=bookmarks]")
     assert names(page) == [["Developer", ["GitHub"]]]
     expect(page.locator(".toast")).to_have_count(0)
     expect(page.locator("#undo")).to_be_disabled()
@@ -214,8 +214,8 @@ def test_the_bar_has_two_modes_and_the_layout_is_chosen_in_settings(page):
     expect(modes.nth(1).locator("use")).to_have_attribute("href", "#i-edit")
     expect(modes.nth(1)).to_have_attribute("aria-pressed", "true")
     page.click("[data-settings]")
-    page.click("#tab-appearance")
-    page.locator('#pane-appearance input[name="layout"][value="list"] + span').click()
+    page.click("#settings-tab-appearance")
+    page.locator('#settings-appearance input[name="layout"][value="list"] + span').click()
     page.keyboard.press("Escape")
     page.reload()
     page.wait_for_selector(".tile")

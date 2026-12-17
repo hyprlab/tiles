@@ -91,7 +91,7 @@ def machines(site, view="dashboard"):
     """Settings > Machines, on a page just opened."""
     page = site.open(f"/?view={view}")
     settings(page)
-    expect(page.locator("#pane-machines")).to_be_visible()
+    expect(page.locator("#settings-machines")).to_be_visible()
     return page
 
 
@@ -122,4 +122,4 @@ def settings(page, pane="machines"):
     if page.locator("#menu-open").is_visible():
         page.click("#menu-open")
     page.click("[data-settings]")
-    page.click(f"#tab-{pane}")
+    page.click(f"#settings-tab-{pane}")

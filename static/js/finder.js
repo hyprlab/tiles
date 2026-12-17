@@ -40,7 +40,7 @@ export class Finder {
     this.help = h("div");
     this.list = h("div", { class: "finder-list" });
     this.error = h("p", { class: "error", role: "alert" });
-    this.again = h("button", { type: "button", class: "btn btn--small btn--quiet", onclick: () => this.look(true) }, svg("refresh"), "Look again");
+    this.again = h("button", { type: "button", class: "btn btn--xs btn--quiet", onclick: () => this.look(true) }, svg("refresh"), "Look again");
     root.replaceChildren(this.status, this.help, this.list, this.error, h("p", { style: "margin: 0 0 14px -11px" }, this.again));
   }
 

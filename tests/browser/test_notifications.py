@@ -117,7 +117,7 @@ def test_one_about_a_machine_goes_to_machines(site, lab):
     quiet = page.locator("#tank-waiting .tank-item", has_text="isn't answering")
     expect(quiet.get_by_role("button", name="Go to tile")).to_have_count(0)
     quiet.get_by_role("button", name="Go to machine").click()
-    expect(page.locator(".settings[open]")).to_be_visible()
+    expect(page.locator("#settings-modal[open]")).to_be_visible()
 
 
 def test_one_found_can_be_matched_to_a_service(site, lab):
@@ -164,7 +164,7 @@ def test_one_found_is_added_to_a_section_chosen_beside_it(site, lab):
     beside_the_panel(page, found)
     expect(page.locator(".menu button", has_text="Media")).to_have_text("Media")
     # The card it is about is lit while its list is open.
-    lit = "rgb(34, 99, 235)"
+    lit = "rgb(85, 85, 119)"  # the accent, light theme
     expect(found).to_have_css("border-top-color", lit)
     page.keyboard.press("Escape")
     expect(found).not_to_have_css("border-top-color", lit)

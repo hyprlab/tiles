@@ -31,7 +31,7 @@ export function ask({ title, text, action, other = "Cancel", danger = false }) {
   const yes = $("#ask-yes");
   yes.textContent = action;
   yes.classList.toggle("btn--danger", danger);
-  yes.classList.toggle("btn--main", !danger);
+  yes.classList.toggle("btn--primary", !danger);
   dialog.returnValue = "";
   dialog.showModal();
   return new Promise((resolve) => {

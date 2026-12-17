@@ -10,7 +10,7 @@ const file = $('[data-step="file"]');
 function show(step) {
   const at = STEPS.indexOf(step);
   $$(".step").forEach((el) => { el.hidden = el.dataset.step !== step; });
-  $$("#step-at i").forEach((el, i) => el.classList.toggle("is-done", i <= at));
+  $$("#step-at i").forEach((el, i) => el.classList.toggle("is-active", i <= at));
   $("#step-at").setAttribute("aria-label", `Step ${at + 1} of ${STEPS.length}`);
 }
 

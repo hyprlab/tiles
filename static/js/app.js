@@ -38,7 +38,7 @@ function cantRead(err) {
   $("#board").replaceChildren(h("div", { class: "blank" },
     h("h2", {}, `${doc().cfg.file} can't be read`),
     h("p", {}, `${err.message} Fix it in the file and try again, or go back to an earlier version.`),
-    h("button", { class: "btn btn--main", onclick: start }, "Try again"), " ",
+    h("button", { class: "btn btn--primary", onclick: start }, "Try again"), " ",
     h("button", { class: "btn", onclick: () => openSettings("backups") }, "See backups")));
 }
 

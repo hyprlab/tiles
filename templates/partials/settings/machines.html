@@ -9,7 +9,7 @@
       <span class="label">This machine</span>
       <span class="with-button">
         <input class="input" id="machine-local-address" autocomplete="off" spellcheck="false" placeholder="10.0.0.2 or its name">
-        <button type="button" class="btn btn--main" id="machine-local-add">Add this machine</button>
+        <button type="button" class="btn btn--primary" id="machine-local-add">Add this machine</button>
       </span>
     </label>
   </div>
@@ -25,13 +25,13 @@
     </div>
     <div class="connector-command">
       <pre class="snippet" id="connector-command" tabindex="0"></pre>
-      <button type="button" class="iconbtn iconbtn--small" id="connector-copy" aria-label="Copy" title="Copy">{{ icon("copy") }}</button>
+      <button type="button" class="iconbtn iconbtn--sm" id="connector-copy" aria-label="Copy" title="Copy">{{ icon("copy") }}</button>
     </div>
     <h4>2. Target machine address</h4>
     <span class="with-button">
       <input class="input" id="connector-url" autocomplete="off" spellcheck="false" aria-label="The machine's address" placeholder="10.0.0.5 or nas.lan">
       <input class="input connector-port" id="connector-port" type="number" min="1" max="65535" value="5599" aria-label="Port" title="The connector's port">
-      <button type="button" class="btn btn--main" id="connector-connect">Connect</button>
+      <button type="button" class="btn btn--primary" id="connector-connect">Connect</button>
     </span>
     <p class="hint">The port is 5599 unless that machine already uses it. Change it here, and the command above
       changes with it.</p>

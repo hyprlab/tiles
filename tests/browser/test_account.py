@@ -18,27 +18,27 @@ def restored(server):
 
 
 def test_the_name_in_the_sidebar_opens_the_account(page):
-    who = page.locator(".who")
+    who = page.locator(".user")
     expect(page.locator("#account-sub")).to_have_text("@ada")
     still = who.evaluate("el => getComputedStyle(el).backgroundColor")
     who.hover()
     expect(who).not_to_have_css("background-color", still)
     who.click()
-    expect(page.locator("#settings")).to_be_visible()
-    expect(page.locator("#pane-title")).to_have_text("Account")
-    expect(page.locator("#tab-account")).to_have_attribute("aria-selected", "true")
+    expect(page.locator("#settings-modal")).to_be_visible()
+    expect(page.locator("#settings-section-title")).to_have_text("Account")
+    expect(page.locator("#settings-tab-account")).to_have_attribute("aria-selected", "true")
     expect(page.locator("#account-form [name=username]")).to_have_value("ada")
 
 
 def test_on_a_phone_the_name_opens_the_account_pane(site):
     page = site.open(viewport=PHONE)
     page.click(".topbar-menu")
-    page.click(".who")
-    expect(page.locator("#pane-account")).to_be_visible()
+    page.click(".user")
+    expect(page.locator("#settings-account")).to_be_visible()
 
 
 def test_saving_the_profile(site, page, restored):
-    page.click(".who")
+    page.click(".user")
     form = page.locator("#account-form")
     save = form.get_by_role("button", name="Save")
     expect(save).to_be_disabled()
@@ -73,7 +73,7 @@ def test_changing_the_password(browser, tmp_path):
         page = context.new_page()
         page.goto(url)
         page.wait_for_selector(".tile")
-        page.click(".who")
+        page.click(".user")
         form = page.locator("#password-form")
         change = form.get_by_role("button", name="Change password")
         form.locator("[name=current]").fill("wrong one")
