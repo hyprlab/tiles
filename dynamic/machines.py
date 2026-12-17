@@ -9,7 +9,7 @@ makes (tls.py).
 import base64
 import re
 import secrets
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -17,6 +17,7 @@ from requests.adapters import HTTPAdapter
 from discovery import DockerError
 from dynamic import discover as finding
 from dynamic import look as looking
+from dynamic import pulse as beating
 from dynamic import scan as scanning
 from dynamic import tls
 
@@ -187,6 +188,17 @@ def discover(machine: dict, docker) -> dict:
     if not isinstance(found.get("devices"), list):
         raise Unreachable(f"The connector at {machine['url']} doesn't find devices yet. Update it.")
     return found
+
+
+def pulse(machine: dict, targets: list[tuple[str, list[int]]]) -> dict:
+    """{ip: whether it answered} for devices on a machine's network (pulse.py).
+    Raises Unreachable, as for a connector from before it was asked this."""
+    if machine["id"] == LOCAL:
+        return beating.check(targets)
+    query = urlencode([("at", each) for each in beating.said(targets)])
+    found = _ask(machine, f"/v1/pulse?{query}")
+    answers = found.get("answers")
+    return {ip: up for ip, up in answers.items() if isinstance(up, bool)} if isinstance(answers, dict) else {}
 
 
 def scan(machine: dict, docker) -> dict:

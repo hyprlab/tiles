@@ -140,18 +140,33 @@ export function reveal(id) {
 
 // ————— Up or down —————
 
-// What its container or device says of itself, unless its panel says not to show
-// that, then each check the service asks for, in the panel's order.
-const CHECKS = { ping: "Ping", site: "Site monitor", container: "Container" };
+// What its container says of itself, unless its panel says not to show that, then
+// each check the service asks for, in the panel's order.
+const CHECKS = { ping: "Ping", device: "Ping", site: "Site monitor", container: "Container" };
 const asked = (tile) => (status ? tile.checks.map(([kind, key]) => status[kind][key] && { ...status[kind][key], kind }).filter(Boolean) : []);
 const entryFor = (tile) => (tile.section.dataset.kind === "services" && isPlain(tile.item) ? entryOf(tile.section.dataset.name, tile.item.name) : null);
+// A container's own state, unless its panel says not to show that. A device's is
+// in its ping's chip (orSeen).
+function ownState(found) {
+  if (!found || !found.found || found.found.source === "device" || found.show === false || found.state.up === null) return [];
+  return [{ ...found.state, kind: "Container state" }];
+}
+
+// A ping of a device that doesn't answer falls back on whether Tiles sees the
+// device on the network, by its MAC address: some devices never answer a ping.
+function orSeen(ping, seen) {
+  if (ping.up === true || seen.up === null || seen.up === undefined) return ping;
+  const said = seen.up ? "but the device is on the network" : "and the device isn't seen on the network either";
+  return { ...ping, up: seen.up, text: `${ping.text}, ${said}`, kind: "device" };
+}
+
 function answersFor(tile) {
   const found = entryFor(tile);
-  const shown = found && found.show !== false && found.state.up !== null;
-  const own = shown ? [{ ...found.state, kind: found.found.source === "device" ? "Device state" : "Container state" }] : [];
-  // Its own state first and the ping always last, at the far end: ONLINE, SITE UP, 1 MS.
+  const device = !!found && !!found.found && found.found.source === "device";
   const checks = asked(tile);
-  return [...own, ...checks.filter((a) => a.kind !== "ping"), ...checks.filter((a) => a.kind === "ping")];
+  const pings = checks.filter((a) => a.kind === "ping").map((a) => (device ? orSeen(a, found.state) : a));
+  // Its own state first and the ping always last, at the far end: RUNNING, SITE UP, 1 MS.
+  return [...ownState(found), ...checks.filter((a) => a.kind !== "ping"), ...pings];
 }
 
 // What each chip says, up and down: a ping says how fast, or Up in words, and Down.
@@ -159,7 +174,7 @@ function answersFor(tile) {
 const WORDS = {
   site: ["Site up", "Site down"],
   "Container state": ["Running", "Container down"],
-  "Device state": ["Online", "Device offline"],
+  device: ["Online", "Down"],
 };
 function wordFor({ up, text, kind }) {
   const [yes, no] = WORDS[kind] || [null, "Down"];

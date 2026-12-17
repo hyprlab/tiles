@@ -43,6 +43,8 @@ def kept(before: dict, asked: dict, now: float) -> dict:
         for device in found.get("devices", []):
             key = key_of(device)
             result[key] = {
+                # When it last answered between looks (pulse.py) stays.
+                **({"answered": result[key]["answered"]} if "answered" in result.get(key, {}) else {}),
                 "device": device,
                 "router": found.get("gateway", ""),
                 # A connector from before it said so names none: what another said stays.

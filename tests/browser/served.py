@@ -56,6 +56,7 @@ def _later() -> float:
 
 machines.scan = _survey
 machines.discover = _around
+machines.pulse = lambda machine, targets: {}  # between looks, the devices say nothing
 machines.look = lambda machine, docker, ident, port: {"web": None, "icon": None}
 links.on_this_network = lambda href: False
 dynamic.clock = lambda: time.time() + _later()

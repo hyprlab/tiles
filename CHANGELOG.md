@@ -9,6 +9,18 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- Whether a device that is one of your services is on the network is checked every
+  minute, at the address its MAC address was last found at, on a port it has open or by
+  ping. A device that never answers those checks is still judged by the look around the
+  network every ten minutes. Devices found by a connector need the connector updated.
+
+### Changed
+- Device state no longer has a switch or a chip of its own: for a service matched to a
+  device, Ping shows how fast the device answers, and when it gets no answer, as some
+  devices never give, it says Online or Down by whether Tiles sees the device on the
+  network. Container state is unchanged.
+
 ### Fixed
 - The dot on the menu button, shown while the sidebar is away and Homepage waits to be
   restarted, is the same red as the one on Notifications instead of the accent.

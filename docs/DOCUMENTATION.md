@@ -190,9 +190,10 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   **Not saved** if the panel was left with changes in it. Click that to go back.
 - **Service status chips:** three checks, each turned on or off by itself, and each
   explained when the pointer rests on it.
-  - **Container state** (or **Device state**), for an entry Tiles matched to a
-    container or device: whether the dashboard shows if it is running, or on the
-    network. Only Tiles shows it, not Homepage. Whether you are told about it is
+  - **Container state**, for an entry Tiles matched to a container: whether the
+    dashboard shows if it is running. Only Tiles shows it, not Homepage. An entry
+    matched to a device has no switch of its own: its **Ping** falls back on
+    whether Tiles sees the device (below). Whether you are told about either is
     **Notifications**, beside **Follow it when it moves**. While Follow is on,
     Notifications is on and greyed out: Tiles tells you each time it changes the
     entry. Turn Follow off to change it. Follow is greyed out itself until
@@ -200,7 +201,13 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   - **Ping** shows its field filled in with an IP address when one is known: the
     address's own, or that of the device or machine Tiles found the service on. A
     host name works too, but pings whatever it stands for, often a proxy in front
-    of the service.
+    of the service. For an entry matched to a device, a ping that gets no answer, as
+    some devices never give, falls back on whether Tiles sees the device on your
+    network: the chip says **Online** or **Down** instead of the ping's own Down.
+    Tiles knows the device by its MAC address, not its IP address, so that stays
+    right when the router gives it a new address (see [Devices on your
+    network](#devices-on-your-network) for how often it is checked). Homepage shows
+    only the ping.
   - **Site monitor** shows its field filled in with the service's address, and asks
     it for a page, through any proxy in front of it. It is `siteMonitor` in the file.
     For an entry that isn't matched to anything Tiles found, the site monitor is how
@@ -247,9 +254,10 @@ link that names a view still opens that view.
 - **Full screen:** the button at the top right, or `F`. After three seconds
   without the mouse or the keyboard, the bar and the pointer go away.
 - **Service status:** a chip for each check a service has: the state of its
-  container or device first, then Site monitor, with Ping always at the far right.
+  container first, then Site monitor, with Ping always at the far right.
   Each is green or red by its own answer: a container says **Running** or
-  **Container down**, a device **Online** or **Device offline**, a ping how fast or **Down**,
+  **Container down**, a ping how fast or **Down**, or for a device that doesn't
+  answer it, **Online** or **Down** by whether Tiles sees it,
   and a site monitor **Site up** or **Site down**. With Peek turned off, resting the
   pointer on a chip says which check it is and what it answered. A service with any check down
   counts as down.
@@ -438,8 +446,9 @@ Discover Apps > **Install via YAML**.
 
 It answers three questions and takes no commands: whether it is there, what
 containers the machine has, and what one of them looks like (whether a port shows
-a page, and its icon). With `TILES_DISCOVER=1` it answers a fourth: what devices
-are on its network. It only ever reads from Docker. Of each container it passes
+a page, and its icon). With `TILES_DISCOVER=1` it answers two more: what devices
+are on its network, and whether the devices that are your services still answer.
+It only ever reads from Docker. Of each container it passes
 on the name, the image, the state, the published ports and a short list of labels;
 never the environment, the command line or any other label, since those can hold
 passwords. Nothing is answered without the token, which only Tiles has.
@@ -515,6 +524,17 @@ machine has **Find devices** on. A new end point is listed there but never put i
 Notifications. The button beside the panel's title asks every machine now, and has those
 with **Find devices** on look around their networks at once rather than within
 ten minutes; it turns until they have answered. A device that is one of your machines isn't offered.
+
+Between those looks, each device that is one of your services is checked every
+minute, so what its Ping falls back on is current: Tiles takes the address the last look
+found it at by its MAC address, and tries the ports that look found open on it,
+or else port 80, where even a refused connection means something is there, and
+then a ping. No other device and no other port is asked. A device that answered
+in the last day and stops answering shows as offline at once. One that never
+answers these checks, as some phones and smart-home devices don't, is judged by
+the looks alone. The devices a connector found are checked by that connector; one
+from before 2.12.0 can't be asked, and its devices are judged by the looks until it
+is updated.
 
 An entry is taken to be a device by what the two share, the strongest first:
 

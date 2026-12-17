@@ -14,7 +14,20 @@ import time
 from urllib.parse import urlsplit
 
 from app_settings import Settings
-from dynamic import apps, choices, devices, entries, follow, gather, inventory, links, network, notify, view
+from dynamic import (
+    apps,
+    choices,
+    devices,
+    entries,
+    follow,
+    gather,
+    inventory,
+    links,
+    network,
+    notify,
+    pulse,
+    view,
+)
 from dynamic.icons import AppIcons
 from dynamic.tank import Tank
 from dynamic.writing import Writer
@@ -94,9 +107,12 @@ class Dynamic:
         if looking and now - self.found_at >= network.EVERY:
             self.found_at = now
             got.devices = network.ask(looking, self.docker)
+        rows = self.paired(by_id=by_id).rows
         if now - self.asked_at >= links.EVERY:
             self.asked_at = now
-            got.answers = links.ask(links.watched(self.paired(by_id=by_id).rows))
+            got.answers = links.ask(links.watched(rows))
+        # Between looks, the devices that are entries are asked whether they still answer.
+        got.pulses = gather.pulse(by_id, pulse.wanted(rows, self.get("devices", {})))
         return got
 
     def _containers(self, got: gather.Gathered, tank: Tank, by_id: dict) -> dict:
@@ -131,6 +147,8 @@ class Dynamic:
             begun = set(self.get("around_begun", []))
             quiet = _first_looks(was["devices"], got.devices, begun)
             self.kept.set(devices=was["devices"], around_begun=sorted(begun | set(got.devices)))
+        if got.pulses:
+            self.kept.set(devices=pulse.settle(was["devices"], got.pulses, now))
         paired = self.paired(tank.known, by_id)
         found = {row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}
         auto = self.options()["follow"]

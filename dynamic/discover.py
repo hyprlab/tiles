@@ -31,7 +31,7 @@ def allowed() -> bool:
     return os.environ.get("TILES_DISCOVER", "").strip().lower() in TRUE
 
 
-def _private(ip: str) -> bool:
+def private(ip: str) -> bool:
     try:
         found = ipaddress.ip_address(ip)
     except ValueError:
@@ -49,7 +49,7 @@ def neighbors(path: str = "/proc/net/arp") -> dict:
     return {
         row[0]: row[3].lower()
         for row in rows
-        if len(row) >= 6 and row[2] == "0x2" and not row[5].startswith(INSIDE) and _private(row[0])
+        if len(row) >= 6 and row[2] == "0x2" and not row[5].startswith(INSIDE) and private(row[0])
     }
 
 
@@ -139,7 +139,7 @@ def find() -> dict:
         mdns, ssdp = pool.submit(announce.ask_mdns), pool.submit(announce.ask_ssdp)
         mdns, ssdp = mdns.result(), ssdp.result()
     ips = sorted({*near, *mdns, *ssdp, *([router] if router else [])}, key=ipaddress.ip_address)
-    ips = [ip for ip in ips if _private(ip)][:MOST]
+    ips = [ip for ip in ips if private(ip)][:MOST]
     with ThreadPoolExecutor(max_workers=32) as pool:
         knocked = {ip: pool.submit(knock, ip) for ip in ips}
         names = {ip: pool.submit(_named, ip) for ip in ips}

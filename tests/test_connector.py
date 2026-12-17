@@ -46,6 +46,7 @@ def test_it_answers_about_one_container_and_takes_no_commands(connector):
         "/v1/discover",
         "/v1/health",
         "/v1/look/<ident>",
+        "/v1/pulse",
         "/v1/scan",
     ]
 
@@ -193,3 +194,19 @@ def test_what_begins_to_wait_is_posted_where_asked(monkeypatch):
 
     monkeypatch.setattr(requests, "post", fails)
     assert notify.send({"notify_app": True, "notify_url": "http://hook"}, [item]) is False
+
+
+def test_it_says_whether_devices_answer_only_when_its_machine_looks_around(connector, monkeypatch):
+    client = connector.app.test_client()
+    said = {"Authorization": f"Bearer {TOKEN}"}
+    asked = []
+    monkeypatch.setattr(
+        connector.pulse, "answers", lambda ip, ports: asked.append((ip, ports)) or ip == "10.0.0.4"
+    )
+    monkeypatch.delenv("TILES_DISCOVER", raising=False)
+    assert client.get("/v1/pulse?at=10.0.0.4:443", headers=said).status_code == 403
+    monkeypatch.setenv("TILES_DISCOVER", "1")
+    found = client.get("/v1/pulse?at=10.0.0.4:443,3306&at=10.0.0.9:&at=1.1.1.1:443", headers=said).get_json()
+    assert found == {"answers": {"10.0.0.4": True, "10.0.0.9": False}}
+    assert asked == [("10.0.0.4", [443]), ("10.0.0.9", [])]
+    assert client.get("/v1/pulse?at=10.0.0.4:443").status_code == 401

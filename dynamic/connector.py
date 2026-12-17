@@ -9,10 +9,11 @@ image as Tiles:
       -e TILES_TOKEN=... -e TILES_CONNECTOR_PORT=5599 hyprlab/tiles python -m dynamic.connector
 
 It answers three questions, to whoever has the token: is it there, what is running
-(scan.py), and what does one app look like (look.py). A fourth, what devices are
-on its network (discover.py), only when its machine says so, with
--e TILES_DISCOVER=1. It never changes anything: of Docker it only ever asks to
-read, and there is no route here that takes a command.
+(scan.py), and what does one app look like (look.py). Two more, what devices are
+on its network (discover.py) and whether the ones Tiles names still answer
+(pulse.py), only when its machine says so, with -e TILES_DISCOVER=1. It never
+changes anything: of Docker it only ever asks to read, and there is no route here
+that takes a command.
 
 It speaks HTTPS, with a certificate made from its token (tls.py), which Tiles
 expects and accepts no other. -e TILES_CONNECTOR_TLS=0 has it speak plain HTTP,
@@ -29,7 +30,7 @@ import tempfile
 from flask import Flask, jsonify, request
 
 from discovery import Docker, DockerError
-from dynamic import discover, look, scan, tls
+from dynamic import discover, look, pulse, scan, tls
 
 TOKEN = os.environ.get("TILES_TOKEN", "")
 PORT = int(os.environ.get("TILES_CONNECTOR_PORT") or "5599")
@@ -83,6 +84,13 @@ def around():
     if not discover.allowed():
         return jsonify(error=OFF), 403
     return jsonify(discover.find())
+
+
+@app.get("/v1/pulse")
+def beats():
+    if not discover.allowed():
+        return jsonify(error=OFF), 403
+    return jsonify(answers=pulse.check(pulse.read(request.args.getlist("at"))))
 
 
 def main():

@@ -1,7 +1,8 @@
 /* Service status chips in the panel: three checks, each on or off by itself. The state
- * of the container or device Tiles matched the entry to is shown on the dashboard
- * while its switch is on; whether you are told about it is Notifications, beside
- * Follow it when it moves (link-field.js). Ping and the site monitor are
+ * of the container Tiles matched the entry to is shown on the dashboard while its
+ * switch is on; a device's is what its Ping falls back on when it gets no answer.
+ * Whether you are told about either is Notifications, beside Follow it when it
+ * moves (link-field.js). Ping and the site monitor are
  * Homepage's own (ping, siteMonitor): each switch shows its field, filled in for
  * you, Ping with an IP address when one is known and the site monitor with the
  * service's address. Resting on any of them says what it is. */
@@ -33,22 +34,21 @@ const CHECKS = {
 let open = new Set();   // turned on with nothing to fill in, so shown while still empty
 let matched = null;     // the entry as the server has it, when it is something found
 
-// What the state of what was found is, and where it comes from.
-function aboutState(found) {
-  if (found.source === "device") {
-    return ["Device state", "Toggle displaying the device state on this tile. Updates every 10 minutes. Only Tiles shows this, not Homepage."];
-  }
-  return ["Container state", `Toggle displaying the run state of the container on ${machineOf(found)}. Updates every minute. Only Tiles shows this, not Homepage.`];
-}
+const PING_TIP = $("#ping-row").dataset.tip;
+const DEVICE_PING_TIP = "Ping the address or hostname. If the device doesn't respond but is still detected on the network, " +
+  "a status chip will display instead.";
 
+// A container's own state has a switch of its own. A device's is what its ping
+// falls back on (dashboard.js), so Ping says so.
 function drawState(at) {
   const row = rowOf(at);
   matched = row && row.found ? row : null;
-  $("#state-row").hidden = !matched;
-  if (!matched) return;
-  const [name, tip] = aboutState(matched.found);
-  $("#state-name").textContent = name;
-  $("#state-row").dataset.tip = tip;
+  const device = !!matched && matched.found.source === "device";
+  $("#ping-row").dataset.tip = device ? DEVICE_PING_TIP : PING_TIP;
+  $("#state-row").hidden = !matched || device;
+  if (!matched || device) return;
+  $("#state-name").textContent = "Container state";
+  $("#state-row").dataset.tip = `Toggle displaying the run state of the container on ${machineOf(matched.found)}. Updates every minute. Only Tiles shows this, not Homepage.`;
   $("#state-on").checked = matched.show !== false;
 }
 

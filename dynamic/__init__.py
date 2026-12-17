@@ -6,6 +6,7 @@ machines, tls           asking each machine, from here, over HTTPS with a certif
 catalog, apps, icons    what a container is: its name, its address, its icon
 discover, announce      beside a machine: the devices on its network, and what they say
 devices, network        those devices, and kept between rounds
+pulse                   whether the devices that are entries still answer, every minute
 entries, inventory      services.yaml's entries, and which container or device each is
 matching                which entry a device is
 follow, writing         entries kept up to date, and changing services.yaml from here

@@ -27,6 +27,8 @@ class Lab:
     def __init__(self, client, dyn):
         self.client, self.dyn, self.now, self.down, self.looked = client, dyn, 1000.0, False, []
         self.starting = set()  # the containers that don't answer yet
+        self.beats = {}  # ip -> whether a device there answers between looks; unsaid, nothing
+        self.asked = []  # what was asked of devices between looks
         self.running = [
             listed("plex", "plex", 32400),
             listed("mine", "acme/mine", 8080),
@@ -60,6 +62,10 @@ class Lab:
             raise machines.Unreachable("Nothing answers.")
         return {"version": scan.VERSION, "host": {"name": "nas"}, "containers": list(self.running)}
 
+    def pulse(self, machine, targets):
+        self.asked.append(list(targets))
+        return {ip: self.beats[ip] for ip, _ in targets if ip in self.beats}
+
     def look(self, machine, docker, ident, port):
         self.looked.append(ident)
         if ident in self.starting:
@@ -82,6 +88,7 @@ def lab(app, client, config, monkeypatch):
     lab = Lab(client, dyn)
     monkeypatch.setattr(machines, "scan", lab.survey)
     monkeypatch.setattr(machines, "look", lab.look)
+    monkeypatch.setattr(machines, "pulse", lab.pulse)
     monkeypatch.setattr(dyn, "clock", lambda: lab.now)
     (config / "services.yaml").write_text(SERVICES)
     yield lab

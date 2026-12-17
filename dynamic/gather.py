@@ -23,6 +23,7 @@ class Gathered:
     first: set  # the machines heard from for the first time
     answers: dict | None = None  # key -> whether a service answered, if they were asked
     devices: dict | None = None  # machine id -> what it found on its network, if asked
+    pulses: dict | None = None  # device key -> whether it answered just now (pulse.py)
 
 
 def survey(wanted: list[dict], docker, before: dict) -> tuple[dict, dict]:
@@ -96,3 +97,21 @@ def look(by_id: dict, records: dict, looked: dict, docker, icons, everything: bo
             if found:
                 looked[app["key"]] = found
     return looked
+
+
+def pulse(by_id: dict, wanted: dict) -> dict:
+    """{device key: whether it answered}, asked of the machine whose look last saw
+    each (pulse.wanted). A machine that can't be asked, or no longer looks around,
+    says nothing of its devices."""
+
+    def one(item):
+        ident, devices = item
+        try:
+            said = machines.pulse(by_id[ident], [(ip, ports) for _, ip, ports in devices])
+        except machines.Unreachable:
+            return {}
+        return {key: said[ip] for key, ip, _ in devices if ip in said}
+
+    asked = [(ident, devices) for ident, devices in wanted.items() if by_id.get(ident, {}).get("discover")]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return {key: up for part in pool.map(one, asked) for key, up in part.items()}

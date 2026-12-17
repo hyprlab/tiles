@@ -65,7 +65,7 @@ function known(entry) {
   return found ? [
     ...factsOf(found).map(([label, value]) => ({ label, value })),
     { label: "Image", value: found.image },
-    { label: "Status", value: entry.state.text && (entry.show === false ? `${entry.state.text}, not shown on the tile` : entry.state.text), up: entry.state.up },
+    { label: "Status", value: entry.state.text && (entry.show === false && found.source !== "device" ? `${entry.state.text}, not shown on the tile` : entry.state.text), up: entry.state.up },
   ] : [];
 }
 
