@@ -5,6 +5,8 @@
  * never changes the file. What the server writes to services.yaml, the page then
  * takes (save.js, catchUp). */
 import { api } from "./api.js";
+import { tileOf } from "./board.js";
+import { reveal } from "./dashboard.js";
 import { $, h, svg } from "./dom.js";
 import { loadFound, model, open } from "./found.js";
 import { slidePanel } from "./panel.js";
@@ -13,7 +15,7 @@ import { groups, placeFound } from "./place.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
 import { claim, side } from "./sides.js";
-import { app, editItem, onChange } from "./store.js";
+import { app, editItem, onChange, select } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
 const panel = $("#tank");
@@ -58,9 +60,41 @@ function placeIn(item, button) {
 const when = (at) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const look = (action, first) => (action.danger ? "btn--danger" : first ? "btn--main" : "");
 
+// The entry an item is about, as it is in services.yaml now; none once it is gone.
+function entryIn(item) {
+  const where = item.static || model.entries.find((each) => each.found && each.found.key === item.key);
+  if (!where) return null;
+  const named = (group) => group.items.find((each) => each.name === where.name);
+  const groups = app.docs.services.groups;
+  const group = groups.find((each) => each.name === where.group && named(each)) || groups.find(named);
+  return group ? named(group) : null;
+}
+
+// To its tile: lit up on the dashboard, chosen in the editor.
+function goTo(entry) {
+  setOpen(false);
+  if (app.dashboard) {
+    reveal(entry.id);
+    return;
+  }
+  if (app.kind !== "services") editItem("services", entry.id);
+  else select(entry.id);
+  tileOf(entry.id)?.scrollIntoView({ block: "center" });
+}
+
+function goButton(item) {
+  if (item.kind === "machine") {
+    return h("button", { type: "button", class: "btn btn--small", onclick: () => { setOpen(false); openSettings("machines"); } }, "Go to machine");
+  }
+  const entry = entryIn(item);
+  return entry && h("button", { type: "button", class: "btn btn--small", onclick: () => goTo(entry) }, "Go to tile");
+}
+
 function buttons(item) {
   const own = item.actions.map((action, i) =>
     h("button", { type: "button", class: `btn btn--small ${look(action, !i && item.kind !== "found")}`, onclick: () => decide(item, action.id) }, action.label));
+  const go = goButton(item);
+  if (go) own.push(go);
   if (item.kind !== "found" || !item.waiting) return own;
   const add = h("button", { type: "button", class: "btn btn--small btn--main", "aria-haspopup": "menu" }, "Add to a group");
   add.addEventListener("click", () => placeIn(item, add));

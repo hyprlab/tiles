@@ -1,6 +1,8 @@
 """Notifications: a panel on the right, taking turns there with the others, where
 anything can be dismissed without changing services.yaml."""
 
+import re
+
 from playwright.sync_api import expect
 
 from .conftest import tile
@@ -78,3 +80,38 @@ def test_what_was_seen_to_can_be_cleared(site, lab):
     page.click("#tank-clear")
     expect(done).to_have_count(0)
     expect(page.locator("#tank-clear")).to_have_count(0)
+
+
+def test_one_about_a_tile_goes_to_it(site, lab):
+    lab.connect()
+    lab.gone("plex")
+    page = site.open("/?view=dashboard")
+    page.set_viewport_size({"width": 1440, "height": 300})
+    page.click("#tank-open")
+    gone = page.locator("#tank-waiting .tank-item", has_text="Films is gone from nas")
+    gone.get_by_role("button", name="Go to tile").click()
+    expect(page.locator("#tank")).to_be_hidden()
+    films = page.locator(".dash-tile", has_text="Films")
+    expect(films).to_have_class(re.compile(r"\bis-shown\b"))
+    expect(films).to_be_in_viewport()
+    expect(films).not_to_have_class(re.compile(r"\bis-shown\b"), timeout=4000)
+    # In the editor it is chosen, its panel open.
+    page.click(".topbar [data-mode=edit]")
+    page.click("#tank-open")
+    gone.get_by_role("button", name="Go to tile").click()
+    expect(tile(page, "Films")).to_have_class(re.compile(r"\bis-selected\b"))
+    expect(page.locator("#f-name")).to_have_value("Films")
+
+
+def test_one_about_a_machine_goes_to_machines(site, lab):
+    lab.connect()
+    (lab.folder / "nas.test.json").unlink()
+    lab.scan()
+    lab.later(11)
+    page = site.open("/?view=dashboard")
+    page.click("#tank-open")
+    quiet = page.locator("#tank-waiting .tank-item", has_text="isn't answering")
+    expect(quiet.get_by_role("button", name="Go to tile")).to_have_count(0)
+    quiet.get_by_role("button", name="Go to machine").click()
+    expect(page.locator(".settings[open]")).to_be_visible()
+    expect(page.locator("#tank")).to_be_hidden()

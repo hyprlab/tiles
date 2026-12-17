@@ -92,6 +92,9 @@ button.stat:disabled { cursor: default; }
 .dash-cell:hover .dash-tile[href]::after { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .dash-tile[href]:active::after { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 .dashboard .dash-tile.dash-tile:is(:focus-visible, .is-selected) { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Brought here from Notifications: lit for a moment, then let go. */
+.dashboard .dash-tile.dash-tile.is-shown { outline: 2px solid var(--accent); outline-offset: -2px; animation: shown 2s ease-in both; }
+@keyframes shown { 0%, 25%, 55% { outline-color: var(--accent); } 40% { outline-color: transparent; } to { outline-color: transparent; } }
 .dash-tile .plate { --size: var(--icon); }
 .dash-tile .fresh { position: absolute; left: 5px; top: 5px; box-shadow: 0 0 0 2px var(--bg); }
 /* The pencil takes the lower corner while the pointer is there, clear of the chips,

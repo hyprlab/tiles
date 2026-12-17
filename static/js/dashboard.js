@@ -12,6 +12,7 @@ import { isNested, isPlain } from "./kinds.js";
 import { keepLevel } from "./level.js";
 import { checkAgain } from "./recheck.js";
 import { app, onChange, show } from "./store.js";
+import { setFilter } from "./topbar.js";
 
 const grid = $("#dash-groups");
 const search = $("#search");
@@ -126,6 +127,23 @@ search.addEventListener("keydown", (e) => {
   if (e.key === "ArrowDown") { if (first) first.el.focus(); } else if (first && app.filter) first.el.click();
   else if (app.filter) webSearch();
 });
+
+const LIT = 2000;   // ms, as long as .is-shown's animation
+
+// Brought into view and lit for a moment, from Notifications: shown again first if
+// what is found or only what is down hid it.
+export function reveal(id) {
+  const tile = tiles.find((each) => each.item.id === id);
+  if (!tile) return;
+  if (!matches(tile.item)) setFilter("");
+  if (onlyDown && !tile.down) showDown(false);
+  tile.el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  tile.el.classList.remove("is-shown");
+  void tile.el.offsetWidth;   // so it lights up again if it already had
+  tile.el.classList.add("is-shown");
+  clearTimeout(tile.lit);
+  tile.lit = setTimeout(() => tile.el.classList.remove("is-shown"), LIT);
+}
 
 // ————— Up or down —————
 

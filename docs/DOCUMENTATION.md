@@ -552,6 +552,11 @@ is still waiting is first left as it is, as **Keep it** or **Leave it** would, a
 something found stays in Found services. **Clear all**, beside **Done**, takes away
 everything that was seen to.
 
+A notification about an entry that is still in `services.yaml` has **Go to tile**,
+waiting or done. On the dashboard it scrolls to the tile and lights it for a moment;
+in Edit Mode it chooses the tile and opens its panel. One about a machine has **Go
+to machine**, which opens Settings > Machines.
+
 Settings > Notifications has the times in that table. An entry that is no
 container or device is watched only by its **Site monitor**: visited every five
 minutes, and asked about once it hasn't answered for that long. On the dashboard
