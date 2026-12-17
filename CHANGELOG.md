@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.11.0] - 2026-12-17
+
 ### Added
 - A service being added can be matched to something found before it is saved, from Match
   to… in its panel: what was left empty is filled in from it, and Follow it when it moves
