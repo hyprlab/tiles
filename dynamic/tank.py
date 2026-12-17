@@ -162,19 +162,25 @@ class Tank:
 
     # ————— What was found, the file, the machines —————
 
-    def unplaced(self, apps: list[dict], noticed: set) -> set:
-        """apps: what was found that no entry is, and isn't ignored. What wasn't
-        noticed before waits to be put in a group, unless it is in the background.
-        What waited and is now an entry, or gone, is settled. Returns what is
-        noticed now."""
+    def unplaced(self, apps: list[dict], noticed: set, entries: set = frozenset()) -> set:
+        """apps: what was found that no entry is, and isn't ignored. entries: what
+        was found that an entry is. What wasn't noticed before waits to be put in a
+        group, unless it is in the background. What is an entry now is cleared;
+        what waited and is gone is settled. Returns what is noticed now."""
         here = {app["key"] for app in apps}
+        self.placed(entries)
         for app in apps:
             if app["key"] not in noticed and not app.get("background"):
                 self.add("found", app["key"], app, app.get("where", ""), device=app["source"] == "device")
         for item in [i for i in self.items if i["status"] == "waiting" and i["kind"] == "found"]:
             if item["key"] not in here:
-                self.settle("found", item["key"], "placed")
+                self.settle("found", item["key"], "gone")
         return noticed | here
+
+    def placed(self, keys: set):
+        """What was found is in services.yaml now: whatever was said of it being
+        found, waiting or done, is cleared."""
+        self.items[:] = [i for i in self.items if not (i["kind"] == "found" and i["key"] in keys)]
 
     def offer(self, fixes: list[dict]):
         """fixes: [{"key": entry key, "found": key, "name", "was", "now", "static"}]:

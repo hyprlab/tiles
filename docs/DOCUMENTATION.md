@@ -546,9 +546,10 @@ What was there the first time a machine was asked, or first looked around, is
 where things start, not news: it is in Found services, not Notifications. A container
 that is no entry and goes away is let go without a word. Something you keep isn't
 asked about again until it has come back and gone again, and what sorts itself
-out, such as a container that comes back, is cleared without you. Changes made
-here to `services.yaml` are backed up like any other save, and the page takes the
-new version.
+out, such as a container that comes back, is cleared without you. So is something
+found once it is in `services.yaml`, however it got there: put in a section, matched
+to a service or added by hand. Changes made here to `services.yaml` are backed up
+like any other save, and the page takes the new version.
 
 The × on any notification dismisses it, and never changes `services.yaml`: one that
 is still waiting is first left as it is, as **Keep it** or **Leave it** would, and

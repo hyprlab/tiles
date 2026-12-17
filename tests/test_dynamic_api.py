@@ -119,10 +119,21 @@ def test_a_placed_app_becomes_an_entry_kept_up_to_date(lab, nas, config):
     )
     assert lab.post("/placed", {"key": key, "entry": "Sonarr"}).status_code == 400
     assert lab.post("/placed", {"key": key, "entry": made["entry"]}).status_code == 200
-    assert lab.get("/tank")["waiting"] == [] and lab.get("/tank")["done"][0]["outcome"] == "Placed"
+    assert lab.get("/tank")["waiting"] == [] and lab.get("/tank")["done"] == []
     lab.round()
     sonarr = lab.entries()["Sonarr"]
     assert sonarr["how"] == "linked" and sonarr["keep"] is True and sonarr["state"]["text"] == "Running"
+
+
+def test_something_found_that_is_added_by_hand_leaves_the_bin(lab, nas, config):
+    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
+    lab.round()
+    assert lab.get("/tank")["waiting"] != []
+    services = config / "services.yaml"
+    services.write_text(services.read_text() + '    - Sonarr: {href: "http://10.0.0.5:8989"}\n')
+    lab.round()
+    assert lab.entries()["Sonarr"]["found"] is not None
+    assert lab.get("/tank")["waiting"] == [] and lab.get("/tank")["done"] == []
 
 
 def test_an_entry_kept_up_to_date_follows_its_container(lab, nas, config):

@@ -168,7 +168,8 @@ class Dynamic:
         if noticed is None:
             noticed, quiet = [], {app["key"] for app in listed}
         quiet = quiet | {app["key"] for app in listed if app.get("machine") in got.first}
-        now = tank.unplaced(listed, set(noticed) | quiet)
+        entries = {row["found"]["key"] for row in paired.rows if row["found"]}
+        now = tank.unplaced(listed, set(noticed) | quiet, entries)
         self.kept.set(noticed=sorted(now & _all(paired)))
 
     def _follow(self, paired: inventory.Paired, tank: Tank, by_id: dict, kept_links: dict) -> dict:

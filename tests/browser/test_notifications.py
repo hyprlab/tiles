@@ -145,10 +145,9 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     expect(offered.filter(visible=True)).to_have_count(1)
     page.fill(".menu-find", "")
     offered.first.click()
+    # It is in services.yaml now, so nothing is left to say of it, done or not.
     expect(page.locator("#tank-waiting")).to_have_count(0)
-    done = page.locator("#tank-done .tank-item", has_text="Radarr")
-    done.get_by_role("button", name="Go to tile").click()
-    expect(tile(page, "Movies")).to_have_class(re.compile(r"\bis-shown\b"))
+    expect(page.locator(".tank-item", has_text="Radarr")).to_have_count(0)
     movies = next(row for row in lab.setup()["entries"] if row["name"] == "Movies")
     assert movies["found"]["container"] == "radarr"
     assert site.text() == before

@@ -58,7 +58,16 @@ def test_something_new_waits_until_it_is_an_entry_unless_it_was_noticed():
     tank.unplaced([app("Plex")], noticed)
     assert len(world.items) == 1
     tank.unplaced([], noticed)
-    assert world.waiting() == [] and world.items[0]["outcome"] == "placed"
+    assert world.waiting() == [] and world.items[0]["outcome"] == "gone"
+
+
+def test_what_is_found_is_cleared_once_it_is_an_entry_waiting_or_done():
+    world = World()
+    tank = world.tank()
+    noticed = tank.unplaced([app("Plex"), app("Sonarr")], set())
+    tank.decide(world.items[1]["id"], "ignore")
+    tank.unplaced([], noticed, {"c:m1:plex", "c:m1:sonarr"})
+    assert world.items == []
 
 
 def test_an_entrys_container_that_goes_missing_waits_and_comes_back_by_itself():

@@ -87,7 +87,7 @@ def placed(dyn, body: dict):
             links={**dyn.get("links", {}), found["key"]: {"entry": entry, "keep": True, "seen": now}}
         )
         tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
-        tank.settle("found", found["key"], "placed")
+        tank.placed({found["key"]})
         dyn.kept.set(tank=tank.items)
 
 

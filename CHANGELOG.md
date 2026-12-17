@@ -9,6 +9,11 @@ of these sections.
 
 ## Unreleased
 
+### Fixed
+- Something found that is now in services.yaml, put in a section, matched to a service or
+  added by hand, is cleared from Notifications instead of staying under Done as Placed. Those
+  already there are cleared at the next look. One that went away says Gone, not Placed.
+
 ## [2.9.0] - 2026-12-17
 
 ### Added

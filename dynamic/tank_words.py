@@ -17,6 +17,7 @@ BUTTONS = {
 OUTCOMES = {
     "back": "Sorted itself out",
     "placed": "Placed",
+    "gone": "Gone",
     "ignore": "Ignored",
     "fix": "Entry updated",
     "updated": "Kept up to date",
