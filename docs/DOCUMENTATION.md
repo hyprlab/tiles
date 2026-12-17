@@ -382,6 +382,11 @@ stays on while Follow it when it moves is on, since Tiles tells you each time it
 changes the entry; turning it off then offers to turn off both. An entry that is nothing found has
 **Match to…** there instead, once a machine is connected.
 
+A service you are adding has **Match to…** too, before it is saved. Picking
+something found fills in the name, address and icon you left empty, and shows
+Follow it when it moves and Notifications to set beforehand. They take effect
+when you save it; until then, **It isn't…** takes the match back.
+
 ### Which entry is which
 
 An entry in `services.yaml` is taken to be one of the containers by the

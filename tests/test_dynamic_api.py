@@ -125,6 +125,19 @@ def test_a_placed_app_becomes_an_entry_kept_up_to_date(lab, nas, config):
     assert sonarr["how"] == "linked" and sonarr["keep"] is True and sonarr["state"]["text"] == "Running"
 
 
+def test_a_new_entry_matched_in_the_panel_keeps_what_was_chosen(lab, nas, config):
+    lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
+    lab.round()
+    key = next(app["key"] for app in lab.get("/setup")["unplaced"] if app["name"] == "Sonarr")
+    services = config / "services.yaml"
+    services.write_text(services.read_text() + '    - Shows: {href: "http://10.0.0.5:8989"}\n')
+    body = {"key": key, "entry": "s:services:Shows", "keep": False, "notify": False}
+    assert lab.post("/placed", body).status_code == 200
+    lab.round()
+    shows = lab.entries()["Shows"]
+    assert shows["how"] == "linked" and shows["keep"] is False and shows["notify"] is False
+
+
 def test_something_found_that_is_added_by_hand_leaves_the_bin(lab, nas, config):
     lab.running = [*lab.running, listed("sonarr", "sonarr", 8989)]
     lab.round()

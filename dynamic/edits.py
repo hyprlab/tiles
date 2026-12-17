@@ -71,8 +71,10 @@ def place(dyn, body: dict) -> dict:
 
 
 def placed(dyn, body: dict):
-    """What place() offered is in the file now: that entry is what was found, and
-    is kept up to date from now on. Raises ValueError."""
+    """What place() offered, or a new entry was matched to in the panel, is in the
+    file now: that entry is what was found, and is kept up to date from now on
+    unless keep is false. notify: whether Notifications tells of it, always while
+    it is kept up to date. Raises ValueError."""
     entry = str(body.get("entry") or "")
     if not entry.startswith("s:services:"):
         raise ValueError("That isn't an entry of services.yaml. Reload the page.")
@@ -83,8 +85,10 @@ def placed(dyn, body: dict):
         if found is None:
             raise ValueError("That is no longer there. Reload the page.")
         now = follow.now_of(found, dyn.icons.from_library)
+        kept = body.get("keep", True) is not False
+        told = {} if kept or "notify" not in body else {"notify": bool(body["notify"])}
         dyn.kept.set(
-            links={**dyn.get("links", {}), found["key"]: {"entry": entry, "keep": True, "seen": now}}
+            links={**dyn.get("links", {}), found["key"]: {"entry": entry, "keep": kept, "seen": now, **told}}
         )
         tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
         tank.placed({found["key"]})

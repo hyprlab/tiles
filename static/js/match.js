@@ -1,13 +1,13 @@
 /* Saying by hand what an entry of services.yaml is, when it wasn't paired with
  * anything found by itself: a container or a device that no entry is yet, picked
- * from a list that narrows as you type; or, from Notifications, the other way
- * round. From then on the entry is kept up to date with it, as one made from it in
- * Found services is. */
+ * from a list that narrows as you type, for one saved or still being added; or,
+ * from Notifications, the other way round. From then on the entry is kept up to
+ * date with it, as one made from it in Found services is. */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
 import { model, whereIs } from "./found.js";
 import { openMenu } from "./menu.js";
-import { itemOf } from "./place.js";
+import { itemOf, placedKeys } from "./place.js";
 import { toast, toastError } from "./toast.js";
 
 // What is worth offering first: what isn't hidden, then by name.
@@ -33,11 +33,13 @@ async function match(row, found) {
   }
 }
 
-// row: the entry, as the server lists it (found.js, entryOf).
-export async function matchMenu(anchor, row) {
+// Something found that no entry is, picked from a list: run(found). What a
+// service not saved yet is already to be is left out.
+export async function pickFound(anchor, run) {
   let free;
   try {
-    free = (await api("/api/dynamic/setup")).unplaced;
+    const taken = placedKeys();
+    free = (await api("/api/dynamic/setup")).unplaced.filter((found) => !taken.has(found.key));
   } catch (err) {
     toastError(err);
     return;
@@ -46,9 +48,12 @@ export async function matchMenu(anchor, row) {
     toast("Everything found is already an entry.");
     return;
   }
-  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${whereIs(found)}`, detail: detail(found), run: () => match(row, found) }));
+  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${whereIs(found)}`, detail: detail(found), run: () => run(found) }));
   openMenu(anchor, entries, { align: "start", find: "Find what it is" });
 }
+
+// row: the entry, as the server lists it (found.js, entryOf).
+export const matchMenu = (anchor, row) => pickFound(anchor, (found) => match(row, found));
 
 // ————— From Notifications: which entry something found is —————
 

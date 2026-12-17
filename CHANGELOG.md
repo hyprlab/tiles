@@ -9,6 +9,15 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- A service being added can be matched to something found before it is saved, from Match
+  to… in its panel: what was left empty is filled in from it, and Follow it when it moves
+  and Notifications can be set before saving.
+
+### Fixed
+- Something found that was put in a section and renamed before saving is now matched to
+  its entry under the new name.
+
 ## [2.10.0] - 2026-12-17
 
 ### Added

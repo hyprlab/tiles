@@ -29,6 +29,12 @@ export function isDraft(id) {
   return !!at && (!was || json(at.item) !== json(was.item) || (moved.has(id) && at.group.id !== was.gid));
 }
 
+// Whether it is in the page but not yet in the file at all.
+export function neverSaved(id) {
+  const d = id && docOf(id);
+  return !!d && !!d.find(id) && !savedPlace(d, id);
+}
+
 export const draftIds = () => [...drafts].filter(isDraft);
 
 // Whether any is waiting outside the panel, where its own Save can't be reached.

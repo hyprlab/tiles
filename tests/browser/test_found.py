@@ -112,3 +112,50 @@ def test_with_no_machine_the_bin_leads_to_settings(site, lab):
     page.click("#tank-open")
     page.locator(".tank-start").get_by_role("button", name="Connect").click()
     expect(page.locator("#settings-machines")).to_be_visible()
+
+
+def test_a_new_service_is_matched_to_something_found_before_it_is_saved(site, lab):
+    lab.connect()
+    lab.post("/options", {"follow": True})
+    page = site.open("/?view=services")
+    page.click("#add-item")
+    page.locator("#found-none").get_by_role("button", name="Match to…").click()
+    page.locator(".menu button", has_text="Garage").click()
+    # What it left empty is filled in from what it is.
+    expect(page.locator("#f-name")).to_have_value("Garage")
+    expect(page.locator("#f-href")).to_have_value("http://nas.test:5000")
+    box = page.locator("#found-link")
+    expect(box.locator(".found-facts dd")).to_have_text(["garage", "nas", "Running"])
+    follow = box.get_by_role("switch", name="Follow it when it moves")
+    notify = box.get_by_role("switch", name="Notifications")
+    expect(follow).to_be_checked()
+    expect(notify).to_be_disabled()
+    follow.uncheck()
+    notify.uncheck()
+    assert "Garage" not in site.text()
+    page.click("#draft-save")
+    saved(page)
+    assert "Garage:" in site.text()
+
+    def garage():
+        return next((e for e in lab.setup()["entries"] if e["name"] == "Garage"), {})
+
+    until(page, lambda: garage().get("how") == "linked")
+    assert garage()["keep"] is False and garage()["notify"] is False
+    expect(box.locator(".found-facts dd").first).to_have_text("garage")
+
+
+def test_a_new_service_can_be_said_not_to_be_what_it_was_matched_to(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    page.click("#add-item")
+    page.locator("#found-none").get_by_role("button", name="Match to…").click()
+    page.locator(".menu button", has_text="Garage").click()
+    expect(page.locator("#f-name")).to_have_value("Garage")
+    page.click("#found-unlink")
+    expect(page.locator("#found-link")).to_be_hidden()
+    expect(page.locator("#found-none")).to_be_visible()
+    page.click("#draft-save")
+    saved(page)
+    until(page, lambda: any(e["name"] == "Garage" for e in lab.setup()["entries"]))
+    assert next(e for e in lab.setup()["entries"] if e["name"] == "Garage")["how"] != "linked"

@@ -1,12 +1,15 @@
-/* Putting something found in a group of services.yaml. The server says what the
- * entry is to be (its name, address and icon); the page adds it like any other
- * edit, undone with Undo, and once it is saved in the file the server is told,
- * and keeps it up to date from then on. */
+/* Putting something found in a group of services.yaml, or saying in the panel
+ * that a service not saved yet is something found. The server says what an entry
+ * made from it is to be (its name, address and icon); the page adds it like any
+ * other edit, undone with Undo, and once it is saved in the file the server is
+ * told which entry it is, and keeps it up to date from then on as chosen. */
 import { api } from "./api.js";
 import { newId } from "./doc.js";
 import { app, editFile, onChange } from "./store.js";
 
-const waiting = new Map();   // item id -> { key, entry }: put in a group, told once saved
+// item id -> { key, keep, notify, found }: to be told once saved. found: what it
+// is, as the server lists it, once known.
+const waiting = new Map();
 const listeners = [];
 
 // The groups an entry can be put in: services.yaml's own, not one kept as it was written.
@@ -20,6 +23,8 @@ export function itemOf(where) {
   return group ? named(group) : null;
 }
 
+const link = (key, found = null) => ({ key, keep: true, notify: true, found });
+
 // Resolves to the new item, in the group with this id: at `at` among its items,
 // else at its end, so at its foot on the dashboard.
 export async function placeFound(key, gid, at) {
@@ -29,15 +34,42 @@ export async function placeFound(key, gid, at) {
     const { items } = app.docs.services.group(gid);
     items.splice(at ?? items.length, 0, item);
   });
-  waiting.set(item.id, { key, entry: made.entry });
+  waiting.set(item.id, link(key));
   return item;
 }
 
+// ————— A service not saved yet, matched in the panel —————
+
+// What the item with this id is to be once saved, while it is still in the page.
+export const matchOf = (id) => (app.docs.services.find(id) && waiting.get(id)) || null;
+
+// It is this, found; or, with null, nothing.
+export function matchTo(id, found) {
+  if (found) waiting.set(id, link(found.key, found));
+  else waiting.delete(id);
+}
+
+// Follow it when it moves (keep), and Notifications (notify).
+export function chooseFor(id, change) {
+  const match = waiting.get(id);
+  if (match) Object.assign(match, change);
+}
+
 // The found keys whose entries are still among the groups, saved or not.
-export const placedKeys = () => new Set([...waiting].filter(([id]) => app.docs.services.find(id)).map(([, link]) => link.key));
+export const placedKeys = () => new Set([...waiting].filter(([id]) => app.docs.services.find(id)).map(([, each]) => each.key));
 
 // After each save, once the server knows what is in the file now.
 export const onLinked = (fn) => listeners.push(fn);
+
+// The key the server has for the item with this id, as it is written now: the
+// nth of its name in its group is the nth the server lists there.
+function entryKey(entries, id) {
+  const at = app.docs.services.find(id);
+  if (!at) return null;
+  const nth = at.group.items.filter((each) => each.name === at.item.name).indexOf(at.item);
+  const rows = entries.filter((row) => row.group === at.group.name && row.name === at.item.name);
+  return rows[nth] ? rows[nth].key : null;
+}
 
 // What was saved is what was found. What was undone first is never told.
 async function linkSaved() {
@@ -45,7 +77,11 @@ async function linkSaved() {
   const unsaved = d.changes().items;
   const written = [...waiting].filter(([id]) => d.find(id) && !unsaved.has(id));
   written.forEach(([id]) => waiting.delete(id));
-  await Promise.all(written.map(([, body]) => api("/api/dynamic/placed", { body }).catch(() => null)));
+  const { entries } = written.length ? await api("/api/dynamic").catch(() => ({ entries: [] })) : { entries: [] };
+  await Promise.all(written.map(([id, { key, keep, notify }]) => {
+    const entry = entryKey(entries, id);
+    return entry && api("/api/dynamic/placed", { body: { entry, key, keep, notify } }).catch(() => null);
+  }));
   listeners.forEach((fn) => fn());
 }
 
