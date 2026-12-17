@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.10.0] - 2026-12-17
+
 ### Added
 - Update matched services automatically, in Settings > Notifications. While it is off,
   services.yaml is never changed by itself: each move of a matched container or device
