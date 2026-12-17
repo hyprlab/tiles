@@ -72,7 +72,7 @@ def test_the_container_state_is_shown_until_turned_off(site, lab):
     state = page.get_by_role("switch", name="Container state")
     expect(state).to_be_checked()
     page.locator("#state-row").hover()
-    expect(page.locator("#status-tip")).to_contain_text("Docker on nas")
+    expect(page.locator("#status-tip")).to_contain_text("container on nas")
     state.uncheck()
     until(page, lambda: next(e for e in lab.setup()["entries"] if e["name"] == "Sonarr")["show"] is False)
     page.goto(site.url + "/?view=dashboard")

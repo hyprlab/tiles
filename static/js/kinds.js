@@ -11,7 +11,7 @@ export const KINDS = {
     url: "/api/config",
     base: "/api",
     moreTitle: "Widget and other settings",
-    moreHint: "Anything else Homepage accepts for a service, as YAML: widget, server, container.",
+    moreHint: "Anything else Homepage accepts for a service as YAML: widget, server, container.",
     morePlaceholder: "widget:\n  type: plex\n  url: http://plex.lan:32400\n  key: your-token",
   },
   bookmarks: {
@@ -24,7 +24,7 @@ export const KINDS = {
     url: "/api/bookmarks",
     base: "/api/bookmarks",
     moreTitle: "Other settings",
-    moreHint: "Anything else Homepage accepts for a bookmark, as YAML.",
+    moreHint: "Anything else Homepage accepts for a bookmark as YAML.",
     morePlaceholder: "target: _self",
   },
 };

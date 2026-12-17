@@ -36,9 +36,9 @@ let matched = null;     // the entry as the server has it, when it is something 
 // What the state of what was found is, and where it comes from.
 function aboutState(found) {
   if (found.source === "device") {
-    return ["Device state", "Whether the dashboard shows if the device was seen on your network the last time Tiles looked, every ten minutes. Only Tiles shows this, not Homepage. Notifications about it are a switch of their own, above."];
+    return ["Device state", "Toggle displaying the device state on this tile. Updates every 10 minutes. Only Tiles shows this, not Homepage."];
   }
-  return ["Container state", `Whether the dashboard shows if Docker on ${machineOf(found)} says its container is running. Tiles asks every minute. Only Tiles shows this, not Homepage. Notifications about it are a switch of their own, above.`];
+  return ["Container state", `Toggle displaying the run state of the container on ${machineOf(found)}. Updates every minute. Only Tiles shows this, not Homepage.`];
 }
 
 function drawState(at) {
