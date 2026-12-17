@@ -78,3 +78,15 @@ export function markTab(rail, chosen) {
     tab.tabIndex = on ? 0 : -1;
   });
 }
+
+// Brought into view and lit for a moment (.is-shown), as when Notifications goes to it.
+const LIT = 2000;   // ms, as long as .is-shown's animation
+const lit = new WeakMap();
+export function lightUp(el) {
+  el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  el.classList.remove("is-shown");
+  void el.offsetWidth;   // so it lights up again if it already had
+  el.classList.add("is-shown");
+  clearTimeout(lit.get(el));
+  lit.set(el, setTimeout(() => el.classList.remove("is-shown"), LIT));
+}

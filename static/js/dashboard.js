@@ -5,7 +5,7 @@ import { config, onConfig, onStyle } from "./dashboard-config.js";
 import { wear } from "./dashboard-style.js";
 import { dashPeeks } from "./dash-peek.js";
 import { drawCell, forgetCells, markSelected, NAMES } from "./dash-tile.js";
-import { $, h, setChildren, setText } from "./dom.js";
+import { $, h, lightUp, setChildren, setText } from "./dom.js";
 import { entryOf } from "./found.js";
 import { paint } from "./icon-render.js";
 import { isNested, isPlain } from "./kinds.js";
@@ -128,21 +128,14 @@ search.addEventListener("keydown", (e) => {
   else if (app.filter) webSearch();
 });
 
-const LIT = 2000;   // ms, as long as .is-shown's animation
-
-// Brought into view and lit for a moment, from Notifications: shown again first if
-// what is found or only what is down hid it.
+// Lit up, from Notifications: shown again first if what is found or only what
+// is down hid it.
 export function reveal(id) {
   const tile = tiles.find((each) => each.item.id === id);
   if (!tile) return;
   if (!matches(tile.item)) setFilter("");
   if (onlyDown && !tile.down) showDown(false);
-  tile.el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  tile.el.classList.remove("is-shown");
-  void tile.el.offsetWidth;   // so it lights up again if it already had
-  tile.el.classList.add("is-shown");
-  clearTimeout(tile.lit);
-  tile.lit = setTimeout(() => tile.el.classList.remove("is-shown"), LIT);
+  lightUp(tile.el);
 }
 
 // ————— Up or down —————

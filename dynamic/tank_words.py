@@ -39,11 +39,11 @@ def _found(item: dict) -> tuple[str, str]:
     if item.get("device"):
         return (
             f"{item['name']} was found on {item.get('where') or 'your network'}",
-            "It isn't in services.yaml. Put it in a group, or ignore it.",
+            "It isn't in services.yaml. Put it in a group, match it to a service, or ignore it.",
         )
     return (
         f"{item['name']} was found on {item['where'] or 'a machine'}",
-        "It isn't in services.yaml. Put it in a group, or ignore it.",
+        "It isn't in services.yaml. Put it in a group, match it to a service, or ignore it.",
     )
 
 

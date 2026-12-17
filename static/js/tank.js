@@ -1,22 +1,25 @@
 /* Notifications, a panel on the right: what was found on the machines and the
- * network that isn't in services.yaml, waiting to be put in a group or ignored;
+ * network that isn't in services.yaml, waiting to be put in a group, matched to an
+ * entry that is nothing found yet, or ignored;
  * changes to the entries, made or waiting to be; and what would take an entry out
  * of the file, which always waits for you. Any of them can be dismissed, which
  * never changes the file. What the server writes to services.yaml, the page then
  * takes (save.js, catchUp). */
 import { api } from "./api.js";
-import { tileOf } from "./board.js";
+import { matches, tileOf } from "./board.js";
 import { reveal } from "./dashboard.js";
-import { $, h, svg } from "./dom.js";
+import { $, h, lightUp, svg } from "./dom.js";
 import { loadFound, model, open } from "./found.js";
-import { slidePanel } from "./panel.js";
+import { entryMenu } from "./match.js";
 import { openMenu } from "./menu.js";
+import { slidePanel } from "./panel.js";
 import { groups, placeFound } from "./place.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
 import { claim, side } from "./sides.js";
-import { app, editItem, onChange, select } from "./store.js";
+import { app, editItem, onChange, show } from "./store.js";
 import { toast, toastError } from "./toast.js";
+import { setFilter } from "./topbar.js";
 
 const panel = $("#tank");
 const bell = $("#tank-open");
@@ -34,6 +37,12 @@ async function ask(url, options, after) {
     toastError(err);
   }
   loadFound().catch(toastError);
+}
+
+// Matched to an entry: it is that entry's tile now, which the list can go to.
+async function matched() {
+  await loadFound().catch(toastError);
+  api("/api/dynamic/tank").then(draw).catch(toastError);
 }
 
 const decide = (item, action) => ask(`/api/dynamic/tank/${item.id}`, { body: { action } }, changesFile(action) && catchUp);
@@ -70,21 +79,21 @@ function entryIn(item) {
   return group ? named(group) : null;
 }
 
-// To its tile: lit up on the dashboard, chosen in the editor.
+// To its tile, lit up where it is: the panel stays open for the next one.
 function goTo(entry) {
-  setOpen(false);
   if (app.dashboard) {
     reveal(entry.id);
     return;
   }
-  if (app.kind !== "services") editItem("services", entry.id);
-  else select(entry.id);
-  tileOf(entry.id)?.scrollIntoView({ block: "center" });
+  if (app.kind !== "services") show("services");
+  if (!matches(entry)) setFilter("");
+  const el = tileOf(entry.id);
+  if (el) lightUp(el);
 }
 
 function goButton(item) {
   if (item.kind === "machine") {
-    return h("button", { type: "button", class: "btn btn--small", onclick: () => { setOpen(false); openSettings("machines"); } }, "Go to machine");
+    return h("button", { type: "button", class: "btn btn--small", onclick: () => openSettings("machines") }, "Go to machine");
   }
   const entry = entryIn(item);
   return entry && h("button", { type: "button", class: "btn btn--small", onclick: () => goTo(entry) }, "Go to tile");
@@ -98,7 +107,9 @@ function buttons(item) {
   if (item.kind !== "found" || !item.waiting) return own;
   const add = h("button", { type: "button", class: "btn btn--small btn--main", "aria-haspopup": "menu" }, "Add to a group");
   add.addEventListener("click", () => placeIn(item, add));
-  return [add, ...own];
+  const match = h("button", { type: "button", class: "btn btn--small", "aria-haspopup": "menu" }, "Match to a service");
+  match.addEventListener("click", () => entryMenu(match, item, matched));
+  return [add, match, ...own];
 }
 
 function row(item) {

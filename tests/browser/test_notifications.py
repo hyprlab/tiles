@@ -90,17 +90,21 @@ def test_one_about_a_tile_goes_to_it(site, lab):
     page.click("#tank-open")
     gone = page.locator("#tank-waiting .tank-item", has_text="Films is gone from nas")
     gone.get_by_role("button", name="Go to tile").click()
-    expect(page.locator("#tank")).to_be_hidden()
     films = page.locator(".dash-tile", has_text="Films")
     expect(films).to_have_class(re.compile(r"\bis-shown\b"))
     expect(films).to_be_in_viewport()
     expect(films).not_to_have_class(re.compile(r"\bis-shown\b"), timeout=4000)
-    # In the editor it is chosen, its panel open.
+    # The panel stays open for the next one.
+    expect(page.locator("#tank")).to_be_visible()
+    # In the editor too, from Bookmarks and with something else found.
     page.click(".topbar [data-mode=edit]")
+    page.goto(site.url + "/?view=bookmarks")
+    page.fill("#search", "router")
     page.click("#tank-open")
     gone.get_by_role("button", name="Go to tile").click()
-    expect(tile(page, "Films")).to_have_class(re.compile(r"\bis-selected\b"))
-    expect(page.locator("#f-name")).to_have_value("Films")
+    expect(tile(page, "Films")).to_have_class(re.compile(r"\bis-shown\b"))
+    expect(page.locator("#tank")).to_be_visible()
+    expect(page.locator("#inspector")).not_to_be_in_viewport()
 
 
 def test_one_about_a_machine_goes_to_machines(site, lab):
@@ -114,4 +118,26 @@ def test_one_about_a_machine_goes_to_machines(site, lab):
     expect(quiet.get_by_role("button", name="Go to tile")).to_have_count(0)
     quiet.get_by_role("button", name="Go to machine").click()
     expect(page.locator(".settings[open]")).to_be_visible()
-    expect(page.locator("#tank")).to_be_hidden()
+
+
+def test_one_found_can_be_matched_to_a_service(site, lab):
+    lab.connect()
+    lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
+    lab.scan()
+    page = site.open("/?view=services")
+    before = site.text()
+    page.click("#tank-open")
+    found = page.locator("#tank-waiting .tank-item", has_text="Radarr was found")
+    found.get_by_role("button", name="Match to a service").click()
+    # Only what is nothing found yet: Films and Sonarr already are.
+    offered = page.locator(".menu button")
+    expect(offered.filter(has_text="Router")).to_be_visible()
+    expect(offered.filter(has_text="Films")).to_have_count(0)
+    offered.filter(has_text="Router").click()
+    expect(page.locator("#tank-waiting")).to_have_count(0)
+    done = page.locator("#tank-done .tank-item", has_text="Radarr")
+    done.get_by_role("button", name="Go to tile").click()
+    expect(tile(page, "Router")).to_have_class(re.compile(r"\bis-shown\b"))
+    router = next(row for row in lab.setup()["entries"] if row["name"] == "Router")
+    assert router["found"]["container"] == "radarr"
+    assert site.text() == before

@@ -1,10 +1,11 @@
 /* Saying by hand what an entry of services.yaml is, when it wasn't paired with
  * anything found by itself: a container or a device that no entry is yet, picked
- * from a list that narrows as you type. From then on the entry is kept up to
- * date with it, as one made from it in Found services is. */
+ * from a list that narrows as you type; or, from Notifications, the other way
+ * round. From then on the entry is kept up to date with it, as one made from it in
+ * Found services is. */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
-import { whereIs } from "./found.js";
+import { model, whereIs } from "./found.js";
 import { openMenu } from "./menu.js";
 import { toast, toastError } from "./toast.js";
 
@@ -46,4 +47,25 @@ export async function matchMenu(anchor, row) {
   }
   const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${whereIs(found)}`, detail: detail(found), run: () => match(row, found) }));
   openMenu(anchor, entries, { align: "start", find: "Find what it is" });
+}
+
+// found: something found that no entry is, as Notifications lists it. The entries
+// offered are those that are nothing found yet. after: once it is one of them.
+export function entryMenu(anchor, found, after) {
+  const free = model.entries.filter((entry) => !entry.found).sort((a, b) => a.name.localeCompare(b.name));
+  if (!free.length) {
+    toast("Every service is already matched to something found.");
+    return;
+  }
+  const tie = async (entry) => {
+    try {
+      await api("/api/dynamic/placed", { body: { entry: entry.key, key: found.key } });
+      toast(`${entry.name} is ${found.name} now`);
+    } catch (err) {
+      toastError(err);
+    }
+    await after();
+  };
+  const entries = free.map((entry) => ({ label: entry.name, detail: entry.group, run: () => tie(entry) }));
+  openMenu(anchor, entries, { align: "start", find: "Find the service" });
 }

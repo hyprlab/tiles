@@ -167,6 +167,10 @@ kbd {
   border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface);
 }
 
+/* Gone to from Notifications: lit for a moment, then let go (dom.js, lightUp). */
+.is-shown { outline: 2px solid var(--accent); outline-offset: -2px; animation: shown 2s ease-in both; }
+@keyframes shown { 0%, 25%, 55% { outline-color: var(--accent); } 40% { outline-color: transparent; } to { outline-color: transparent; } }
+
 .spin { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 

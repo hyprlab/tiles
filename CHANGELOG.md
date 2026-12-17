@@ -10,10 +10,11 @@ of these sections.
 ## Unreleased
 
 ### Added
-- Go to tile, on a notification about an entry still in services.yaml: on the dashboard it
-  scrolls to the tile and lights it for a moment, and in Edit Mode it chooses the tile and
-  opens its panel. A notification about a machine has Go to machine, which opens Settings >
-  Machines.
+- Go to tile, on a notification about an entry still in services.yaml: it scrolls to the
+  tile and lights it for a moment, on the dashboard or in Edit Mode, and Notifications stays
+  open. A notification about a machine has Go to machine, which opens Settings > Machines.
+- Match to a service, on something found in Notifications: pick the entry it is from the
+  services that are nothing found yet, and the entry follows it from then on.
 - A refresh button in Peek checks that service again at once: its ping, site monitor and
   container, and the container or device it is matched to. Another in the bar on the
   dashboard checks everything again, machines and networks included.

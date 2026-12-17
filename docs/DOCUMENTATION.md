@@ -530,7 +530,7 @@ out of `services.yaml` without you:
 
 | What happened | What it does | What you can do |
 | --- | --- | --- |
-| A container or device is found that isn't in `services.yaml` | Waits | Add it to a section, which opens it in the panel, or ignore it |
+| A container or device is found that isn't in `services.yaml` | Waits | Add it to a section, which opens it in the panel, match it to a service, or ignore it |
 | An entry that follows what it is moved | Changes the entry | Put it back |
 | An entry that doesn't follow it moved, with its Notifications on | Waits | Update the entry or leave it |
 | An entry's container is gone for 10 minutes, with its Notifications on | Marks it down on the dashboard | Remove the entry or keep it |
@@ -552,10 +552,15 @@ is still waiting is first left as it is, as **Keep it** or **Leave it** would, a
 something found stays in Found services. **Clear all**, beside **Done**, takes away
 everything that was seen to.
 
+**Match to a service**, on something found, is for an entry that is already in
+`services.yaml` but wasn't paired with it: pick the entry from the services that
+are nothing found yet. From then on the entry is that container or device, and
+follows it when it moves, as one matched in its panel does.
+
 A notification about an entry that is still in `services.yaml` has **Go to tile**,
-waiting or done. On the dashboard it scrolls to the tile and lights it for a moment;
-in Edit Mode it chooses the tile and opens its panel. One about a machine has **Go
-to machine**, which opens Settings > Machines.
+waiting or done. It scrolls to the tile and lights it for a moment, on the
+dashboard or in Edit Mode, and Notifications stays open for the next one. One about
+a machine has **Go to machine**, which opens Settings > Machines.
 
 Settings > Notifications has the times in that table. An entry that is no
 container or device is watched only by its **Site monitor**: visited every five
