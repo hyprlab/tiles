@@ -33,6 +33,11 @@ of these sections.
   Notifications in a service's panel says what each does.
 
 ### Changed
+- Notifications shows each one as a card. Add to a group and Match to a service open their
+  list beside the notification, which is lit while the list is open, with a field over it
+  to find a section or a service. A notification about something found says only that it
+  isn't in services.yaml; its buttons say what can be done. The field over a long list, as
+  in Match in a service's panel, is a field of its own, with only the list scrolling.
 - The dashboard asks everything again the moment it comes back into view from another tab,
   window or app, as Homepage does: every check, the files, the server's figures and the
   machines' containers. Each check's answer shows as it comes in, there and after Refresh
