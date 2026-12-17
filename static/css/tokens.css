@@ -1,5 +1,6 @@
 /* Tiles' own tokens, over the UI kit's (static/ui/css/tokens.css, synced from
-   Hyprapp), whose colors, the accent included, are every Hyprlab app's. Tiles
+   Hyprapp), whose colors are every Hyprlab app's but for the accent: Tiles'
+   is one blue in both themes (the maintainer, 2026-12-17). Tiles otherwise
    adds only what the kit has none of: orange for what has changed and isn't
    saved yet, the plates behind icons, and the colors of a diff and of what is
    up. Its identity is its mark.
@@ -17,8 +18,15 @@
   --ease: cubic-bezier(.2, .8, .3, 1);
 }
 
+/* Tiles' accent, in place of the kit's slate and yellow: the same blue in
+   either theme, with white on it. The kit's tints follow it. */
+html[data-theme], [data-tone] {
+  --accent: #1982FF;
+  --accent-ink: #FFFFFF;
+}
+
 html[data-theme="light"], [data-tone="light"] {
-  --fresh: #E36A0B;             /* changed, not saved: never the accent's yellow */
+  --fresh: #E36A0B;             /* changed, not saved */
   --plate-pale: #2C2C2C;        /* behind a logo too pale for the usual one */
   --plate-dark: var(--plate);
   --fine: #2E8B4F;              /* the dot of what is up, for who asks for dots */
@@ -40,8 +48,6 @@ html[data-theme="dark"], [data-tone="dark"] {
    static/ui/css/tokens.css. */
 [data-tone="light"] {
   color-scheme: light;
-  --accent: #555577;
-  --accent-ink: #FFFFFF;
   --wash: color-mix(in srgb, var(--accent) 10%, transparent);
   --bg: #F6F6F6;
   --panel: #EFEFEF;
@@ -67,8 +73,6 @@ html[data-theme="dark"], [data-tone="dark"] {
 
 [data-tone="dark"] {
   color-scheme: dark;
-  --accent: #F7DF1E;
-  --accent-ink: #171300;
   --wash: color-mix(in srgb, var(--accent) 10%, transparent);
   --bg: #202020;
   --panel: #1A1A1A;

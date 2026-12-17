@@ -16,6 +16,8 @@ of these sections.
   network every ten minutes. Devices found by a connector need the connector updated.
 
 ### Changed
+- The accent is now one blue (#1982FF) in both themes, in place of the light
+  theme's slate and the dark theme's yellow.
 - Device state no longer has a switch or a chip of its own: for a service matched to a
   device, Ping shows how fast the device answers, and when it gets no answer, as some
   devices never give, it says Online or Down by whether Tiles sees the device on the

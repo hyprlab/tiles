@@ -11,10 +11,10 @@ orange added for what isn't saved.
 - **The services are the page.** Each section is a column read from the top
   down, with up to four side by side, which is how Homepage sets them out: the
   order here is the order there. No boxes around them. Icons carry the look.
-- **Two colors, two meanings.** The kit's accent (slate in the light theme,
-  yellow in the dark) is what is selected, and the one main action. Orange is
-  what couldn't be saved, shown on the very tile, section and file it belongs
-  to; it is never the accent's yellow. Nothing else is colored, except red for
+- **Two colors, two meanings.** The accent, Tiles' one blue (#1982FF) in both
+  themes in place of the kit's, is what is selected, and the one main action.
+  Orange is what couldn't be saved, shown on the very tile, section and file
+  it belongs to. Nothing else is colored, except red for
   what destroys and what is down.
 - **An edit is an edit.** Every keystroke in the panel is already the change,
   shown on the page at once, and the panel's Save writes it (`drafts.js`).
