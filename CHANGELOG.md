@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.12.0] - 2026-12-17
+
 ### Added
 - Whether a device that is one of your services is on the network is checked every
   minute, at the address its MAC address was last found at, on a port it has open or by
