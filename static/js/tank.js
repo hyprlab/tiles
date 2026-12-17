@@ -8,7 +8,7 @@
 import { api } from "./api.js";
 import { matches, tileOf } from "./board.js";
 import { reveal } from "./dashboard.js";
-import { $, h, lightUp, plural, svg } from "./dom.js";
+import { $, h, lightUp, svg } from "./dom.js";
 import { loadFound, model, open } from "./found.js";
 import { entryMenu } from "./match.js";
 import { openMenu } from "./menu.js";
@@ -49,6 +49,13 @@ const decide = (item, action) => ask(`/api/dynamic/tank/${item.id}`, { body: { a
 const dismiss = (item) => ask(`/api/dynamic/tank/${item.id}`, { method: "DELETE" });
 const clearDone = () => ask("/api/dynamic/tank", { method: "DELETE" });
 
+// Where a list opens from a notification: out of the panel, level with the
+// notification, its triangle's point on the panel's edge.
+function besideOf(button) {
+  const { top, height } = button.closest(".tank-item").getBoundingClientRect();
+  return { left: panel.getBoundingClientRect().left, top, width: 0, height };
+}
+
 // Into a group, then the panel is open on it, to be named and given an icon as wanted.
 function placeIn(item, button) {
   const run = (group) => async () => {
@@ -64,9 +71,8 @@ function placeIn(item, button) {
   const into = groups();
   if (!into.length) toast("services.yaml has no sections yet. Add one first.", { error: true });
   else {
-    const entries = into.map((group) => ({ label: group.name || "Untitled section", detail: plural(group.items.length, "service"), run: run(group) }));
-    // Beside the notification, as Match to a service is.
-    openMenu(button, entries, { align: "start", find: "Find the section", beside: button.closest(".tank-item") });
+    const entries = into.map((group) => ({ label: group.name || "Untitled section", run: run(group) }));
+    openMenu(button, entries, { align: "start", find: "Find the section", beside: besideOf(button) });
   }
 }
 
@@ -108,7 +114,7 @@ function buttons(item) {
   const add = h("button", { type: "button", class: "btn btn--small btn--main", "aria-haspopup": "menu" }, "Add to a group");
   add.addEventListener("click", () => placeIn(item, add));
   const match = h("button", { type: "button", class: "btn btn--small", "aria-haspopup": "menu" }, "Match to a service");
-  match.addEventListener("click", () => entryMenu(match, item, matched));
+  match.addEventListener("click", () => entryMenu(match, item, besideOf(match), matched));
   return [add, match, ...own];
 }
 

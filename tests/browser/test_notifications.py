@@ -133,10 +133,7 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     expect(found.locator(".tank-facts")).to_have_text("lscr.io/linuxserver/radarr · nas.test:7878")
     found.get_by_role("button", name="Match to a service").click()
     # To the left of the notification, which stays in view, with a triangle to it.
-    menu, beside = page.locator(".menu"), found.bounding_box()
-    box = menu.bounding_box()
-    assert box["x"] + box["width"] < beside["x"] and abs(box["y"] - beside["y"]) < 1
-    expect(menu).to_have_attribute("data-arrow", "left")
+    beside_the_panel(page, found)
     # Only what is nothing found yet (Films and Sonarr already are), and the one
     # on the same host first, with where each is.
     offered = page.locator(".menu button")
@@ -165,12 +162,19 @@ def test_one_found_is_added_to_a_section_chosen_beside_it(site, lab):
     page.click("#tank-open")
     found = page.locator("#tank-waiting .tank-item", has_text="Radarr was found")
     found.get_by_role("button", name="Add to a group").click()
-    menu, beside = page.locator(".menu"), found.bounding_box()
-    box = menu.bounding_box()
-    assert box["x"] + box["width"] < beside["x"] and abs(box["y"] - beside["y"]) < 1
-    expect(menu).to_have_attribute("data-arrow", "left")
-    expect(menu.locator("button", has_text="Media")).to_contain_text("2 services")
+    beside_the_panel(page, found)
+    expect(page.locator(".menu button", has_text="Media")).to_have_text("Media")
     page.fill(".menu-find", "netw")
     page.keyboard.press("Enter")
     expect(page.locator("#f-name")).to_have_value("Radarr")
     expect(tile(page, "Radarr")).to_be_visible()
+
+
+def beside_the_panel(page, item):
+    """Out of the panel, level with the notification, its triangle's point on the
+    panel's edge, and as wide as any other list opened from a notification."""
+    menu, beside = page.locator(".menu"), item.bounding_box()
+    box, edge = menu.bounding_box(), page.locator("#tank").bounding_box()["x"]
+    assert abs(box["x"] + box["width"] + 10 - edge) < 1 and abs(box["y"] - beside["y"]) < 1
+    assert box["width"] == 340
+    expect(menu).to_have_attribute("data-arrow", "left")

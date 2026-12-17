@@ -62,9 +62,13 @@ function place(el, at, align, beside) {
 // To the left of what it is about, its top level with it, with the triangle to
 // it; false when there is no room there.
 function placeLeft(el, beside) {
-  const box = beside.getBoundingClientRect();
+  const box = beside instanceof Element ? beside.getBoundingClientRect() : beside;
+  el.classList.add("menu--beside");
   const left = box.left - GAP - el.offsetWidth;
-  if (left < 8) return false;
+  if (left < 8) {
+    el.classList.remove("menu--beside");
+    return false;
+  }
   el.style.left = `${left}px`;
   el.style.top = `${Math.max(8, Math.min(box.top, innerHeight - el.offsetHeight - 8))}px`;
   point(el, box, "left");
@@ -72,8 +76,8 @@ function placeLeft(el, beside) {
 }
 
 // at: the button it belongs to, or { x, y }. find: a placeholder, for a field
-// that narrows the list. beside: what it is about, for it to open to the left of
-// that rather than under the button, where there is room.
+// that narrows the list. beside: what it is about, an element or its box, for it
+// to open to the left of that rather than under the button, where there is room.
 export function openMenu(at, entries, { align = "end", find = "", beside = null } = {}) {
   const again = open && open.anchor === at;
   closeMenu();

@@ -109,8 +109,8 @@ async function tie(entry, found, after) {
 
 // item: something found that no entry is, as Notifications lists it. Offered: the
 // entries that are nothing found yet, those most like it first, each with where it
-// is. after: once it is one of them.
-export async function entryMenu(anchor, item, after) {
+// is. beside: where the list opens (menu.js). after: once it is one of them.
+export async function entryMenu(anchor, item, beside, after) {
   const free = model.entries.filter((entry) => !entry.found);
   if (!free.length) {
     toast("Every service is already matched to something found.");
@@ -127,7 +127,5 @@ export async function entryMenu(anchor, item, after) {
   const likely = rows.filter((row) => row.alike).map(choice);
   const rest = rows.filter((row) => !row.alike).map(choice);
   const between = likely.length && rest.length ? [null] : [];
-  // Beside the notification, which says what was found, to compare.
-  const beside = anchor.closest(".tank-item");
   openMenu(anchor, [...likely, ...between, ...rest], { align: "start", find: "Find the service", beside });
 }

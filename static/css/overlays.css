@@ -122,8 +122,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .menu-words { display: flex; flex-direction: column; min-width: 0; text-align: left; }
 .menu-detail { font-size: 12px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
 .menu-find { width: 100%; height: 34px; }
-/* Services to match something found to, with where each is: room to read them. */
-.menu:has(.menu-detail + .menu-detail) { width: 380px; }
+/* Beside what it is about, one width whatever it lists. */
+.menu.menu--beside { width: 340px; max-width: calc(100vw - 16px); }
 
 /* ————— Messages ————— */
 /* Bottom center: clear of the Save button, the inspector and the sidebar. */
