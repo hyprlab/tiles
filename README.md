@@ -44,8 +44,9 @@ sign-in you set up on first start. Tiles was called Homepage GUI until version 2
 - Homepage's theme, color, background and layout from `settings.yaml`, and your
   `custom.css`, are brought along.
 - Finds the containers on your machines and the devices on your network, for you
-  to drag into `services.yaml`, then follows those entries when they move and
-  shows whether each is running. Nothing is added or removed by itself.
+  to drag into `services.yaml`, then follows those entries when they move, once
+  you agree to each change or let them update automatically, and shows whether
+  each is running. Nothing is added or removed by itself.
 - Other machines run a small read-only connector, on Linux or TrueNAS SCALE.
 - An editor laid out like your dashboard, with drag and drop for services and
   whole sections, and bookmarks edited with the same tools.

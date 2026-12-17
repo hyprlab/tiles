@@ -39,7 +39,8 @@ sidebar, one settings window) with this app's own two colors.
   everything around it.
 - **Found is offered, never placed.** What Tiles finds on the machines and the
   network goes into `services.yaml` only where someone drags it. An entry kept up
-  to date may be corrected by itself, and says so in the bin with a way back.
+  to date may be corrected by itself, only once Update matched services
+  automatically is on, and says so in the bin with a way back.
   Nothing is removed by itself: what would take something away waits in the bin
   for a decision, and says in words what that decision will do.
 - **Errors say what happened and what to do.** Success is mostly silent: the

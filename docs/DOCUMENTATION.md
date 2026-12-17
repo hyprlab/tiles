@@ -195,7 +195,8 @@ Your `services.yaml`, backups and uploaded icons are untouched.
     network. Only Tiles shows it, not Homepage. Whether you are told about it is
     **Notifications**, beside **Follow it when it moves**. While Follow is on,
     Notifications is on and greyed out: Tiles tells you each time it changes the
-    entry. Turn Follow off to change it.
+    entry. Turn Follow off to change it. Follow is greyed out itself until
+    **Update matched services automatically** is on in Settings > Notifications.
   - **Ping** shows its field filled in with an IP address when one is known: the
     address's own, or that of the device or machine Tiles found the service on. A
     host name works too, but pings whatever it stands for, often a proxy in front
@@ -335,7 +336,9 @@ Tiles can ask Docker on each of your machines what is running, and look around
 their networks for routers, access points, NAS, printers and the like. What it
 finds is offered for `services.yaml`, and never put there by itself: you choose
 what goes in, and in which section. An entry made from something found then
-follows it when it moves, and the dashboard shows whether it is running.
+follows it when it moves, once you agree to each change or let it update
+automatically, and the dashboard shows whether it is running. Once it is in
+`services.yaml`, its notification is cleared.
 
 ### Connecting your machines
 
@@ -361,7 +364,8 @@ there, or onto a section's name in the sidebar to add it at the end. Or click it
 and choose the section. The entry gets the name, address and icon that were found,
 and a device its IP address as **Ping**, so Homepage shows whether it answers. It
 is saved like any other edit and undone with **Undo**, and once it is saved it is
-kept up to date with what was found.
+kept up to date with what was found (see [Keeping an entry up to
+date](#keeping-an-entry-up-to-date)).
 
 **Hidden** has the databases and other services that only serve the rest; drag
 one into a section to add it all the same. **Ignore it**, on something you never
@@ -567,7 +571,8 @@ ping, container and site monitor, and those most like what was found come first:
 the same container, the same address and port, the same host, a name in common, or
 part of the container's name in the service's address. Typing narrows the list by
 any of it. From then on the entry is that container or device, and follows it when
-it moves, as one matched in its panel does.
+it moves, as one matched in its panel does. Either way, the notification is
+cleared once the entry is in `services.yaml`.
 
 A notification about an entry that is still in `services.yaml` has **Go to tile**,
 waiting or done. It scrolls to the tile and lights it for a moment, on the
