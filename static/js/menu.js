@@ -30,8 +30,8 @@ const made = (entries) => h("div", { class: "menu", role: "menu" }, h("div", { c
 
 const shown = (el) => $$("button:enabled", el).filter((button) => !button.hidden);
 
-// A field above a long list keeps only what has every word typed in it, and
-// Enter picks the first of those.
+// A field over a long list, which scrolls under it, keeps only what has every
+// word typed in it, and Enter picks the first of those.
 function finder(el, placeholder) {
   const input = h("input", { class: "input menu-find", type: "search", placeholder, "aria-label": placeholder, autocomplete: "off" });
   input.addEventListener("input", () => {
@@ -41,7 +41,7 @@ function finder(el, placeholder) {
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && shown(el)[0]) { e.preventDefault(); shown(el)[0].click(); }
   });
-  el.firstChild.prepend(h("div", { class: "menu-finder" }, input));
+  el.prepend(h("div", { class: "menu-finder" }, input));
   return input;
 }
 

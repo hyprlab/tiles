@@ -178,3 +178,6 @@ def beside_the_panel(page, item):
     assert abs(box["x"] + box["width"] + 10 - edge) < 1 and abs(box["y"] - beside["y"]) < 1
     assert box["width"] == 340
     expect(menu).to_have_attribute("data-arrow", "left")
+    # Only the list scrolls, under the field and its scrollbar with it.
+    field, scrolled = page.locator(".menu-finder").bounding_box(), page.locator(".menu-list").bounding_box()
+    assert scrolled["y"] >= field["y"] + field["height"] - 1
