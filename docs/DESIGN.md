@@ -97,7 +97,7 @@ override the ones before it.
 | File | What is in it |
 | --- | --- |
 | `tokens` | Tiles' own tokens |
-| `base` | What Tiles adds to the kit's controls: labels and notes, the segmented control's buttons, the color swatch, the orange square |
+| `base` | What Tiles adds to the kit's controls: labels and notes, the segmented control's buttons, the color swatch, the orange square, the dot on a button while something behind it needs you |
 | `layout` | The shell, Tiles' additions to the kit's sidebar, the bar, and how they fold up |
 | `board` | Sections, tiles, the list layout, plates, dragging, empty states |
 | `dashboard` | The dashboard: its top, its links, every look it can have, and the bar over it |

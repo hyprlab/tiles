@@ -85,6 +85,14 @@ textarea.grows { field-sizing: content; resize: none; min-height: 38px; max-heig
 .fresh { width: 8px; height: 8px; flex: none; border-radius: 2.5px; background: var(--fresh); }
 html:not(.is-held) .fresh { display: none; }
 
+/* A dot on a button while something behind it needs you: Notifications waiting,
+   or the sidebar, while it is away, holding Restart Homepage. The kit's color for
+   what needs attention (its .count--alert), the same in every view and theme. */
+.tank-dot, .has-waiting .topbar-menu::after {
+  content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--danger); box-shadow: 0 0 0 2px var(--bg);
+}
+
 kbd {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px;
   font: 600 11px/1 var(--font); color: var(--muted);

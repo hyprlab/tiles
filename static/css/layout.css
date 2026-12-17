@@ -69,9 +69,8 @@ html.is-dropping .is-lifted { opacity: 0 !important; }
 .waiting .iconbtn { margin: -3px -3px 0 0; }
 .waiting .btn { grid-column: 1 / -1; }
 .waiting .btn:disabled .i { animation: spin .8s linear infinite; }
-/* With the sidebar away, its button says there is something in it. */
+/* With the sidebar away, its button has a dot (base.css) while something there waits. */
 .has-waiting .topbar-menu { position: relative; }
-.has-waiting .topbar-menu::after { content: ""; position: absolute; top: 6px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 
 html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { display: none; }
 

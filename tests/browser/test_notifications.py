@@ -5,7 +5,7 @@ import re
 
 from playwright.sync_api import expect
 
-from .conftest import tile
+from .conftest import PHONE, tile
 from .lab import NAS, SERVICES, running
 
 
@@ -191,16 +191,21 @@ def beside_the_panel(page, item):
     assert scrolled["y"] + scrolled["height"] <= box["y"] + box["height"] - 6
 
 
-def test_the_bell_s_dot_is_the_kit_s_color_for_attention_in_every_view(site, lab):
+def test_every_dot_that_asks_for_attention_is_the_kit_s_color_for_it(site, lab):
     lab.connect()
     lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
     lab.scan()
     for view in ("services", "dashboard"):
-        page = site.open(f"/?view={view}")
+        page = site.open(f"/?view={view}", viewport=PHONE)
         dot = page.locator("#tank-dot")
         expect(dot).to_be_visible()
         alert = page.evaluate(ALERT)
         assert dot.evaluate("el => getComputedStyle(el).backgroundColor") == alert
+        # The sidebar's button, while the sidebar is away and holds Restart Homepage.
+        page.evaluate("document.documentElement.classList.add('has-waiting')")
+        menu = page.locator("#menu-open")
+        expect(menu).to_be_visible()
+        assert menu.evaluate("el => getComputedStyle(el, '::after').backgroundColor") == alert
 
 
 # The kit's color for what needs attention, as the page draws it.

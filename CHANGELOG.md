@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Fixed
+- The dot on the menu button, shown while the sidebar is away and Homepage waits to be
+  restarted, is the same red as the one on Notifications instead of the accent.
+
 ## [2.11.1] - 2026-12-17
 
 ### Changed
