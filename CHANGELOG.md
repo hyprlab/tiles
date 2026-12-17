@@ -16,6 +16,8 @@ of these sections.
   greyed out in every service's panel.
 
 ### Changed
+- Cards with status chips have less room over and under what is in them: a chip's height
+  and a pixel, instead of 5px more each way.
 - Update matched services automatically is off at first, so entries that followed their
   container or device by themselves now ask first. Turn it on to have them follow again.
 
