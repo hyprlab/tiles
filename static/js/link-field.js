@@ -1,6 +1,7 @@
 /* In the panel, for an entry of services.yaml that is a container or a device
  * found on the network: what it is, how it is doing, whether it follows it when
- * it moves, whether Notifications tells you about it (always, while it follows
+ * it moves (never while Update matched services automatically is off, in
+ * Settings > Notifications: each move waits there to be agreed to), whether Notifications tells you about it (always, while it follows
  * it: the switch is on and can't be changed until Follow is off), and a way to say
  * it isn't that at all; for one that is nothing found, a way to say what it is,
  * and, with a site monitor, whether Notifications tells you when that stops answering. */
@@ -11,6 +12,8 @@ import { matchMenu } from "./match.js";
 import { app, onChange, selected } from "./store.js";
 
 const box = $("#found-link");
+const FOLLOW_TIP = $("#found-keep-row").dataset.tip;
+const OFF_TIP = "Turn on Update matched services automatically in Settings > Notifications to use this.";
 let shown = null;   // the entry drawn, as the server has it
 let alone = null;   // or the entry that is nothing found
 
@@ -40,9 +43,17 @@ function draw() {
   const { found, state, keep, notify } = shown;
   drawFacts(found, state);
   $("#found-dot").dataset.up = state.up === null ? "" : String(state.up);
-  $("#found-keep").checked = keep;
-  following(keep, notify !== false);
+  drawFollow(keep, notify !== false);
   setText($("#found-unlink"), `It isn't ${found.name}`);
+}
+
+// Off for every entry while Update matched services automatically is off.
+function drawFollow(keep, notify) {
+  const auto = !!model.options.follow;
+  $("#found-keep").checked = keep && auto;
+  $("#found-keep").disabled = !auto;
+  $("#found-keep-row").dataset.tip = auto ? FOLLOW_TIP : OFF_TIP;
+  following(keep && auto, notify);
 }
 
 // While it follows what it is, Notifications is on and stays on: Tiles tells you

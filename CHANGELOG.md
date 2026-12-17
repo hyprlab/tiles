@@ -9,6 +9,16 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- Update matched services automatically, in Settings > Notifications. While it is off,
+  services.yaml is never changed by itself: each move of a matched container or device
+  waits in Notifications to be updated or left, and Follow it when it moves is off and
+  greyed out in every service's panel.
+
+### Changed
+- Update matched services automatically is off at first, so entries that followed their
+  container or device by themselves now ask first. Turn it on to have them follow again.
+
 ### Fixed
 - Something found that is now in services.yaml, put in a section, matched to a service or
   added by hand, is cleared from Notifications instead of staying under Done as Placed. Those

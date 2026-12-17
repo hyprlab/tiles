@@ -133,7 +133,8 @@ class Dynamic:
             self.kept.set(devices=was["devices"], around_begun=sorted(begun | set(got.devices)))
         paired = self.paired(tank.known, by_id)
         found = {row["found"]["key"]: row["entry"] for row in paired.rows if row["found"]}
-        silent = {key for key in found if was["links"].get(key, {}).get("notify") is False}
+        auto = self.options()["follow"]
+        silent = {key for key in found if not follow.notifies(was["links"].get(key, {}), auto)}
         tank.watch(found, by_id, silent)
         seen = {
             key: (entry, was["devices"].get(key, {})) for key, entry in found.items() if key.startswith("d:")
@@ -174,7 +175,7 @@ class Dynamic:
 
     def _follow(self, paired: inventory.Paired, tank: Tank, by_id: dict, kept_links: dict) -> dict:
         """Entries kept up to date follow what they are; the others are offered the change."""
-        writes, fixes = [], []
+        writes, fixes, auto = [], [], self.options()["follow"]
         for row in [row for row in paired.rows if row["found"]]:
             entry, found = row["entry"], row["found"]
             # Paired once, by whatever test, it stays paired when it moves.
@@ -184,7 +185,7 @@ class Dynamic:
             change = follow.changes(entry, link.get("seen"), now, moved)
             if not change:
                 kept_links[found["key"]] = {**link, "seen": now}
-            elif link.get("keep"):
+            elif follow.follows(link, auto):
                 writes.append((entry, found["key"], change, now))
             elif link.get("notify", True):
                 fixes.append(_fix(entry, found["key"], change, now))

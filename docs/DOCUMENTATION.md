@@ -395,7 +395,10 @@ you pick is that entry, kept up to date from then on. Which entry is which is ke
 When a container moves to another port, or a device to another address, an entry
 with **Follow it when it moves** on follows it in `services.yaml` at once, and Notifications says so, with
 **Put it back**. One that isn't waits in Notifications for you to update it or leave
-it. Only what the entry had from it changes: an address behind a proxy, such as
+it. **Update matched services automatically**, in Settings > Notifications, is off
+until you turn it on: while it is off, no entry is changed by itself, every move
+waits in Notifications for you, and **Follow it when it moves** is off and greyed
+out in every service's panel. Turned on, each entry's own switch decides again. Only what the entry had from it changes: an address behind a proxy, such as
 `https://plex.example.com`, stays as it is, and so does an icon you chose. A
 device is followed by its address in numbers only, keeping the port and path the
 entry has, and so is its **Ping**. A device entry with neither an address nor a
@@ -534,8 +537,8 @@ out of `services.yaml` without you:
 | What happened | What it does | What you can do |
 | --- | --- | --- |
 | A container or device is found that isn't in `services.yaml` | Waits | Add it to a section, which opens it in the panel, match it to a service, or ignore it |
-| An entry that follows what it is moved | Changes the entry | Put it back |
-| An entry that doesn't follow it moved, with its Notifications on | Waits | Update the entry or leave it |
+| An entry that follows what it is moved, with Update matched services automatically on | Changes the entry | Put it back |
+| Any other entry moved, with its Notifications on | Waits | Update the entry or leave it |
 | An entry's container is gone for 10 minutes, with its Notifications on | Marks it down on the dashboard | Remove the entry or keep it |
 | An entry's container has been stopped for 7 days, with its Notifications on | Leaves it as it is | Remove the entry or keep it |
 | An entry's device hasn't been seen for 24 hours, with its Notifications on | Leaves it as it is | Remove the entry or keep it |
@@ -571,7 +574,8 @@ waiting or done. It scrolls to the tile and lights it for a moment, on the
 dashboard or in Edit Mode, and Notifications stays open for the next one. One about
 a machine has **Go to machine**, which opens Settings > Machines.
 
-Settings > Notifications has the times in that table. An entry that is no
+Settings > Notifications has the times in that table, and **Update matched services
+automatically** (see [Keeping an entry up to date](#keeping-an-entry-up-to-date)). An entry that is no
 container or device is watched only by its **Site monitor**: visited every five
 minutes, and asked about once it hasn't answered for that long. On the dashboard
 a site monitor that answers says **Site up**; how fast is in Peek. Two switches, both off until you turn them on, send each

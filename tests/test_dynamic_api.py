@@ -142,7 +142,12 @@ def test_an_entry_kept_up_to_date_follows_its_container(lab, nas, config):
     lab.round()
     lab.running = [listed("plex", "plex", 32401), *lab.running[1:]]
     lab.round()
-    assert "http://10.0.0.5:32401" in services.read_text()
+    # Until matched services are updated automatically, the change waits.
+    assert lab.get()["options"]["follow"] is False and "32400" in services.read_text()
+    assert [item["title"] for item in lab.get("/tank")["waiting"]] == ["Films has changed"]
+    assert lab.post("/options", {"follow": True}).get_json()["options"]["follow"] is True
+    lab.round()
+    assert "http://10.0.0.5:32401" in services.read_text() and lab.get("/tank")["waiting"] == []
     (item,) = lab.get("/tank")["done"]
     assert item["title"] == "Films was updated" and item["text"] == (
         "Address: http://10.0.0.5:32400 is now http://10.0.0.5:32401"

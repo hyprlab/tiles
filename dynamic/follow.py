@@ -1,12 +1,25 @@
 """Keeping an entry of services.yaml up to date with the container or device it
 is. When a container moves to another port, a device to another address, or the
 logo either is known by changes, the entry follows: at once if it is kept up to
-date, else offered in the bin. Only what the entry had from it changes: an
-address behind a proxy, or an icon of one's own choosing, stays as it is."""
+date and Update matched services automatically is on, else offered in the bin.
+Only what the entry had from it changes: an address behind a proxy, or an icon of
+one's own choosing, stays as it is."""
 
 from urllib.parse import urlsplit, urlunsplit
 
 DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def follows(link: dict, auto: bool) -> bool:
+    """Whether an entry changes by itself: its own switch is on, and so is the
+    option that lets any (auto)."""
+    return bool(link.get("keep")) and auto
+
+
+def notifies(link: dict, auto: bool) -> bool:
+    """Whether Notifications tells of an entry's container or device: always
+    while it follows it, else as its own switch says."""
+    return follows(link, auto) or link.get("notify") is not False
 
 
 def _place(href: str) -> tuple[str, int | None]:

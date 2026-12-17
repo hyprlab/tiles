@@ -7,7 +7,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import saved, tile, until
-from .lab import NAS, running
+from .lab import NAS, running, settings
 
 
 def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):
@@ -32,6 +32,7 @@ def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):
 
 def test_an_entry_kept_up_to_date_follows_its_container_and_can_be_put_back(site, lab):
     lab.connect()
+    lab.post("/options", {"follow": True})
     page = site.open("/?view=services")
     tile(page, "Sonarr").click()
     page.locator("#found-link").get_by_role("switch", name="Follow it when it moves").check()
@@ -73,6 +74,7 @@ def test_what_goes_missing_waits_and_removing_it_takes_it_out_of_the_file(site, 
 
 def test_the_panel_says_what_an_entry_is(site, lab):
     lab.connect()
+    lab.post("/options", {"follow": True})
     page = site.open("/?view=services")
     page.locator("[data-iid]", has_text="Films").click()
     box = page.locator("#found-link")
@@ -83,6 +85,26 @@ def test_the_panel_says_what_an_entry_is(site, lab):
     until(page, lambda: lab.setup()["entries"][0]["keep"])
     page.locator("[data-iid]", has_text="Router").click()
     expect(box).to_be_hidden()
+
+
+def test_nothing_follows_until_matched_services_are_updated_automatically(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    tile(page, "Sonarr").click()
+    follow = page.locator("#found-link").get_by_role("switch", name="Follow it when it moves")
+    expect(follow).to_be_disabled()
+    expect(follow).not_to_be_checked()
+    expect(page.locator("#found-keep-row")).to_have_attribute(
+        "data-tip", re.compile("Settings > Notifications")
+    )
+    settings(page, "notifications")
+    automatic = page.get_by_role("switch", name="Update matched services automatically")
+    expect(automatic).not_to_be_checked()
+    automatic.check()
+    until(page, lambda: lab.setup()["options"]["follow"] is True)
+    page.keyboard.press("Escape")
+    tile(page, "Sonarr").click()
+    expect(follow).to_be_enabled()
 
 
 def test_with_no_machine_the_bin_leads_to_settings(site, lab):

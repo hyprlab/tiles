@@ -64,6 +64,7 @@ def test_a_move_is_offered_only_with_notifications_on(lab, nas):
 
 
 def test_following_it_needs_its_notifications(lab, nas):
+    lab.post("/options", {"follow": True})
     choose(lab, "notify", False)
     choose(lab, "keep", True)
     films = lab.entries()["Films"]
@@ -72,6 +73,12 @@ def test_following_it_needs_its_notifications(lab, nas):
     assert answer.status_code == 400 and "Follow it when it moves is on" in answer.get_json()["error"]
     choose(lab, "keep", False)
     assert choose(lab, "notify", False).status_code == 200
+
+
+def test_its_notifications_are_its_own_while_nothing_is_updated_automatically(lab, nas):
+    choose(lab, "keep", True)
+    assert choose(lab, "notify", False).status_code == 200
+    assert lab.entries()["Films"]["notify"] is False
 
 
 def test_the_choices_stay_when_it_follows_its_container(lab, nas):

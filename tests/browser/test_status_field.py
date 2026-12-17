@@ -87,6 +87,7 @@ def test_the_container_state_is_shown_until_turned_off(site, lab):
 
 def test_notifications_stay_on_while_it_follows_it(site, lab):
     lab.connect()
+    lab.post("/options", {"follow": True})
     page = site.open("/?view=services")
     tile(page, "Sonarr").click()
     box = page.locator("#found-link")

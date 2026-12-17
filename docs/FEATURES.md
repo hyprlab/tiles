@@ -65,7 +65,8 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
 - **You place everything:** what isn't in `services.yaml` is listed beside its
   groups, to drag where you want it. Nothing is added by itself.
 - **Follows it when it moves:** an entry made from something found follows it to a
-  new port or address, and the dashboard shows whether it is running.
+  new port or address, by itself once you turn that on, or when you agree to each
+  change. The dashboard shows whether it is running.
 - **Notifications for what is new:** what is found later, and what moves, stops,
   goes missing or whose site monitor stops answering, waits there for you. Nothing
   is removed without asking. Each can also go to another app (Discord, Slack,

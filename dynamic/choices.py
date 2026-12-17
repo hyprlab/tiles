@@ -16,8 +16,10 @@ NUMBERS = {
     "smtp_port": (1, 65535, 587),
 }
 # notify_app and notify_email: whether each new notification is also posted to
-# notify_url, and emailed (mail.py). Off until someone turns them on.
-SWITCHES = {"notify_app": False, "notify_email": False}
+# notify_url, and emailed (mail.py). follow: whether an entry that follows what it
+# is changes services.yaml by itself; until then each change waits to be agreed
+# to. Off until someone turns them on.
+SWITCHES = {"notify_app": False, "notify_email": False, "follow": False}
 # The mail server notifications are emailed through (mail.py), as typed.
 SMTP = ("smtp_host", "smtp_user", "smtp_password", "smtp_from", "smtp_to")
 DEFAULTS = {

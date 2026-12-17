@@ -54,6 +54,7 @@ def test_an_entry_kept_up_to_date_follows_its_device_to_a_new_address(lab, nas, 
     (config / "services.yaml").write_text(SERVICES + '    - Office printer: {href: "http://10.0.0.20/ui"}\n')
     _looking(lab, nas, monkeypatch, [printer])
     assert lab.entries()["Office printer"]["found"]["name"] == "Canon MF220"
+    lab.post("/options", {"follow": True})
     lab.post("/keep", {"entry": "s:services:Office printer", "keep": True})
     moved = {**printer, "ip": "10.0.0.21"}
     monkeypatch.setattr(

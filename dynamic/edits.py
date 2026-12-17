@@ -142,7 +142,7 @@ def notify(dyn, body: dict):
             return
 
     def change(link):
-        if not body.get("notify") and link.get("keep"):
+        if not body.get("notify") and follow.follows(link, dyn.options()["follow"]):
             raise ValueError(FOLLOWED)
         return {"notify": bool(body.get("notify"))}
 
