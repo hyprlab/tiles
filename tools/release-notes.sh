@@ -10,10 +10,15 @@
 # CHANGELOG.md itself to `gh release create`: every release page would carry
 # the whole history.
 #
-# With the tag pushed, it appends a "Full changelog" compare link against the
-# previous release. No commit list: the compare link has it. "Previous" is by
-# history, not by number: the first releases were 1.0.0 to 1.1.2, and the line
-# restarted at 0.1.3 after them.
+# With the tag pushed, it appends a "Full changelog" compare link from the last
+# release of the series before this one's X.Y: the Releases page keeps only the
+# newest of each X.Y, so an earlier patch's tag is deleted and a link from it
+# would break. No commit list: the compare link has it. "Before" is by history,
+# not by number: the first releases were 1.0.0 to 1.1.2, and the line restarted
+# at 0.1.3 after them.
+#
+#   tools/release-notes.sh --base 1.3.1   prints only that tag (v1.2.0, say),
+#                                         as tools/check-release-links.sh asks
 #
 # GitHub keeps every line break in a release body, so paragraphs and list items
 # are unwrapped to one line each. An @handle keeps its @ only if the person is
@@ -21,6 +26,24 @@
 # for people whose work is in the release, not for whoever reported the bug.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# The last stable tag in TAG's history outside TAG's own X.Y series.
+base_of() {
+    local ref=$1 series=${1#v} prev
+    series=${series%.*}
+    while prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude 'v*-*' "$ref^" 2>/dev/null); do
+        [ "$(p=${prev#v}; echo "${p%.*}")" = "$series" ] || { echo "$prev"; return 0; }
+        ref=$prev
+    done
+    return 1
+}
+
+if [ "${1:-}" = "--base" ]; then
+    TAG="v${2:?usage: tools/release-notes.sh --base X.Y.Z}"
+    git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || exit 1
+    base_of "$TAG"
+    exit
+fi
 
 VERSION="${1:?usage: tools/release-notes.sh X.Y.Z}"
 TAG="v$VERSION"
@@ -55,7 +78,7 @@ print(re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip())
 PY
 
 if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-    prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude 'v*-*' "$TAG^" 2>/dev/null || true)
+    prev=$(base_of "$TAG" || true)
     if [ -n "$prev" ]; then
         repo=$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#^.*[:/]([^/:]+/[^/:]+)$#\1#' || true)
         if [ -n "$repo" ]; then

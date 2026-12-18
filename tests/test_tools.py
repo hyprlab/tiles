@@ -1,4 +1,4 @@
-"""The repository tooling: the commit-msg hook and the documentation check.
+"""The repository tooling: the commit-msg hook, the documentation check and the release notes.
 These rules are what keep the history clean, so they are tested like code."""
 
 import subprocess
@@ -59,3 +59,33 @@ def test_documentation_check_passes():
         [sys.executable, str(ROOT / "tools" / "check-docs.py")], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_a_patch_compares_from_the_series_before_its_own(tmp_path):
+    """The Releases page keeps the newest of each X.Y, so a patch's compare link
+    starts from the last release of the series before, whose tag stays."""
+    (tmp_path / "tools").mkdir()
+    script = tmp_path / "tools" / "release-notes.sh"
+    script.write_bytes((ROOT / "tools" / "release-notes.sh").read_bytes())
+    script.chmod(0o755)
+    (tmp_path / "CHANGELOG.md").write_text("# Changelog\n\n## [1.1.2] - 2026-12-18\n\n### Fixed\n- A fix\n")
+
+    def git(*args):
+        subprocess.run(["git", "-C", str(tmp_path), *args], check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "Test")
+    git("remote", "add", "origin", "https://github.com/example/app.git")
+    for version in ("1.0.0", "1.1.0", "1.1.1", "1.1.2"):
+        git("commit", "-q", "--allow-empty", "-m", f"chore(release): {version}")
+        git("tag", f"v{version}")
+    git("tag", "-d", "v1.1.0")  # trimmed, as the Releases page does
+
+    def run(*args):
+        return subprocess.run(
+            [str(script), *args], cwd=tmp_path, capture_output=True, text=True, check=True
+        ).stdout
+
+    assert run("--base", "1.1.2").strip() == "v1.0.0"
+    assert "compare/v1.0.0...v1.1.2" in run("1.1.2")
