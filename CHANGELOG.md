@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.13.1] - 2026-12-18
+
 ### Fixed
 - The Ping and Site monitor switches in the edit panel are drawn like every other
   switch, without the border of a text field around them.
