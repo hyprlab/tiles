@@ -1,19 +1,21 @@
 /* Several items selected together: the check on each, the bar at the foot of the
    board, and the ones that travel with the one in hand. */
 
-/* On the icon's corner; an empty one on the rest says what a click does now. */
+/* Left of the icon, in room made for it, level with the middle of the item; an
+   empty one on the rest says what a click does now. */
+.board { --check-at: 10px; }
+.board[data-layout="list"] { --check-at: 8px; }
+.is-marking .board .tile { padding-left: calc(var(--check-at) + 30px); }
 .is-marking .board .tile::after {
-  content: ""; position: absolute; left: 36px; top: calc(50% + 5px); width: 18px; height: 18px; border-radius: 50%;
-  border: 1.5px solid var(--line-strong); background: var(--bg);
+  content: ""; position: absolute; left: var(--check-at); top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
 }
 .is-marking .board .tile.is-marked { background: var(--wash); }
-.is-marking .board .tile.is-marked::after { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
-.tile.is-marked::before {
-  content: ""; position: absolute; z-index: 1; left: 42.5px; top: calc(50% + 9px); width: 5px; height: 8px; rotate: 42deg;
+.is-marking .board .tile.is-marked::after { border-color: var(--accent); background: var(--accent); }
+.board .tile.is-marked::before {
+  content: ""; position: absolute; z-index: 1; left: calc(var(--check-at) + 6.5px); top: calc(50% - 5.5px); width: 5px; height: 8px; rotate: 42deg;
   border: solid var(--accent-ink); border-width: 0 2px 2px 0;
 }
-.board[data-layout="list"] .tile::after { left: 24px; top: calc(50% + 1px); }
-.board[data-layout="list"] .tile.is-marked::before { left: 30.5px; top: calc(50% + 5px); }
 
 /* At the foot of what is in view. The board is made tall enough to put it there
    when there is little on it; its sections stay as they are. */
@@ -37,4 +39,3 @@
   border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
   font-size: 13px; font-weight: 700; line-height: 24px; text-align: center;
 }
-.tile.is-lifted[data-count]::before { display: none; }

@@ -31,6 +31,24 @@ def test_ctrl_click_one_after_another(page):
     expect(page.locator("#marks")).to_be_hidden()
 
 
+@pytest.mark.parametrize("layout", ["tiles", "list"])
+def test_the_check_is_left_of_the_icon_and_level_with_it(page, layout):
+    page.evaluate(
+        "(l) => import('/static/js/preferences.js').then((m) => m.setPreference('layout', l))", layout
+    )
+    mark(page, "Plex")
+    for name in ("Plex", "Sonarr"):
+        right, middle, icon, center = tile(page, name).evaluate(
+            """(el) => {
+              const check = getComputedStyle(el, "::after"), box = el.getBoundingClientRect();
+              const icon = el.querySelector(".plate").getBoundingClientRect();
+              return [box.left + parseFloat(check.left) + parseFloat(check.width),
+                box.top + parseFloat(check.top) + parseFloat(check.height) / 2, icon.left, icon.top + icon.height / 2];
+            }"""
+        )
+        assert right + 4 <= icon and abs(middle - center) <= 1
+
+
 def test_shift_click_takes_all_between(page):
     mark(page, "Sonarr")
     tile(page, "Printer").click(modifiers=["Shift"])
