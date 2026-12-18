@@ -1,0 +1,38 @@
+name: ARM image
+
+# The linux/arm64 Docker image, built on GitHub's ARM machines from the tag's
+# files (git archive, as tools/publish-image.sh builds amd64 on the
+# maintainer's machine). Nothing is pushed from here: the image is kept as an
+# OCI archive, and tools/publish-image.sh downloads it with `gh run download`
+# and pushes both architectures under the release's tags. A release tag starts
+# it; started by hand, it builds the branch or tag chosen.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v3
+      - name: The image
+        run: |
+          version=$(sed -n 's/^APP_VERSION = "\(.*\)"/\1/p' app.py)
+          src=$(mktemp -d)
+          git archive HEAD | tar -x -C "$src"
+          docker buildx build --platform linux/arm64 \
+            --label "org.opencontainers.image.version=$version" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/hyprlab/tiles" \
+            --output type=oci,dest=tiles-arm64.tar "$src"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-arm64
+          path: tiles-arm64.tar
+          if-no-files-found: error
+          retention-days: 14
