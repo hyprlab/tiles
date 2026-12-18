@@ -51,8 +51,10 @@
     </label>
 
     {# Three checks, each on or off by itself; Ping's and the site monitor's
-       fields are filled in for you, and each says what it is on hover (status-field.js). #}
-    <div class="field status-field" data-plain data-only="services">
+       fields are filled in for you, and each says what it is on hover (status-field.js).
+       Not a .field: the kit dresses every input in one as a text field, the
+       switches included. #}
+    <div class="status-field" data-plain data-only="services">
       <span class="label">Service status chips</span>
       <label class="switch switch--small" id="state-row" hidden><input type="checkbox" role="switch" id="state-on"><span id="state-name"></span></label>
       <label class="switch switch--small" id="ping-row" data-tip="Ping the address or hostname."><input type="checkbox" role="switch" id="ping-on"><span>Ping</span></label>

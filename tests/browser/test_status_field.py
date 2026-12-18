@@ -42,6 +42,16 @@ def test_turned_on_each_is_filled_in(site):
     expect(page.locator("#more-keys")).to_have_text("")
 
 
+def test_the_switches_are_the_kits(site):
+    """Drawn as every other switch is, not dressed as a text field."""
+    page = opened(site, "Plex")
+    for name in ("Ping", "Site monitor"):
+        switch = page.get_by_role("switch", name=name)
+        expect(switch).to_have_css("border-top-width", "0px")
+        expect(switch).to_have_css("padding-left", "0px")
+        expect(switch).to_have_css("height", "20px")
+
+
 def test_with_no_ip_address_known_it_is_typed(site):
     page = opened(site, "Router")
     page.get_by_role("switch", name="Ping").check()
