@@ -84,6 +84,29 @@ def test_drag_several_to_another_section(site, page):
     assert names(page) == START
 
 
+@pytest.mark.parametrize("layout", ["tiles", "list"])
+@pytest.mark.parametrize("grabbed", [0.05, 0.95])
+def test_the_card_in_hand_holds_what_is_on_it(page, layout, grabbed):
+    page.evaluate(
+        "(l) => import('/static/js/preferences.js').then((m) => m.setPreference('layout', l))", layout
+    )
+    mark(page, "Plex", "Sonarr")
+    box = tile(page, "Plex").first.bounding_box()
+    x, y = box["x"] + box["width"] * grabbed, box["y"] + 20
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 40, y + 90, steps=6)
+    card = page.locator("body > .tile.is-lifted")
+    expect(card).to_have_attribute("data-count", "2")
+    outer = card.bounding_box()
+    for part in (".plate", ".tile-name", ".tile-sub"):
+        inner = card.locator(part).bounding_box()
+        assert outer["y"] <= inner["y"] and inner["y"] + inner["height"] <= outer["y"] + outer["height"]
+        assert outer["x"] <= inner["x"] and inner["x"] + inner["width"] <= outer["x"] + outer["width"]
+    assert outer["width"] <= 340 and outer["x"] <= x + 40 <= outer["x"] + outer["width"]
+    page.mouse.up()
+
+
 def test_drag_several_onto_the_sidebar(page):
     mark(page, "Plex", "Sonarr")
     drag(page, tile(page, "Plex"), page.locator("#sections .navitem").nth(1))

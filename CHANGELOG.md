@@ -21,6 +21,10 @@ of these sections.
 - Keys: `X` selects the one in focus, `Ctrl+A` all that are shown, and `M` lists where
   the one in focus or those selected can be moved.
 
+### Fixed
+- In the list layout, what is dragged is a card that holds its icon and words. They
+  spilled over the edge of one as wide and as low as the row.
+
 ## [2.13.1] - 2026-12-18
 
 ### Fixed

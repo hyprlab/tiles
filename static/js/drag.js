@@ -70,12 +70,20 @@ export function letGo() {
   return { gid, kind: kind || (gid && Object.values(app.docs).find((d) => d.group(gid)).kind) };
 }
 
+// The card in hand is narrower than a row of the list: brought along to the pointer.
+function underPointer(card, x) {
+  const { right } = card.getBoundingClientRect();
+  if (x > right - 24) card.style.marginLeft = `${x - right + 24}px`;
+}
+
 // The one in hand stands for all of them: it has their number on it.
-function start({ item }) {
+function start({ item, originalEvent }) {
+  const card = window.Sortable.ghost;
   held = withMarked(item.dataset.iid);
   lift();
+  underPointer(card, originalEvent.clientX);
   if (held.length < 2) return;
-  window.Sortable.ghost.dataset.count = held.length;
+  card.dataset.count = held.length;
   $$("#board .tile.is-marked").forEach((tile) => tile.classList.toggle("is-carried", tile !== item));
 }
 

@@ -35,7 +35,7 @@
    where they are until it is let go. */
 .tile.is-carried { opacity: .35; }
 .tile.is-lifted[data-count]::after {
-  content: attr(data-count); position: absolute; left: auto; right: -8px; top: -8px; width: auto; min-width: 24px; height: 24px; padding: 0 7px;
+  content: attr(data-count); position: absolute; left: -12px; top: -12px; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 7px;
   border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
   font-size: 13px; font-weight: 700; line-height: 24px; text-align: center;
 }
