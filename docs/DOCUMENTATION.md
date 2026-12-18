@@ -177,7 +177,23 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   the dashboard. If your `settings.yaml` has a `layout`, Homepage takes the order
   and shape of the sections from there instead.
 - **Move:** drag a service to a new place, or onto a section in the sidebar. The
-  panel's **Section** field does the same.
+  panel's **Section** field does the same, and so does **Move to** in the menu a right
+  click on it opens.
+- **Several at once:** `Ctrl/Cmd`+click services one after another, `Shift`+click to
+  take all between, or press **Select several** in the bar (under `...` in a narrow
+  window) and then click them. Drag one of them to move them all. The bar at the foot
+  of the page has **Move to** and **Delete**; `Esc` ends it.
+- **Between services and bookmarks:** drag a service onto **Bookmarks** in the sidebar,
+  and it goes to the category named like its section, which is made if there is none.
+  To choose the category, rest on **Bookmarks** until its categories are listed below,
+  and drop it on one. The same goes for a bookmark dragged onto **Services**, for
+  several selected together, and for **Move to**. Every setting goes along, including
+  those the other kind has no use for, such as a site monitor, so it can go back as it
+  was. A change in the panel that wasn't saved goes along too, and is saved with it.
+  Three things stay where they are, and a message says so: a service without an
+  address, which a bookmark needs; a service with a widget, since Homepage hides a
+  widget's keys and passwords from the browser only for services; and a group inside
+  a group, or anything else written in a way only its own file can have.
 - **Sections:** type over a name to rename it, drag one by its heading or in the
   sidebar to put them in order, and use the `...` menu to sort or delete one.
 - **Find:** press `/` and type part of a name, address or description.

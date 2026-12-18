@@ -42,29 +42,43 @@ function copyName({ group, item }) {
   return name;
 }
 
+// Returns the one beside it, to go on from.
 export function deleteItem(id = app.selected) {
   const at = doc().find(id);
   if (!at) return;
   const next = at.group.items[at.index + 1] || at.group.items[at.index - 1];
-  const wasSelected = app.selected === id;
-  if (wasSelected) app.selected = null;
-  edit(null, () => at.group.items.splice(at.index, 1));
-  if (wasSelected) select(null);
-  offerUndo(`Deleted ${at.item.name || "it"}`);
+  deleteItems([id]);
   return next && next.id;
 }
 
-// Returns whether it went anywhere.
-export function moveItem(id, gid, index = Infinity) {
-  const at = doc().find(id);
+const without = (items, ids) => items.filter((item) => !ids.includes(item.id));
+
+export function deleteItems(ids) {
+  const gone = ids.map((id) => doc().find(id)).filter(Boolean);
+  if (!gone.length) return;
+  const wasSelected = ids.includes(app.selected);
+  if (wasSelected) app.selected = null;
+  edit(null, () => gone.forEach(({ group }) => { group.items = without(group.items, ids); }));
+  if (wasSelected) select(null);
+  offerUndo(`Deleted ${gone.length > 1 ? plural(gone.length, doc().cfg.item) : gone[0].item.name || "it"}`);
+}
+
+// index: where among the items of that group that aren't moving. Returns whether
+// any went anywhere.
+export function moveItems(ids, gid, index = Infinity) {
+  const going = ids.map((id) => doc().find(id)).filter(Boolean);
   const to = doc().group(gid);
-  if (!at || !to || (at.group === to && at.index === Math.min(index, to.items.length - 1))) return false;
+  if (!going.length || !to) return false;
+  const items = without(to.items, ids);
+  items.splice(index, 0, ...going.map(({ item }) => item));
+  if (items.length === to.items.length && items.every((item, i) => item === to.items[i])) return false;
   edit(null, () => {
-    at.group.items.splice(at.index, 1);
-    to.items.splice(index, 0, at.item);
+    going.forEach(({ group }) => { group.items = without(group.items, ids); });
+    to.items = items;
   });
   return true;
 }
+export const moveItem = (id, gid, index) => moveItems([id], gid, index);
 
 export function nudgeItem(way) {
   const at = selected();

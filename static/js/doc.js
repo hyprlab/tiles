@@ -71,12 +71,13 @@ export class Doc {
   }
 
   // fn changes this.groups in place. Edits with the same key, such as typing
-  // in one field, undo as one.
-  change(key, fn) {
+  // in one field, undo as one. crossing: what this moves to or from the other
+  // file (crossing.js).
+  change(key, fn, crossing = null) {
     const before = structuredClone(this.groups);
     fn(this.groups);
     if (!key || key !== this.lastKey) {
-      this.past.push(before);
+      this.past.push({ groups: before, crossing });
       if (this.past.length > HISTORY) this.past.shift();
     }
     this.lastKey = key;
@@ -84,13 +85,15 @@ export class Doc {
     this.touch();
   }
 
+  // Returns the step taken, if there was one.
   step(from, to) {
-    if (!from.length) return false;
-    to.push(this.groups);
-    this.groups = from.pop();
+    const step = from.pop();
+    if (!step) return null;
+    to.push({ groups: this.groups, crossing: step.crossing });
+    this.groups = step.groups;
     this.lastKey = null;
     this.touch();
-    return true;
+    return step;
   }
   undo() { return this.step(this.past, this.future); }
   redo() { return this.step(this.future, this.past); }

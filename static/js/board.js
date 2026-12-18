@@ -6,6 +6,8 @@ import { $, h, setChildren, setText, svg } from "./dom.js";
 import { groupMenu } from "./group-menu.js";
 import { paint } from "./icon-render.js";
 import { capital, hostOf, isNested, isPlain } from "./kinds.js";
+import { markClick, toggleMark } from "./marks.js";
+import { marksMenu, openPlaces } from "./marks-bar.js";
 import { openMenu } from "./menu.js";
 import { app, doc, edit, onChange, select } from "./store.js";
 
@@ -24,7 +26,7 @@ const summary = (item) => {
 function makeTile(id) {
   const tile = h("div", {
     class: "tile", role: "button", tabindex: -1, dataset: { iid: id },
-    onclick: () => select(id),
+    onclick: (e) => { if (!markClick(id, e)) select(id); },
     oncontextmenu: (e) => { e.preventDefault(); itemMenu(id, e); },
   },
   h("span", { class: "plate" }),
@@ -53,9 +55,12 @@ function drawWords(tile, item, config) {
   setText($(".tile-ping", tile), config.ping ? `Pings ${config.ping}` : "");
 }
 
-function setSelected(tile, on) {
-  tile.classList.toggle("is-selected", on);
-  tile.setAttribute("aria-pressed", String(on));
+// Open in the panel, or marked with others.
+function setSelected(tile, id) {
+  const marked = app.marked.has(id);
+  tile.classList.toggle("is-selected", id === app.selected);
+  tile.classList.toggle("is-marked", marked);
+  tile.setAttribute("aria-pressed", String(marked || id === app.selected));
 }
 
 function drawTile(item, fresh) {
@@ -64,18 +69,25 @@ function drawTile(item, fresh) {
   drawWords(tile, item, config);
   drawArt(tile, item, config);
   $(".fresh", tile).hidden = !fresh;
-  setSelected(tile, item.id === app.selected);
+  setSelected(tile, item.id);
   tile.hidden = !matches(item);
   return tile;
 }
 
-function itemMenu(id, at) {
+function itemMenu(id, e) {
+  const at = { x: e.clientX, y: e.clientY };
+  if (app.marked.has(id)) {
+    marksMenu(at);
+    return;
+  }
   select(id);
   const { item } = doc().find(id);
   const href = isPlain(item) && item.config.href;
-  openMenu({ x: at.clientX, y: at.clientY }, [
+  openMenu(at, [
     { label: "Open in a new tab", icon: "open", disabled: !hostOf(href), run: () => window.open(href, "_blank", "noopener") },
     { label: "Duplicate", icon: "copy", run: () => duplicateItem(id) },
+    { label: "Move to…", icon: "move", run: () => openPlaces(at, [id]) },
+    { label: "Select", icon: "select", run: () => toggleMark(id) },
     null,
     { label: "Delete", icon: "delete", danger: true, run: () => deleteItem(id) },
   ]);
@@ -168,9 +180,7 @@ export function startGroup() {
 let drawn = "";
 const stateOf = (d) => [d.kind, d.version, app.filter].join();
 function drawSelected() {
-  board.querySelectorAll(".tile.is-selected").forEach((tile) => setSelected(tile, false));
-  const tile = tiles.get(app.selected);
-  if (tile) setSelected(tile, true);
+  for (const { id } of doc().groups.flatMap((group) => group.items)) setSelected(tiles.get(id), id);
 }
 
 // One stop for the Tab key; arrows move from there.
@@ -202,7 +212,7 @@ export const tileOf = (id) => (app.dashboard ? $(`#dashboard [data-iid="${id}"]`
 
 onChange((why, { focus }) => {
   if (why === "here") return;
-  if (why === "select" && drawn === stateOf(doc())) drawSelected();
+  if (["select", "mark"].includes(why) && drawn === stateOf(doc())) drawSelected();
   else draw();
   setTabStop();
   // Something just added may be below the fold.

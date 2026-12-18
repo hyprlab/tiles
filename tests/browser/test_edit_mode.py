@@ -19,7 +19,9 @@ def test_a_narrow_bar_keeps_both_modes_and_has_the_rest_under_more(site, lab):
     add = page.locator("#add-item").bounding_box()
     assert add["x"] + add["width"] <= PHONE["width"]
     page.click("#bar-more")
-    expect(page.get_by_role("menuitem")).to_have_text(["Redo", "Edit the YAML", "Found services"])
+    expect(page.get_by_role("menuitem")).to_have_text(
+        ["Redo", "Select several", "Edit the YAML", "Found services"]
+    )
     page.get_by_role("menuitem", name="Found services").click()
     expect(page.locator("#found-panel")).to_be_visible()
 

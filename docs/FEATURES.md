@@ -90,6 +90,10 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   device or machine the service was found on; Site monitor with its address.
 - **Drag and drop** services within a section, between sections, or onto a section
   in the sidebar. Drag whole sections by their headings.
+- **Several at once:** select services with `Ctrl`+click or `Shift`+click, then drag,
+  move or delete them together.
+- **Services to bookmarks and back:** drop one on **Bookmarks** or **Services** in the
+  sidebar, and it goes to the other file with all its settings.
 - **Save what you edit, the rest saves itself:** a service's changes wait for Save in
   its panel; dragging, deleting and undoing are written at once. **Save all** saves
   every service still waiting.

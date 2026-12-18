@@ -4,6 +4,7 @@
 import { api } from "./api.js";
 import { tileOf } from "./board.js";
 import { compare } from "./compare.js";
+import { receives, wouldLose } from "./crossing.js";
 import { $ } from "./dom.js";
 import { commitDraft, docOf, draftIds, forWrite, isDraft } from "./drafts.js";
 import { problemWith, showProblem } from "./inspector.js";
@@ -40,6 +41,16 @@ function problemIn(d) {
     if (item) return { d, id: item.id, text: problemWith(item, d.cfg).text };
   }
   return null;
+}
+
+// What went from one file to the other is written there before it leaves here, and
+// doesn't leave while it can't be.
+const otherOf = (d) => Object.values(app.docs).find((each) => each !== d);
+function readyToWrite() {
+  const able = withWork().filter((d) => !problemIn(d));
+  const writes = (d) => (able.includes(d) ? forWrite(d) : d.saved);
+  return able.filter((d) => !wouldLose(d, otherOf(d), writes(otherOf(d))))
+    .sort((a, b) => receives(b, a) - receives(a, b));
 }
 
 // “Not saved” in the bar was pressed: to what is in the way, or try again.
@@ -96,7 +107,7 @@ async function settle(d) {
   }
   const mine = d.groups;
   await d.load();
-  d.past.push(mine);
+  d.past.push({ groups: mine, crossing: null });
   if (d.kind === app.kind) app.selected = null;
   changed("load");
 }
@@ -139,14 +150,14 @@ function onFailure(err) {
 
 async function writeAll({ keepalive = false } = {}) {
   if (!keepalive) await handsFree();
-  const ready = withWork().filter((d) => !problemIn(d));
+  const ready = readyToWrite();
   const failed = await attempt(ready, keepalive);
   await handsFree();
   if (failed) {
     onFailure(failed);
   } else {
     hold(withWork().map(problemIn).find(Boolean) || null);
-    if (withWork().some((d) => !problemIn(d))) soon();
+    if (readyToWrite().length) soon();
   }
   changed(ready.length && !failed ? "saved" : "held");
 }

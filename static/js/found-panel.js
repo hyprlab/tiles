@@ -60,7 +60,7 @@ function menuFor(el) {
 // board, where among its entries it was. Taken out of the board again either way:
 // the entry made from it takes its place.
 function landing({ item, to, from }) {
-  const gid = letGo();
+  const { gid } = letGo();
   const onBoard = to !== from;
   const before = onBoard ? [...to.children].slice(0, [...to.children].indexOf(item)) : [];
   if (onBoard) item.remove();

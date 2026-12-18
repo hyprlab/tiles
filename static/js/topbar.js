@@ -2,6 +2,7 @@
 import { addItem } from "./actions.js";
 import { $, $$, recall, setText } from "./dom.js";
 import { draftsLeft } from "./drafts.js";
+import { toggleMarking } from "./marks-bar.js";
 import { openMenu } from "./menu.js";
 import { toggleYaml } from "./yaml-panel.js";
 import { hasWork, isHeld, resolve } from "./save.js";
@@ -65,6 +66,7 @@ $("#add-item").addEventListener("click", () => { if (app.filter) setFilter(""); 
 const crowded = (el) => !el.hidden && getComputedStyle(el).display === "none";
 $("#bar-more").addEventListener("click", (e) => openMenu(e.currentTarget, [
   { label: "Redo", icon: "redo", disabled: $("#redo").disabled, run: redo },
+  { label: "Select several", icon: "select", run: toggleMarking },
   { label: "Edit the YAML", icon: "code", run: toggleYaml },
   ...(crowded($("#found-open")) ? [{ label: "Found services", icon: "server", run: () => $("#found-open").click() }] : []),
 ]));

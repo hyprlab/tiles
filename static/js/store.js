@@ -1,5 +1,6 @@
 /* What the page is showing: both files, which one is in front, and the item
  * being edited. Modules change it here and redraw when told it changed. */
+import { follow } from "./crossing.js";
 import { Doc } from "./doc.js";
 import { keep } from "./dom.js";
 import { glide } from "./glide.js";
@@ -10,6 +11,8 @@ export const app = {
   kind: "services",
   dashboard: false,   // in front of both files; kind is the one last edited
   selected: null,
+  marking: false,      // several are being picked out (marks.js), and which
+  marked: new Set(),
   filter: "",
   here: null,      // the group at the top of the window
 };
@@ -21,7 +24,7 @@ export const unsaved = () => Object.values(app.docs).filter((d) => d.changes().c
 const listeners = [];
 export const onChange = (fn) => listeners.push(fn);
 
-// why: "load", "edit", "history", "select", "filter", "saved" or "here".
+// why: "load", "edit", "history", "select", "mark", "filter", "saved" or "here".
 export function changed(why, detail = {}) {
   listeners.forEach((fn) => fn(why, detail));
 }
@@ -45,7 +48,9 @@ export function undo() { travel("undo"); }
 export function redo() { travel("redo"); }
 function travel(way) {
   dropUndo();
-  if (!doc()[way]()) return;
+  const step = doc()[way]();
+  if (!step) return;
+  if (step.crossing) follow(step.crossing, doc(), Object.values(app.docs).find((d) => d !== doc()));
   if (!selected()) app.selected = null;
   changed("history");
 }

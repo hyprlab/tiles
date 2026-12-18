@@ -9,6 +9,18 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- Several services or bookmarks can be selected and then moved or deleted together:
+  Ctrl+click (Cmd on a Mac) one after another, Shift+click to take all between, or press
+  **Select several** in the bar. Dragging one of them takes them all, and **Move to** in
+  the bar that appears lists every place they can go.
+- A service can be made a bookmark and a bookmark a service. Drag it onto **Bookmarks**
+  or **Services** in the sidebar, or choose **Move to** in its menu. Every setting goes
+  along, so it can go back as it was, and Undo puts both files back. A service with a
+  widget or without an address stays, and Tiles says why.
+- Keys: `X` selects the one in focus, `Ctrl+A` all that are shown, and `M` lists where
+  the one in focus or those selected can be moved.
+
 ## [2.13.1] - 2026-12-18
 
 ### Fixed

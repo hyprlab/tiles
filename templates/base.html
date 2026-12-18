@@ -20,7 +20,7 @@
   {#- The UI kit's stylesheets (synced from Hyprapp), then Tiles' own, in this
       order: each file's rules may override the ones before it. #}
   {{ stylesheets() }}
-  {% for sheet in ("tokens", "base", "layout", "board", "dashboard", "inspector", "styler", "overlays", "chooser", "settings", "found", "found-panel", "pages") %}
+  {% for sheet in ("tokens", "base", "layout", "board", "marks", "dashboard", "inspector", "styler", "overlays", "chooser", "settings", "found", "found-panel", "pages") %}
   <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
   {% endfor %}
   <script type="importmap">{{ import_map()|tojson }}</script>

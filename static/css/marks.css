@@ -1,0 +1,40 @@
+/* Several items selected together: the check on each, the bar at the foot of the
+   board, and the ones that travel with the one in hand. */
+
+/* On the icon's corner; an empty one on the rest says what a click does now. */
+.is-marking .board .tile::after {
+  content: ""; position: absolute; left: 36px; top: calc(50% + 5px); width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); background: var(--bg);
+}
+.is-marking .board .tile.is-marked { background: var(--wash); }
+.is-marking .board .tile.is-marked::after { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
+.tile.is-marked::before {
+  content: ""; position: absolute; z-index: 1; left: 42.5px; top: calc(50% + 9px); width: 5px; height: 8px; rotate: 42deg;
+  border: solid var(--accent-ink); border-width: 0 2px 2px 0;
+}
+.board[data-layout="list"] .tile::after { left: 24px; top: calc(50% + 1px); }
+.board[data-layout="list"] .tile.is-marked::before { left: 30.5px; top: calc(50% + 5px); }
+
+/* At the foot of what is in view. The board is made tall enough to put it there
+   when there is little on it; its sections stay as they are. */
+.is-marking .board { min-height: calc(100dvh - var(--topbar-h) - 64px); align-content: start; }
+.marks {
+  position: sticky; bottom: 16px; z-index: 25; display: flex; align-items: center; gap: 6px;
+  width: max-content; max-width: calc(100% - 24px); margin: 0 auto 16px; padding: 7px 8px 7px 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-2);
+  animation: marks-in .2s var(--ease);
+}
+.marks[hidden] { display: none; }
+.marks-count { margin-right: 8px; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@keyframes marks-in { from { opacity: 0; translate: 0 10px; } }
+@media (prefers-reduced-motion: reduce) { .marks { animation: none; } }
+
+/* In hand with others: how many, on the one under the pointer, and the rest faded
+   where they are until it is let go. */
+.tile.is-carried { opacity: .35; }
+.tile.is-lifted[data-count]::after {
+  content: attr(data-count); position: absolute; left: auto; right: -8px; top: -8px; width: auto; min-width: 24px; height: 24px; padding: 0 7px;
+  border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
+  font-size: 13px; font-weight: 700; line-height: 24px; text-align: center;
+}
+.tile.is-lifted[data-count]::before { display: none; }

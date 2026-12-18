@@ -45,10 +45,10 @@
 .sections .navitem.is-active:hover { background: var(--hover); }
 .sections .navitem::before { display: none; }
 .sections .navitem.is-empty-result { opacity: .4; }
-/* A service held over a section: let go and it moves there. */
-.sections .navitem.is-drop { background: var(--accent); color: var(--accent-ink); }
-.sections .navitem.is-drop .navitem-count { font-size: 0; }
-.sections .navitem.is-drop .navitem-count::after { content: "Move here"; font-size: 12px; font-weight: 600; color: var(--accent-ink); }
+/* A service held over a section or the other file: let go and it moves there. */
+.navitem.is-drop, .navitem.is-drop:hover { background: var(--accent); color: var(--accent-ink); }
+.navitem.is-drop .navitem-count { font-size: 0; }
+.navitem.is-drop .navitem-count::after { content: "Move here"; font-size: 12px; font-weight: 600; color: var(--accent-ink); }
 /* The tile in hand would cover the name being aimed for. */
 html.is-dropping .is-lifted { opacity: 0 !important; }
 .sections .sortable-ghost { opacity: .35; }

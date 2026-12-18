@@ -4,7 +4,7 @@ import { moveGroup } from "./actions.js";
 import { matches, startGroup } from "./board.js";
 import { inOrder } from "./dashboard.js";
 import { $, $$, h, setChildren, setText } from "./dom.js";
-import { sortable } from "./drag.js";
+import { onAim, sortable } from "./drag.js";
 import { groupMenu } from "./group-menu.js";
 import { capital } from "./kinds.js";
 import { openMenu } from "./menu.js";
@@ -15,8 +15,10 @@ const list = $("#sections");
 const rows = new Map();
 let aimed = null;   // the group last gone to, or last worked in
 
+let lent = null;    // the other file, while something from this one is held over it
+
 // Beside the dashboard: the sections on it, to jump to and not to change.
-const shownDoc = () => (app.dashboard ? app.docs.services : doc());
+const shownDoc = () => (app.dashboard ? app.docs.services : app.docs[lent] || doc());
 const sectionsShown = () => $$(app.dashboard ? "#dashboard .dash-group:not([hidden])" : "#board .group:not([hidden])");
 const sectionOf = (id) => sectionsShown().find((el) => el.dataset.gid === id);
 
@@ -116,6 +118,12 @@ $("#scrim").addEventListener("click", () => setSidebar(false));
 const order = sortable(list, {
   fallbackOnBody: false, fallbackClass: "sortable-fallback",
   onEnd: ({ item, newIndex }) => { moveGroup(item.dataset.gid, newIndex); changed("order"); },
+});
+
+onAim((kind) => {
+  if (kind === lent) return;
+  lent = kind;
+  draw();
 });
 
 $("#main").addEventListener("scroll", () => requestAnimationFrame(findHere), { passive: true });

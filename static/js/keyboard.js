@@ -1,8 +1,10 @@
 /* Keys that work from anywhere, and moving about the board without a mouse. */
-import { addItem, deleteItem, duplicateItem, nudgeItem } from "./actions.js";
+import { addItem, deleteItem, deleteItems, duplicateItem, nudgeItem } from "./actions.js";
 import { tileOf } from "./board.js";
 import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
+import { markAll, markedIds, stopMarking, toggleMark, withMarked } from "./marks.js";
+import { openPlaces } from "./marks-bar.js";
 import { keepAll, keepDraft } from "./save.js";
 import { app, redo, select, undo, unsaved } from "./store.js";
 import { closeStyler } from "./styler.js";
@@ -26,6 +28,14 @@ function neighbor(from, key) {
   return boxes.length ? boxes.reduce((a, b) => (far(b) < far(a) ? b : a)).tile : null;
 }
 
+// One, or all of the marked if it is one of them.
+const ON_TILE = {
+  x: (id) => toggleMark(id),
+  m: (id) => openPlaces(tileOf(id), withMarked(id)),
+  delete: (id) => { if (app.marked.has(id)) deleteItems(markedIds()); else focusTile(deleteItem(id)); },
+};
+ON_TILE.backspace = ON_TILE.delete;
+
 function tileKey(e, tile) {
   const id = tile.dataset.iid;
   if (e.key.startsWith("Arrow")) {
@@ -45,8 +55,9 @@ function tileKey(e, tile) {
     return true;
   }
   if (e.key === "Enter" || e.key === " ") { select(id); $("#f-name").focus(); return true; }
-  if (e.key === "Delete" || e.key === "Backspace") { focusTile(deleteItem(id)); return true; }
-  return false;
+  const run = !e.altKey && ON_TILE[e.key.toLowerCase()];
+  if (run) run(id);
+  return !!run;
 }
 
 function commandKey(e) {
@@ -60,10 +71,18 @@ function commandKey(e) {
   return false;
 }
 
+// In a field it is the field's own.
+function allKey(e) {
+  if (e.key.toLowerCase() !== "a" || typing(e.target)) return false;
+  markAll();
+  return true;
+}
+
 function escape() {
   const id = app.selected;
   const searching = document.activeElement === $("#search") && app.filter;
-  if (id && !searching) { select(null); focusTile(id); } else if (app.filter) setFilter("");
+  if (app.marking && !searching) stopMarking();
+  else if (id && !searching) { select(null); focusTile(id); } else if (app.filter) setFilter("");
   else document.activeElement.blur();
   return true;
 }
@@ -102,7 +121,7 @@ function dashboardKey(e) {
 // Whether the key was this page's to use.
 function onKey(e) {
   if (app.dashboard) return dashboardKey(e);
-  if (e.ctrlKey || e.metaKey) return commandKey(e);
+  if (e.ctrlKey || e.metaKey) return allKey(e) || commandKey(e);
   if (e.key === "Escape") return escape();
   const tile = document.activeElement.closest(".tile");
   if (tile && tileKey(e, tile)) return true;

@@ -14,8 +14,11 @@
     ("Duplicate it", ("Ctrl", "D")),
     ("Move it up or down its section", ("Alt", "↑", "↓")),
     ("Move it to the section before or after", ("Alt", "←", "→")),
+    ("Move it to another section, or to the other file", ("M",)),
+    ("Select it with others", ("X",)),
+    ("Select all that are shown", ("Ctrl", "A")),
     ("Delete it", ("Delete",)),
-    ("Close the panel, or clear the search", ("Esc",)),
+    ("Close the panel, or clear the selection or the search", ("Esc",)),
   ) %}
   <dt>{{ does }}</dt><dd>{% for key in keys %}<kbd>{{ key }}</kbd>{% endfor %}</dd>
   {% endfor %}

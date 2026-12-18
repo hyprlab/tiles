@@ -1,18 +1,47 @@
 /* Dragging an item within the board, or onto a section in the sidebar, which
  * saves carrying it down a long page; something found is carried the same way
- * (found-panel.js). And dragging whole sections. */
-import { moveGroup, moveItem } from "./actions.js";
+ * (found-panel.js). Held over the other file there, it can go to one of that
+ * file's groups. The marked ones go together. And dragging whole sections. */
+import { moveGroup, moveItems } from "./actions.js";
 import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
 import { glide } from "./glide.js";
+import { KINDS } from "./kinds.js";
+import { stopMarking, withMarked } from "./marks.js";
 import { app, changed } from "./store.js";
+import { transfer } from "./transfer.js";
 
 const root = document.documentElement;
 let over = null;   // the sidebar row under the pointer
+let held = [];     // ids of the items in hand
+
+// The sidebar is to list the groups of this file; with null, of the one in front.
+let aim = () => {};
+export const onAim = (fn) => { aim = fn; };
+
+// Only once the pointer has rested on that file: the way to a section goes over it.
+const REST = 400;
+let restsOn = null;
+let resting = null;
+function restOn(kind) {
+  if (kind === restsOn) return;
+  restsOn = kind;
+  clearTimeout(resting);
+  if (kind) resting = setTimeout(() => aim(kind), REST);
+}
+
+// A file at the top of the sidebar: what is held over it can go there, unless it is
+// something found, which is only ever a service.
+function fileUnder(under) {
+  const row = !root.classList.contains("is-adding") && under && under.closest(".nav-primary .navitem");
+  const kind = row && KINDS[row.dataset.kind] ? row.dataset.kind : null;
+  restOn(kind);
+  return kind && kind !== app.kind ? row : null;
+}
 
 function track(e) {
   const under = document.elementFromPoint(e.clientX, e.clientY);
-  const row = under && under.closest(".sections .navitem[data-takes]");
+  const row = fileUnder(under) || (under && under.closest(".sections .navitem[data-takes]"));
   if (row === over) return;
   if (over) over.classList.remove("is-drop");
   over = row;
@@ -28,22 +57,45 @@ export function lift(adding = false) {
   document.addEventListener("pointermove", track);
 }
 
-// Let go: the id of the section in the sidebar it was over, if any.
+// Let go: the id of the section in the sidebar it was over, if any, and the file
+// that is in, or the file itself.
 export function letGo() {
   root.classList.remove("is-dragging", "is-dropping", "is-adding");
   document.removeEventListener("pointermove", track);
-  const gid = over && over.dataset.gid;
+  const { gid = null, kind } = over ? over.dataset : {};
   if (over) over.classList.remove("is-drop");
   over = null;
-  return gid || null;
+  restOn(null);
+  aim(null);
+  return { gid, kind: kind || (gid && Object.values(app.docs).find((d) => d.group(gid)).kind) };
 }
 
-function end({ item, to }) {
-  const gid = letGo();
-  const id = item.dataset.iid;
-  arranged(id);
-  const moved = gid ? moveItem(id, gid) : moveItem(id, to.dataset.gid, $$("[data-iid]", to).indexOf(item));
+// The one in hand stands for all of them: it has their number on it.
+function start({ item }) {
+  held = withMarked(item.dataset.iid);
+  lift();
+  if (held.length < 2) return;
+  window.Sortable.ghost.dataset.count = held.length;
+  $$("#board .tile.is-marked").forEach((tile) => tile.classList.toggle("is-carried", tile !== item));
+}
+
+// On the board they go beside what doesn't move with them. Let go where it was
+// picked up, nothing has been moved.
+function dropOnBoard({ item, from, to, oldDraggableIndex, newDraggableIndex }) {
+  if (from === to && oldDraggableIndex === newDraggableIndex) return false;
+  const staying = $$("[data-iid]", to).filter((tile) => tile === item || !held.includes(tile.dataset.iid));
+  return moveItems(held, to.dataset.gid, staying.indexOf(item));
+}
+
+function end(e) {
+  const { gid, kind } = letGo();
+  $$("#board .tile.is-carried").forEach((tile) => tile.classList.remove("is-carried"));
+  const leaves = !!kind && kind !== app.kind;
+  if (leaves) settleClick();
+  else held.forEach(arranged);
+  const moved = leaves ? transfer(held, kind, gid) : gid ? moveItems(held, gid) : dropOnBoard(e);
   if (!moved) changed("order");   // put the element back where the file has it
+  else if (!leaves && app.marked.has(held[0])) stopMarking();
 }
 
 // ————— What every drag has in common —————
@@ -88,7 +140,7 @@ export function makeSortable(list) {
     group: "items", draggable: "[data-iid]",
     // With some of them hidden, "between these two" has no one meaning.
     onMove: () => !app.filter,
-    onStart: () => lift(), onEnd: end,
+    onStart: start, onEnd: end,
   });
 }
 

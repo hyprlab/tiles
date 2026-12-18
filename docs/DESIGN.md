@@ -26,6 +26,9 @@ orange added for what isn't saved.
 - **The panel stands beside the board, never over it.** What is being edited
   stays in view and Undo stays in reach at every width but a phone's. It slides
   in and out, and the tile that was clicked doesn't move while it does.
+- **One is opened, several are selected.** The panel edits one; with several
+  selected (`marks.js`) it is closed, a plain click selects, and what can be done to
+  them is in the bar at the foot of the board.
 - **Motion never waits for layout.** `glide.js` lays the new arrangement out once
   and animates only `transform` and `opacity` from the old one. Never animate a
   width or a margin beside the board.
@@ -101,6 +104,7 @@ override the ones before it.
 | `base` | What Tiles adds to the kit's controls: labels and notes, the segmented control's buttons, the color swatch, the orange square, the dot on a button while something behind it needs you |
 | `layout` | The shell, Tiles' additions to the kit's sidebar, the bar, and how they fold up |
 | `board` | Sections, tiles, the list layout, plates, dragging, empty states |
+| `marks` | Several selected together: their checks, and the bar at the foot of the board |
 | `dashboard` | The dashboard: its top, its links, every look it can have, and the bar over it |
 | `inspector`, `styler` | The panels: a service's, and Customize |
 | `overlays` | Windows, the review, menus, the card beside something, the triangle on every popout, messages |
@@ -119,6 +123,8 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `doc`, `compare` | One file being edited: its history, and what has changed |
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
+| `marks`, `marks-bar` | Selecting several, the bar for them, and the menu of everywhere an item can go |
+| `transfer`, `crossing` | Making a service a bookmark or the other way, and keeping the two files' histories together when that is undone |
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
 | `dashboard-config`, `dashboard`, `dash-tile`, `dash-peek`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, each link on it and the card by one, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
