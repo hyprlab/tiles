@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.13.0] - 2026-12-18
+
 ### Changed
 - The accent is a deeper blue (#0B5CFF) in the light theme and a lighter one (#3D7DFF)
   in the dark, in place of the one blue (#1982FF) in both.
