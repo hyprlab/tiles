@@ -1,9 +1,9 @@
 /* Tiles' own tokens, over the UI kit's (static/ui/css/tokens.css, synced from
    Hyprapp), whose colors are every Hyprlab app's but for the accent: Tiles'
-   is one blue in both themes (the maintainer, 2026-12-17). Tiles otherwise
-   adds only what the kit has none of: orange for what has changed and isn't
-   saved yet, the plates behind icons, and the colors of a diff and of what is
-   up. Its identity is its mark.
+   is its own blue, a shade for each theme (the maintainer, 2026-12-18).
+   Tiles otherwise adds only what the kit has none of: orange for what has
+   changed and isn't saved yet, the plates behind icons, and the colors of a
+   diff and of what is up. Its identity is its mark.
 
    The stylesheets load in this order, and it matters: the kit's, then tokens,
    base, layout, board, dashboard, inspector, styler, overlays, chooser,
@@ -18,14 +18,12 @@
   --ease: cubic-bezier(.2, .8, .3, 1);
 }
 
-/* Tiles' accent, in place of the kit's slate and yellow: the same blue in
-   either theme, with white on it. The kit's tints follow it. */
-html[data-theme], [data-tone] {
-  --accent: #1982FF;
-  --accent-ink: #FFFFFF;
-}
-
+/* Tiles' accent, in place of the kit's slate and yellow: a deeper blue in
+   the light theme, a lighter one in the dark, with white on either. The
+   kit's tints follow it. */
 html[data-theme="light"], [data-tone="light"] {
+  --accent: #0B5CFF;
+  --accent-ink: #FFFFFF;
   --fresh: #E36A0B;             /* changed, not saved */
   --plate-pale: #2C2C2C;        /* behind a logo too pale for the usual one */
   --plate-dark: var(--plate);
@@ -35,6 +33,8 @@ html[data-theme="light"], [data-tone="light"] {
 }
 
 html[data-theme="dark"], [data-tone="dark"] {
+  --accent: #3D7DFF;
+  --accent-ink: #FFFFFF;
   --fresh: #FF9A3D;
   --plate-pale: var(--plate);
   --plate-dark: #E4E4E4;        /* behind a logo too dark for the usual one */

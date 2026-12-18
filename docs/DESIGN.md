@@ -11,8 +11,9 @@ orange added for what isn't saved.
 - **The services are the page.** Each section is a column read from the top
   down, with up to four side by side, which is how Homepage sets them out: the
   order here is the order there. No boxes around them. Icons carry the look.
-- **Two colors, two meanings.** The accent, Tiles' one blue (#1982FF) in both
-  themes in place of the kit's, is what is selected, and the one main action.
+- **Two colors, two meanings.** The accent, Tiles' blue (#0B5CFF in the light
+  theme, #3D7DFF in the dark) in place of the kit's, is what is selected, and
+  the one main action.
   Orange is what couldn't be saved, shown on the very tile, section and file
   it belongs to. Nothing else is colored, except red for
   what destroys and what is down.

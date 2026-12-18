@@ -164,7 +164,7 @@ def test_one_found_is_added_to_a_section_chosen_beside_it(site, lab):
     beside_the_panel(page, found)
     expect(page.locator(".menu button", has_text="Media")).to_have_text("Media")
     # The card it is about is lit while its list is open.
-    lit = "rgb(25, 130, 255)"  # the accent
+    lit = "rgb(11, 92, 255)"  # the accent, light
     expect(found).to_have_css("border-top-color", lit)
     page.keyboard.press("Escape")
     expect(found).not_to_have_css("border-top-color", lit)
