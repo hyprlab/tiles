@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.14.0] - 2026-12-19
+
 ### Added
 - Several services or bookmarks can be selected and then moved or deleted together:
   Ctrl+click (Cmd on a Mac) one after another, Shift+click to take all between, or press
