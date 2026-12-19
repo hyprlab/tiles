@@ -185,3 +185,49 @@ def test_what_is_chosen_takes_the_color_of_the_page(site):
             f"(of) => {{ const a = ({alpha})(document.querySelector(of)); return a > 0.1 && a < 0.3; }}",
             arg=chosen,
         )
+
+
+MOVES = """() => document.querySelector("#dash-groups").getAnimations({ subtree: true }).map((move) => ({
+  words: move.effect.target.textContent, delay: move.effect.getTiming().delay,
+}))"""
+
+
+def settled(page):
+    page.wait_for_function(
+        f"!({MOVES})().length && !document.documentElement.classList.contains('is-rising')"
+    )
+    for part in ("#dash-groups", ".dash-tile:visible"):
+        assert page.locator(part).first.evaluate("(el) => getComputedStyle(el).opacity") == "1"
+
+
+def test_the_tiles_come_in_as_a_wave(site):
+    page = site.open("/?view=dashboard", reduced_motion="no-preference")
+    side(page, "bookmarks").click()
+    # Pressed at once, before the services have faded.
+    expect(side(page, "bookmarks")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator(".dash-tile", has_text="GitHub")).to_be_visible()
+    settled(page)
+    page.keyboard.press("b")
+    page.wait_for_function(f"({MOVES})().length > 1")
+    moves = page.evaluate(MOVES)
+    names = ("Media", "Plex", "Sonarr", "Printer")
+    delays = [next(move["delay"] for move in moves if name in move["words"]) for name in names]
+    assert delays == sorted(set(delays)) and delays[0] == 0
+    settled(page)
+
+
+def test_changing_ones_mind_while_it_fades(site):
+    page = site.open("/?view=dashboard", reduced_motion="no-preference")
+    page.evaluate(
+        """["bookmarks", "services"].forEach((side) =>
+          document.querySelector(`#dash-sides [data-side=${side}]`).click())"""
+    )
+    settled(page)
+    assert shown(page) == START
+    expect(side(page, "services")).to_have_attribute("aria-pressed", "true")
+
+
+def test_less_motion_goes_straight_there(dash):
+    side(dash, "bookmarks").click()
+    assert dash.evaluate(MOVES) == []
+    assert shown(dash) == BOOKMARKS

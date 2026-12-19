@@ -123,6 +123,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `doc`, `compare` | One file being edited: its history, and what has changed |
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
+| `cascade` | The wave of tiles when the dashboard goes from services to bookmarks or back |
 | `marks`, `marks-bar` | Selecting several, the bar for them, and the menu of everywhere an item can go |
 | `transfer`, `crossing` | Making a service, or a whole section of them, bookmarks or the other way, and keeping the two files' histories together when that is undone |
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |

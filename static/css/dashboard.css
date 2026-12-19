@@ -206,6 +206,7 @@ html.is-idle .dash-edit { opacity: 0 !important; }
 /* A blur or a shadow may be drawn again for every frame that moves. They wait
    until none does: in Firefox a hundred of them stutter. */
 html.is-gliding :is(.dash-tile, .dash-group, .dash-head, .stat) { --frost: none; --rise: none; }
+html.is-rising :is(.dash-tile, .dash-group) { --frost: none; }
 html.is-gliding .is-dashboard .topbar { backdrop-filter: none !important; }
 html.is-idle .topbar { transform: translateY(-100%); opacity: 0; }
 html.is-idle, html.is-idle * { cursor: none !important; }

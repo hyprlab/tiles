@@ -23,7 +23,8 @@ of these sections.
   **Move to Bookmarks** in its `...` menu.
 - **Services** and **Bookmarks** in the bar over the dashboard switch between the two, as
   does the key `B`. It opens on the one it showed last, **Edit Mode** opens the file
-  being looked at, and finding still looks through both. With only one of them to show,
+  being looked at, and finding still looks through both. The tiles come in as a gentle
+  wave from the top left, unless the system asks for less motion. With only one of them to show,
   there is nothing to switch.
 - Keys: `X` selects the one in focus, `Ctrl+A` all that are shown, and `M` lists where
   the one in focus or those selected can be moved.
