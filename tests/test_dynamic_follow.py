@@ -77,3 +77,34 @@ def test_a_devices_address_in_numbers_is_pinged_and_followed():
     assert follow.changes(entry(""), seen, seen) == {"ping": "10.0.0.20"}
     assert follow.changes(entry("", ping="nas.lan"), seen, moved) == {}
     assert follow.changes(entry("http://10.0.0.20"), seen, seen) == {}
+
+
+NAS = {"10.0.0.5", "nas"}
+
+
+def test_an_entry_matched_by_hand_differs_only_when_it_is_somewhere_else():
+    def differs(href, ping="", page="http://10.0.0.5:8989"):
+        return follow.differs(entry(href, ping=ping), page, "10.0.0.5", NAS, [8989, 9898])
+
+    assert differs("http://10.0.0.9:8989/web") == {"href": "http://10.0.0.5:8989/web"}
+    assert differs("http://10.0.0.5:8990") == {"href": "http://10.0.0.5:8989"}
+    assert differs("https://sonarr.example.com/") == {"href": "http://10.0.0.5:8989/"}
+    # Its machine by name, or another of its ports, is the same place.
+    assert differs("http://NAS:8989", "nas") == differs("http://10.0.0.5:9898", "10.0.0.5") == {}
+    assert differs("", "10.0.0.9") == {"ping": "10.0.0.5"}
+    # Nothing to compare: no address, one only Homepage can read, or nowhere found.
+    assert differs("") == differs("http://{{HOMEPAGE_VAR_NAS}}:1", "{{HOMEPAGE_VAR_NAS}}") == {}
+    assert differs("http://10.0.0.9:8989", page="") == {}
+
+
+def test_an_entry_matched_by_hand_to_a_device_keeps_its_port_and_path():
+    def differs(href, ping=""):
+        hosts = {"10.0.0.20", "printer.lan", "printer"}
+        return follow.differs(entry(href, ping=ping), "https://10.0.0.20", "10.0.0.20", hosts)
+
+    assert differs("http://10.0.0.7:8080/ui", "10.0.0.7") == {
+        "href": "http://10.0.0.20:8080/ui",
+        "ping": "10.0.0.20",
+    }
+    assert differs("http://Old.lan/ui") == {"href": "http://10.0.0.20/ui"}
+    assert differs("http://printer.lan:631", "printer") == {}

@@ -7,7 +7,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import saved, tile, until
-from .lab import NAS, beside_the_panel, carry, found, running
+from .lab import NAS, beside_the_panel, carry, found, leave_address, running
 
 
 def test_the_bar_opens_it_beside_the_sections_and_closes_it(site, lab):
@@ -216,6 +216,7 @@ def test_the_panel_matches_an_entry_that_is_nothing_found(site, lab):
     page.keyboard.type("5000")
     expect(page.get_by_role("menuitem", name="PostgreSQL, on nas")).to_be_hidden()
     garage.click()
+    leave_address(page)
     facts = page.locator("#found-link .found-facts")
     expect(facts.locator("dt")).to_have_text(["Container", "Host", "Status"])
     expect(facts.locator("dd").nth(1)).to_have_text("nas")

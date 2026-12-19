@@ -404,8 +404,10 @@ date](#keeping-an-entry-up-to-date)).
 When what was found is a service you already have, click it or right-click it and
 choose **Match to a service**. The services that are nothing found yet are listed,
 those most like it first, and the one you pick is that container or device from then
-on, as with [Match to a service](#notifications) in Notifications. Nothing is added to
-`services.yaml`, and **It isn't…** in that service's panel takes it back.
+on, as with [Match to a service](#notifications) in Notifications. No entry is added to
+`services.yaml`, and **It isn't…** in that service's panel takes it back. If the
+service has [another address](#when-the-address-is-another), Tiles asks whether to
+update it.
 
 **Hidden** has the databases and other services that only serve the rest; drag
 one into a section to add it all the same. **Ignore it**, on something you never
@@ -438,6 +440,22 @@ moves, until you say otherwise. When an entry isn't paired by itself, **Match
 to…** lists everything found that no entry is yet, each with what tells it from another of the same name (a device's IP and MAC address, a container's image and address), narrowed as you type; the one
 you pick is that entry, kept up to date from then on. Which entry is which is kept in `DATA_DIR`, not in
 `services.yaml`.
+
+### When the address is another
+
+When you match a service to something found, in any of these places, Tiles compares
+the service's address and **Ping** with where that was found. If either is somewhere
+else, it shows what each is and what it would become, and asks:
+
+- **Update** changes them in `services.yaml`. The path stays as it is, and for a
+  device so does the port. **Undo** takes it back. A service with changes you haven't
+  saved yet gets the new address with them, and waits for **Save**.
+- **Leave it** matches the service and changes nothing in the file. This is the one for
+  a service behind a proxy, such as `https://plex.example.com`.
+
+The name of the machine or device instead of its IP address, and another port the same
+container publishes, count as the same address. An address with a Homepage variable in
+it, such as `{{HOMEPAGE_VAR_NAS}}`, isn't compared.
 
 ### Keeping an entry up to date
 
@@ -628,7 +646,8 @@ ping, container and site monitor, and those most like what was found come first:
 the same container, the same address and port, the same host, a name in common, or
 part of the container's name in the service's address. Typing narrows the list by
 any of it. From then on the entry is that container or device, and follows it when
-it moves, as one matched in its panel does. Either way, the notification is
+it moves, as one matched in its panel does. If its address is another, Tiles asks
+[whether to update it](#when-the-address-is-another). Either way, the notification is
 cleared once the entry is in `services.yaml`.
 
 A notification about an entry that is still in `services.yaml` has **Go to tile**,

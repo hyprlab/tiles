@@ -5,9 +5,11 @@ date and Update matched services automatically is on, else offered in the bin.
 Only what the entry had from it changes: an address behind a proxy, or an icon of
 one's own choosing, stays as it is."""
 
+import re
 from urllib.parse import urlsplit, urlunsplit
 
 DEFAULT_PORTS = {"http": 80, "https": 443}
+VARIABLE = "{{"  # {{HOMEPAGE_VAR_HOST}}: only Homepage knows what it says
 
 
 def follows(link: dict, auto: bool) -> bool:
@@ -35,6 +37,12 @@ def _with(href: str, scheme: str, netloc: str) -> str:
     return urlunsplit((scheme or parts.scheme, netloc, parts.path, parts.query, parts.fragment))
 
 
+def _renamed(href: str, host: str, ip: str) -> str:
+    """The same address at another host, its port and path kept."""
+    netloc = re.sub(re.escape(host), ip, urlsplit(href).netloc, count=1, flags=re.I)
+    return _with(href, "", netloc)
+
+
 def now_of(found: dict, library) -> dict:
     """What an entry takes from it: its address, the icon a file can name (a
     label's, or the logo library's), and for a device its address in numbers."""
@@ -47,7 +55,7 @@ def _href(entry: dict, seen: dict, now: dict) -> str:
     if now["ip"]:
         # A device: only its address in numbers is followed, not which of its pages answered.
         if host and host == seen.get("ip") and now["ip"] != seen.get("ip"):
-            return _with(entry["href"], "", urlsplit(entry["href"]).netloc.replace(host, now["ip"], 1))
+            return _renamed(entry["href"], host, now["ip"])
         return ""
     if (
         now["href"]
@@ -84,6 +92,31 @@ def changes(entry: dict, seen: dict | None, now: dict, moved: str = "") -> dict:
     ):
         found["icon"] = now["icon"]
     return {key: value for key, value in found.items() if value and value != entry.get(key, "")}
+
+
+def _elsewhere(entry: dict, href: str, hosts: set, ports: list | None) -> bool:
+    place = _place(entry["href"])
+    if not place[0] or VARIABLE in entry["href"] or place == _place(href):
+        return False
+    return place[0] not in hosts or (ports is not None and place[1] not in ports)
+
+
+def differs(entry: dict, href: str, address: str, hosts: set, ports: list | None = None) -> dict:
+    """{"href", "ping"}: what of an entry matched by hand is the address of something
+    else, as it would be for what it was matched to. href: the page of that; address:
+    its machine's, or a device's own in numbers; hosts: all it goes by; ports: those a
+    container publishes, none for a device, whose port in the entry is kept. What the
+    entry leaves out, or has in a variable of Homepage's, is no difference."""
+    found, ping = {}, entry["ping"]
+    if _elsewhere(entry, href, hosts, ports):
+        if ports is None:
+            found["href"] = _renamed(entry["href"], _place(entry["href"])[0], address)
+        elif href:
+            found["href"] = _with(entry["href"], *_parts(href))
+    if ping and VARIABLE not in ping:
+        host = _place(ping)[0] or ping.lower()
+        found["ping"] = "" if host in hosts | {_place(href)[0]} else address
+    return {key: value for key, value in found.items() if value}
 
 
 def _parts(href: str) -> tuple[str, str]:

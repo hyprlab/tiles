@@ -14,6 +14,7 @@ import { editDraft, neverSaved } from "./drafts.js";
 import { entryOf, factsOf, model, tell } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu, pickFound } from "./match.js";
+import { offerAddress } from "./match-address.js";
 import { chooseFor, matchOf, matchTo } from "./place.js";
 import { app, changed, onChange, selected } from "./store.js";
 import { toastError } from "./toast.js";
@@ -117,6 +118,7 @@ async function chose(id, found) {
     item.config = { ...made.config, ...item.config };
   });
   changed("history");   // the fields show it
+  await offerAddress(id, found);   // what it already had may be somewhere else
 }
 
 $("#found-keep").addEventListener("change", (e) => {
@@ -138,6 +140,6 @@ $("#found-unlink").addEventListener("click", () => {
 onChange((why) => { if (["select", "edit", "found", "load", "saved", "history"].includes(why)) draw(); });
 $("#found-quiet").addEventListener("change", (e) => alone && tell("/api/dynamic/notify", { entry: alone.key, notify: e.target.checked }));
 $("#found-match").addEventListener("click", (e) => {
-  if (alone) matchMenu(e.currentTarget, alone);
+  if (alone) matchMenu(e.currentTarget, alone, app.selected);
   else if (added) pickFound(e.currentTarget, (found) => chose(added, found));
 });

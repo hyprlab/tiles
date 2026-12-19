@@ -2,7 +2,7 @@
 which container or device and whether it is kept up to date, what is ignored,
 and what is decided in Notifications."""
 
-from dynamic import choices, follow, machines
+from dynamic import apps, choices, follow, machines
 from dynamic.tank import SET_ASIDE, Tank, current
 from dynamic.tank_words import described
 
@@ -70,6 +70,29 @@ def place(dyn, body: dict) -> dict:
         return {"name": found["name"], "entry": entry, "config": config}
 
 
+def _anything(dyn, key: str) -> dict:
+    """Something found, whether or not an entry is it. Raises ValueError."""
+    paired = dyn.paired()
+    everything = [*paired.unplaced, *(row["found"] for row in paired.rows if row["found"])]
+    found = next((app for app in everything if app["key"] == key), None)
+    if found is None:
+        raise ValueError("That is no longer there. Reload the page.")
+    return found
+
+
+def differs(dyn, body: dict) -> dict:
+    """What of an entry's address and ping (href, ping) isn't where what it is being
+    matched to was found, as it would be there. Raises ValueError."""
+    entry = {key: str(body.get(key) or "") for key in ("href", "ping")}
+    with dyn.lock:
+        found = _anything(dyn, str(body.get("key") or ""))
+        if found["source"] == "device":
+            return follow.differs(entry, found["href"], found["ip"], set(found["hosts"]))
+        machine = dyn.by_id().get(found["machine"], {})
+        address = machine.get("address") or ""
+        return follow.differs(entry, found["href"], address, apps.hosts(machine), found["ports"])
+
+
 def placed(dyn, body: dict):
     """What place() offered, or a new entry was matched to in the panel, is in the
     file now: that entry is what was found, and is kept up to date from now on
@@ -79,11 +102,7 @@ def placed(dyn, body: dict):
     if not entry.startswith("s:services:"):
         raise ValueError("That isn't an entry of services.yaml. Reload the page.")
     with dyn.lock:
-        paired = dyn.paired()
-        everything = [*paired.unplaced, *(row["found"] for row in paired.rows if row["found"])]
-        found = next((app for app in everything if app["key"] == str(body.get("key") or "")), None)
-        if found is None:
-            raise ValueError("That is no longer there. Reload the page.")
+        found = _anything(dyn, str(body.get("key") or ""))
         now = follow.now_of(found, dyn.icons.from_library)
         kept = body.get("keep", True) is not False
         told = {} if kept or "notify" not in body else {"notify": bool(body["notify"])}

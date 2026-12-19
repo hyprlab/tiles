@@ -71,6 +71,14 @@ function entryKey(entries, id) {
   return rows[nth] ? rows[nth].key : null;
 }
 
+// The other way round: the item an entry the server lists is, as the page has it now.
+export function itemFor(entries, entry) {
+  const alike = (each) => each.group === entry.group && each.name === entry.name;
+  const nth = entries.filter(alike).findIndex((row) => row.key === entry.key);
+  return groups().filter((group) => group.name === entry.group)
+    .flatMap((group) => group.items.filter((each) => each.name === entry.name))[nth] || null;
+}
+
 // What was saved is what was found. What was undone first is never told.
 async function linkSaved() {
   const d = app.docs.services;

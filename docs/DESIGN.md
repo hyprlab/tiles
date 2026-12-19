@@ -129,7 +129,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
 | `dashboard-config`, `dashboard`, `dash-sides`, `dash-tile`, `dash-peek`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, services or bookmarks, each link on it and the card by one, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
-| `found`, `tank`, `place`, `link-field`, `match` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, and saying by hand what one is |
+| `found`, `tank`, `place`, `link-field`, `match`, `match-address` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, saying by hand what one is, and asking whether to update its address then |
 | `found-panel`, `found-data`, `found-kinds`, `found-chips`, `found-peek` | Found services beside the board: what it is showing, the kind it lists, its chips and the card shown by one |
 | `found-settings`, `machines` | Settings > Machines: the machines asked, the connector for another, and when to ask |
 | `panel`, `sides`, `grip` | Sliding either panel in and out, the panels on the right taking turns, and dragging one wider |

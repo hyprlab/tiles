@@ -3,7 +3,7 @@
  * tiles or a list. Something found is dragged into a section to become an entry
  * there, or clicked to choose one; like any other edit it is undone with Undo and
  * saved with the rest (place.js). One that is an entry already is matched to it from
- * the same menu, which changes nothing in the file (match.js). Nothing goes anywhere by itself. */
+ * the same menu, which changes nothing in the file but its address, if agreed to (match.js). Nothing goes anywhere by itself. */
 import { $, h, setChildren, setText } from "./dom.js";
 import { letGo, lift, settleClick, sortable } from "./drag.js";
 import { chip, forgetChips } from "./found-chips.js";

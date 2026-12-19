@@ -137,6 +137,7 @@ def as_app(device: dict, router: str) -> dict:
         "ty", ""
     )
     name = name_of(device)
+    named = str(device.get("named") or "").lower()
     return {
         "key": f"d:{device.get('mac') or device['ip']}",
         "source": "device",
@@ -149,6 +150,7 @@ def as_app(device: dict, router: str) -> dict:
         "typed": "device",
         "level": level,
         "ip": device["ip"],
+        "hosts": sorted({device["ip"], named, named.split(".")[0]} - {""}),
         "mac": device.get("mac", ""),
         "machine": "",
         "slugs": [*_logos(device), catalog.slug(name)],
@@ -169,11 +171,10 @@ def known_as(device: dict, app: dict) -> dict:
     ]
     called = [each for each in said if each and not ID_LIKE.fullmatch(each.strip())]
     names = {catalog.slug(each) for each in [*called, _short(device.get("named", ""))] if each}
-    named = str(device.get("named") or "").lower()
     return {
         "key": app["key"],
         "ip": device["ip"],
-        "hosts": {device["ip"], named, named.split(".")[0]} - {""},
+        "hosts": set(app["hosts"]),
         "ports": {page["port"] for page in device.get("web", [])},
         "names": names,
         "titles": {catalog.slug(_title(device))} - {""},

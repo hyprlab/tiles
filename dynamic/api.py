@@ -48,6 +48,10 @@ def _for_the_page(bp: Blueprint, dyn):
     def place():
         return jsonify(edits.place(dyn, _sent()))
 
+    @bp.post("/api/dynamic/differs")
+    def differs():
+        return jsonify(change=edits.differs(dyn, _sent()))
+
     @bp.post("/api/dynamic/placed")
     def placed():
         edits.placed(dyn, _sent())

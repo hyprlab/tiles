@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- Matching a service to something found at another address asks whether to update the
+  service's address and ping. **Leave it** matches it and keeps them as they are.
+
 ## [2.15.0] - 2026-12-19
 
 ### Added

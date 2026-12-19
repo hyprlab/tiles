@@ -125,6 +125,11 @@ def beside_the_panel(page, chip):
     assert abs(box["x"] + box["width"] + 10 - edge) < 1 and abs(box["y"] - at["y"]) < 1
 
 
+def leave_address(page):
+    """What was matched is at another address: the entry's stays as it is."""
+    page.locator("#ask").get_by_role("button", name="Leave it").click()
+
+
 def settings(page, pane="machines"):
     """Settings > Machines, or another pane. Beside a dashboard the sidebar is a drawer."""
     if page.locator("#menu-open").is_visible():

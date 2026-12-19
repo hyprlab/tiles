@@ -83,3 +83,19 @@ def test_a_device_is_on_the_network_its_machine_names(lab, nas, monkeypatch):
     assert pfsense["where"] == "10.0.0.0/24" and pfsense["network"] == "10.0.0.0/24"
     (item,) = lab.get("/tank")["waiting"]
     assert item["title"] == "Nas2 was found on 10.0.0.0/24"
+
+
+def test_matching_says_what_of_an_entrys_address_differs(lab, nas, monkeypatch):
+    _looking(lab, nas, monkeypatch, FOUND)
+    keys = {app["name"]: app["key"] for app in lab.get("/setup")["unplaced"]}
+
+    def differs(name, **entry):
+        return lab.post("/differs", {"key": keys[name], **entry}).get_json()["change"]
+
+    assert differs("Mine", href="http://10.0.0.9:8080/a") == {"href": "http://10.0.0.5:8080/a"}
+    assert differs("Mine", href="http://10.0.0.5:8080/a", ping="10.0.0.5") == {}
+    assert differs("pfSense", href="https://10.0.0.2:8443", ping="10.0.0.2") == {
+        "href": "https://10.0.0.1:8443",
+        "ping": "10.0.0.1",
+    }
+    assert lab.post("/differs", {"key": "c:gone"}).status_code == 400

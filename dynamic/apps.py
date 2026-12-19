@@ -194,14 +194,15 @@ def _where(href: str) -> tuple[str, int | None]:
         return "", None
 
 
-def _hosts(machine: dict) -> set[str]:
+def hosts(machine: dict) -> set[str]:
+    """What a machine goes by in an address."""
     return {str(machine.get(key) or "").lower() for key in ("address", "name")} - {""}
 
 
 def _is(entry: dict, app: dict, machines: dict, how: str) -> bool:
     """Whether a file's entry and a container are the same app, by one test."""
     host, port = _where(entry["href"])
-    here = _hosts(machines.get(app["machine"], {}))
+    here = hosts(machines.get(app["machine"], {}))
     if how == "container":
         return bool(entry["container"]) and entry["container"] == app["container"]
     if how == "address":
@@ -216,7 +217,7 @@ def moved(entry: dict, app: dict, machines: dict) -> str:
     """The container's address, when the entry has one on its machine that
     nothing there answers at any more; else ""."""
     host, port = _where(entry["href"])
-    gone = host in _hosts(machines.get(app["machine"], {})) and port not in (None, *app["ports"])
+    gone = host in hosts(machines.get(app["machine"], {})) and port not in (None, *app["ports"])
     return app["href"] if gone and app["href"] and app["href"] != entry["href"] else ""
 
 

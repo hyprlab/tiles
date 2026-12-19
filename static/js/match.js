@@ -2,12 +2,14 @@
  * anything found by itself: a container or a device that no entry is yet, picked
  * from a list that narrows as you type, for one saved or still being added; or,
  * from Notifications and Found services, the other way round. From then on the entry is kept up to
- * date with it, as one made from it in Found services is. */
+ * date with it, as one made from it in Found services is; and one whose address is
+ * another is asked about at once (match-address.js). */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
 import { model, whereIs } from "./found.js";
+import { offerAddress } from "./match-address.js";
 import { openMenu } from "./menu.js";
-import { itemOf, placedKeys } from "./place.js";
+import { itemFor, placedKeys } from "./place.js";
 import { toast, toastError } from "./toast.js";
 
 // What is worth offering first: what isn't hidden, then by name.
@@ -23,10 +25,11 @@ function detail(found) {
   return facts.filter(Boolean).join(" · ");
 }
 
-async function match(row, found) {
+async function match(row, id, found) {
   try {
     await api("/api/dynamic/placed", { body: { entry: row.key, key: found.key } });
     await loadSetup();
+    await offerAddress(id, found);
     toast(`${row.name} is ${found.name}, ${whereIs(found)}`);
   } catch (err) {
     toastError(err);
@@ -52,8 +55,8 @@ export async function pickFound(anchor, run) {
   openMenu(anchor, entries, { align: "start", find: "Find what it is" });
 }
 
-// row: the entry, as the server lists it (found.js, entryOf).
-export const matchMenu = (anchor, row) => pickFound(anchor, (found) => match(row, found));
+// row: the entry, as the server lists it (found.js, entryOf); id: its item in the page.
+export const matchMenu = (anchor, row, id) => pickFound(anchor, (found) => match(row, id, found));
 
 // ————— The other way round: which entry something found is —————
 
@@ -109,13 +112,17 @@ async function listed(item) {
 }
 
 async function tie(entry, found, after) {
+  const item = itemFor(model.entries, entry);
   try {
     await api("/api/dynamic/placed", { body: { entry: entry.key, key: found.key } });
-    toast(`${entry.name} is ${found.name} now`);
   } catch (err) {
     toastError(err);
+    await after();
+    return;
   }
   await after();
+  if (item) await offerAddress(item.id, found);
+  toast(`${entry.name} is ${found.name} now`);
 }
 
 // found: something that no entry is, as the server lists it. What a menu of the
@@ -128,7 +135,7 @@ export function entriesFor(found, after) {
     return null;
   }
   const rows = free.map((entry) => {
-    const config = (itemOf(entry) || {}).config || {};
+    const config = (itemFor(model.entries, entry) || {}).config || {};
     return { entry, config, alike: likeness(found, config, entry.name) };
   });
   rows.sort((a, b) => b.alike - a.alike || a.entry.name.localeCompare(b.entry.name));

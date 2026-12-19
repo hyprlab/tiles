@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import PHONE, tile
-from .lab import NAS, SERVICES, running
+from .lab import NAS, SERVICES, leave_address, running
 
 
 def test_it_opens_on_the_right_and_takes_turns_with_the_other_panels(site, lab):
@@ -145,6 +145,7 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     expect(offered.filter(visible=True)).to_have_count(1)
     page.fill(".menu-find", "")
     offered.first.click()
+    leave_address(page)
     # It is in services.yaml now, so nothing is left to say of it, done or not.
     expect(page.locator("#tank-waiting")).to_have_count(0)
     expect(page.locator(".tank-item", has_text="Radarr")).to_have_count(0)
