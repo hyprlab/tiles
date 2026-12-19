@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.16.0] - 2026-12-19
+
 ### Added
 - Matching a service to something found at another address lists what would change, as it
   is and as it would be, and asks in the same menu whether to update the address, leave
