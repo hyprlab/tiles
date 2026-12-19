@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.15.0] - 2026-12-19
+
 ### Added
 - Something in **Found services** can be matched to a service you already have, without
   adding it to a section first: click it or right-click it and choose **Match to a
