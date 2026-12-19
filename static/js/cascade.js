@@ -5,11 +5,11 @@
 import { $, $$ } from "./dom.js";
 
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-// Half a second in all (the maintainer, 2026-12-19): the fade, the last one's turn, its rise.
-const RISE = { duration: 250, easing: "cubic-bezier(.22, .61, .36, 1)", fill: "backwards" };
-const ACROSS = 50;    // ms from the left edge to the right
-const DOWN = 140;     // and from the top to the foot of the screen
-const FADE = { duration: 60, easing: "ease-out", fill: "forwards" };
+// 700 ms in all (the maintainer, 2026-12-19): the fade, the last one's turn, its rise.
+const RISE = { duration: 350, easing: "cubic-bezier(.22, .61, .36, 1)", fill: "backwards" };
+const ACROSS = 70;    // ms from the left edge to the right
+const DOWN = 200;     // and from the top to the foot of the screen
+const FADE = { duration: 80, easing: "ease-out", fill: "forwards" };
 const grid = $("#dash-groups");
 
 const root = document.documentElement;
