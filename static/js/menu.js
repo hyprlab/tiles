@@ -1,8 +1,15 @@
 /* A menu at a button, or where the pointer is. */
-import { GAP, point } from "./arrow.js";
+import { GAP, point, snap } from "./arrow.js";
 import { $$, h, svg } from "./dom.js";
 import { slideTo } from "./menu-slide.js";
 import { toastError } from "./toast.js";
+
+// Its corners are round for 14px, and the triangle is 17px across: it stands this far
+// from them, or at least clear of the curve where the window leaves no room for that.
+const CLEAR = 27;
+const LEAST = 23;
+// How far a menu reaches past something of this size, for the triangle to be at its middle.
+const past = (size) => Math.max(0, CLEAR - size / 2);
 
 let open = null;
 
@@ -60,20 +67,20 @@ function finder(list, placeholder) {
 
 // Under what it belongs to, or over it when there is no room below, and always
 // on screen, with a triangle to it. Its right edge is the anchor's, or with align
-// "start" its left; at a point, it starts there. beside: to the left of that instead,
-// where there is room.
+// "start" its left, or a little past it when that is small or a point. beside: to the
+// left of that instead, where there is room.
 function place(el, at, align, beside) {
   if (beside && placeLeft(el, beside)) return;
   const box = at instanceof Element ? at.getBoundingClientRect() : { left: at.x, right: at.x, top: at.y, bottom: at.y, width: 0, height: 0 };
-  const wanted = align === "start" || !(at instanceof Element) ? box.left : box.right - el.offsetWidth;
+  const wanted = align === "start" || !(at instanceof Element) ? box.left - past(box.width) : box.right - el.offsetWidth + past(box.width);
   const below = box.bottom + GAP + el.offsetHeight < innerHeight;
-  el.style.left = `${Math.max(8, Math.min(wanted, innerWidth - el.offsetWidth - 8))}px`;
-  el.style.top = `${below ? box.bottom + GAP : Math.max(8, box.top - el.offsetHeight - GAP)}px`;
-  point(el, box, below ? "below" : "above");
+  el.style.left = `${snap(Math.max(8, Math.min(wanted, innerWidth - el.offsetWidth - 8)))}px`;
+  el.style.top = `${snap(below ? box.bottom + GAP : Math.max(8, box.top - el.offsetHeight - GAP))}px`;
+  point(el, box, below ? "below" : "above", LEAST);
 }
 
-// To the left of what it is about, its top level with it, with the triangle to
-// it; false when there is no room there.
+// To the left of what it is about, its top level with it or a little over, with the
+// triangle to it; false when there is no room there.
 function placeLeft(el, beside) {
   const box = beside instanceof Element ? beside.getBoundingClientRect() : beside;
   el.classList.add("menu--beside");
@@ -82,9 +89,9 @@ function placeLeft(el, beside) {
     el.classList.remove("menu--beside");
     return false;
   }
-  el.style.left = `${left}px`;
-  el.style.top = `${Math.max(8, Math.min(box.top, innerHeight - el.offsetHeight - 8))}px`;
-  point(el, box, "left");
+  el.style.left = `${snap(left)}px`;
+  el.style.top = `${snap(Math.max(8, Math.min(box.top - past(box.height), innerHeight - el.offsetHeight - 8)))}px`;
+  point(el, box, "left", LEAST);
   return true;
 }
 

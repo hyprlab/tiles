@@ -118,11 +118,14 @@ def carry(page, thing, onto):
 
 
 def beside_the_panel(page, chip):
-    """Its menu: out of the panel and level with the chip, its triangle on the edge."""
+    """Its menu: out of the panel and by the chip, its triangle on the edge and at the
+    chip's middle, clear of the menu's round corner."""
     menu, edge = page.locator(".menu"), page.locator("#found-panel").bounding_box()["x"]
     expect(menu).to_have_attribute("data-arrow", "left")
     box, at = menu.bounding_box(), chip.bounding_box()
-    assert abs(box["x"] + box["width"] + 10 - edge) < 1 and abs(box["y"] - at["y"]) < 1
+    assert abs(box["x"] + box["width"] + 9 - edge) < 1
+    assert abs(at["y"] + at["height"] / 2 - box["y"] - 27) < 1
+    assert abs(menu.evaluate("el => parseFloat(el.style.getPropertyValue('--arrow-at'))") - 27) < 1
 
 
 def leave_address(page):

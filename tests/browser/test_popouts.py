@@ -23,12 +23,15 @@ def test_a_menu_points_at_its_button_or_the_pointer(page):
     tip = page.locator(".menu").evaluate(TIP)
     assert tip["side"] == "below" and tip["content"] == '""'
     assert abs(tip["left"] + tip["at"] - middle(button)[0]) < 1
+    # Clear of the round corner, however small the button.
+    assert tip["right"] - tip["left"] - tip["at"] >= 23
     page.keyboard.press("Escape")
     expect(page.locator(".menu")).to_have_count(0)
     films = tile(page, "Plex").bounding_box()
     page.mouse.click(films["x"] + 60, films["y"] + 10, button="right")
     tip = page.locator(".menu").evaluate(TIP)
-    assert tip["side"] in ("below", "above") and abs(tip["left"] + tip["at"] - (films["x"] + 60)) < 15
+    assert tip["side"] in ("below", "above") and abs(tip["left"] + tip["at"] - (films["x"] + 60)) < 1
+    assert tip["at"] >= 23
 
 
 def test_a_card_points_at_its_chip(site, lab):
@@ -64,3 +67,13 @@ def test_the_default_view_is_named_plainly(page):
     expect(field.locator(".hint")).to_have_count(0)
     expect(page.locator("#settings-appearance h4", has_text="layout")).to_have_text("Edit mode layout")
     expect(page.locator("#settings-appearance .setting").last.locator("p.text")).to_have_count(0)
+
+
+def test_on_a_scaled_screen_a_menu_and_its_triangle_are_on_whole_pixels(site, lab):
+    lab.connect()
+    page = site.open("/?view=services", device_scale_factor=1.7)
+    page.click("#found-open")
+    page.locator("#bin-found .app-chip", has_text="Garage").click()
+    style = "el => [el.style.left, el.style.top, el.style.getPropertyValue('--arrow-at')].map(parseFloat)"
+    for at in page.locator(".menu").evaluate(style):
+        assert abs(at * 1.7 - round(at * 1.7)) < 0.01

@@ -17,6 +17,8 @@ of these sections.
 ### Fixed
 - **Match to…** opens on the first click after typing the address of a service that has no
   name yet.
+- The triangle of a menu no longer runs into its rounded corner.
+- Two highlighted entries of a menu no longer touch.
 
 ## [2.15.0] - 2026-12-19
 

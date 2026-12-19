@@ -128,6 +128,12 @@ def test_one_at_another_address_is_updated_when_agreed_to(site, lab):
     expect(page.locator(".menu-changes del")).to_have_text(["http://old.test:5001/log", "old.test"])
     expect(page.locator(".menu-changes ins")).to_have_text(["http://nas.test:5000/log", "nas.test"])
     assert entry_of(lab, "Films")["found"] and page.locator("dialog[open]").count() == 0
+    # The one in focus and the one pointed at are both lit: they don't touch.
+    update, leave = (
+        page.get_by_role("menuitem", name=f"Match and {each} the") for each in ("update", "leave")
+    )
+    over, under = update.bounding_box(), leave.bounding_box()
+    assert under["y"] - over["y"] - over["height"] == 4
     page.get_by_role("menuitem", name="Match and update the address").click()
     expect(page.get_by_role("status")).to_contain_text("Car log is Garage now")
     # Written by itself, to the one picked of two by that name, and taken back with Undo.

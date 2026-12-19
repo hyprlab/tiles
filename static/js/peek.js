@@ -2,7 +2,7 @@
  * rests on it or the keyboard is on it, with a triangle to it. Gone the moment it
  * is pressed or anything scrolls. Found services shows one for each chip
  * (found-peek.js), the dashboard one for each link (dash-peek.js). */
-import { GAP, point } from "./arrow.js";
+import { GAP, point, snap } from "./arrow.js";
 import { h, setChildren, svg } from "./dom.js";
 import { paint } from "./icon-render.js";
 
@@ -50,8 +50,8 @@ function place(card, el, choose, fitting) {
   const sides = typeof choose === "function" ? choose() : choose;
   const side = sides.find((each) => trial(card, at, fit, each).fits) || sides.at(-1);
   const { left, top, width, height } = trial(card, at, fit, side);
-  card.style.left = `${within(left, width, innerWidth)}px`;
-  card.style.top = `${within(top, height, innerHeight)}px`;
+  card.style.left = `${snap(within(left, width, innerWidth))}px`;
+  card.style.top = `${snap(within(top, height, innerHeight))}px`;
   point(card, at, side);
 }
 

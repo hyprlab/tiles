@@ -40,7 +40,7 @@
 /* Above the triangle, so an entry pointed at shows over it. Its scrollbar is
    square: kept in from the menu's rounded corners by a margin, which the padding
    makes up for, since clipping the menu would cut off the triangle. */
-.menu-list { position: relative; max-height: min(640px, 100dvh - 40px); overflow-y: auto; margin: 6px 2px; padding: 0 4px; border-radius: inherit; }
+.menu-list { display: grid; align-content: start; gap: 4px; position: relative; max-height: min(640px, 100dvh - 40px); overflow-y: auto; margin: 6px 2px; padding: 0 4px; border-radius: inherit; }
 .menu-finder + .menu-list { max-height: min(420px, 70vh); }
 /* One page of it, or while it goes to a submenu or back two, side by side
    (menu-slide.js). Clipped here, so the triangle outside isn't. */
@@ -112,7 +112,7 @@
 .menu-back .i { position: absolute; left: 10px; }
 .menu button:disabled { opacity: .4; pointer-events: none; }
 .menu .is-danger, .menu .is-danger .i { color: var(--danger); }
-.menu hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
+.menu hr { width: calc(100% - 8px); margin: 2px 4px; border: 0; border-top: 1px solid var(--line); }
 /* A long list, narrowed by typing: the field stays at its top. */
 .menu:has(.menu-find) { width: 300px; }
 /* The field over a long list, outside what scrolls (menu.js, finder). */

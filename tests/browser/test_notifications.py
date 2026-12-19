@@ -181,7 +181,7 @@ def beside_the_panel(page, item):
     panel's edge, and as wide as any other list opened from a notification."""
     menu, beside = page.locator(".menu"), item.bounding_box()
     box, edge = menu.bounding_box(), page.locator("#tank").bounding_box()["x"]
-    assert abs(box["x"] + box["width"] + 10 - edge) < 1 and abs(box["y"] - beside["y"]) < 1
+    assert abs(box["x"] + box["width"] + 9 - edge) < 1 and abs(box["y"] - beside["y"]) < 1
     assert box["width"] == 340
     expect(menu).to_have_attribute("data-arrow", "left")
     # Only the list scrolls, under the field and its scrollbar with it.
