@@ -21,7 +21,7 @@ of these sections.
 - A whole section can be moved to the bookmarks, and a category to the services: drag it
   by its heading, or in the sidebar, onto **Bookmarks** or **Services**, or choose
   **Move to Bookmarks** in its `...` menu.
-- **Services** and **Bookmarks** at the top of the dashboard switch between the two, as
+- **Services** and **Bookmarks** in the bar over the dashboard switch between the two, as
   does the key `B`. It opens on the one it showed last, **Edit Mode** opens the file
   being looked at, and finding still looks through both. With only one of them to show,
   there is nothing to switch.
@@ -31,8 +31,12 @@ of these sections.
 ### Changed
 - Bookmarks are no longer below the services on the dashboard, but a page of their own
   there.
+- On a phone, **Refresh all**, **Customize** and **Full screen** are under **More** in the
+  dashboard's bar.
 
 ### Fixed
+- The chosen mode in the dashboard's bar takes the color of the dashboard in dark looks,
+  where it was a grey that went with none of them.
 - In the list layout, what is dragged is a card that holds its icon and words. They
   spilled over the edge of one as wide and as low as the row.
 

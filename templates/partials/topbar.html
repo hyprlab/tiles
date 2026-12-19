@@ -14,11 +14,16 @@
   <span class="topbar-sep edit-only"></span>
   <button class="iconbtn wide-only edit-only" id="select-many" aria-label="Select several" aria-pressed="false" title="Select several to move or delete">{{ icon("select") }}</button>
   <button class="iconbtn wide-only edit-only" id="show-yaml" aria-label="Edit the YAML" aria-pressed="false" title="Edit the YAML">{{ icon("code") }}</button>
+  <div class="seg dash-sides" id="dash-sides" role="group" aria-label="Show" hidden>
+    {% for side, label in (("services", "Services"), ("bookmarks", "Bookmarks")) %}
+    <button data-side="{{ side }}" aria-label="{{ label }}" title="{{ label }} (B)">{{ icon(side) }}<b>{{ label }}</b></button>
+    {% endfor %}
+  </div>
   <div class="seg seg--icons" role="group" aria-label="Mode">
     <button data-mode="dashboard" aria-label="Dashboard Mode" title="Dashboard Mode">{{ icon("dashboard") }}</button>
     <button data-mode="edit" aria-label="Edit Mode" title="Edit Mode">{{ icon("edit") }}</button>
   </div>
-  <button class="iconbtn bar-more edit-only" id="bar-more" aria-label="More" title="More" aria-haspopup="menu">{{ icon("more") }}</button>
+  <button class="iconbtn bar-more" id="bar-more" aria-label="More" title="More" aria-haspopup="menu">{{ icon("more") }}</button>
   <button class="iconbtn edit-only" id="found-open" aria-label="Found services" aria-pressed="false"
     title="Found services">{{ icon("server") }}</button>
   <button class="iconbtn tank-open" id="tank-open" aria-label="Notifications" aria-pressed="false" title="Notifications">

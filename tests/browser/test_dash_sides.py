@@ -1,4 +1,4 @@
-"""Services or Bookmarks, at the top of the dashboard."""
+"""Services or Bookmarks, in the bar over the dashboard."""
 
 import pytest
 from playwright.sync_api import expect
@@ -148,8 +148,40 @@ def test_undo_is_for_the_side_shown(site, dash):
 
 def test_on_a_phone(site):
     page = site.open("/?view=dashboard", viewport=PHONE, has_touch=True)
-    box = page.locator("#dash-sides .seg").bounding_box()
-    assert box["x"] >= 0 and box["x"] + box["width"] <= PHONE["width"]
+    # Every control is in the bar or under More, and nothing is past its edge.
+    boxes = [el.bounding_box() for el in page.locator(".topbar > :visible").all()]
+    assert all(box["x"] >= 0 and box["x"] + box["width"] <= PHONE["width"] for box in boxes)
+    expect(page.locator("#dash-recheck")).to_be_hidden()
+    page.click("#bar-more")
+    expect(page.get_by_role("menuitem")).to_have_text(["Refresh all", "Customize", "Full screen"])
+    page.get_by_role("menuitem", name="Customize").click()
+    expect(page.locator("#styler")).to_be_visible()
+    page.click("#styler-close")
     side(page, "bookmarks").tap()
     assert shown(page) == BOOKMARKS
     assert page.evaluate("document.querySelector('#main').scrollWidth") == PHONE["width"]
+
+
+@pytest.mark.parametrize("width", [1440, 820])
+def test_it_stands_left_of_the_modes(site, width):
+    page = site.open("/?view=dashboard", viewport={"width": width, "height": 800})
+    sides, modes = (page.locator(of).bounding_box() for of in ("#dash-sides", ".topbar .seg--icons"))
+    assert 0 < modes["x"] - sides["x"] - sides["width"] < 12
+    assert (sides["y"], sides["height"]) == (modes["y"], modes["height"])
+    expect(side(page, "services").get_by_text("Services")).to_be_visible(visible=width > 900)
+    page.click(".topbar [data-mode=edit]")
+    expect(page.locator("#dash-sides")).to_be_hidden()
+
+
+def test_what_is_chosen_takes_the_color_of_the_page(site):
+    page = site.open("/?view=dashboard", color_scheme="dark")
+    wear = (
+        "(page) => import('/static/js/dashboard-config.js').then((m) => m.tryStyle({ theme: 'dark', page }))"
+    )
+    page.evaluate(wear, "#0f172a")
+    for chosen in ("#dash-sides [aria-pressed=true]", ".topbar [data-mode][aria-pressed=true]"):
+        alpha = "(el) => Number(getComputedStyle(el).backgroundColor.match(/([\\d.]+)\\)$/)[1])"
+        page.wait_for_function(
+            f"(of) => {{ const a = ({alpha})(document.querySelector(of)); return a > 0.1 && a < 0.3; }}",
+            arg=chosen,
+        )

@@ -151,7 +151,8 @@ option needs a line in the first, a control in `templates/partials/styler.html` 
 test checks that each has one), and its effect in one of the other two.
 
 Colors go through the tokens above, set again on `#main`, so nothing outside it
-changes. `data-tone` gives a part of the page the other theme.
+changes. `data-tone` gives a part of the page the other theme. What is
+raised in the bar is a tint of the text, not a grey, so it suits any page color.
 
 ## Keyboard and phones
 
@@ -159,4 +160,5 @@ Every action has a key, listed in Settings > Shortcuts; add a new one there too.
 Focus is always visible. Under 1000px the sidebar folds into a drawer, as it does beside the
 dashboard at any width unless it is asked to stay (`has-drawer`, `views.js`). Under
 760px the panel takes the whole screen. The bar drops controls by the room it
-has, not by the window's width, since the panel may be open beside it.
+has, not by the window's width, since the panel may be open beside it; what goes is
+under More.

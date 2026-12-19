@@ -41,7 +41,7 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   widget. It opens to the right, or to the left by the edge of the window, and can
   be turned off in Settings > Dashboard. Its refresh button checks the service again
   at once; the one in the bar checks everything.
-- **Services and bookmarks, a page each:** a control at the top switches between them,
+- **Services and bookmarks, a page each:** a control in the bar switches between them,
   and finding looks through both.
 - **The server and the day:** CPU, memory, disk, the time and the weather, each of
   which can be turned off.

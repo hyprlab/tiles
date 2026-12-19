@@ -265,8 +265,8 @@ To have the app always open on one view, on every device, choose it at Settings 
 Appearance > **Default view after login**: the dashboard, or the editor as tiles or as a list. A
 link that names a view still opens that view.
 
-- **Services or bookmarks:** the control at the top switches between the two, as does
-  the key `B`. The dashboard opens on the one it showed last in this browser, and
+- **Services or bookmarks:** the control in the bar, beside the two modes, switches
+  between them, as does the key `B`. The dashboard opens on the one it showed last in this browser, and
   **Edit Mode** opens the file of the one you're looking at. With no bookmarks, or
   no services, the control isn't there.
 - **Find:** press `/` and type. It looks through services and bookmarks alike. `Enter` opens the first match. With a search
@@ -277,7 +277,7 @@ link that names a view still opens that view.
   the change as you make it, until you press **Save** in the panel. To add and arrange things, go to
   Services or Bookmarks. What is in a group inside a group has no pencil: it can only be
   edited in the file.
-- **Full screen:** the button at the top right, or `F`. After three seconds
+- **Full screen:** the button at the top right, under **More** on a phone, or `F`. After three seconds
   without the mouse or the keyboard, the bar and the pointer go away.
 - **Service status:** a chip for each check a service has: the state of its
   container first, then Site monitor, with Ping always at the far right.

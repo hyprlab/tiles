@@ -1,4 +1,4 @@
-/* Services or Bookmarks: which of the two the dashboard shows, chosen at its top.
+/* Services or Bookmarks: which of the two the dashboard shows, chosen in the bar.
  * It is the file in front, so Edit Mode opens the one being looked at. Finding looks
  * through both, so then neither is chosen; with only one of them to show there is
  * nothing to choose. */

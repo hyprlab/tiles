@@ -59,16 +59,6 @@ button.stat:disabled { cursor: default; }
   .stat[data-stat="clock"], .stat[data-stat="weather"] { flex: 1 0 100%; }
 }
 
-/* ————— Services or bookmarks (dash-sides.js) ————— */
-.dash-sides { margin: 0 10px 26px; }
-.dash-sides[hidden] { display: none; }
-.dash-sides .seg button { height: 32px; padding: 0 14px; }
-@container main (max-width: 560px) {
-  .dash-sides { margin-inline: 4px; }
-  .dash-sides .seg { display: flex; }
-  .dash-sides .seg button { flex: 1; }
-}
-
 /* ————— Sections ————— */
 /* As many side by side as were asked for, while each has room to be read. */
 .dash-groups {
@@ -198,6 +188,21 @@ html.is-idle .dash-edit { opacity: 0 !important; }
 /* ————— The bar ————— */
 .is-dashboard .topbar { border-bottom-color: transparent; transition: transform .3s var(--ease), opacity .3s; }
 .main[data-backdrop]:not([data-backdrop="plain"]) .topbar { background: color-mix(in srgb, var(--bg) 50%, transparent); backdrop-filter: blur(18px); }
+/* The chosen side of a control lets the page's color through, whichever it is: the
+   kit's grey is only right on the kit's own page. */
+.is-dashboard .main[data-tone="dark"] { --raised: color-mix(in srgb, var(--ink) 17%, transparent); }
+/* Services or bookmarks (dash-sides.js), in words while there is room. */
+.dash-sides, .is-dashboard .bar-more { display: none; }
+.is-dashboard .dash-sides { display: inline-flex; }
+.dash-sides b { font-weight: inherit; }
+@container main (max-width: 900px) {
+  .dash-sides b { display: none; }
+  .dash-sides button { padding: 0; width: 32px; }
+}
+@container main (max-width: 560px) {
+  .is-dashboard .topbar :is(#dash-recheck, #customize, #fullscreen) { display: none; }
+  .is-dashboard .topbar .bar-more { display: inline-grid; }
+}
 /* A blur or a shadow may be drawn again for every frame that moves. They wait
    until none does: in Firefox a hundred of them stutter. */
 html.is-gliding :is(.dash-tile, .dash-group, .dash-head, .stat) { --frost: none; --rise: none; }

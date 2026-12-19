@@ -131,7 +131,7 @@ html[data-theme="light"] .when-dark, html[data-theme="dark"] .when-light { displ
   .search { flex: 1; }
   .search input { padding-right: 8px; }
   .search kbd, .topbar-space, .topbar-sep, .topbar .wide-only { display: none; }
-  .topbar .bar-more { display: inline-grid; }
+  .shell:not(.is-dashboard) .bar-more { display: inline-grid; }
 }
 @container main (max-width: 560px) {
   .save-state { min-width: 50px; padding: 0 4px; }

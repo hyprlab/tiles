@@ -62,13 +62,19 @@ $("#redo").addEventListener("click", redo);
 state.addEventListener("click", resolve);
 $("#show-yaml").addEventListener("click", toggleYaml);
 $("#add-item").addEventListener("click", () => { if (app.filter) setFilter(""); addItem(); });
-// In a narrow bar, what has no room in it. Found services goes too on a phone.
+// In a narrow bar, what has no room in it. Found services goes too on a phone, and
+// there the dashboard's own buttons.
 const crowded = (el) => !el.hidden && getComputedStyle(el).display === "none";
-$("#bar-more").addEventListener("click", (e) => openMenu(e.currentTarget, [
+const instead = (id, label, icon) => (crowded($(id)) ? [{ label, icon, run: () => $(id).click() }] : []);
+$("#bar-more").addEventListener("click", (e) => openMenu(e.currentTarget, app.dashboard ? [
+  ...instead("#dash-recheck", "Refresh all", "refresh"),
+  ...instead("#customize", "Customize", "palette"),
+  ...instead("#fullscreen", "Full screen", "expand"),
+] : [
   { label: "Redo", icon: "redo", disabled: $("#redo").disabled, run: redo },
   { label: "Select several", icon: "select", run: toggleMarking },
   { label: "Edit the YAML", icon: "code", run: toggleYaml },
-  ...(crowded($("#found-open")) ? [{ label: "Found services", icon: "server", run: () => $("#found-open").click() }] : []),
+  ...instead("#found-open", "Found services", "server"),
 ]));
 
 // Dashboard Mode, or Edit Mode: the file last edited, laid out as Settings >
