@@ -201,6 +201,7 @@ def middle(box):
 def test_a_bookmark_has_nothing_to_check_again(site):
     site.write("bookmarks", "---\n- Reading:\n    - Docs: [{href: 'http://docs.lan'}]\n")
     page = opened(site, "dashboard")
+    page.click("#dash-sides [data-side=bookmarks]")
     page.locator(".dash-cell", has_text="Docs").hover()
     expect(page.locator("#dash-peek")).to_be_visible()
     expect(page.locator("#dash-peek .peek-action")).to_have_count(0)

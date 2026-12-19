@@ -9,7 +9,7 @@ import { dropUndo } from "./toast.js";
 export const app = {
   docs: { services: new Doc("services"), bookmarks: new Doc("bookmarks") },
   kind: "services",
-  dashboard: false,   // in front of both files; kind is the one last edited
+  dashboard: false,   // in front of both files; kind is the one it shows (dash-sides.js)
   selected: null,
   marking: false,      // several are being picked out (marks.js), and which
   marked: new Set(),
@@ -24,7 +24,7 @@ export const unsaved = () => Object.values(app.docs).filter((d) => d.changes().c
 const listeners = [];
 export const onChange = (fn) => listeners.push(fn);
 
-// why: "load", "edit", "history", "select", "mark", "filter", "saved" or "here".
+// why: "load", "edit", "history", "select", "side", "mark", "filter", "saved" or "here".
 export function changed(why, detail = {}) {
   listeners.forEach((fn) => fn(why, detail));
 }
@@ -35,12 +35,24 @@ export function edit(key, fn) {
   changed("edit");
 }
 
+// The other file in front. The dashboard opens on the one it showed last.
+function turnTo(kind) {
+  if (kind === app.kind) return false;
+  leave();
+  Object.assign(app, { kind, selected: null });
+  if (app.dashboard) keep("hg-side", kind);
+  return true;
+}
+
+// On the dashboard: services, or bookmarks.
+export function showSide(kind) {
+  dropUndo();
+  if (turnTo(kind)) changed("side");
+}
+
 // A change to one of the files from somewhere that shows both.
 export function editFile(kind, fn) {
-  if (kind !== app.kind) {
-    leave();
-    Object.assign(app, { kind, selected: null });
-  }
+  turnTo(kind);
   edit(null, fn);
 }
 
@@ -64,10 +76,7 @@ export function select(id, { focus = false } = {}) {
 
 // From the dashboard, where both kinds are.
 export function editItem(kind, id) {
-  if (kind !== app.kind) {
-    leave();
-    Object.assign(app, { kind, selected: null });
-  }
+  turnTo(kind);
   select(id);
 }
 
@@ -97,6 +106,7 @@ export function show(place, { push = true } = {}) {
   Object.assign(app, { kind: dashboard ? app.kind : place, dashboard, selected: null, filter: "", here: null });
   if (push) history.pushState({ place }, "", `/?view=${place}`);
   keep("hg-place", place);
+  if (dashboard) keep("hg-side", app.kind);
   const draw = () => {
     document.getElementById("main").scrollTo(0, 0);
     changed("load");

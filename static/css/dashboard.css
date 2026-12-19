@@ -59,6 +59,16 @@ button.stat:disabled { cursor: default; }
   .stat[data-stat="clock"], .stat[data-stat="weather"] { flex: 1 0 100%; }
 }
 
+/* ————— Services or bookmarks (dash-sides.js) ————— */
+.dash-sides { margin: 0 10px 26px; }
+.dash-sides[hidden] { display: none; }
+.dash-sides .seg button { height: 32px; padding: 0 14px; }
+@container main (max-width: 560px) {
+  .dash-sides { margin-inline: 4px; }
+  .dash-sides .seg { display: flex; }
+  .dash-sides .seg button { flex: 1; }
+}
+
 /* ————— Sections ————— */
 /* As many side by side as were asked for, while each has room to be read. */
 .dash-groups {

@@ -34,12 +34,33 @@ function placeNow() {
   return DASHBOARDS.includes(wanted) ? wanted : "services";
 }
 
-function cantRead(err) {
+function cantRead(err, d) {
   $("#board").replaceChildren(h("div", { class: "blank" },
-    h("h2", {}, `${doc().cfg.file} can't be read`),
+    h("h2", {}, `${d.cfg.file} can't be read`),
     h("p", {}, `${err.message} Fix it in the file and try again, or go back to an earlier version.`),
     h("button", { class: "btn btn--primary", onclick: start }, "Try again"), " ",
     h("button", { class: "btn", onclick: () => openSettings("backups") }, "See backups")));
+}
+
+// The dashboard opens on the side last looked at, the editor on what its address says.
+function kindAt(place) {
+  const asked = app.dashboard ? recall("hg-side") : place;
+  return asked === "bookmarks" ? "bookmarks" : "services";
+}
+
+// Both files, the one that has to be there first. True once there is something to show.
+async function loadBoth(first, other) {
+  const rest = other.load().catch(() => { /* said when it's opened */ });
+  try {
+    await first.load();
+  } catch (err) {
+    cantRead(err, first);
+    return false;
+  }
+  // Opening on the bookmarks, it isn't to show the services first.
+  if (doc() === other) await rest;
+  else rest.then(() => changed("load"));
+  return true;
 }
 
 async function start() {
@@ -47,17 +68,12 @@ async function start() {
   if (!askedFor() && LAYOUTS.includes(opensOn())) setPreference("layout", opensOn());
   history.replaceState({ place }, "");
   app.dashboard = DASHBOARDS.includes(place);
-  app.kind = place === "bookmarks" ? "bookmarks" : "services";
-  const other = app.docs[app.kind === "services" ? "bookmarks" : "services"];
-  try {
-    await doc().load();
-  } catch (err) {
-    cantRead(err);
-    return;
-  }
+  app.kind = kindAt(place);
+  const { services, bookmarks } = app.docs;
+  const [first, other] = place === "bookmarks" ? [bookmarks, services] : [services, bookmarks];
+  if (!await loadBoth(first, other)) return;
   changed("load");
-  other.load().then(() => changed("load")).catch(() => { /* said when it's opened */ });
-  if (app.docs.services.missing && app.kind === "services") {
+  if (services.missing && first === services) {
     openSettings("homepage");
     findFile();
   }

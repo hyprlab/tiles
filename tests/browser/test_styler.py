@@ -10,6 +10,9 @@ PNG = bytes.fromhex(
     "1f15c4890000000d49444154789c63f8cf50f71f00058001ff56c7a3d10000000049454e44ae426082"
 )
 
+# With the two in SERVICES, enough for a row of them.
+THIRD = "- Storage:\n  - Backups: {href: 'http://nas.lan'}\n"
+
 
 @pytest.fixture
 def styler(site):
@@ -55,7 +58,7 @@ def kept(page, **wanted):
 def test_the_panel_stands_beside_the_dashboard(styler):
     panel = styler.locator("#styler").bounding_box()
     assert panel["x"] + panel["width"] == DESKTOP["width"]
-    last = styler.locator(".dash-group").last.bounding_box()
+    last = styler.locator(".dash-group:visible").last.bounding_box()
     assert last["x"] + last["width"] <= panel["x"]
     styler.keyboard.press("Escape")
     expect(styler.locator("#styler")).to_be_hidden()
@@ -65,7 +68,9 @@ def test_the_panel_stands_beside_the_dashboard(styler):
 @pytest.mark.parametrize("surround", ["none", "own height", "equal"])
 @pytest.mark.parametrize("items", ["list", "cards", "tiles"])
 def test_a_long_heading_pushes_nothing_down(site, items, surround):
-    site.write("services", SERVICES.replace("Network", "Servers and virtual machines in the cupboard"))
+    site.write(
+        "services", SERVICES.replace("Network", "Servers and virtual machines in the cupboard") + THIRD
+    )
     style = {"items": items, "groups": surround != "none", "equal": surround == "equal"}
     page = dressed(site, style)
     groups = page.locator(".dash-group")
@@ -222,7 +227,8 @@ def test_the_page_never_gets_longer(styler):
         0,
         DESKTOP["height"],
     ]
-    # With only its icon showing, its name is in the card by it.
+    # Choosing how the bookmarks look turned to them, and with only its icon showing,
+    # its name is in the card by it.
     styler.locator(".dash-cell", has_text="GitHub").hover()
     expect(styler.locator("#dash-peek strong")).to_have_text("GitHub")
 

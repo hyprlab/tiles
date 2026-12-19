@@ -21,8 +21,16 @@ of these sections.
 - A whole section can be moved to the bookmarks, and a category to the services: drag it
   by its heading, or in the sidebar, onto **Bookmarks** or **Services**, or choose
   **Move to Bookmarks** in its `...` menu.
+- **Services** and **Bookmarks** at the top of the dashboard switch between the two, as
+  does the key `B`. It opens on the one it showed last, **Edit Mode** opens the file
+  being looked at, and finding still looks through both. With only one of them to show,
+  there is nothing to switch.
 - Keys: `X` selects the one in focus, `Ctrl+A` all that are shown, and `M` lists where
   the one in focus or those selected can be moved.
+
+### Changed
+- Bookmarks are no longer below the services on the dashboard, but a page of their own
+  there.
 
 ### Fixed
 - In the list layout, what is dragged is a card that holds its icon and words. They

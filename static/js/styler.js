@@ -4,6 +4,7 @@
 import { api } from "./api.js";
 import { changeConfig, config, onStyle, tryStyle } from "./dashboard-config.js";
 import { $, $$, h, setText } from "./dom.js";
+import { lookAt } from "./dash-sides.js";
 import { PALETTES } from "./palettes.js";
 import { slidePanel } from "./panel.js";
 import { PRESETS } from "./presets.js";
@@ -102,7 +103,12 @@ function picked(el) {
   if (panel.inert) return false;
   return !(el.type === "color" && el.classList.contains("is-unset") && el.value === el.dataset.shown);
 }
-controls.forEach((el) => el.addEventListener("input", () => { if (picked(el)) change({ [el.dataset.style]: valueOf(el) }); }));
+controls.forEach((el) => el.addEventListener("input", () => {
+  if (!picked(el)) return;
+  change({ [el.dataset.style]: valueOf(el) });
+  // How the bookmarks look is seen on their side.
+  if (el.dataset.style === "bookmarks") lookAt("bookmarks");
+}));
 $$("[data-clear]", panel).forEach((b) => b.addEventListener("click", () => change({ [b.dataset.clear]: "" })));
 
 $("#style-palettes").replaceChildren(...["", ...Object.keys(PALETTES)].map((name) => h("button", {

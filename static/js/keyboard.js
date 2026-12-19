@@ -1,6 +1,7 @@
 /* Keys that work from anywhere, and moving about the board without a mouse. */
 import { addItem, deleteItem, deleteItems, duplicateItem, nudgeItem } from "./actions.js";
 import { tileOf } from "./board.js";
+import { otherSide } from "./dash-sides.js";
 import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
 import { markAll, markedIds, stopMarking, toggleMark, withMarked } from "./marks.js";
@@ -102,7 +103,7 @@ function pencilKey() {
   $("#f-name").focus();
   return true;
 }
-const DASHBOARD = { "/": plainKey, e: pencilKey, f: () => { toggleFullScreen(); return true; } };
+const DASHBOARD = { "/": plainKey, e: pencilKey, b: () => { otherSide(); return true; }, f: () => { toggleFullScreen(); return true; } };
 function moveKey(e) {
   const tile = document.activeElement.closest(".dash-tile");
   const next = tile && e.key.startsWith("Arrow") && neighbor(tile, e.key);

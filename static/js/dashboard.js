@@ -1,9 +1,10 @@
-/* The dashboard: every service and bookmark as a link, and whether it is up.
+/* The dashboard: every service or bookmark as a link (dash-sides.js), and whether it is up.
  * What moves on it by itself is live.js. */
 import { matches } from "./board.js";
 import { config, onConfig, onStyle } from "./dashboard-config.js";
 import { wear } from "./dashboard-style.js";
 import { dashPeeks } from "./dash-peek.js";
+import { drawSides, isShown, onDash } from "./dash-sides.js";
 import { drawCell, forgetCells, markSelected, NAMES } from "./dash-tile.js";
 import { $, h, lightUp, setChildren, setText } from "./dom.js";
 import { entryOf } from "./found.js";
@@ -11,7 +12,7 @@ import { paint } from "./icon-render.js";
 import { isNested, isPlain } from "./kinds.js";
 import { keepLevel } from "./level.js";
 import { checkAgain } from "./recheck.js";
-import { app, onChange, show } from "./store.js";
+import { app, onChange, show, showSide } from "./store.js";
 import { setFilter } from "./topbar.js";
 
 const grid = $("#dash-groups");
@@ -32,7 +33,9 @@ const checksOf = (c) => [
 
 function makeTile(key, item, section, fresh) {
   const cell = drawCell(key, item, section.dataset.kind, fresh);
-  tiles.push({ el: cell.firstChild, cell, item, checks: checksOf(isPlain(item) ? item.config : {}), section });
+  // A bookmark that was a service may still say what to check; nothing asks it.
+  const checks = section.dataset.kind === "services" && isPlain(item) ? checksOf(item.config) : [];
+  tiles.push({ el: cell.firstChild, cell, item, checks, section });
   return cell;
 }
 
@@ -84,7 +87,7 @@ function drawGroup(group) {
 function draw() {
   tiles = [];
   const { services, bookmarks } = app.docs;
-  const filled = () => inOrder([...services.groups, ...bookmarks.groups].filter((g) => g.type !== "raw" && g.items.length));
+  const filled = () => inOrder([...services.groups, ...bookmarks.groups].filter(onDash));
   const groups = filled();
   setChildren(grid, groups.map(drawGroup));
   for (const id of sections.keys()) if (!groups.some((g) => g.id === id)) sections.delete(id);
@@ -114,7 +117,9 @@ function blank() {
 }
 
 function drawFound() {
-  tiles.forEach((tile) => { tile.cell.hidden = tile.el.hidden = !matches(tile.item) || (onlyDown && !tile.down); });
+  const here = (tile) => isShown(tile.section.dataset.kind) && matches(tile.item) && (!onlyDown || tile.down);
+  tiles.forEach((tile) => { tile.cell.hidden = tile.el.hidden = !here(tile); });
+  drawSides();
   [...grid.children].forEach((section) => { section.hidden = !tiles.some((t) => t.section === section && !t.el.hidden); });
   grid.querySelectorAll(".blank").forEach((el) => el.remove());
   if (!tiles.some(({ el }) => !el.hidden)) grid.append(blank());
@@ -128,13 +133,14 @@ search.addEventListener("keydown", (e) => {
   else if (app.filter) webSearch();
 });
 
-// Lit up, from Notifications: shown again first if what is found or only what
-// is down hid it.
+// Lit up, from Notifications: shown again first if what is found, only what is down
+// or the other side hid it.
 export function reveal(id) {
   const tile = tiles.find((each) => each.item.id === id);
   if (!tile) return;
   if (!matches(tile.item)) setFilter("");
   if (onlyDown && !tile.down) showDown(false);
+  showSide(tile.section.dataset.kind);
   lightUp(tile.el);
 }
 
@@ -205,9 +211,10 @@ export function tally() {
   return { checked: checked.length, down: checked.filter((t) => t.down).map((t) => t.item.name), alone: onlyDown };
 }
 
-// Show just those, or everything again.
+// Show just those, which are services, or everything again.
 export function showDown(on) {
   onlyDown = on && tiles.some((t) => t.down);
+  if (onlyDown) showSide("services");
   drawFound();
 }
 
@@ -235,10 +242,11 @@ dashPeeks($("#dashboard"), (el) => {
   const tile = tiles.find((each) => each.cell === el);
   if (!tile) return null;
   const entry = entryFor(tile);
-  const recheck = tile.section.dataset.kind === "services" && isPlain(tile.item)
+  const checked = tile.section.dataset.kind === "services";
+  const recheck = checked && isPlain(tile.item)
     ? () => checkAgain({ group: tile.section.dataset.name, name: tile.item.name, found: entry && entry.found })
     : null;
-  return { item: tile.item, name: $(".dash-label", el).textContent, status, entry, recheck };
+  return { item: tile.item, name: $(".dash-label", el).textContent, status, checked, entry, recheck };
 });
 
 onConfig(() => {
@@ -254,6 +262,7 @@ onChange((why) => {
   if (!app.dashboard) return;
   if (["load", "edit", "history", "saved", "held"].includes(why)) draw();
   if (why === "found") drawStatus();
+  if (why === "side" && app.kind !== "services") onlyDown = false;
   if (why === "select") markSelected();
-  if (why === "filter") drawFound();
+  if (["select", "side", "filter"].includes(why)) drawFound();
 });

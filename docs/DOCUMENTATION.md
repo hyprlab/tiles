@@ -265,7 +265,11 @@ To have the app always open on one view, on every device, choose it at Settings 
 Appearance > **Default view after login**: the dashboard, or the editor as tiles or as a list. A
 link that names a view still opens that view.
 
-- **Find:** press `/` and type. `Enter` opens the first match. With a search
+- **Services or bookmarks:** the control at the top switches between the two, as does
+  the key `B`. The dashboard opens on the one it showed last in this browser, and
+  **Edit Mode** opens the file of the one you're looking at. With no bookmarks, or
+  no services, the control isn't there.
+- **Find:** press `/` and type. It looks through services and bookmarks alike. `Enter` opens the first match. With a search
   engine chosen in Settings > Dashboard, `Enter` searches the web when nothing
   matches.
 - **Edit:** point at a service or bookmark and click the pencil in its corner, or

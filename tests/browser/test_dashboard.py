@@ -28,9 +28,9 @@ def shown(page):
     )
 
 
-def test_it_shows_services_and_bookmarks_as_links(page):
+def test_it_shows_services_as_links(page):
     engage(page)
-    assert shown(page) == [*START, ["Developer", ["GitHub"]]]
+    assert shown(page) == START
     link = page.locator(".dash-tile", has_text="Plex")
     expect(link).to_have_attribute("href", "http://plex.lan:32400")
     expect(link).to_have_attribute("target", "_blank")
@@ -161,7 +161,7 @@ def test_find_and_open(page):
     page.fill("#search", "zzz")
     expect(page.locator("#dashboard .blank")).to_contain_text("Nothing here matches “zzz”")
     page.keyboard.press("Escape")
-    assert len(shown(page)) == 3
+    assert shown(page) == START
 
 
 def test_what_is_down_stands_out(site):

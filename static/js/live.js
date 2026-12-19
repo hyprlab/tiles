@@ -139,7 +139,7 @@ onChange((why) => {
   if (why === "dashboard") JOBS.forEach((job) => { if (job.every !== 60 * SECOND) job.last = 0; });
   if (why === "saved") JOBS.find((job) => job.every === 30 * SECOND).last = 0;
   if (why === "dashboard") drawStats();
-  if (why === "load" || why === "saved" || why === "status") drawDown();
+  if (["load", "saved", "status", "side"].includes(why)) drawDown();
   if (["dashboard", "saved", "load"].includes(why)) tick();
 });
 

@@ -2,6 +2,7 @@
  * put in order here, or dropped on the other file, and items can be dropped on them. */
 import { matches, startGroup } from "./board.js";
 import { inOrder } from "./dashboard.js";
+import { onDash, sideShown } from "./dash-sides.js";
 import { $, $$, h, setChildren, setText } from "./dom.js";
 import { dropSection, lift, onAim, sortable } from "./drag.js";
 import { groupMenu } from "./group-menu.js";
@@ -17,7 +18,7 @@ let aimed = null;   // the group last gone to, or last worked in
 let lent = null;    // the other file, while something from this one is held over it
 
 // Beside the dashboard: the sections on it, to jump to and not to change.
-const shownDoc = () => (app.dashboard ? app.docs.services : app.docs[lent] || doc());
+const shownDoc = () => (app.dashboard ? app.docs[sideShown()] : app.docs[lent] || doc());
 const sectionsShown = () => $$(app.dashboard ? "#dashboard .dash-group:not([hidden])" : "#board .group:not([hidden])");
 const sectionOf = (id) => sectionsShown().find((el) => el.dataset.gid === id);
 
@@ -68,7 +69,7 @@ function drawFiles() {
 function draw() {
   const d = shownDoc();
   const marks = d.changes();
-  const groups = app.dashboard ? inOrder(d.groups.filter((g) => g.type !== "raw" && g.items.length)) : d.groups;
+  const groups = app.dashboard ? inOrder(d.groups.filter(onDash)) : d.groups;
   drawFiles();
   order.option("disabled", app.dashboard);
   setText($("#sections-title"), capital(d.cfg.groups));

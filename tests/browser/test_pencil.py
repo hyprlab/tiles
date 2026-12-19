@@ -48,6 +48,7 @@ def test_it_shows_for_a_mouse_whatever_the_browser_says(site):
     router = cell(page, "Router")
     router.hover()
     assert opacity(router.locator(".dash-edit")) == 1
+    page.click("#dash-sides [data-side=bookmarks]")
     page.mouse.move(1, 1)
     # A finger in that corner is on the link.
     box = cell(page, "GitHub").bounding_box()
@@ -77,6 +78,8 @@ def test_it_opens_the_panel_beside_the_dashboard(dash, site):
 
 def test_from_a_service_to_a_bookmark(dash, site):
     pencil(dash, "Plex")
+    dash.click("#dash-sides [data-side=bookmarks]")
+    expect(dash.locator("#inspector")).to_be_hidden()
     pencil(dash, "GitHub")
     expect(dash.locator("#inspector-title")).to_have_text("Bookmark")
     expect(dash.locator("#f-abbr")).to_have_value("GH")
@@ -114,7 +117,7 @@ def test_one_panel_at_a_time(dash):
     pencil(dash, "Plex")
     expect(dash.locator("#styler")).to_be_hidden()
     panel = dash.locator("#inspector").bounding_box()
-    last = dash.locator(".dash-group").last.bounding_box()
+    last = dash.locator(".dash-group:visible").last.bounding_box()
     assert last["x"] + last["width"] <= panel["x"]
     dash.click("#customize")
     expect(dash.locator("#styler")).to_be_in_viewport()
