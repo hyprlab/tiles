@@ -14,6 +14,14 @@ of these sections.
   adding it to a section first: click it or right-click it and choose **Match to a
   service**. Those most like it are listed first.
 
+### Changed
+- The menu of something in **Found services** opens beside the panel, not over the list.
+
+### Fixed
+- With many sections, the menu in **Found services** no longer cuts off **Ignore it**.
+- The triangle of a menu or card points at the middle of what it belongs to. It was a few
+  pixels off.
+
 ## [2.14.0] - 2026-12-19
 
 ### Added
