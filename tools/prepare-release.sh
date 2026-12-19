@@ -41,7 +41,8 @@ tools/bump-version.sh "$VERSION"
 
 # The tests run on the release as it will be tagged, changelog section and all.
 echo "==> tests, on the release as it will ship"
-if [ -x .venv/bin/python ]; then py=.venv/bin/python; else py=python3; fi
+# PYTHON picks the interpreter, as in tools/check.sh.
+if [ -n "${PYTHON:-}" ]; then py=$PYTHON; elif [ -x .venv/bin/python ]; then py=.venv/bin/python; else py=python3; fi
 if ! "$py" -m pytest -q; then
     echo "Tests failed on v$VERSION as it would ship; nothing is committed." >&2
     echo "Back out with: git checkout -- CHANGELOG.md $INIT" >&2
