@@ -401,10 +401,16 @@ is saved like any other edit and undone with **Undo**, and once it is saved it i
 kept up to date with what was found (see [Keeping an entry up to
 date](#keeping-an-entry-up-to-date)).
 
+When what was found is a service you already have, click it or right-click it and
+choose **Match to a service…**. The services that are nothing found yet are listed,
+those most like it first, and the one you pick is that container or device from then
+on, as with [Match to a service](#notifications) in Notifications. Nothing is added to
+`services.yaml`, and **It isn't…** in that service's panel takes it back.
+
 **Hidden** has the databases and other services that only serve the rest; drag
 one into a section to add it all the same. **Ignore it**, on something you never
 want, takes it out of the list and keeps it out of Notifications; it waits under
-**Ignored**, where a click offers it again. Rest the pointer on anything to see
+**Ignored**, where a click offers it again and a right-click can match it. Rest the pointer on anything to see
 everything known about it.
 
 In the panel beside the page, an entry that is a container or device says what

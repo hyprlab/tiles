@@ -1,22 +1,25 @@
 /* A chip in Found services: something found that no entry is, with its icon, its
  * name and how it is doing. Resting on it shows the rest (found-peek.js); clicking
- * it opens what can be done with it. Each has one chip, kept from one drawing to
+ * it, with either button, opens what can be done with it. Each has one chip, kept from one drawing to
  * the next. */
 import { h, setText } from "./dom.js";
 import { paint } from "./icon-render.js";
 
 const chips = new Map();   // id -> element
 
-function make(id, data, onclick) {
-  const el = h("button", { type: "button", class: "app-chip", dataset: { ...data, id }, onclick: (e) => onclick(e.currentTarget) },
+function make(id, data, onclick, onmenu) {
+  const el = h("button", {
+    type: "button", class: "app-chip", dataset: { ...data, id }, onclick: (e) => onclick(e.currentTarget),
+    oncontextmenu: (e) => { e.preventDefault(); onmenu(e.currentTarget, { x: e.clientX, y: e.clientY }); },
+  },
     h("span", { class: "plate", "aria-hidden": "true" }), h("span", { class: "app-chip-name" }));
   chips.set(id, el);
   return el;
 }
 
 // thing: { id, data: { key }, name, icon, state, hint }.
-export function chip(thing, onclick) {
-  const el = chips.get(thing.id) || make(thing.id, thing.data, onclick);
+export function chip(thing, onclick, onmenu) {
+  const el = chips.get(thing.id) || make(thing.id, thing.data, onclick, onmenu);
   const [plate, name] = el.children;
   const art = `${thing.icon}|${thing.name}`;
   if (plate.dataset.drawn !== art) {

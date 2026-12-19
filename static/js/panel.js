@@ -23,3 +23,10 @@ export function slidePanel(panel, open, held) {
     document.querySelectorAll(":is(.inspector, .side-panel).is-sliding").forEach((el) => el.classList.remove("is-sliding"));
   });
 }
+
+// Where a list about something in a panel opens (menu.js, beside): out of the panel,
+// level with the thing, its triangle's point on the panel's edge.
+export function besidePanel(panel, el) {
+  const { top, height } = el.getBoundingClientRect();
+  return { left: panel.getBoundingClientRect().left, top, width: 0, height };
+}

@@ -2,15 +2,17 @@
  * of services.yaml is, in a panel beside the board while services are edited as
  * tiles or a list. Something found is dragged into a section to become an entry
  * there, or clicked to choose one; like any other edit it is undone with Undo and
- * saved with the rest (place.js). Nothing goes anywhere by itself. */
+ * saved with the rest (place.js). One that is an entry already is matched to it from
+ * the same menu, which changes nothing in the file (match.js). Nothing goes anywhere by itself. */
 import { $, h, setChildren, setText } from "./dom.js";
 import { letGo, lift, settleClick, sortable } from "./drag.js";
 import { chip, forgetChips } from "./found-chips.js";
 import { data, loadSetup, onData, send } from "./found-data.js";
 import { inView, isHidden, onShow } from "./found-kinds.js";
 import { hide, peeks } from "./found-peek.js";
-import { slidePanel } from "./panel.js";
+import { entryMenu } from "./match.js";
 import { openMenu } from "./menu.js";
+import { besidePanel, slidePanel } from "./panel.js";
 import { groups, onLinked, placedKeys, placeFound } from "./place.js";
 import { openSettings } from "./settings.js";
 import { claim, side } from "./sides.js";
@@ -44,16 +46,28 @@ async function place(key, gid, at) {
 
 const ignore = (key, ignored) => send("/api/dynamic/ignore", { body: { key, ignored } });
 
-// Under the chip, from its left edge: the sections to add it to, or ignoring it.
-// One that is ignored is offered again.
-function menuFor(el) {
+// The entry it is, picked from a list beside the panel. One that was ignored isn't after.
+const match = (el, found) => entryMenu(el, found, besidePanel(panel, el),
+  () => (found.ignored ? ignore(found.key, false) : loadSetup().catch(toastError)));
+
+// What can be done with it: the entry it is already, or the sections to add it to, or
+// ignoring it. at: the chip, for under it from its left edge; or where the pointer is.
+function menuFor(el, at = el) {
   const { found } = things.get(el.dataset.id);
-  if (found.ignored) {
-    ignore(found.key, false);
-    return;
-  }
   const into = groups().map((group) => ({ label: `Add to ${group.name || "an untitled section"}`, run: () => place(found.key, group.id) }));
-  openMenu(el, [...into, null, { label: "Ignore it", run: () => ignore(found.key, true) }], { align: "start" });
+  openMenu(at, [
+    { label: "Match to a service…", run: () => match(el, found) },
+    null,
+    ...(found.ignored ? [{ label: "Offer it again", run: () => ignore(found.key, false) }]
+      : [...into, null, { label: "Ignore it", run: () => ignore(found.key, true) }]),
+  ], { align: "start" });
+}
+
+// One that is ignored is offered again.
+function pressed(el) {
+  const { found } = things.get(el.dataset.id);
+  if (found.ignored) ignore(found.key, false);
+  else menuFor(el);
 }
 
 // Where it was let go: a section in the sidebar, at its end; or a section on the
@@ -85,7 +99,7 @@ const thingOf = (found) => ({
 function chipOf(found) {
   const thing = thingOf(found);
   things.set(thing.id, thing);
-  return chip(thing, menuFor);
+  return chip(thing, pressed, menuFor);
 }
 
 function matches(found) {

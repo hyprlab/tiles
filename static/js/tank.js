@@ -12,7 +12,7 @@ import { $, h, lightUp, svg } from "./dom.js";
 import { loadFound, model, open } from "./found.js";
 import { entryMenu } from "./match.js";
 import { openMenu } from "./menu.js";
-import { slidePanel } from "./panel.js";
+import { besidePanel, slidePanel } from "./panel.js";
 import { groups, itemOf, placeFound } from "./place.js";
 import { catchUp } from "./save.js";
 import { openSettings } from "./settings.js";
@@ -49,12 +49,8 @@ const decide = (item, action) => ask(`/api/dynamic/tank/${item.id}`, { body: { a
 const dismiss = (item) => ask(`/api/dynamic/tank/${item.id}`, { method: "DELETE" });
 const clearDone = () => ask("/api/dynamic/tank", { method: "DELETE" });
 
-// Where a list opens from a notification: out of the panel, level with the
-// notification, its triangle's point on the panel's edge.
-function besideOf(button) {
-  const { top, height } = button.closest(".tank-item").getBoundingClientRect();
-  return { left: panel.getBoundingClientRect().left, top, width: 0, height };
-}
+// Where a list opens from a notification: level with it.
+const besideOf = (button) => besidePanel(panel, button.closest(".tank-item"));
 
 // Into a group, then the panel is open on it, to be named and given an icon as wanted.
 function placeIn(item, button) {

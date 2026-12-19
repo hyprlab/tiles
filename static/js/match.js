@@ -1,7 +1,7 @@
 /* Saying by hand what an entry of services.yaml is, when it wasn't paired with
  * anything found by itself: a container or a device that no entry is yet, picked
  * from a list that narrows as you type, for one saved or still being added; or,
- * from Notifications, the other way round. From then on the entry is kept up to
+ * from Notifications and Found services, the other way round. From then on the entry is kept up to
  * date with it, as one made from it in Found services is. */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
@@ -55,7 +55,7 @@ export async function pickFound(anchor, run) {
 // row: the entry, as the server lists it (found.js, entryOf).
 export const matchMenu = (anchor, row) => pickFound(anchor, (found) => match(row, found));
 
-// ————— From Notifications: which entry something found is —————
+// ————— The other way round: which entry something found is —————
 
 const bare = (url) => String(url).replace(/^\w+:\/\//, "").replace(/\/$/, "");
 function urlOf(text) {
@@ -102,6 +102,12 @@ function likeness(found, config, name) {
   return (sameContainer ? 4 : 0) + near + (named ? 2 : 0) + (inAddress ? 2 : 0);
 }
 
+// What a notification is about, as the server lists it.
+async function listed(item) {
+  const unplaced = await api("/api/dynamic/setup").then((setup) => setup.unplaced, () => []);
+  return unplaced.find((each) => each.key === item.key) || { ...item, href: "", container: "", source: item.device ? "device" : "container" };
+}
+
 async function tie(entry, found, after) {
   try {
     await api("/api/dynamic/placed", { body: { entry: entry.key, key: found.key } });
@@ -112,7 +118,7 @@ async function tie(entry, found, after) {
   await after();
 }
 
-// item: something found that no entry is, as Notifications lists it. Offered: the
+// item: something found that no entry is, as Notifications or the server lists it. Offered: the
 // entries that are nothing found yet, those most like it first, each with where it
 // is. beside: where the list opens (menu.js). after: once it is one of them.
 export async function entryMenu(anchor, item, beside, after) {
@@ -121,8 +127,7 @@ export async function entryMenu(anchor, item, beside, after) {
     toast("Every service is already matched to something found.");
     return;
   }
-  const unplaced = await api("/api/dynamic/setup").then((setup) => setup.unplaced, () => []);
-  const found = unplaced.find((each) => each.key === item.key) || { ...item, href: "", container: "", source: item.device ? "device" : "container" };
+  const found = item.source ? item : await listed(item);
   const rows = free.map((entry) => {
     const config = (itemOf(entry) || {}).config || {};
     return { entry, config, alike: likeness(found, config, entry.name) };

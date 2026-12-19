@@ -7,7 +7,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import saved, tile, until
-from .lab import NAS, carry, found, running
+from .lab import NAS, SERVICES, carry, found, running
 
 
 def test_the_bar_opens_it_beside_the_sections_and_closes_it(site, lab):
@@ -20,7 +20,8 @@ def test_the_bar_opens_it_beside_the_sections_and_closes_it(site, lab):
     assert abs(box["x"] - (main["x"] + main["width"])) < 1
     assert abs(box["x"] + box["width"] - page.viewport_size["width"]) < 1
     expect(page.locator("#found-lists .found-lead")).to_have_text(
-        "Not in services.yaml yet. Drag one into a section to add it, or click it to choose one."
+        "Not in services.yaml yet. Drag one into a section to add it,"
+        " or click it to choose one or to match it to a service you have."
     )
     # Films and Sonarr are in the file already; the database only serves the others.
     expect(page.locator("#bin-found .app-chip-name")).to_have_text(["Garage"])
@@ -112,7 +113,9 @@ def test_clicking_one_opens_its_menu_under_it(site, lab):
     garage.click()
     chip, menu = garage.bounding_box(), page.locator(".menu").bounding_box()
     assert abs(menu["x"] - chip["x"]) < 1 and menu["y"] > chip["y"] + chip["height"]
-    expect(page.get_by_role("menuitem")).to_have_text(["Add to Media", "Add to Network", "Ignore it"])
+    expect(page.get_by_role("menuitem")).to_have_text(
+        ["Match to a service…", "Add to Media", "Add to Network", "Ignore it"]
+    )
     page.get_by_role("menuitem", name="Add to Network").click()
     expect(page.get_by_role("status")).to_contain_text("Added Garage to Network")
     expect(tile(page, "Garage")).to_be_visible()
@@ -121,6 +124,59 @@ def test_clicking_one_opens_its_menu_under_it(site, lab):
     page.get_by_role("menuitem", name="Ignore it").click()
     expect(page.locator("#bin-ignored-count")).to_have_text("1")
     expect(page.locator("#bin-hidden-box")).to_be_hidden()
+
+
+def entry_of(lab, name):
+    return next(row for row in lab.setup()["entries"] if row["name"] == name)
+
+
+def test_one_is_matched_to_a_service_from_a_right_click(site, lab):
+    lab.connect()
+    site.write("services", SERVICES + "  - Car log:\n      href: http://nas.test:5001\n")
+    page = found(site)
+    before = site.text()
+    garage = page.locator("#bin-found .app-chip", has_text="Garage")
+    box = garage.bounding_box()
+    garage.click(button="right", position={"x": 60, "y": 10})
+    expect(page.locator("#app-peek")).to_be_hidden()
+    # Where the pointer is, with the same as a click has.
+    menu = page.locator(".menu").bounding_box()
+    assert abs(menu["x"] - box["x"] - 60) < 2
+    page.get_by_role("menuitem", name="Match to a service…").click()
+    # Out of the panel, with the chip in sight. Films and Sonarr are something already,
+    # and the one on the same host comes first.
+    list_box, panel = page.locator(".menu").bounding_box(), page.locator("#found-panel").bounding_box()
+    assert list_box["x"] + list_box["width"] <= panel["x"]
+    offered = page.get_by_role("menuitem")
+    expect(offered).to_have_count(2)
+    expect(offered.first).to_contain_text("Car log")
+    expect(offered.last).to_contain_text("Router")
+    page.keyboard.type("5001")
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("status")).to_contain_text("Car log is Garage now")
+    expect(page.locator("#bin-found .app-chip")).to_have_count(0)
+    expect(page.locator("#found-panel")).to_be_visible()
+    assert entry_of(lab, "Car log")["found"]["container"] == "garage"
+    assert site.text() == before
+
+
+def test_one_that_was_ignored_is_matched_and_no_longer_ignored(site, lab):
+    lab.connect()
+    page = found(site)
+    page.locator("#bin-found .app-chip", has_text="Garage").click()
+    page.get_by_role("menuitem", name="Ignore it").click()
+    page.locator("#bin-ignored-box summary").click()
+    page.locator("#bin-ignored .app-chip", has_text="Garage").click(button="right")
+    expect(page.get_by_role("menuitem")).to_have_text(["Match to a service…", "Offer it again"])
+    page.get_by_role("menuitem", name="Match to a service…").click()
+    page.get_by_role("menuitem", name="Router").click()
+    expect(page.locator("#bin-ignored-box")).to_be_hidden()
+    assert entry_of(lab, "Router")["found"]["container"] == "garage"
+    # Said not to be it after all, it is offered with the rest.
+    tile(page, "Router").click()
+    page.click("#found-unlink")
+    page.click("#found-open")
+    expect(page.locator("#bin-found .app-chip-name")).to_have_text(["Garage"])
 
 
 def test_it_is_only_beside_services_being_edited(site, lab):
