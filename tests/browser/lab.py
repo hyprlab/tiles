@@ -117,6 +117,14 @@ def carry(page, thing, onto):
     page.wait_for_timeout(60)
 
 
+def beside_the_panel(page, chip):
+    """Its menu: out of the panel and level with the chip, its triangle on the edge."""
+    menu, edge = page.locator(".menu"), page.locator("#found-panel").bounding_box()["x"]
+    expect(menu).to_have_attribute("data-arrow", "left")
+    box, at = menu.bounding_box(), chip.bounding_box()
+    assert abs(box["x"] + box["width"] + 10 - edge) < 1 and abs(box["y"] - at["y"]) < 1
+
+
 def settings(page, pane="machines"):
     """Settings > Machines, or another pane. Beside a dashboard the sidebar is a drawer."""
     if page.locator("#menu-open").is_visible():

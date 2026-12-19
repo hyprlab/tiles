@@ -8,9 +8,10 @@ export const GAP = 10;   // px between the thing and the popout, the triangle ac
 const clamp = (n, low, high) => Math.min(Math.max(n, low), Math.max(low, high));
 
 // side: where the popout is, from the thing: "below", "above", "left" or "right".
-// at: the thing's box, or a point as a box of no size.
+// at: the thing's box, or a point as a box of no size. The popout's own is read from
+// where it was put: on its way in, it is drawn a little beside that.
 export function point(el, at, side) {
-  const box = el.getBoundingClientRect();
+  const box = { left: parseFloat(el.style.left), top: parseFloat(el.style.top), width: el.offsetWidth, height: el.offsetHeight };
   const across = side === "below" || side === "above";
   const middle = across ? at.left + at.width / 2 - box.left : at.top + at.height / 2 - box.top;
   el.dataset.arrow = side;

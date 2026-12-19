@@ -40,7 +40,13 @@
 /* Above the triangle, so an entry pointed at shows over it. Its scrollbar is
    square: kept in from the menu's rounded corners by a margin, which the padding
    makes up for, since clipping the menu would cut off the triangle. */
-.menu-list { position: relative; max-height: min(420px, 70vh); overflow-y: auto; margin: 6px 2px; padding: 0 4px; border-radius: inherit; }
+.menu-list { position: relative; max-height: min(640px, 100dvh - 40px); overflow-y: auto; margin: 6px 2px; padding: 0 4px; border-radius: inherit; }
+.menu-finder + .menu-list { max-height: min(420px, 70vh); }
+/* One page of it, or while it goes to a submenu or back two, side by side
+   (menu-slide.js). Clipped here, so the triangle outside isn't. */
+.menu-view { position: relative; height: 100%; overflow: clip; border-radius: inherit; }
+.menu-page { border-radius: inherit; }
+.menu-page.is-leaving { position: absolute; top: 0; left: 0; }
 
 /* A card with everything known about something, beside it (peek.js). */
 .peek {
@@ -83,6 +89,8 @@
   border-color: var(--line); background: var(--surface);
   filter: drop-shadow(0 1px 2px rgb(20 20 20 / .07)) drop-shadow(0 10px 24px rgb(20 20 20 / .14));
 }
+/* A length, so it can move evenly while the popout does. */
+@property --arrow-at { syntax: "<length>"; inherits: true; initial-value: 0px; }
 [data-arrow]::before {
   content: ""; position: absolute; width: 12px; height: 12px; rotate: 45deg;
   background: inherit; border: 0 solid; border-color: inherit;
@@ -98,13 +106,17 @@
 }
 .menu button .i { width: 17px; height: 17px; }
 .menu button:hover, .menu button:focus { outline: none; background: var(--tint); color: var(--ink); }
+.menu .menu-into { width: 15px; height: 15px; margin: 0 -2px 0 auto; color: var(--faint); }
+/* A submenu's name, and the way back: the arrow at the edge, the name in the middle. */
+.menu .menu-back { position: relative; justify-content: center; width: calc(100% - 12px); margin: 6px 6px 0; font-weight: 650; color: var(--ink); }
+.menu-back .i { position: absolute; left: 10px; }
 .menu button:disabled { opacity: .4; pointer-events: none; }
 .menu .is-danger, .menu .is-danger .i { color: var(--danger); }
 .menu hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
 /* A long list, narrowed by typing: the field stays at its top. */
 .menu:has(.menu-find) { width: 300px; }
 /* The field over a long list, outside what scrolls (menu.js, finder). */
-.menu-finder { position: relative; padding: 8px; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
+.menu-finder { position: relative; padding: 8px; border-bottom: 1px solid var(--line); }
 .menu:has(.menu-detail) { width: 340px; max-width: calc(100vw - 16px); }
 /* An entry with a second line, to tell two of the same name apart. */
 .menu button:has(.menu-detail) { padding-block: 6px; }

@@ -10,7 +10,7 @@ import { chip, forgetChips } from "./found-chips.js";
 import { data, loadSetup, onData, send } from "./found-data.js";
 import { inView, isHidden, onShow } from "./found-kinds.js";
 import { hide, peeks } from "./found-peek.js";
-import { entryMenu } from "./match.js";
+import { entriesFor } from "./match.js";
 import { openMenu } from "./menu.js";
 import { besidePanel, slidePanel } from "./panel.js";
 import { groups, onLinked, placedKeys, placeFound } from "./place.js";
@@ -46,21 +46,20 @@ async function place(key, gid, at) {
 
 const ignore = (key, ignored) => send("/api/dynamic/ignore", { body: { key, ignored } });
 
-// The entry it is, picked from a list beside the panel. One that was ignored isn't after.
-const match = (el, found) => entryMenu(el, found, besidePanel(panel, el),
-  () => (found.ignored ? ignore(found.key, false) : loadSetup().catch(toastError)));
+// Once it is an entry. One that was ignored isn't after.
+const matched = (found) => (found.ignored ? ignore(found.key, false) : loadSetup().catch(toastError));
 
-// What can be done with it: the entry it is already, or the sections to add it to, or
-// ignoring it. at: the chip, for under it from its left edge; or where the pointer is.
-function menuFor(el, at = el) {
+// What can be done with it, beside the panel: the entry it is already, in a submenu,
+// or the sections to add it to, or ignoring it.
+function menuFor(el) {
   const { found } = things.get(el.dataset.id);
   const into = groups().map((group) => ({ label: `Add to ${group.name || "an untitled section"}`, run: () => place(found.key, group.id) }));
-  openMenu(at, [
-    { label: "Match to a service…", run: () => match(el, found) },
+  openMenu(el, [
+    { label: "Match to a service", sub: () => entriesFor(found, () => matched(found)) },
     null,
     ...(found.ignored ? [{ label: "Offer it again", run: () => ignore(found.key, false) }]
       : [...into, null, { label: "Ignore it", run: () => ignore(found.key, true) }]),
-  ], { align: "start" });
+  ], { align: "start", beside: besidePanel(panel, el) });
 }
 
 // One that is ignored is offered again.

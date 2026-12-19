@@ -10,7 +10,7 @@ const chips = new Map();   // id -> element
 function make(id, data, onclick, onmenu) {
   const el = h("button", {
     type: "button", class: "app-chip", dataset: { ...data, id }, onclick: (e) => onclick(e.currentTarget),
-    oncontextmenu: (e) => { e.preventDefault(); onmenu(e.currentTarget, { x: e.clientX, y: e.clientY }); },
+    oncontextmenu: (e) => { e.preventDefault(); onmenu(e.currentTarget); },
   },
     h("span", { class: "plate", "aria-hidden": "true" }), h("span", { class: "app-chip-name" }));
   chips.set(id, el);

@@ -138,7 +138,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `topbar`, `save`, `yaml-panel`, `review`, `diff` | Finding, saving, the file as YAML to type in, and comparing a backup with it |
 | `restart` | Restarting Homepage, and the tile that says when to |
 | `settings`, `homepage`, `backups`, `updates`, `finder`, `opening`, `account` | The settings window; `account` is the profile and the password |
-| `api`, `dom`, `toast`, `menu`, `peek`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `peek` is the card shown beside what the pointer rests on, and `arrow` the triangle from a menu or card to what it belongs to |
+| `api`, `dom`, `toast`, `menu`, `menu-slide`, `peek`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `menu-slide` goes to a submenu and back in the same popout, `peek` is the card shown beside what the pointer rests on, and `arrow` the triangle from a menu or card to what it belongs to |
 
 Elements are made with `h()` from `dom.js`, never from strings, so what a person
 typed is always text. Every call to the server goes through `api()`.

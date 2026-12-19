@@ -1,6 +1,7 @@
 /* A menu at a button, or where the pointer is. */
 import { GAP, point } from "./arrow.js";
 import { $$, h, svg } from "./dom.js";
+import { slideTo } from "./menu-slide.js";
 
 let open = null;
 
@@ -21,27 +22,36 @@ const words = ({ label, detail }) => (detail
   : label);
 
 // entries: [{ label, detail, icon, run, danger, disabled }], null for a rule between.
+// With sub instead of run, a submenu: sub() gives its { entries, find }, or null to
+// show none after all.
+const row = (entry) => h("button", {
+  type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
+  "aria-haspopup": entry.sub ? "menu" : null,
+  onclick: (e) => { if (entry.sub) goInto(entry, e.currentTarget); else { closeMenu(); entry.run(); } },
+}, entry.icon && svg(entry.icon), words(entry), entry.sub && svg("chevron-right", "menu-into"));
+
 // The list scrolls inside the menu, so the triangle on its edge isn't cut off.
-const made = (entries) => h("div", { class: "menu", role: "menu" }, h("div", { class: "menu-list" }, entries.map((entry) => entry === null ? h("hr") :
-  h("button", {
-    type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
-    onclick: () => { closeMenu(); entry.run(); },
-  }, entry.icon && svg(entry.icon), words(entry)))));
+// title: a submenu's, on the button that goes back.
+function makePage({ entries, find, title }) {
+  const list = h("div", { class: "menu-list" }, entries.map((entry) => (entry === null ? h("hr") : row(entry))));
+  return h("div", { class: "menu-page" },
+    title && h("button", { type: "button", class: "menu-back", "aria-label": `Back from ${title}`, onclick: goBack }, svg("back"), title),
+    find && h("div", { class: "menu-finder" }, finder(list, find)), list);
+}
 
 const shown = (el) => $$("button:enabled", el).filter((button) => !button.hidden);
 
 // A field over a long list, which scrolls under it, keeps only what has every
 // word typed in it, and Enter picks the first of those.
-function finder(el, placeholder) {
+function finder(list, placeholder) {
   const input = h("input", { class: "input menu-find", type: "search", placeholder, "aria-label": placeholder, autocomplete: "off" });
   input.addEventListener("input", () => {
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    $$("button", el).forEach((button) => { button.hidden = !words.every((word) => button.textContent.toLowerCase().includes(word)); });
+    $$("button", list).forEach((button) => { button.hidden = !words.every((word) => button.textContent.toLowerCase().includes(word)); });
   });
   input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && shown(el)[0]) { e.preventDefault(); shown(el)[0].click(); }
+    if (e.key === "Enter" && shown(list)[0]) { e.preventDefault(); shown(list)[0].click(); }
   });
-  el.prepend(h("div", { class: "menu-finder" }, input));
   return input;
 }
 
@@ -75,6 +85,32 @@ function placeLeft(el, beside) {
   return true;
 }
 
+const focusFirst = (page) => {
+  const first = page.querySelector(".menu-find") || page.querySelector(".menu-list button:enabled");
+  if (first) first.focus({ preventScroll: true });
+};
+
+// into: the entry of the page before that led to a submenu.
+function goInto(entry, into) {
+  const found = entry.sub();
+  if (!found) {
+    closeMenu();
+    return;
+  }
+  const page = makePage({ ...found, title: entry.label });
+  open.before.push({ page: open.page, into });
+  open.page = page;
+  slideTo(open.el, page, open.place, true);
+  focusFirst(page);
+}
+
+function goBack() {
+  const { page, into } = open.before.pop();
+  open.page = page;
+  slideTo(open.el, page, open.place, false);
+  into.focus({ preventScroll: true });
+}
+
 // at: the button it belongs to, or { x, y }. find: a placeholder, for a field
 // that narrows the list. beside: what it is about, an element or its box, for it
 // to open to the left of that rather than under the button, where there is room.
@@ -82,16 +118,27 @@ export function openMenu(at, entries, { align = "end", find = "", beside = null 
   const again = open && open.anchor === at;
   closeMenu();
   if (again) return;
-  const el = made(entries);
+  const page = makePage({ entries, find });
+  const el = h("div", { class: "menu", role: "menu" }, h("div", { class: "menu-view" }, page));
   const anchor = at instanceof Element ? at : null;
-  const input = find && finder(el, find);
   // Inside a window that is open, or it would be drawn under it.
   ((anchor && anchor.closest("dialog[open]")) || document.body).append(el);
-  place(el, at, align, beside);
+  const stand = () => place(el, at, align, beside);
+  stand();
   if (anchor) anchor.setAttribute("aria-expanded", "true");
-  open = { el, anchor };
-  const first = input || el.querySelector("button:enabled");
-  if (first) first.focus();
+  open = { el, anchor, page, place: stand, before: [] };
+  focusFirst(page);
+}
+
+// Into a submenu with the right arrow and out of it with the left, but not from a
+// field, where they go through what is typed.
+function sideways(e) {
+  const at = document.activeElement;
+  if (at.matches("input")) return false;
+  if (e.key === "ArrowRight" && open.page.contains(at) && at.getAttribute("aria-haspopup")) at.click();
+  else if (e.key === "ArrowLeft" && open.before.length) goBack();
+  else return false;
+  return true;
 }
 
 function onKey(e) {
@@ -103,10 +150,11 @@ function onKey(e) {
     return;
   }
   const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-  if (!step) return;
+  if (!step && !sideways(e)) return;
   e.preventDefault();
   e.stopPropagation();
-  const choices = shown(open.el);
+  if (!step) return;
+  const choices = shown(open.page);
   if (choices.length) choices[(choices.indexOf(document.activeElement) + step + choices.length) % choices.length].focus();
 }
 

@@ -402,7 +402,7 @@ kept up to date with what was found (see [Keeping an entry up to
 date](#keeping-an-entry-up-to-date)).
 
 When what was found is a service you already have, click it or right-click it and
-choose **Match to a service…**. The services that are nothing found yet are listed,
+choose **Match to a service**. The services that are nothing found yet are listed,
 those most like it first, and the one you pick is that container or device from then
 on, as with [Match to a service](#notifications) in Notifications. Nothing is added to
 `services.yaml`, and **It isn't…** in that service's panel takes it back.

@@ -118,16 +118,15 @@ async function tie(entry, found, after) {
   await after();
 }
 
-// item: something found that no entry is, as Notifications or the server lists it. Offered: the
-// entries that are nothing found yet, those most like it first, each with where it
-// is. beside: where the list opens (menu.js). after: once it is one of them.
-export async function entryMenu(anchor, item, beside, after) {
+// found: something that no entry is, as the server lists it. What a menu of the
+// entries that are nothing found yet has (menu.js), those most like it first, each with
+// where it is; null, and said, when there are none. after: once it is one of them.
+export function entriesFor(found, after) {
   const free = model.entries.filter((entry) => !entry.found);
   if (!free.length) {
     toast("Every service is already matched to something found.");
-    return;
+    return null;
   }
-  const found = item.source ? item : await listed(item);
   const rows = free.map((entry) => {
     const config = (itemOf(entry) || {}).config || {};
     return { entry, config, alike: likeness(found, config, entry.name) };
@@ -137,5 +136,11 @@ export async function entryMenu(anchor, item, beside, after) {
   const likely = rows.filter((row) => row.alike).map(choice);
   const rest = rows.filter((row) => !row.alike).map(choice);
   const between = likely.length && rest.length ? [null] : [];
-  openMenu(anchor, [...likely, ...between, ...rest], { align: "start", find: "Find the service", beside });
+  return { entries: [...likely, ...between, ...rest], find: "Find the service" };
+}
+
+// The same from a notification. beside: where the list opens (menu.js).
+export async function entryMenu(anchor, item, beside, after) {
+  const list = entriesFor(await listed(item), after);
+  if (list) openMenu(anchor, list.entries, { align: "start", find: list.find, beside });
 }
