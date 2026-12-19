@@ -5,10 +5,10 @@
 import { $, $$ } from "./dom.js";
 
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-const RISE = { duration: 560, easing: "cubic-bezier(.22, .61, .36, 1)", fill: "backwards" };
-const ACROSS = 150;   // ms from the left edge to the right
-const DOWN = 420;     // and from the top to the foot of the screen
-const FADE = { duration: 130, easing: "ease-out", fill: "forwards" };
+const RISE = { duration: 360, easing: "cubic-bezier(.22, .61, .36, 1)", fill: "backwards" };
+const ACROSS = 80;    // ms from the left edge to the right
+const DOWN = 220;     // and from the top to the foot of the screen
+const FADE = { duration: 90, easing: "ease-out", fill: "forwards" };
 const grid = $("#dash-groups");
 
 const root = document.documentElement;
