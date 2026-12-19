@@ -196,6 +196,12 @@ Your `services.yaml`, backups and uploaded icons are untouched.
   a group, or anything else written in a way only its own file can have.
 - **Sections:** type over a name to rename it, drag one by its heading or in the
   sidebar to put them in order, and use the `...` menu to sort or delete one.
+- **A whole section between services and bookmarks:** drag it by its heading, or in the
+  sidebar, onto **Bookmarks**, or choose **Move to Bookmarks** in its `...` menu. It
+  becomes the last category there, or joins the one of the same name. Dragged by its
+  heading, it can also rest on **Bookmarks** until the categories are listed, to be
+  dropped into one of those. What can't be a bookmark stays, and so does the section
+  then. A category goes to **Services** the same way.
 - **Find:** press `/` and type part of a name, address or description.
 - **Undo:** everything, deleting included, with the arrow at the top or
   `Ctrl/Cmd+Z`.

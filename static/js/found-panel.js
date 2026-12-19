@@ -146,7 +146,7 @@ const CARRIED = {
   group: { name: "items", pull: true, put: false }, sort: false, draggable: ".app-chip", ghostClass: "is-landing",
   // With some of a section hidden by the search, "between these two" has no one meaning.
   onMove: () => !app.filter,
-  onStart: () => lift(true), onEnd: dropped,
+  onStart: () => lift("found"), onEnd: dropped,
 };
 
 side("found", () => setOpen(false));

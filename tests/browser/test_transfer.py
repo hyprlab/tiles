@@ -212,7 +212,7 @@ def test_a_bookmark_in_a_shape_of_its_own_stays(site):
 
 def test_something_found_only_goes_to_a_section(lab):
     page = lab.site.open("/?view=services")
-    page.evaluate("import('/static/js/drag.js').then((m) => m.lift(true))")
+    page.evaluate("import('/static/js/drag.js').then((m) => m.lift('found'))")
     box = nav(page, "bookmarks").bounding_box()
     page.mouse.move(box["x"] + 20, box["y"] + 10, steps=3)
     expect(nav(page, "bookmarks")).not_to_have_class("navitem is-drop")

@@ -1,10 +1,9 @@
 /* The sidebar: the two files, and the groups of the one in front. Groups are
- * put in order here, and items can be dropped on them. */
-import { moveGroup } from "./actions.js";
+ * put in order here, or dropped on the other file, and items can be dropped on them. */
 import { matches, startGroup } from "./board.js";
 import { inOrder } from "./dashboard.js";
 import { $, $$, h, setChildren, setText } from "./dom.js";
-import { onAim, sortable } from "./drag.js";
+import { dropSection, lift, onAim, sortable } from "./drag.js";
 import { groupMenu } from "./group-menu.js";
 import { capital } from "./kinds.js";
 import { openMenu } from "./menu.js";
@@ -117,7 +116,9 @@ $("#scrim").addEventListener("click", () => setSidebar(false));
 
 const order = sortable(list, {
   fallbackOnBody: false, fallbackClass: "sortable-fallback",
-  onEnd: ({ item, newIndex }) => { moveGroup(item.dataset.gid, newIndex); changed("order"); },
+  // Its rows stay: the one in hand is among them.
+  onStart: () => lift("section", false),
+  onEnd: ({ item, newIndex }) => dropSection(item.dataset.gid, newIndex),
 });
 
 onAim((kind) => {

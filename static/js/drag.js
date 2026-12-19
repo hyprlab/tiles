@@ -1,7 +1,8 @@
 /* Dragging an item within the board, or onto a section in the sidebar, which
  * saves carrying it down a long page; something found is carried the same way
  * (found-panel.js). Held over the other file there, it can go to one of that
- * file's groups. The marked ones go together. And dragging whole sections. */
+ * file's groups. The marked ones go together. And dragging whole sections, among the
+ * others or to the other file. */
 import { moveGroup, moveItems } from "./actions.js";
 import { arranged } from "./drafts.js";
 import { $, $$ } from "./dom.js";
@@ -9,11 +10,13 @@ import { glide } from "./glide.js";
 import { KINDS } from "./kinds.js";
 import { stopMarking, withMarked } from "./marks.js";
 import { app, changed } from "./store.js";
-import { transfer } from "./transfer.js";
+import { transfer, transferSection } from "./transfer.js";
 
 const root = document.documentElement;
 let over = null;   // the sidebar row under the pointer
 let held = [];     // ids of the items in hand
+let carries = "items";   // or "section", or "found": something found
+let lists = true;  // whether resting on a file lists its groups
 
 // The sidebar is to list the groups of this file; with null, of the one in front.
 let aim = () => {};
@@ -27,21 +30,29 @@ function restOn(kind) {
   if (kind === restsOn) return;
   restsOn = kind;
   clearTimeout(resting);
-  if (kind) resting = setTimeout(() => aim(kind), REST);
+  if (kind && lists) resting = setTimeout(() => aim(kind), REST);
 }
 
 // A file at the top of the sidebar: what is held over it can go there, unless it is
 // something found, which is only ever a service.
 function fileUnder(under) {
-  const row = !root.classList.contains("is-adding") && under && under.closest(".nav-primary .navitem");
+  const row = carries !== "found" && under && under.closest(".nav-primary .navitem");
   const kind = row && KINDS[row.dataset.kind] ? row.dataset.kind : null;
   restOn(kind);
   return kind && kind !== app.kind ? row : null;
 }
 
+const kindOf = (gid) => Object.values(app.docs).find((d) => d.group(gid)).kind;
+
+// A group there takes items; a whole section only goes into one of the other file.
+function groupUnder(under) {
+  const row = under && under.closest(".sections .navitem[data-takes]");
+  return row && carries === "section" && kindOf(row.dataset.gid) === app.kind ? null : row;
+}
+
 function track(e) {
   const under = document.elementFromPoint(e.clientX, e.clientY);
-  const row = fileUnder(under) || (under && under.closest(".sections .navitem[data-takes]"));
+  const row = fileUnder(under) || groupUnder(under);
   if (row === over) return;
   if (over) over.classList.remove("is-drop");
   over = row;
@@ -49,11 +60,13 @@ function track(e) {
   root.classList.toggle("is-dropping", !!over);
 }
 
-// Something carried over the page, which a section in the sidebar can take.
-// adding: it is something found, which is added there rather than moved.
-export function lift(adding = false) {
+// Something carried over the page, which the sidebar can take. Something found is
+// added there rather than moved.
+export function lift(what = "items", listing = true) {
+  carries = what;
+  lists = listing;
   root.classList.add("is-dragging");
-  root.classList.toggle("is-adding", adding);
+  root.classList.toggle("is-adding", what === "found");
   document.addEventListener("pointermove", track);
 }
 
@@ -67,7 +80,7 @@ export function letGo() {
   over = null;
   restOn(null);
   aim(null);
-  return { gid, kind: kind || (gid && Object.values(app.docs).find((d) => d.group(gid)).kind) };
+  return { gid, kind: kind || (gid && kindOf(gid)) };
 }
 
 // The card in hand is narrower than a row of the list: brought along to the pointer.
@@ -154,10 +167,22 @@ export function makeSortable(list) {
 
 // ————— Whole sections —————
 
+// Let go, on the board or in the sidebar: at `index` among the others, or over the
+// other file or a group of it.
+export function dropSection(id, index) {
+  const { gid, kind } = letGo();
+  if (kind) {
+    settleClick();
+    transferSection(id, kind, gid);
+  } else moveGroup(id, index);
+  changed("order");
+}
+
 // While one is held, the sections fold up until they are all in reach: to the
 // first few services as tiles, to their names as a list. The held one stays
 // under the pointer, with room made above it if the page is now too short.
 let settled = false;
+let beside = null;   // the one next to it when it was picked up
 
 function fold(board, section) {
   const main = $("#main");
@@ -174,17 +199,17 @@ export function sortSections(board) {
     filter: (e) => !!e.target.closest("button") || e.target === document.activeElement, preventOnFilter: false,
     onMove: () => settled && !app.filter,
     onStart: ({ item }) => {
-      root.classList.add("is-dragging");
+      beside = item.nextElementSibling || item.previousElementSibling;
+      lift("section");
       document.activeElement.blur();
       settled = false;
       glide(() => fold(board, item), item).then(() => { settled = true; });
     },
+    // One that leaves gives its place on the screen to the one that was beside it.
     onEnd: ({ item, newDraggableIndex }) => glide(() => {
-      root.classList.remove("is-dragging");
       delete root.dataset.sorting;
       board.style.removeProperty("--lead");
-      moveGroup(item.dataset.gid, newDraggableIndex);
-      changed("order");
-    }, item, { show: true }),
+      dropSection(item.dataset.gid, newDraggableIndex);
+    }, (over && beside) || item, { show: true }),
   });
 }

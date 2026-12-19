@@ -124,7 +124,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `store`, `actions` | The page's state, and everything that can be done to it |
 | `board`, `drag`, `glide`, `sidebar`, `group-menu` | The arrangement, and moving between two of them |
 | `marks`, `marks-bar` | Selecting several, the bar for them, and the menu of everywhere an item can go |
-| `transfer`, `crossing` | Making a service a bookmark or the other way, and keeping the two files' histories together when that is undone |
+| `transfer`, `crossing` | Making a service, or a whole section of them, bookmarks or the other way, and keeping the two files' histories together when that is undone |
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
 | `dashboard-config`, `dashboard`, `dash-tile`, `dash-peek`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, each link on it and the card by one, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |

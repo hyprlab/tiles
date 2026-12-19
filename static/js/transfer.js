@@ -1,11 +1,12 @@
-/* A service made a bookmark, or a bookmark a service: the same entry in the other
- * file, with every setting it had, so it can go back as it was. What the other
- * kind can't be stays where it is, and the message says why. */
+/* A service made a bookmark, or a bookmark a service, or a whole section of them:
+ * the same entries in the other file, with every setting they had, so they can go
+ * back as they were. What the other kind can't be stays where it is, and the
+ * message says why. */
 import { follow, take } from "./crossing.js";
 import { newId } from "./doc.js";
 import { plural } from "./dom.js";
 import { commitDraft } from "./drafts.js";
-import { capital, isPlain, KINDS } from "./kinds.js";
+import { capital, isPlain } from "./kinds.js";
 import { stopMarking } from "./marks.js";
 import { app, changed, doc, select, undo } from "./store.js";
 import { dropUndo, toast } from "./toast.js";
@@ -28,58 +29,86 @@ function refusal(item, kind) {
   return null;
 }
 
-// Where each goes: the group asked for; or the one named as its own is, made if
-// there is none.
-function homesFor(to, gid) {
-  const made = new Map();
-  return ({ group }) => {
+const headOf = ({ items: _, ...head }) => structuredClone(head);
+
+// Where those of a group go: the group asked for; or the one named as theirs is, made
+// if there is none. whole: the group itself goes, with all that was written in it.
+function homesFor(to, gid, whole) {
+  const homes = new Map();   // group -> { head, index, goes }
+  return (group) => {
+    if (homes.has(group)) return homes.get(group);
     const name = group.name.trim() || `My ${to.cfg.items}`;
-    const home = gid ? to.group(gid) : to.homes().find((each) => each.name.trim().toLowerCase() === name.toLowerCase());
-    if (home) return { gid: home.id, name: home.name, made: false };
-    if (!made.has(name)) made.set(name, newId());
-    return { gid: made.get(name), name, made: true };
+    const same = (head) => head.name.trim().toLowerCase() === name.toLowerCase();
+    const home = gid ? to.group(gid) : to.homes().find(same);
+    const made = [...homes.values()].find(({ head }) => same(head));
+    homes.set(group, home ? { head: headOf(home), index: Infinity, goes: false }
+      : made || { head: { ...(whole ? headOf(group) : {}), id: newId(), name }, index: Infinity, goes: true });
+    return homes.get(group);
   };
 }
 
-function crossingOf(found, from, to, gid) {
-  const homeOf = homesFor(to, gid);
-  const there = found.map((at) => {
-    const { raw: _, ...item } = structuredClone(at.item);
-    return { ...homeOf(at), index: Infinity, item };
-  });
-  const here = found.map(({ group, index, item }) => ({ gid: group.id, name: group.name, made: false, index, item: structuredClone(item) }));
-  return { [from.kind]: here, [to.kind]: there };
+const unique = (list) => [...new Set(list)];
+
+// section: the group that is moved, when it is a whole one.
+function crossingOf(found, from, to, { gid, section }) {
+  const left = section && section.items.length > found.length;
+  const homeOf = homesFor(to, gid, section && !left);
+  const groups = unique([...(section ? [section] : []), ...found.map(({ group }) => group)]);
+  // What was written beside its items can't be in a group that is there already.
+  const goes = (group) => group === section && !(group.extra && !homeOf(group).goes);
+  return {
+    [from.kind]: {
+      groups: groups.map((group) => ({ head: headOf(group), index: from.groups.indexOf(group), goes: goes(group) })),
+      places: found.map(({ group, index, item }) => ({ gid: group.id, index, item: structuredClone(item) })),
+    },
+    [to.kind]: {
+      groups: unique(groups.map(homeOf)),
+      places: found.map(({ group, item }) => {
+        const { raw: _, ...sent } = structuredClone(item);
+        return { gid: homeOf(group).head.id, index: Infinity, item: sent };
+      }),
+    },
+  };
 }
 
 const said = (refused) => (refused.length > 1
   ? `${refused[0]}. ${plural(refused.length - 1, "other")} stayed too.`
   : `${refused[0]}, so it stayed.`);
 
-function report(places, kind, refused) {
-  const what = places.length === 1 ? places[0].item.name : plural(places.length, KINDS[otherKind(kind)].item);
-  const homes = [...new Set(places.map((place) => place.name))];
-  const where = homes.length === 1 ? `${homes[0]} in ${capital(kind)}` : capital(kind);
+// What went, in words: a section, some of it, or the items.
+function nameOf(found, refused, section) {
+  const { item } = doc().cfg;
+  if (!section) return found.length === 1 ? found[0].item.name : plural(found.length, item);
+  const name = section.name || `the ${doc().cfg.group}`;
+  if (refused.length) return `${plural(found.length, item)} of ${name}`;
+  return found.length ? `${name} and its ${plural(found.length, item)}` : name;
+}
+
+function report(what, { groups }, kind, refused, section) {
+  const [{ head }] = groups;
+  const renamed = !section || head.name !== section.name;
+  const where = groups.length === 1 && renamed ? `${head.name} in ${capital(kind)}` : capital(kind);
   toast([`Moved ${what} to ${where}.`, refused.length && said(refused)].filter(Boolean).join(" "), { action: "Undo", run: undo });
 }
 
-// Returns whether any went. gid: the group of the other file to put them in.
-export function transfer(ids, kind, gid = null) {
+function refuse(why) {
+  toast(why, { error: true });
+  return false;
+}
+
+// Both files in one step. Returns whether any went.
+function send(ids, kind, { gid = null, section = null }) {
   const from = doc();
   const to = app.docs[kind];
-  if (!to.loaded) {
-    toast(`${to.cfg.file} can't be read, so nothing can be moved to it.`, { error: true });
-    return false;
-  }
-  if (ids.includes(app.selected)) select(null);
+  if (!to.loaded) return refuse(`${to.cfg.file} can't be read, so nothing can be moved to it.`);
   const all = ids.map((id) => from.find(id)).filter(Boolean);
   const refused = all.map(({ item }) => refusal(item, kind)).filter(Boolean);
   const found = all.filter(({ item }) => !refusal(item, kind));
-  if (!found.length) {
-    if (refused.length) toast(said(refused), { error: true });
-    return false;
-  }
+  if (!found.length && refused.length) return refuse(said(refused));
+  if (!found.length && !section) return false;
   const marked = ids.some((id) => app.marked.has(id));
-  const crossing = crossingOf(found, from, to, gid);
+  const what = nameOf(found, refused, section);
+  const crossing = crossingOf(found, from, to, { gid, section });
   dropUndo();
   // As it is on the page is how it goes, a change in the panel included.
   found.forEach(({ item }) => commitDraft(item.id));
@@ -87,6 +116,22 @@ export function transfer(ids, kind, gid = null) {
   follow(crossing, from, to);
   changed("edit");
   if (marked) stopMarking();
-  report(crossing[kind], kind, refused);
+  report(what, crossing[kind], kind, refused, section);
   return true;
+}
+
+// Returns whether any went. gid: the group of the other file to put them in.
+export function transfer(ids, kind, gid = null) {
+  if (ids.includes(app.selected)) select(null);
+  return send(ids, kind, { gid });
+}
+
+// A whole section, or category. It goes to the end of the other file, or in with the
+// one of its name there, or the one asked for. What can't go keeps it here.
+export function transferSection(id, kind, gid = null) {
+  const { group: word, items: words } = doc().cfg;
+  if (doc().group(id).type === "raw") return refuse(`This ${word} holds settings rather than a list of ${words}, so it stayed.`);
+  if (doc().group(id).items.some((item) => item.id === app.selected)) select(null);
+  const section = doc().group(id);
+  return send(section.items.map((item) => item.id), kind, { gid, section });
 }

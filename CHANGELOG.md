@@ -18,6 +18,9 @@ of these sections.
   or **Services** in the sidebar, or choose **Move to** in its menu. Every setting goes
   along, so it can go back as it was, and Undo puts both files back. A service with a
   widget or without an address stays, and Tiles says why.
+- A whole section can be moved to the bookmarks, and a category to the services: drag it
+  by its heading, or in the sidebar, onto **Bookmarks** or **Services**, or choose
+  **Move to Bookmarks** in its `...` menu.
 - Keys: `X` selects the one in focus, `Ctrl+A` all that are shown, and `M` lists where
   the one in focus or those selected can be moved.
 

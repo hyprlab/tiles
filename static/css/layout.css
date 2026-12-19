@@ -50,7 +50,7 @@
 .navitem.is-drop .navitem-count { font-size: 0; }
 .navitem.is-drop .navitem-count::after { content: "Move here"; font-size: 12px; font-weight: 600; color: var(--accent-ink); }
 /* The tile in hand would cover the name being aimed for. */
-html.is-dropping .is-lifted { opacity: 0 !important; }
+html.is-dropping :is(.is-lifted, .sortable-fallback) { opacity: 0 !important; }
 .sections .sortable-ghost { opacity: .35; }
 
 /* New icons that Homepage has to restart for, in a card like the account's. */

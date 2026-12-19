@@ -93,7 +93,8 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
 - **Several at once:** select services with `Ctrl`+click or `Shift`+click, then drag,
   move or delete them together.
 - **Services to bookmarks and back:** drop one on **Bookmarks** or **Services** in the
-  sidebar, and it goes to the other file with all its settings.
+  sidebar, and it goes to the other file with all its settings. Whole sections go
+  the same way.
 - **Save what you edit, the rest saves itself:** a service's changes wait for Save in
   its panel; dragging, deleting and undoing are written at once. **Save all** saves
   every service still waiting.
