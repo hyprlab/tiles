@@ -3,11 +3,11 @@
  * from a list that narrows as you type, for one saved or still being added; or,
  * from Notifications and Found services, the other way round. From then on the entry is kept up to
  * date with it, as one made from it in Found services is; and one whose address is
- * another is asked about at once (match-address.js). */
+ * another is asked about first, in the same menu (match-address.js). */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
 import { model, whereIs } from "./found.js";
-import { offerAddress } from "./match-address.js";
+import { matching, updateAddress } from "./match-address.js";
 import { openMenu } from "./menu.js";
 import { itemFor, placedKeys } from "./place.js";
 import { toast, toastError } from "./toast.js";
@@ -25,20 +25,21 @@ function detail(found) {
   return facts.filter(Boolean).join(" · ");
 }
 
-async function match(row, id, found) {
+async function match(row, id, found, change) {
   try {
     await api("/api/dynamic/placed", { body: { entry: row.key, key: found.key } });
     await loadSetup();
-    await offerAddress(id, found);
+    updateAddress(id, change);
     toast(`${row.name} is ${found.name}, ${whereIs(found)}`);
   } catch (err) {
     toastError(err);
   }
 }
 
-// Something found that no entry is, picked from a list: run(found). What a
-// service not saved yet is already to be is left out.
-export async function pickFound(anchor, run) {
+// Something found that no entry is, picked from a list: choice(found) says what doing
+// so does (match-address.js, matching). What a service not saved yet is already to be
+// is left out.
+export async function pickFound(anchor, choice) {
   let free;
   try {
     const taken = placedKeys();
@@ -51,12 +52,12 @@ export async function pickFound(anchor, run) {
     toast("Everything found is already an entry.");
     return;
   }
-  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${whereIs(found)}`, detail: detail(found), run: () => run(found) }));
+  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${whereIs(found)}`, detail: detail(found), ...choice(found) }));
   openMenu(anchor, entries, { align: "start", find: "Find what it is" });
 }
 
 // row: the entry, as the server lists it (found.js, entryOf); id: its item in the page.
-export const matchMenu = (anchor, row, id) => pickFound(anchor, (found) => match(row, id, found));
+export const matchMenu = (anchor, row, id) => pickFound(anchor, (found) => matching(id, found, (change) => match(row, id, found, change)));
 
 // ————— The other way round: which entry something found is —————
 
@@ -111,8 +112,7 @@ async function listed(item) {
   return unplaced.find((each) => each.key === item.key) || { ...item, href: "", container: "", source: item.device ? "device" : "container" };
 }
 
-async function tie(entry, found, after) {
-  const item = itemFor(model.entries, entry);
+async function tie(entry, id, found, change, after) {
   try {
     await api("/api/dynamic/placed", { body: { entry: entry.key, key: found.key } });
   } catch (err) {
@@ -121,7 +121,7 @@ async function tie(entry, found, after) {
     return;
   }
   await after();
-  if (item) await offerAddress(item.id, found);
+  updateAddress(id, change);
   toast(`${entry.name} is ${found.name} now`);
 }
 
@@ -135,11 +135,14 @@ export function entriesFor(found, after) {
     return null;
   }
   const rows = free.map((entry) => {
-    const config = (itemFor(model.entries, entry) || {}).config || {};
-    return { entry, config, alike: likeness(found, config, entry.name) };
+    const { id, config = {} } = itemFor(model.entries, entry) || {};
+    return { entry, id, config, alike: likeness(found, config, entry.name) };
   });
   rows.sort((a, b) => b.alike - a.alike || a.entry.name.localeCompare(b.entry.name));
-  const choice = ({ entry, config }) => ({ label: entry.name, detail: [entry.group, factsOfEntry(config)], run: () => tie(entry, found, after) });
+  const choice = ({ entry, id, config }) => ({
+    label: entry.name, detail: [entry.group, factsOfEntry(config)],
+    ...matching(id, found, (change) => tie(entry, id, found, change, after)),
+  });
   const likely = rows.filter((row) => row.alike).map(choice);
   const rest = rows.filter((row) => !row.alike).map(choice);
   const between = likely.length && rest.length ? [null] : [];

@@ -445,13 +445,17 @@ you pick is that entry, kept up to date from then on. Which entry is which is ke
 
 When you match a service to something found, in any of these places, Tiles compares
 the service's address and **Ping** with where that was found. If either is somewhere
-else, it shows what each is and what it would become, and asks:
+else, the menu asks before anything is matched. It lists everything that would change,
+as it is and as it would be; for a service you are still adding, that includes what
+it left empty. Then choose:
 
-- **Update** changes them in `services.yaml`. The path stays as it is, and for a
-  device so does the port. **Undo** takes it back. A service with changes you haven't
-  saved yet gets the new address with them, and waits for **Save**.
-- **Leave it** matches the service and changes nothing in the file. This is the one for
-  a service behind a proxy, such as `https://plex.example.com`.
+- **Match and update the address** changes them in `services.yaml`. The path stays as
+  it is, and for a device so does the port. **Undo** takes it back. A service with
+  changes you haven't saved yet gets the new address with them, and waits for **Save**.
+- **Match and leave the address** matches the service and keeps its address and ping.
+  This is the one for a service behind a proxy, such as `https://plex.example.com`.
+- **Cancel match** matches nothing and changes nothing, as closing the menu does. The
+  arrow at the top goes back to the list, to pick another.
 
 The name of the machine or device instead of its IP address, and another port the same
 container publishes, count as the same address. An address with a Homepage variable in

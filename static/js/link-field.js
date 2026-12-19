@@ -14,10 +14,9 @@ import { editDraft, neverSaved } from "./drafts.js";
 import { entryOf, factsOf, model, tell } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu, pickFound } from "./match.js";
-import { offerAddress } from "./match-address.js";
+import { matching } from "./match-address.js";
 import { chooseFor, matchOf, matchTo } from "./place.js";
 import { app, changed, onChange, selected } from "./store.js";
-import { toastError } from "./toast.js";
 
 const box = $("#found-link");
 const FOLLOW_TIP = $("#found-keep-row").dataset.tip;
@@ -101,25 +100,21 @@ function following(keep, notify) {
 }
 
 // A service not saved yet is this, found: what it left empty is filled in from it.
-async function chose(id, found) {
+// made: what an entry made from it would be; change: what of its address to update.
+function chose(id, found, change, made) {
+  if (app.selected !== id) return;
   matchTo(id, found);
-  draw();
-  let made;
-  try {
-    made = await api("/api/dynamic/place", { body: { key: found.key } });
-  } catch (err) {
-    toastError(err);
-    return;
-  }
-  if (app.selected !== id || matchOf(id) === null) return;
   editDraft(`${id}:match`, () => {
     const { item } = selected();
     if (!item.name.trim()) item.name = made.name;
-    item.config = { ...made.config, ...item.config };
+    item.config = { ...made.config, ...item.config, ...change };
   });
   changed("history");   // the fields show it
-  await offerAddress(id, found);   // what it already had may be somewhere else
 }
+
+const choiceFor = (id) => (found) => matching(id, found,
+  (change, made) => chose(id, found, change, made),
+  () => api("/api/dynamic/place", { body: { key: found.key } }));
 
 $("#found-keep").addEventListener("change", (e) => {
   if (!shown && !added) return;
@@ -139,7 +134,11 @@ $("#found-unlink").addEventListener("click", () => {
 });
 onChange((why) => { if (["select", "edit", "found", "load", "saved", "history"].includes(why)) draw(); });
 $("#found-quiet").addEventListener("change", (e) => alone && tell("/api/dynamic/notify", { entry: alone.key, notify: e.target.checked }));
+// Leaving a field may say what is wrong over the button, which moves it: not between
+// the press and the click, which would then miss it.
+$("#found-match").addEventListener("mousedown", (e) => e.preventDefault());
 $("#found-match").addEventListener("click", (e) => {
+  e.currentTarget.focus();
   if (alone) matchMenu(e.currentTarget, alone, app.selected);
-  else if (added) pickFound(e.currentTarget, (found) => chose(added, found));
+  else if (added) pickFound(e.currentTarget, choiceFor(added));
 });

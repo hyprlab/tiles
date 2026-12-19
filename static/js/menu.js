@@ -2,6 +2,7 @@
 import { GAP, point } from "./arrow.js";
 import { $$, h, svg } from "./dom.js";
 import { slideTo } from "./menu-slide.js";
+import { toastError } from "./toast.js";
 
 let open = null;
 
@@ -23,20 +24,22 @@ const words = ({ label, detail }) => (detail
 
 // entries: [{ label, detail, icon, run, danger, disabled }], null for a rule between.
 // With sub instead of run, a submenu: sub() gives its { entries, find }, or null to
-// show none after all.
+// show none after all. With check beside run, check() may have something to ask first:
+// it resolves to a page for that, { title, note, entries }, or null to go on and run.
 const row = (entry) => h("button", {
   type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
   "aria-haspopup": entry.sub ? "menu" : null,
-  onclick: (e) => { if (entry.sub) goInto(entry, e.currentTarget); else { closeMenu(); entry.run(); } },
+  onclick: (e) => choose(entry, e.currentTarget),
 }, entry.icon && svg(entry.icon), words(entry), entry.sub && svg("chevron-right", "menu-into"));
 
 // The list scrolls inside the menu, so the triangle on its edge isn't cut off.
-// title: a submenu's, on the button that goes back.
-function makePage({ entries, find, title }) {
+// title: a submenu's, on the button that goes back. note: what it says over its list.
+function makePage({ entries, find, title, note }) {
   const list = h("div", { class: "menu-list" }, entries.map((entry) => (entry === null ? h("hr") : row(entry))));
   return h("div", { class: "menu-page" },
     title && h("button", { type: "button", class: "menu-back", "aria-label": `Back from ${title}`, onclick: goBack }, svg("back"), title),
-    find && h("div", { class: "menu-finder" }, finder(list, find)), list);
+    find && h("div", { class: "menu-finder" }, finder(list, find)),
+    note && h("div", { class: "menu-note", id: "menu-note" }, note), list);
 }
 
 const shown = (el) => $$("button:enabled", el).filter((button) => !button.hidden);
@@ -87,17 +90,49 @@ function placeLeft(el, beside) {
 
 const focusFirst = (page) => {
   const first = page.querySelector(".menu-find") || page.querySelector(".menu-list button:enabled");
-  if (first) first.focus({ preventScroll: true });
+  if (!first) return;
+  if (page.querySelector(".menu-note")) first.setAttribute("aria-describedby", "menu-note");
+  first.focus({ preventScroll: true });
 };
 
+function choose(entry, from) {
+  if (entry.check) checkFirst(entry, from);
+  else if (entry.sub) goInto(entry.sub(), from, entry.label);
+  else {
+    closeMenu();
+    entry.run();
+  }
+}
+
+// Closed, or gone back from, while it was being checked: it wasn't chosen after all.
+async function checkFirst(entry, from) {
+  const { el, page } = open;
+  if (page.inert) return;
+  page.inert = true;
+  const still = () => open && open.el === el && open.page === page;
+  try {
+    const asks = await entry.check();
+    if (!still()) return;
+    if (asks) goInto(asks, from, asks.title);
+    else {
+      closeMenu();
+      entry.run();
+    }
+  } catch (err) {
+    if (still()) closeMenu();
+    toastError(err);
+  } finally {
+    page.inert = false;
+  }
+}
+
 // into: the entry of the page before that led to a submenu.
-function goInto(entry, into) {
-  const found = entry.sub();
+function goInto(found, into, title) {
   if (!found) {
     closeMenu();
     return;
   }
-  const page = makePage({ ...found, title: entry.label });
+  const page = makePage({ title, ...found });
   open.before.push({ page: open.page, into });
   open.page = page;
   slideTo(open.el, page, open.place, true);

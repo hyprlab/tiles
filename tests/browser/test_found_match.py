@@ -112,18 +112,23 @@ def test_one_that_was_ignored_is_matched_and_no_longer_ignored(site, lab):
 def test_one_at_another_address_is_updated_when_agreed_to(site, lab):
     lab.connect()
     twin = "  - Car log:\n      href: http://first.test\n"
-    site.write("services", SERVICES + twin + "  - Car log:\n      href: http://old.test:5001/log\n")
+    site.write(
+        "services",
+        SERVICES + twin + "  - Car log:\n      href: http://old.test:5001/log\n      ping: old.test\n",
+    )
     page = found(site)
     page.locator("#bin-found .app-chip", has_text="Garage").click()
     page.get_by_role("menuitem", name="Match to a service").click()
     page.get_by_role("menuitem", name="Car log").filter(has_text="old.test").click()
-    asked = page.locator("#ask")
-    expect(asked.locator("h2")).to_have_text("Update the address of Car log?")
-    expect(asked.locator("p")).to_have_text(
-        "Garage was found at a different address. "
-        "The address would change from http://old.test:5001/log to http://nas.test:5000/log."
+    # In the same menu, with everything that would change as it is and as it would be.
+    expect(page.locator(".menu-note p")).to_have_text(
+        "Garage was found at a different address than Car log has."
     )
-    asked.get_by_role("button", name="Update").click()
+    expect(page.locator(".menu-changes dt")).to_have_text(["Address", "Ping"])
+    expect(page.locator(".menu-changes del")).to_have_text(["http://old.test:5001/log", "old.test"])
+    expect(page.locator(".menu-changes ins")).to_have_text(["http://nas.test:5000/log", "nas.test"])
+    assert entry_of(lab, "Films")["found"] and page.locator("dialog[open]").count() == 0
+    page.get_by_role("menuitem", name="Match and update the address").click()
     expect(page.get_by_role("status")).to_contain_text("Car log is Garage now")
     # Written by itself, to the one picked of two by that name, and taken back with Undo.
     until(page, lambda: "http://nas.test:5000/log" in site.text())
@@ -144,7 +149,7 @@ def test_one_at_the_same_address_is_matched_without_a_question(site, lab):
     page.get_by_role("menuitem", name="Match to a service").click()
     page.get_by_role("menuitem", name="Sonarr").click()
     expect(page.get_by_role("status")).to_contain_text("Sonarr is Sonarr now")
-    expect(page.locator("#ask")).to_be_hidden()
+    expect(page.locator(".menu")).to_have_count(0)
 
 
 def test_the_panel_asks_too_and_shows_the_new_address(site, lab):
@@ -153,7 +158,7 @@ def test_the_panel_asks_too_and_shows_the_new_address(site, lab):
     tile(page, "Router").click()
     page.click("#found-match")
     page.get_by_role("menuitem", name="Garage, on nas").click()
-    page.locator("#ask").get_by_role("button", name="Update").click()
+    page.get_by_role("menuitem", name="Match and update the address").click()
     expect(page.locator("#f-href")).to_have_value("http://nas.test:5000")
     until(page, lambda: "http://nas.test:5000" in site.text())
     assert entry_of(lab, "Router")["found"]["container"] == "garage"
@@ -167,8 +172,8 @@ def test_one_being_added_is_asked_about_the_address_typed_for_it(site, lab):
     page.fill("#f-href", "http://old.test:5000")
     page.locator("#found-none").get_by_role("button", name="Match to…").click()
     page.locator(".menu button", has_text="Garage").click()
-    expect(page.locator("#ask h2")).to_have_text("Update the address of Cars?")
-    page.locator("#ask").get_by_role("button", name="Update").click()
+    expect(page.locator(".menu-changes dt")).to_have_text(["Address"])
+    page.get_by_role("menuitem", name="Match and update the address").click()
     expect(page.locator("#f-href")).to_have_value("http://nas.test:5000")
     # It waits for Save with the rest of it.
     assert "Cars" not in site.text()
@@ -186,6 +191,52 @@ def test_from_notifications_over_the_bookmarks_the_services_are_updated(site, la
     card = page.locator("#tank-waiting .tank-item", has_text="Radarr was found")
     card.get_by_role("button", name="Match to a service").click()
     page.get_by_role("menuitem", name="Router").click()
-    page.locator("#ask").get_by_role("button", name="Update").click()
+    page.get_by_role("menuitem", name="Match and update the address").click()
     until(page, lambda: "http://nas.test:7878" in site.text())
     expect(page).to_have_url(re.compile("view=bookmarks"))
+
+
+def test_the_match_can_be_canceled_where_the_address_is_asked_about(site, lab):
+    lab.connect()
+    page = found(site)
+    before = site.text()
+    garage = page.locator("#bin-found .app-chip", has_text="Garage")
+    for cancel in (
+        lambda: page.get_by_role("menuitem", name="Cancel match").click(),
+        lambda: page.keyboard.press("Escape"),
+    ):
+        garage.click()
+        page.get_by_role("menuitem", name="Match to a service").click()
+        page.get_by_role("menuitem", name="Router").click()
+        expect(page.locator(".menu-note")).to_be_visible()
+        cancel()
+        expect(page.locator(".menu")).to_have_count(0)
+        expect(garage).to_be_visible()
+        assert entry_of(lab, "Router")["found"] is None
+    # From the panel it is as it was too, and can be matched after all.
+    tile(page, "Router").click()
+    page.click("#found-match")
+    page.get_by_role("menuitem", name="Garage, on nas").click()
+    page.get_by_role("menuitem", name="Cancel match").click()
+    expect(page.locator("#found-none")).to_be_visible()
+    assert entry_of(lab, "Router")["found"] is None and site.text() == before
+
+
+def test_canceling_leaves_one_being_added_as_it_was_typed(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    page.click("#add-item")
+    page.fill("#f-href", "http://old.test:5000")
+    page.click("#found-match")
+    page.locator(".menu button", has_text="Garage").click()
+    # What it left empty would be filled in, so that is listed too.
+    expect(page.locator(".menu-changes dt")).to_have_text(["Name", "Address"])
+    expect(page.locator(".menu-changes dd").first).to_have_text("EmptyGarage")
+    # Back to the list, to pick another, and here again.
+    page.get_by_role("button", name="Back from Update the address?").click()
+    expect(page.locator(".menu-find")).to_be_visible()
+    page.locator(".menu button", has_text="Garage").click()
+    page.get_by_role("menuitem", name="Cancel match").click()
+    expect(page.locator("#found-none")).to_be_visible()
+    expect(page.locator("#f-name")).to_have_value("")
+    expect(page.locator("#f-href")).to_have_value("http://old.test:5000")

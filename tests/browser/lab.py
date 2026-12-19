@@ -126,8 +126,8 @@ def beside_the_panel(page, chip):
 
 
 def leave_address(page):
-    """What was matched is at another address: the entry's stays as it is."""
-    page.locator("#ask").get_by_role("button", name="Leave it").click()
+    """What is being matched is at another address: the entry's stays as it is."""
+    page.get_by_role("menuitem", name="Match and leave the address").click()
 
 
 def settings(page, pane="machines"):

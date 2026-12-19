@@ -10,8 +10,13 @@ of these sections.
 ## Unreleased
 
 ### Added
-- Matching a service to something found at another address asks whether to update the
-  service's address and ping. **Leave it** matches it and keeps them as they are.
+- Matching a service to something found at another address lists what would change, as it
+  is and as it would be, and asks in the same menu whether to update the address, leave
+  it or cancel the match.
+
+### Fixed
+- **Match to…** opens on the first click after typing the address of a service that has no
+  name yet.
 
 ## [2.15.0] - 2026-12-19
 
