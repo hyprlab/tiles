@@ -10,7 +10,11 @@
   <div class="inspector-body scrolls" id="inspector-body">
     <div class="identity">
       <button class="identity-icon" id="icon-open" aria-label="Choose an icon"><span class="plate" id="icon-plate"></span></button>
-      <textarea class="identity-name" id="f-name" rows="1" data-one-line aria-label="Name" autocomplete="off" spellcheck="false"></textarea>
+      {# A title, or while it is being added a field like those below (inspector.js). #}
+      <label class="identity-text">
+        <span class="label" id="name-label" hidden>Name</span>
+        <textarea class="identity-name" id="f-name" rows="1" data-one-line aria-label="Name" autocomplete="off" spellcheck="false"></textarea>
+      </label>
     </div>
     <p class="error" id="name-error"></p>
 

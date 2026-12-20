@@ -5,7 +5,7 @@ import { tileOf } from "./board.js";
 import { $, $$, h, setText } from "./dom.js";
 import { drawIconField } from "./icon-field.js";
 import { capital, hostOf, isNested, isPlain } from "./kinds.js";
-import { discardDraft, editDraft, isDraft, moveDraft } from "./drafts.js";
+import { discardDraft, editDraft, isDraft, moveDraft, neverSaved } from "./drafts.js";
 import { slidePanel } from "./panel.js";
 import { drawStatus } from "./status-field.js";
 import { app, doc, onChange, select, selected } from "./store.js";
@@ -114,6 +114,13 @@ function drawNotes(item) {
     "Homepage ignores that, so it isn't shown, but it's kept. Check the dashes and the indentation.");
 }
 
+// The name is the panel's title, and a field like the rest until it is first saved.
+function drawName(item) {
+  const adding = isDraft(item.id) && neverSaved(item.id);
+  name.className = adding ? "input grows" : "identity-name";
+  $("#name-label").hidden = !adding;
+}
+
 // What follows from the fields, redrawn on every edit.
 function drawDerived({ item, group }) {
   const { cfg } = doc();
@@ -128,6 +135,7 @@ function drawDerived({ item, group }) {
   setText($("#more-keys"), rest.map(([key]) => key).join(", "));
   $("#f-section").replaceChildren(...doc().homes().map((g) =>
     h("option", { value: g.id, selected: g === group }, g.name || `New ${cfg.group}`)));
+  drawName(item);
   drawIconField(item);
   drawNotes(item);
   $("#draft-bar").hidden = !isDraft(item.id);

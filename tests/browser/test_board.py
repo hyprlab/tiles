@@ -3,7 +3,7 @@
 import yaml
 from playwright.sync_api import expect
 
-from .conftest import START, drag, names, saved, tile
+from .conftest import START, drag, keep, names, saved, tile
 
 
 def test_it_shows_the_file(page):
@@ -89,6 +89,30 @@ def test_add_one_and_leave_it_blank(page):
     page.keyboard.press("Escape")
     assert names(page) == START
     expect(page.locator("#undo")).to_be_disabled()
+
+
+def test_the_name_is_a_field_until_it_is_saved(page):
+    """Looks like the fields under it while it is being added, then is the panel's title."""
+    page.click("#add-item")
+    name, label = page.locator("#f-name"), page.locator("#name-label")
+    expect(label).to_be_visible()
+    page.keyboard.type("Switch")
+    page.locator("#f-description").focus()
+    for style in (
+        "background-color",
+        "border-top-color",
+        "border-radius",
+        "font-size",
+        "font-weight",
+        "height",
+    ):
+        like = page.locator("#f-href").evaluate("(el, style) => getComputedStyle(el)[style]", style)
+        expect(name).to_have_css(style, like)
+    keep(page)
+    expect(label).to_be_hidden()
+    expect(name).to_have_css("font-size", "19px")
+    tile(page, "Plex").click()
+    expect(label).to_be_hidden()
 
 
 def test_add_one_to_a_section(page):

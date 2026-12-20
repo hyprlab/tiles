@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Fixed
+- The name of a service or bookmark being added is a labeled field like the others in the
+  panel. Once saved, it is the panel's title again.
+
 ## [2.16.0] - 2026-12-19
 
 ### Added
