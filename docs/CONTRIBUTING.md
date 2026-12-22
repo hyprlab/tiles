@@ -33,7 +33,7 @@ Docker; a stage can be run alone (`tools/check.sh static`).
 | --- | --- |
 | `static` | `ruff check`, `ruff format --check`, `tools/check-code.py`, `tools/check-docs.py`, and the commit message hook over the commits not yet on `origin/main` |
 | `tests` | `pytest` without the browser |
-| `browser` | The Playwright suite in `tests/browser`, on a throwaway config and with no internet |
+| `browser` | The Playwright suite in `tests/browser`, on a throwaway config and with no internet. A page that takes over three seconds to load is listed at the end, with what it was waiting for |
 | `image` | `docker build` |
 
 The pre-commit hook runs the `static` checks but the commit messages, in

@@ -8,6 +8,7 @@ and one with no file doesn't answer. machines/clock holds how many seconds later
 it is than it really is, for what only happens after a while.
 """
 
+import faulthandler
 import json
 import os
 import time
@@ -21,8 +22,13 @@ discovery._real_mount_points = lambda: []
 from app import app, dynamic  # noqa: E402 - gunicorn serves it
 from dynamic import links, machines, scan  # noqa: E402
 
+from .stalls import STACKS  # noqa: E402
+
 LAB = Path(os.environ["HOMEPAGE_CONFIG_DIR"]).parent / "machines"
 LOGOS = ["plex.svg", "sonarr.svg"]
+
+# Its threads, written down when a page is slow to load (stalls.py).
+faulthandler.register(STACKS, open(os.environ["STACKS_FILE"], "a"), all_threads=True)  # noqa: SIM115 - kept open
 
 
 def _survey(machine, docker):

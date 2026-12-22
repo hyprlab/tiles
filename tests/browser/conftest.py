@@ -17,6 +17,8 @@ import pytest
 import requests
 import yaml
 
+from . import stalls
+
 playwright_api = pytest.importorskip("playwright.sync_api")
 
 HERE = Path(__file__).resolve().parent
@@ -70,6 +72,13 @@ def pytest_collection_modifyitems(items):
             item.add_marker(pytest.mark.browser)
 
 
+def pytest_terminal_summary(terminalreporter):
+    stalls.settle()
+    if stalls.notes:
+        terminalreporter.section("pages slow to load")
+        terminalreporter.write_line("\n\n".join(stalls.notes))
+
+
 def start_server(config: Path):
     """The app in a process of its own. Returns (process, url)."""
     with socket.socket() as sock:
@@ -84,6 +93,7 @@ def start_server(config: Path):
         "ICON_CACHE_DIR": str(config.parent / "icon-cache"),
         "DOCKER_SOCK": str(config.parent / "no-docker.sock"),
         "SECRET_KEY": "browser-tests",
+        "STACKS_FILE": str(config.parent / "stacks.txt"),
     }
     command = [
         sys.executable,
@@ -127,7 +137,14 @@ def server(tmp_path_factory):
     token = re.search(r'name="csrf" content="([^"]+)"', http.get(url + "/setup").text).group(1)
     assert http.post(url + "/setup", json=ACCOUNT, headers={"X-CSRF": token}).ok
     http.headers["X-CSRF"] = re.search(r'name="csrf" content="([^"]+)"', http.get(url).text).group(1)
-    yield {"url": url, "config": config, "session": http.cookies.get("session"), "http": http}
+    yield {
+        "url": url,
+        "config": config,
+        "session": http.cookies.get("session"),
+        "http": http,
+        "pid": process.pid,
+        "stacks": config.parent / "stacks.txt",
+    }
     process.terminate()
     process.wait(timeout=10)
 
@@ -155,6 +172,7 @@ class Site:
     """The app, its files, and a way to open it."""
 
     def __init__(self, server, browser):
+        self.server = server
         self.url = server["url"]
         self.config = server["config"]
         self.session = server["session"]
@@ -179,6 +197,8 @@ class Site:
         answer_icons(context)
         page = context.new_page()
         page.set_default_timeout(5000)
+        page.set_default_navigation_timeout(30000)  # over three seconds is noted (stalls.py)
+        stalls.Watch(page, self.server)
         page.on("pageerror", lambda err: self.errors.append(str(err)))
         page.goto(self.url + path)
         page.wait_for_selector(".tile:visible, .dash-tile:visible, .blank:visible, #settings-modal[open]")
