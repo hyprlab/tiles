@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.17.0] - 2026-12-22
+
 ### Added
 - A service whose site monitor is at another address than its own, such as a domain beside
   an IP address, opens at either from the dashboard: point at it and it parts in two, its
