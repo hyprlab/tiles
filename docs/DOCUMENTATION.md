@@ -272,6 +272,13 @@ link that names a view still opens that view.
 - **Find:** press `/` and type. It looks through services and bookmarks alike. `Enter` opens the first match. With a search
   engine chosen in Settings > Dashboard, `Enter` searches the web when nothing
   matches.
+- **Two addresses:** a service whose site monitor looks at another place than its own
+  address, such as a domain where the address is an IP address, has two ways in. Point
+  at it and it parts in two: its address on the left, the site monitor's on the right,
+  one over the other where the service is narrow. On a phone, the first tap parts it and
+  the next one chooses. With the keyboard, `Enter` opens the address, and `Tab` then
+  `Enter` the site monitor's. A site monitor on another page of the same place, such as
+  `/health`, changes nothing.
 - **Edit:** point at a service or bookmark and click the pencil in its corner, or
   press `E` when it has the focus. The panel opens beside the dashboard, which shows
   the change as you make it, until you press **Save** in the panel. To add and arrange things, go to

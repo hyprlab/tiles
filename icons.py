@@ -29,6 +29,7 @@ PATHS = {
     '<path d="m13.8 6.8 3.4 3.4"/>',
     "expand": '<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/>',
     "fog": '<path d="M4 9h12M8 13h12M5 17h11M19 9h1M4 13h1"/>',
+    "globe": '<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.7" ry="8.5"/><path d="M3.5 12h17"/>',
     "grip": '<circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/>'
     '<circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/>',
     "homepage": '<path d="M4 11 12 4.5 20 11"/><path d="M6 9.8V19h12V9.8M9.5 13h5M9.5 16h5"/>',

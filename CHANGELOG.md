@@ -9,6 +9,11 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- A service whose site monitor is at another address than its own, such as a domain beside
+  an IP address, opens at either from the dashboard: point at it and it parts in two, its
+  address on the left and the site monitor's on the right. On a phone, tap it first.
+
 ## [2.16.1] - 2026-12-19
 
 ### Fixed

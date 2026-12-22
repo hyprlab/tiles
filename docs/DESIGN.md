@@ -37,11 +37,11 @@ orange added for what isn't saved.
   asking, and a dropped comment is said.
 - **The dashboard is for looking.** No menus, no dragging. A pencil shows on
   what is pointed at, and opens the same panel beside it; Undo is there only
-  while something is being changed. What is fine stays quiet, so what is down is
-  the only thing that stands out. Names and descriptions wrap and are never cut
-  short, and a heading that wraps leaves the columns level (`level.js`). How it
-  looks is its owner's business: these rules are for how it starts out, and for
-  everything around it.
+  while something is being changed. A service with two addresses parts in two under
+  the pointer, a half for each. What is fine stays quiet, so what is down is the only
+  thing that stands out. Names and descriptions wrap and are never cut short, and a
+  heading that wraps leaves the columns level (`level.js`). How it looks is its
+  owner's business: these rules are for how it starts out, and for everything around it.
 - **Found is offered, never placed.** What Tiles finds on the machines and the
   network goes into `services.yaml` only where someone drags it. An entry kept up
   to date may be corrected by itself, only once Update matched services
@@ -127,7 +127,7 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `marks`, `marks-bar` | Selecting several, the bar for them, and the menu of everywhere an item can go |
 | `transfer`, `crossing` | Making a service, or a whole section of them, bookmarks or the other way, and keeping the two files' histories together when that is undone |
 | `views` | Either dashboard or the editor, the sidebar as a drawer, full screen |
-| `dashboard-config`, `dashboard`, `dash-sides`, `dash-tile`, `dash-peek`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, services or bookmarks, each link on it and the card by one, what moves on it by itself, and what is on it |
+| `dashboard-config`, `dashboard`, `dash-sides`, `dash-tile`, `dash-ways`, `dash-peek`, `live`, `dashboard-settings` | What the server says of the dashboard, drawing it, services or bookmarks, each link on it, the two halves of one with two addresses and the card by one, what moves on it by itself, and what is on it |
 | `styler`, `dashboard-style`, `palettes`, `presets` | Customize, and dressing the dashboard in what was chosen |
 | `found`, `tank`, `place`, `link-field`, `match`, `match-address` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, saying by hand what one is, and asking whether to update its address then |
 | `found-panel`, `found-data`, `found-kinds`, `found-chips`, `found-peek` | Found services beside the board: what it is showing, the kind it lists, its chips and the card shown by one |

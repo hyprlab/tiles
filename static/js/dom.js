@@ -49,6 +49,11 @@ export function setText(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }
 
+// Those with nothing to say are taken off.
+export function setAttributes(el, wanted) {
+  Object.entries(wanted).forEach(([name, value]) => { if (value) el.setAttribute(name, value); else el.removeAttribute(name); });
+}
+
 // Per-browser conveniences. A private window can refuse storage; do without.
 export function recall(key, fallback = null) {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }

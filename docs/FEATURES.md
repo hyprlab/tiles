@@ -50,6 +50,8 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   fonts and your own CSS. Start from one of six looks.
 - **Brings Homepage's looks along:** the theme, color, background, layout and more
   from `settings.yaml`, and your `custom.css`.
+- **Two addresses:** a service whose site monitor is at another address, such as a
+  domain beside an IP address, parts in two under the pointer, a half for each.
 - **Edit from where you are:** point at a service and click the pencil. Adding and
   arranging is done in the editor.
 - **Full screen,** with the sidebar out of the way.

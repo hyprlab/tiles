@@ -1,7 +1,9 @@
-/* One link on the dashboard, and the pencil that edits it. Elements are kept and
+/* One link on the dashboard, its two ways in when it has them (dash-ways.js), and the
+ * pencil that edits it. Elements are kept and
  * updated, not rebuilt, so an icon doesn't blink at every letter typed beside it. */
 import { config } from "./dashboard-config.js";
-import { $, h, setText, svg } from "./dom.js";
+import { drawWays, makeWays } from "./dash-ways.js";
+import { $, h, setAttributes, setText, svg } from "./dom.js";
 import { paint } from "./icon-render.js";
 import { hostOf, isPlain, KINDS } from "./kinds.js";
 import { app, editItem } from "./store.js";
@@ -31,13 +33,9 @@ function makeCell(key, item, kind) {
   // What is in a group inside a group can only be edited in the file.
   const pencil = item.id && h("button", { type: "button", class: "dash-edit", tabindex: -1, onclick: () => editItem(kind, item.id) }, svg("edit"));
   if (item.id) link.dataset.iid = item.id;
-  const cell = h("div", { class: "dash-cell" }, link, pencil);
+  const cell = h("div", { class: "dash-cell" }, link, makeWays(), pencil);
   cells.set(key, cell);
   return cell;
-}
-
-function setAttributes(el, wanted) {
-  Object.entries(wanted).forEach(([name, value]) => { if (value) el.setAttribute(name, value); else el.removeAttribute(name); });
 }
 
 function drawArt(plate, icon, letter) {
@@ -62,9 +60,12 @@ function drawLink(link, name, c) {
 
 export function drawCell(key, item, kind, fresh) {
   const cell = cells.get(key) || makeCell(key, item, kind);
-  const [link, pencil] = cell.children;
+  const [link, , pencil] = cell.children;
   const name = item.name || `New ${KINDS[kind].item}`;
-  drawLink(link, name, isPlain(item) ? item.config : {});
+  const c = isPlain(item) ? item.config : {};
+  drawLink(link, name, c);
+  // A bookmark that was a service may still have a site monitor; nothing asks it.
+  drawWays(cell, name, kind === "services" ? c : {});
   $(".fresh", link).hidden = !fresh;
   if (pencil) setAttributes(pencil, { "aria-label": `Edit ${name}`, title: "Edit (E)" });
   return cell;
