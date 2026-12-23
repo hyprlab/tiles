@@ -35,7 +35,7 @@ function portAt(href, host) {
 // The IP address it answers at: a device's own, or that of the machine a container is on.
 export function ipOf(found) {
   const machine = model.machines.find((each) => each.id === found.machine);
-  return found.ip || (machine && IP.test(machine.address) ? machine.address : "");
+  return found.ip || (machine && machine.ip) || "";
 }
 
 // With the port of its page when it has one: the one a container publishes.

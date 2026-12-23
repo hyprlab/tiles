@@ -2,7 +2,7 @@
 which container or device and whether it is kept up to date, what is ignored,
 and what is decided in Notifications."""
 
-from dynamic import apps, choices, follow, machines
+from dynamic import apps, choices, discover, follow, inventory, machines
 from dynamic.tank import SET_ASIDE, Tank, current
 from dynamic.tank_words import described
 
@@ -106,9 +106,10 @@ def placed(dyn, body: dict):
         now = follow.now_of(found, dyn.icons.from_library)
         kept = body.get("keep", True) is not False
         told = {} if kept or "notify" not in body else {"notify": bool(body["notify"])}
-        dyn.kept.set(
-            links={**dyn.get("links", {}), found["key"]: {"entry": entry, "keep": kept, "seen": now, **told}}
-        )
+        link = {"entry": entry, "keep": kept, "seen": now, **told}
+        row = next((row for row in dyn.paired().rows if row["entry"]["key"] == entry), None)
+        link = inventory.linked(link, row["entry"]) if row else link
+        dyn.kept.set(links={**dyn.get("links", {}), found["key"]: link})
         tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
         tank.placed({found["key"]})
         dyn.kept.set(tank=tank.items)
@@ -264,4 +265,4 @@ def tank_shown(dyn) -> dict:
 def setup(dyn) -> dict:
     """Everything the setup shows: the machines, every entry, and what is not one."""
     with dyn.lock:
-        return {**dyn.model(everything=True), "docker": dyn.docker.available}
+        return {**dyn.model(everything=True), "docker": dyn.docker.available, "ip": discover.own_ip()}

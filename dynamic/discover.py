@@ -90,6 +90,20 @@ def on_the_network(dev: str = "/proc/net/dev") -> bool:
         return False
 
 
+def own_ip() -> str:
+    """This machine's address on its network; nothing from inside a bridge of
+    Docker's, where only the container's own can be seen."""
+    router = gateway() if on_the_network() else ""
+    if not router:
+        return ""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as out:
+            out.connect((router, 9))  # chooses the way there, and sends nothing
+            return out.getsockname()[0]
+    except OSError:
+        return ""
+
+
 def _named(ip: str) -> str:
     try:
         return socket.gethostbyaddr(ip)[0][:120]

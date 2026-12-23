@@ -385,9 +385,12 @@ automatically, and the dashboard shows whether it is running. Once it is in
 
 Settings > Machines lists the machines Tiles asks, with **Remove** beside each.
 The machine Tiles is on is asked through the Docker socket that `compose.yaml`
-already mounts: give the address its apps are opened at from your other computers,
-since Tiles can't tell that from inside its container, and press **Add this
-machine**. Every other machine runs [the connector](#the-connector): **Add a
+already mounts: give the address its apps are opened at from your other computers
+and press **Add this machine**. With `network_mode: host`, as `compose.yaml` runs it,
+Tiles fills in the machine's own IP address; otherwise it can't tell that from inside
+its container, and fills in the one in your browser. A name that leads to a proxy
+won't open its apps by their ports: **Open its apps at**, under a machine added at a
+name, changes it to the IP address. Every other machine runs [the connector](#the-connector): **Add a
 machine** gives you the command, with a token made for that machine, and then asks
 for its address. **Find devices** on a machine has it look around its network
 too: see [Devices on your network](#devices-on-your-network).
@@ -444,7 +447,8 @@ An entry in `services.yaml` is taken to be one of the containers by the
 machine), or by its name, unless its address is plainly another machine's. It is
 taken to be a device as described under [Devices on your
 network](#devices-on-your-network). Once paired, they stay paired when either
-moves, until you say otherwise. When an entry isn't paired by itself, **Match
+moves, until you say otherwise. Two entries of the same name are told apart by their
+addresses, so either can be moved in the file. When an entry isn't paired by itself, **Match
 to…** lists everything found that no entry is yet, each with what tells it from another of the same name (a device's IP and MAC address, a container's image and address), narrowed as you type; the one
 you pick is that entry, kept up to date from then on. Which entry is which is kept in `DATA_DIR`, not in
 `services.yaml`.

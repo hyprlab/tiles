@@ -25,6 +25,7 @@ LOCAL = "local"
 PORT = 5599
 WAIT = (4, 20)
 MAX = 24
+NUMBERED = re.compile(r"\d{1,3}(\.\d{1,3}){3}")
 
 
 class Unreachable(Exception):
@@ -33,6 +34,29 @@ class Unreachable(Exception):
 
 def address_of(url: str) -> str:
     return urlsplit(url).hostname or ""
+
+
+def ip_of(machine: dict) -> str:
+    """A machine's address in numbers, where it is known: the one its apps are
+    opened at, else the one it is asked at, or for this machine its own."""
+    at = machine.get("address") or ""
+    if NUMBERED.fullmatch(at):
+        return at
+    # Behind a proxy, where it is asked is the proxy's.
+    url = "" if machine.get("proxy") else machine.get("url") or ""
+    asked = finding.own_ip() if machine["id"] == LOCAL else address_of(url)
+    return asked if NUMBERED.fullmatch(asked) else ""
+
+
+def by_id(listed: list[dict]) -> dict:
+    """{id: machine, with its "ip"}."""
+    return {machine["id"]: {**machine, "ip": ip_of(machine)} for machine in listed}
+
+
+def hosts(by_id: dict) -> set[str]:
+    """Where the machines are: what is there is asked already, and no device to offer."""
+    found = {each.get("address") for each in by_id.values()}
+    return (found | {address_of(each.get("url") or "") for each in by_id.values()}) - {None, ""}
 
 
 def _port(given) -> int:

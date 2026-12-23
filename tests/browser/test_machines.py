@@ -229,3 +229,25 @@ def test_a_machine_asked_without_encryption_says_so(site, lab):
     expect(page.locator("#machine-rows .row")).to_have_count(1)
     expect(row).to_contain_text("https://nas.test:5599")
     expect(row.locator(".machine-plain")).to_have_count(0)
+
+
+def test_this_machine_can_be_opened_at_its_ip_address_instead_of_a_name(site, lab):
+    here = {"id": "local", "name": "This machine", "address": "lab.example.com", "ip": "10.0.0.9", "ok": True}
+    page = site.open("/?view=dashboard")
+    sent = []
+
+    def answer(route):
+        if route.request.method == "POST":
+            sent.append(route.request.post_data_json)
+            here["address"] = sent[-1]["address"]
+        said = {"machines": [{**here, "count": 2}], "entries": [], "unplaced": [], "ignored": []}
+        route.fulfill(json={**said, "options": {}, "waiting": 0, "docker": True, "ip": "10.0.0.9"})
+
+    page.route(re.compile("/api/dynamic/(setup|machines)$"), answer)
+    settings(page)
+    row = page.locator("#machine-rows .row")
+    expect(row).to_contain_text("10.0.0.9, 2 containers, opened at lab.example.com")
+    row.get_by_role("button", name="Open its apps at 10.0.0.9").click()
+    expect(row).to_contain_text("2 containers, opened at 10.0.0.9")
+    expect(row.get_by_role("button", name="Open its apps at")).to_have_count(0)
+    assert sent == [{"id": "local", "address": "10.0.0.9"}]

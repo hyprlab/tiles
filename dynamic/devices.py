@@ -183,13 +183,14 @@ def known_as(device: dict, app: dict) -> dict:
     }
 
 
-def found(kept: dict, detail: str, hosts: set[str]) -> list[tuple[dict, dict]]:
+def found(kept: dict, detail: str, hosts: set[str], linked=frozenset()) -> list[tuple[dict, dict]]:
     """(app, known_as()) for each device kept (network.kept) that isn't a machine
-    Tiles asks. One the detail chosen leaves out is in the background: listed
-    under Hidden, and still paired with an entry that is it."""
+    Tiles asks (hosts), unless it is an entry already (linked: their keys). One the
+    detail chosen leaves out is in the background: listed under Hidden, and still
+    paired with an entry that is it."""
     result = []
-    for each in kept.values():
-        if each["device"]["ip"] in hosts:
+    for key, each in kept.items():
+        if each["device"]["ip"] in hosts and key not in linked:
             continue
         app = as_app(each["device"], each.get("router", ""))
         needed = DETAIL.index(INFRA if app["level"] == INFRA else "everything")

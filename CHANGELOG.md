@@ -9,6 +9,20 @@ of these sections.
 
 ## Unreleased
 
+### Changed
+- Settings > Machines shows the IP address of the machine Tiles is on, and offers it as the
+  address its apps are opened at instead of the name in the browser. If it was added at a
+  name, **Open its apps at** changes it.
+
+### Fixed
+- When two services have the same name, moving one above the other no longer swaps which
+  container or device each is matched to. The container was then missing from **Match to…**.
+  Services swapped this way are put right by themselves.
+- Services at the IP address of the machine Tiles is on are matched to its containers when
+  that machine was added at a name, and the edit panel says their IP address and port.
+- A service matched to a device stays matched when that device is connected as a machine.
+- The port of a container behind a proxy is shown beside its IP address.
+
 ## [2.18.0] - 2026-12-22
 
 ### Added

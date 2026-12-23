@@ -88,14 +88,23 @@ async function setLooks(machine, on, input) {
   input.disabled = false;
 }
 
+// This machine was added at a name, which may lead to a proxy and not to its apps'
+// ports: one press opens them at its own IP address.
+function openByIp(machine) {
+  if (machine.id !== LOCAL || !machine.ip || machine.address === machine.ip) return null;
+  const use = () => send("/api/dynamic/machines", { body: { id: LOCAL, address: machine.ip } });
+  return h("button", { type: "button", class: "note textlink", onclick: use }, `Open its apps at ${machine.ip}`);
+}
+
 function row(machine) {
   // Where it is asked, for one that is asked over the network.
-  const facts = [machine.id !== LOCAL && machine.url, plural(machine.count, "container"), machine.address && `opened at ${machine.address}`];
+  const named = machine.address !== machine.ip;
+  const facts = [machine.id === LOCAL ? named && machine.ip : machine.url, plural(machine.count, "container"), machine.address && `opened at ${machine.address}`];
   const said = machine.ok === false
     ? h("span", { class: "error" }, machine.error)
     : h("span", { class: "note" }, facts.filter(Boolean).join(", "));
   const looking = h("input", { type: "checkbox", role: "switch", checked: machine.discover, onchange: (e) => setLooks(machine, e.target.checked, e.target) });
-  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "machine-facts" }, h("strong", {}, machine.name), said, plain(machine), around(machine)),
+  return h("div", { class: "row", dataset: { machine: machine.id } }, h("div", { class: "machine-facts" }, h("strong", {}, machine.name), said, plain(machine), around(machine), openByIp(machine)),
     h("label", { class: "switch switch--small", title: "Find the devices on its network" }, looking, h("span", {}, "Find devices")),
     h("button", { type: "button", class: "btn btn--xs", onclick: () => send(`/api/dynamic/machines/${machine.id}`, { method: "DELETE" }) }, "Remove"));
 }
@@ -107,7 +116,8 @@ function draw() {
   $("#machine-local").hidden = hasLocal || !data.docker;
   $("#machine-no-docker").hidden = hasLocal || data.docker;
   const typed = $("#machine-local-address");
-  if (!typed.value) typed.value = location.hostname;
+  // The page's own address may be a proxy's: this machine's is surer, when Tiles can see it.
+  if (!typed.value) typed.value = data.ip || location.hostname;
 }
 
 // The first look at a machine takes a moment, since each of its apps is called

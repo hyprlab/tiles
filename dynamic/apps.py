@@ -18,6 +18,7 @@ NUMBERED = re.compile(r"[\d.]+|.*:.*")  # an address in numbers, of either kind
 KEPT = (
     *("key", "source", "machine", "container", "image", "stack", "name", "href", "icon", "description"),
     *("category", "typed", "about", "slugs", "names", "background", "port", "ports", "hint"),
+    "published",
 )
 
 
@@ -198,17 +199,23 @@ def _where(href: str) -> tuple[str, int | None]:
 
 def hosts(machine: dict) -> set[str]:
     """What a machine goes by in an address."""
-    return {str(machine.get(key) or "").lower() for key in ("address", "name")} - {""}
+    return {str(machine.get(key) or "").lower() for key in ("address", "name", "ip")} - {""}
+
+
+def at(entry: dict, app: dict, machines: dict) -> bool:
+    """Whether an entry's address is a port this container publishes on its machine."""
+    host, port = _where(entry["href"])
+    return bool(port) and port in app["ports"] and host in hosts(machines.get(app["machine"], {}))
 
 
 def _is(entry: dict, app: dict, machines: dict, how: str) -> bool:
     """Whether a file's entry and a container are the same app, by one test."""
-    host, port = _where(entry["href"])
+    host, _ = _where(entry["href"])
     here = hosts(machines.get(app["machine"], {}))
     if how == "container":
         return bool(entry["container"]) and entry["container"] == app["container"]
     if how == "address":
-        return bool(port) and port in app["ports"] and host in here
+        return at(entry, app, machines)
     # By name, unless its address is plainly another machine's. Behind a proxy
     # it has a name of its own, which says nothing either way.
     elsewhere = bool(NUMBERED.fullmatch(host)) and host not in here
@@ -217,10 +224,16 @@ def _is(entry: dict, app: dict, machines: dict, how: str) -> bool:
 
 def moved(entry: dict, app: dict, machines: dict) -> str:
     """The container's address, when the entry has one on its machine that
-    nothing there answers at any more; else ""."""
+    nothing there answers at any more; else "". What the entry calls the machine
+    stays: its number isn't swapped for the name its apps are opened at."""
     host, port = _where(entry["href"])
-    gone = host in hosts(machines.get(app["machine"], {})) and port not in (None, *app["ports"])
-    return app["href"] if gone and app["href"] and app["href"] != entry["href"] else ""
+    here = hosts(machines.get(app["machine"], {}))
+    if host not in here or port in (None, *app["ports"]):
+        return ""
+    now = urlsplit(app["href"])
+    if now.port and (now.hostname or "") in here:
+        now = now._replace(netloc=f"{host}:{now.port}")
+    return "" if now.geturl() == entry["href"] else now.geturl()
 
 
 def pairs(entries: list[dict], apps: list[dict], machines: dict, refused=frozenset()) -> dict[str, str]:

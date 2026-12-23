@@ -5,12 +5,17 @@ ever made by someone putting a found thing in a group.
 
     links   {found key: {"entry": the entry key it was put in as, "keep": bool,
                          "seen": what it was when the entry last followed it,
+                         "at": the entry's address then, which tells it from
+                         another of its name,
                          "not": [entry keys someone said it isn't]}}
 """
 
+import re
 from dataclasses import dataclass
 
 from dynamic import apps, matching
+
+NTH = re.compile(r"#\d+$")
 
 
 @dataclass
@@ -21,6 +26,41 @@ class Paired:
 
 def _refused(links: dict) -> set:
     return {(entry, key) for key, link in links.items() for entry in link.get("not", [])}
+
+
+def linked(link: dict, entry: dict) -> dict:
+    """The link of what is this entry. Paired once, by whatever test, it stays paired."""
+    return {**link, "entry": entry["key"], "at": entry["href"]}
+
+
+def linked_keys(links: dict, entries: list[dict]) -> set[str]:
+    """What was found that is one of these entries by its link."""
+    here = {entry["key"] for entry in entries}
+    return {key for key, link in links.items() if link.get("entry") in here}
+
+
+def _is_at(entry: dict, found: dict, machines: dict) -> bool:
+    if found["source"] == "device":
+        return matching.address(entry["href"])[0] == found["ip"]
+    return apps.at(entry, found, machines)
+
+
+def _meant(link: dict, found: dict, entries: list[dict], machines: dict) -> str:
+    """The key of the entry a link is to. Entries of one name are told apart by their
+    order in the file ("Ghost", "Ghost#2"), which changes when one is moved, added
+    or taken out: then the one still at the address it had is meant. A link from
+    before that was kept, whose entry is at another machine's address in numbers,
+    goes to the one at the address of what was found."""
+    key = link.get("entry", "")
+    alike = [each for each in entries if NTH.sub("", each["key"]) == NTH.sub("", key)]
+    if "at" in link:
+        fitting = [each["key"] for each in alike if each["href"] == link["at"]]
+    else:
+        now = next((each for each in alike if each["key"] == key), None)
+        if now is None or not matching.numbered(matching.address(now["href"])[0]):
+            return key
+        fitting = [each["key"] for each in alike if _is_at(each, found, machines)]
+    return fitting[0] if len(fitting) == 1 else key
 
 
 def pair(
@@ -34,8 +74,9 @@ def pair(
     by_entry = {entry["key"]: entry for entry in entries}
     taken = {}  # entry key -> (found key, how)
     for key, link in links.items():
-        if link.get("entry") in by_entry and key in found and link["entry"] not in taken:
-            taken[link["entry"]] = (key, "linked")
+        meant = _meant(link, found[key], entries, machines) if key in found else ""
+        if meant in by_entry and meant not in taken:
+            taken[meant] = (key, "linked")
     refused = _refused(links)
 
     def used() -> set:

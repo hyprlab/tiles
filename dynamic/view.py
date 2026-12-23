@@ -59,6 +59,7 @@ def found_shown(found: dict, told: Told) -> dict:
         "machine": found.get("machine", ""),
         "image": found.get("image", ""),
         "container": found.get("container", ""),
+        "published": found.get("published"),
         **(
             {
                 "ip": found["ip"],
@@ -98,7 +99,7 @@ def machines_shown(machines: list[dict], heard: dict, around: dict | None = None
     looks around its network and how that went."""
     return [
         {
-            **{key: machine.get(key, "") for key in ("id", "name", "url", "address")},
+            **{key: machine.get(key, "") for key in ("id", "name", "url", "address", "ip")},
             **{"ok": None, "error": "", "count": 0, **heard.get(machine["id"], {})},
             "discover": bool(machine.get("discover")),
             "around": (around or {}).get(machine["id"]),

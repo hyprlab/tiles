@@ -11,7 +11,6 @@ import logging
 import os
 import threading
 import time
-from urllib.parse import urlsplit
 
 from app_settings import Settings
 from dynamic import (
@@ -23,6 +22,7 @@ from dynamic import (
     gather,
     inventory,
     links,
+    machines,
     network,
     notify,
     pulse,
@@ -79,19 +79,17 @@ class Dynamic:
         return {**choices.DEFAULTS, **kept}
 
     def by_id(self) -> dict:
-        return {machine["id"]: machine for machine in self.get("machines", [])}
+        return machines.by_id(self.get("machines", []))
 
     def paired(self, known: dict | None = None, by_id: dict | None = None) -> inventory.Paired:
         """Every entry with what it is, and what no entry is."""
         by_id = self.by_id() if by_id is None else by_id
         known = self.get("known", {}) if known is None else known
         containers = [dict(each["app"]) for key, each in known.items() if key.startswith("c:")]
-        hosts = {each.get("address") for each in by_id.values()} | {
-            urlsplit(each.get("url", "")).hostname for each in by_id.values()
-        }
-        near = devices.found(self.get("devices", {}), self.options()["detail"], hosts - {None, ""})
-        listed = entries.static_apps(self.read_files()["services"])
-        return inventory.pair(listed, containers, near, self.get("links", {}), by_id)
+        listed, links = entries.static_apps(self.read_files()["services"]), self.get("links", {})
+        linked = inventory.linked_keys(links, listed)
+        near = devices.found(self.get("devices", {}), self.options()["detail"], machines.hosts(by_id), linked)
+        return inventory.pair(listed, containers, near, links, by_id)
 
     # ————— A round —————
 
@@ -197,7 +195,7 @@ class Dynamic:
         for row in [row for row in paired.rows if row["found"]]:
             entry, found = row["entry"], row["found"]
             # Paired once, by whatever test, it stays paired when it moves.
-            link = kept_links[found["key"]] = {**kept_links.get(found["key"], {}), "entry": entry["key"]}
+            link = kept_links[found["key"]] = inventory.linked(kept_links.get(found["key"], {}), entry)
             now = follow.now_of(found, self.icons.from_library)
             moved = apps.moved(entry, found, by_id) if found["source"] == "container" else ""
             change = follow.changes(entry, link.get("seen"), now, moved)
@@ -262,7 +260,7 @@ class Dynamic:
             result = {
                 "entries": [view.entry_shown(row, told) for row in paired.rows],
                 "waiting": sum(1 for item in self.get("tank", []) if item["status"] == "waiting"),
-                "machines": view.machines_shown(self.get("machines", []), self.heard, self.around),
+                "machines": view.machines_shown(list(by_id.values()), self.heard, self.around),
                 "options": choices.shown(self.options()),
             }
             if everything:
