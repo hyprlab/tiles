@@ -108,6 +108,7 @@
 .menu button:hover, .menu button:focus { outline: none; background: var(--tint); color: var(--ink); }
 .menu .menu-into { width: 15px; height: 15px; margin: 0 -2px 0 auto; color: var(--faint); }
 /* A submenu's name, and the way back: the arrow at the edge, the name in the middle. */
+.menu .menu-tick { flex: none; margin-left: auto; color: var(--fine); }
 .menu .menu-back { position: relative; justify-content: center; width: calc(100% - 12px); margin: 6px 6px 0; font-weight: 650; color: var(--ink); }
 .menu-back .i { position: absolute; left: 10px; }
 .menu button:disabled { opacity: .4; pointer-events: none; }

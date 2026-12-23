@@ -43,8 +43,14 @@ export async function placeFound(key, gid, at) {
 // What the item with this id is to be once saved, while it is still in the page.
 export const matchOf = (id) => (app.docs.services.find(id) && waiting.get(id)) || null;
 
+// What was found is another service's now, not that of one waiting to be saved.
+export function release(key) {
+  [...waiting].filter(([, each]) => each.key === key).forEach(([id]) => waiting.delete(id));
+}
+
 // It is this, found; or, with null, nothing.
 export function matchTo(id, found) {
+  if (found) release(found.key);
   if (found) waiting.set(id, link(found.key, found));
   else waiting.delete(id);
 }
@@ -55,8 +61,9 @@ export function chooseFor(id, change) {
   if (match) Object.assign(match, change);
 }
 
-// The found keys whose entries are still among the groups, saved or not.
-export const placedKeys = () => new Set([...waiting].filter(([id]) => app.docs.services.find(id)).map(([, each]) => each.key));
+// The found keys whose entries are still among the groups, saved or not, each with
+// the service it is.
+export const placedItems = () => new Map([...waiting].map(([id, { key }]) => [key, app.docs.services.find(id)]).filter(([, at]) => at));
 
 // After each save, once the server knows what is in the file now.
 export const onLinked = (fn) => listeners.push(fn);

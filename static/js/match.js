@@ -1,6 +1,6 @@
 /* Saying by hand what an entry of services.yaml is, when it wasn't paired with
- * anything found by itself: a container or a device that no entry is yet, picked
- * from a list that narrows as you type, for one saved or still being added; or,
+ * anything found by itself, or with the wrong one: a container or a device picked
+ * from a list of all of them that narrows as you type, for one saved or still being added; or,
  * from Notifications and Found services, the other way round. From then on the entry is kept up to
  * date with it, as one made from it in Found services is; and one whose address is
  * another is asked about first, in the same menu (match-address.js). */
@@ -9,7 +9,7 @@ import { loadSetup } from "./found-data.js";
 import { matchedWords, model, whereIs } from "./found.js";
 import { matching, updateAddress } from "./match-address.js";
 import { openMenu } from "./menu.js";
-import { itemFor, placedKeys } from "./place.js";
+import { itemFor, placedItems, release } from "./place.js";
 import { toast, toastError } from "./toast.js";
 
 // What is worth offering first: what isn't hidden, then by name.
@@ -25,39 +25,71 @@ function detail(found) {
   return facts.filter(Boolean).join(" · ");
 }
 
-async function match(row, id, found, change) {
+// What a toast says of it: what it is now, what it was, and what that was taken from.
+const moved = (name, found, before, owner) => matchedWords(name, found) + (before ? ` instead of ${before.container || before.name}` : "")
+  + (owner ? `. ${owner} is no longer matched to it.` : "");
+
+async function match(row, id, found, change, owner) {
   try {
     await api("/api/dynamic/placed", { body: { entry: row.key, key: found.key } });
+    release(found.key);
     await loadSetup();
     updateAddress(id, change);
-    toast(matchedWords(row.name, found));
+    toast(moved(row.name, found, row.found, owner && owner.name));
   } catch (err) {
     toastError(err);
   }
 }
 
-// Something found that no entry is, picked from a list: choice(found) says what doing
-// so does (match-address.js, matching). What a service not saved yet is already to be
-// is left out.
-export async function pickFound(anchor, choice) {
-  let free;
+// Everything found, each with the service it is: { found, owner: { id, name, group } },
+// no owner for what is none's yet. One waiting to be saved goes before the file's.
+async function everything() {
+  const { unplaced, entries } = await api("/api/dynamic/setup");
+  const waiting = placedItems();
+  const ownerOf = (row, key) => {
+    const at = waiting.get(key);
+    if (at) return { id: at.item.id, name: at.item.name || "a service being added", group: at.group.name };
+    return row && { id: (itemFor(entries, row) || {}).id, name: row.name, group: row.group };
+  };
+  return [
+    ...unplaced.map((found) => ({ found, owner: ownerOf(null, found.key) })),
+    ...entries.filter((row) => row.found).map((row) => ({ found: row.found, owner: ownerOf(row, row.found.key) })),
+  ];
+}
+
+// Everything found, in a list: first what the service with this id is now, then what is
+// none's, then what is another's, with a green check and whose it is; picking one of
+// those takes it from there. choice(found, owner) says what picking it does (match-address.js,
+// matching).
+export async function pickFound(anchor, id, choice) {
+  let all;
   try {
-    const taken = placedKeys();
-    free = (await api("/api/dynamic/setup")).unplaced.filter((found) => !taken.has(found.key));
+    all = await everything();
   } catch (err) {
     toastError(err);
     return;
   }
-  if (!free.length) {
-    toast("Everything found is already an entry.");
+  if (!all.length) {
+    toast("Nothing has been found on your machines yet.");
     return;
   }
-  const entries = [...free].sort(order).map((found) => ({ label: `${found.name}, ${whereIs(found)}`, detail: detail(found), ...choice(found) }));
-  openMenu(anchor, entries, { align: "start", find: "Find what it is" });
+  const mine = ({ owner }) => !!owner && owner.id === id;
+  const line = ({ found, owner }) => ({ label: `${found.name}, ${whereIs(found)}`, detail: [detail(found), owner && `Matched to ${owner.name}, in ${owner.group}`], ticked: !!owner });
+  const some = (test, does) => all.filter(test).sort((a, b) => order(a.found, b.found)).map((each) => ({ ...line(each), ...does(each) }));
+  const pick = ({ found, owner }) => choice(found, owner);
+  openMenu(anchor, ruled(
+    some(mine, () => ({ detail: "Matched to this service", run: () => {} })),
+    some(({ owner }) => !owner, pick),
+    some((each) => each.owner && !mine(each), pick),
+  ), { align: "start", find: "Find what it is" });
 }
+
+// Lists one after another, with a rule between those that have anything in them.
+const ruled = (...lists) => lists.filter((list) => list.length).flatMap((list, n) => (n ? [null, ...list] : list));
 
 // row: the entry, as the server lists it (found.js, entryOf); id: its item in the page.
-export const matchMenu = (anchor, row, id) => pickFound(anchor, (found) => matching(id, found, (change) => match(row, id, found, change)));
+export const matchMenu = (anchor, row, id) => pickFound(anchor, id,
+  (found, owner) => matching(id, found, (change) => match(row, id, found, change, owner)));
 
 // ————— The other way round: which entry something found is —————
 
@@ -122,31 +154,31 @@ async function tie(entry, id, found, change, after) {
   }
   await after();
   updateAddress(id, change);
-  toast(matchedWords(entry.name, found));
+  toast(moved(entry.name, found, entry.found));
 }
 
-// found: something that no entry is, as the server lists it. What a menu of the
-// entries that are nothing found yet has (menu.js), those most like it first, each with
-// where it is; null, and said, when there are none. after: once it is one of them.
+// found: something that no entry is, as the server lists it. What a menu of every
+// entry has (menu.js), each with where it is: those that are nothing found, the most
+// like it first, then those that are something already, with a green check and what;
+// picking one of those makes it this instead. null, and said, when there are none.
+// after: once it is one of them.
 export function entriesFor(found, after) {
-  const free = model.entries.filter((entry) => !entry.found);
-  if (!free.length) {
-    toast("Every service is already matched to something found.");
+  if (!model.entries.length) {
+    toast("There are no services to match it to yet.");
     return null;
   }
-  const rows = free.map((entry) => {
+  const rows = model.entries.map((entry) => {
     const { id, config = {} } = itemFor(model.entries, entry) || {};
     return { entry, id, config, alike: likeness(found, config, entry.name) };
   });
   rows.sort((a, b) => b.alike - a.alike || a.entry.name.localeCompare(b.entry.name));
   const choice = ({ entry, id, config }) => ({
-    label: entry.name, detail: [entry.group, factsOfEntry(config)],
-    ...matching(id, found, (change) => tie(entry, id, found, change, after)),
+    label: entry.name, detail: [entry.group, factsOfEntry(config), entry.found && `Matched to ${entry.found.container || entry.found.name}, ${whereIs(entry.found)}`],
+    ticked: !!entry.found, ...matching(id, found, (change) => tie(entry, id, found, change, after)),
   });
-  const likely = rows.filter((row) => row.alike).map(choice);
-  const rest = rows.filter((row) => !row.alike).map(choice);
-  const between = likely.length && rest.length ? [null] : [];
-  return { entries: [...likely, ...between, ...rest], find: "Find the service" };
+  const some = (test) => rows.filter(test).map(choice);
+  const entries = ruled(some((row) => !row.entry.found && row.alike), some((row) => !row.entry.found && !row.alike), some((row) => row.entry.found));
+  return { entries, find: "Find the service" };
 }
 
 // The same from a notification. beside: where the list opens (menu.js).

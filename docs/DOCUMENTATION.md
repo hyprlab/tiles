@@ -412,9 +412,10 @@ kept up to date with what was found (see [Keeping an entry up to
 date](#keeping-an-entry-up-to-date)).
 
 When what was found is a service you already have, click it or right-click it and
-choose **Match to a service**. The services that are nothing found yet are listed,
-those most like it first, and the one you pick is that container or device from then
-on, as with [Match to a service](#notifications) in Notifications. No entry is added to
+choose **Match to a service**. Every service is listed: those that are nothing found
+yet, the most like it first, then those already matched, with a green check and what
+they are matched to. The one you pick is that container or device from then
+on, instead of what it was, as with [Match to a service](#notifications) in Notifications. No entry is added to
 `services.yaml`, and **It isn't…** in that service's panel takes it back. If the
 service has [another address](#when-the-address-is-another), Tiles asks whether to
 update it.
@@ -432,7 +433,8 @@ entry up to date](#keeping-an-entry-up-to-date)), **Notifications**, and a way t
 say it isn't that. With Notifications off, [Notifications](#notifications) says
 nothing about that container or device, and what waits about it is taken away. It
 stays on while Follow it when it moves is on, since Tiles tells you each time it
-changes the entry; turning it off then offers to turn off both. An entry that is nothing found has
+changes the entry; turning it off then offers to turn off both. **Change match…**
+says it is something else. An entry that is nothing found has
 **Match to…** there instead, once a machine is connected.
 
 A service you are adding has **Match to…** too, before it is saved. Picking
@@ -449,8 +451,11 @@ taken to be a device as described under [Devices on your
 network](#devices-on-your-network). Once paired, they stay paired when either
 moves, until you say otherwise. Two entries of the same name are told apart by their
 addresses, so either can be moved in the file. When an entry isn't paired by itself, **Match
-to…** lists everything found that no entry is yet, each with what tells it from another of the same name (a device's IP and MAC address, a container's image and address), narrowed as you type; the one
-you pick is that entry, kept up to date from then on. Which entry is which is kept in `DATA_DIR`, not in
+to…** lists everything found, each with what tells it from another of the same name (a device's IP and MAC address, a container's image and address), narrowed as you type; the one
+you pick is that entry, kept up to date from then on. What is matched already has a green
+check and the entry it is matched to: picking it moves the match, and that entry is left
+unmatched. **Change match…** opens the same list for an entry that is matched; its choices
+for Follow it when it moves and Notifications stay as they were. Which entry is which is kept in `DATA_DIR`, not in
 `services.yaml`.
 
 ### When the address is another

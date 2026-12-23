@@ -86,7 +86,7 @@ The kit's tokens are in `static/ui/css/tokens.css`. Tiles' own are in
 | --- | --- |
 | `--fresh` | Orange: changed, and couldn't be saved |
 | `--plate-pale`, `--plate-dark` | Behind a logo that would vanish on the usual plate |
-| `--fine`, `--added`, `--removed` | What is up, and the lines a diff adds and takes away |
+| `--fine`, `--added`, `--removed` | What is up or matched already, and the lines a diff adds and takes away |
 | `--r-lg`, `--r-md`, `--r-sm` | Corners: windows (the kit's `--radius`), tiles and menus, controls |
 | `--inspector-w`, `--gutter`, `--ease` | The panel's width, a rail's edge to its rows, and the curve things glide on |
 

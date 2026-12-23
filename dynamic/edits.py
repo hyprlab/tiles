@@ -57,9 +57,10 @@ def _found(dyn, key: str) -> dict:
 def place(dyn, body: dict) -> dict:
     """An entry for something found, which the page puts in a group: what it is
     called, where, its icon, and the key it will have in the file. Nothing is kept
-    until the page has written it (placed). Raises ValueError."""
+    until the page has written it (placed). again: it may be another entry's, whose
+    match this takes over. Raises ValueError."""
     with dyn.lock:
-        found = _found(dyn, str(body.get("key") or ""))
+        found = (_anything if body.get("again") else _found)(dyn, str(body.get("key") or ""))
         now = follow.now_of(found, dyn.icons.from_library)
         taken = sum(1 for row in dyn.paired().rows if row["entry"]["name"] == found["name"])
         entry = f"s:services:{found['name']}" + (f"#{taken + 1}" if taken else "")
@@ -93,23 +94,46 @@ def differs(dyn, body: dict) -> dict:
         return follow.differs(entry, found["href"], address, apps.hosts(machine), found["ports"])
 
 
+def _released(links: dict, rows: list[dict], entry: str, new: str) -> tuple[dict, dict | None]:
+    """(links in which nothing is this entry any more, nor is taken to be by itself;
+    the link it had, or None when it was nothing else than new, a found key)."""
+    owners = {row["found"]["key"]: row["entry"]["key"] for row in rows if row["found"]}
+    had = [key for key in {**links, **owners} if owners.get(key, links.get(key, {}).get("entry")) == entry]
+    owned = owners.keys() - {new}
+    was = next((links.get(key, {}) for key in had if key in owned), None)
+    return {**links, **{key: _refused(links.get(key, {}), entry) for key in had}}, was
+
+
+def _refused(link: dict, entry: str) -> dict:
+    """The link of something found that isn't this entry."""
+    seen = {"seen": link["seen"]} if "seen" in link else {}
+    return {"not": sorted({*link.get("not", []), entry}), **seen}
+
+
 def placed(dyn, body: dict):
     """What place() offered, or a new entry was matched to in the panel, is in the
     file now: that entry is what was found, and is kept up to date from now on
     unless keep is false. notify: whether Notifications tells of it, always while
-    it is kept up to date. Raises ValueError."""
+    it is kept up to date. An entry that was something else is that no longer, and
+    what is chosen for it stays; what was another entry's is this one's now. Raises
+    ValueError."""
     entry = str(body.get("entry") or "")
     if not entry.startswith("s:services:"):
         raise ValueError("That isn't an entry of services.yaml. Reload the page.")
     with dyn.lock:
         found = _anything(dyn, str(body.get("key") or ""))
         now = follow.now_of(found, dyn.icons.from_library)
-        kept = body.get("keep", True) is not False
-        told = {} if kept or "notify" not in body else {"notify": bool(body["notify"])}
-        link = {"entry": entry, "keep": kept, "seen": now, **told}
-        row = next((row for row in dyn.paired().rows if row["entry"]["key"] == entry), None)
+        rows = dyn.paired().rows
+        links, was = _released(dyn.get("links", {}), rows, entry, found["key"])
+        before = {"keep": True} if was is None else {"keep": False, **was}
+        chosen = {**before, **body}
+        link = {"entry": entry, "keep": chosen["keep"] is not False, "seen": now}
+        link.update({key: bool(chosen[key]) for key in ("notify", "show") if key in chosen})
+        if link["keep"]:
+            link.pop("notify", None)
+        row = next((row for row in rows if row["entry"]["key"] == entry), None)
         link = inventory.linked(link, row["entry"]) if row else link
-        dyn.kept.set(links={**dyn.get("links", {}), found["key"]: link})
+        dyn.kept.set(links={**links, found["key"]: link})
         tank = Tank(dyn.get("known", {}), dyn.get("tank", []), dyn.options(), dyn.clock())
         tank.placed({found["key"]})
         dyn.kept.set(tank=tank.items)
@@ -178,9 +202,7 @@ def unlink(dyn, body: dict):
     with dyn.lock:
         row = _row(dyn, str(body.get("entry") or ""))
         links = dyn.get("links", {})
-        link = links.get(row["found"]["key"], {})
-        refused = sorted({*link.get("not", []), row["entry"]["key"]})
-        links[row["found"]["key"]] = {"not": refused, **({"seen": link["seen"]} if "seen" in link else {})}
+        links[row["found"]["key"]] = _refused(links.get(row["found"]["key"], {}), row["entry"]["key"])
         dyn.kept.set(links=links)
 
 

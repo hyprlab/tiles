@@ -3,8 +3,8 @@
  * it moves (never while Update matched services automatically is off, in
  * Settings > Notifications: each move waits there to be agreed to), whether
  * Notifications tells you about it (always, while it follows it: the switch is on
- * and can't be changed until Follow is off), and a way to say it isn't that at
- * all; for one that is nothing found, a way to say what it is, and, with a site
+ * and can't be changed until Follow is off), a way to say it is something else, and
+ * one to say it isn't that at all; for one that is nothing found, a way to say what it is, and, with a site
  * monitor, whether Notifications tells you when that stops answering. A service
  * not saved yet can be said to be something found too, which fills in what it
  * left empty; the server is told, with both switches, once it is saved (place.js). */
@@ -117,7 +117,7 @@ function chose(id, found, change, made) {
 
 const choiceFor = (id) => (found) => matching(id, found,
   (change, made) => chose(id, found, change, made),
-  () => api("/api/dynamic/place", { body: { key: found.key } }));
+  () => api("/api/dynamic/place", { body: { key: found.key, again: true } }));
 
 $("#found-keep").addEventListener("change", (e) => {
   if (!shown && !added) return;
@@ -139,9 +139,11 @@ onChange((why) => { if (["select", "edit", "found", "load", "saved", "history"].
 $("#found-quiet").addEventListener("change", (e) => alone && tell("/api/dynamic/notify", { entry: alone.key, notify: e.target.checked }));
 // Leaving a field may say what is wrong over the button, which moves it: not between
 // the press and the click, which would then miss it.
-$("#found-match").addEventListener("mousedown", (e) => e.preventDefault());
-$("#found-match").addEventListener("click", (e) => {
-  e.currentTarget.focus();
-  if (alone) matchMenu(e.currentTarget, alone, app.selected);
-  else if (added) pickFound(e.currentTarget, choiceFor(added));
-});
+for (const button of [$("#found-match"), $("#found-rematch")]) {
+  button.addEventListener("mousedown", (e) => e.preventDefault());
+  button.addEventListener("click", () => {
+    button.focus();
+    if (added) pickFound(button, added, choiceFor(added));
+    else if (alone || shown) matchMenu(button, alone || shown, app.selected);
+  });
+}

@@ -23,13 +23,15 @@ def test_one_is_matched_to_a_service_from_a_right_click(site, lab):
     expect(page.locator("#app-peek")).to_be_hidden()
     beside_the_panel(page, garage)
     page.get_by_role("menuitem", name="Match to a service").click()
-    # In the same place, with the chip in sight. Films and Sonarr are something already,
-    # and the one on the same host comes first.
+    # In the same place, with the chip in sight. The one on the same host comes first, and
+    # Films and Sonarr, which are something already, last.
     beside_the_panel(page, garage)
     offered = page.get_by_role("menuitem")
-    expect(offered).to_have_count(2)
-    expect(offered.first).to_contain_text("Car log")
-    expect(offered.last).to_contain_text("Router")
+    expect(offered).to_have_text(
+        [re.compile(f"^{each}") for each in ("Car log", "Router", "Films", "Sonarr")]
+    )
+    expect(offered.locator(".menu-tick")).to_have_count(2)
+    expect(offered.nth(2)).to_contain_text("Matched to plex, on nas")
     page.keyboard.type("5001")
     page.keyboard.press("Enter")
     leave_address(page)

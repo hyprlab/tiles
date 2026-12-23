@@ -134,13 +134,14 @@ def test_one_found_can_be_matched_to_a_service(site, lab):
     found.get_by_role("button", name="Match to a service").click()
     # To the left of the notification, which stays in view, with a triangle to it.
     beside_the_panel(page, found)
-    # Only what is nothing found yet (Films and Sonarr already are), and the one
-    # on the same host first, with where each is.
+    # The one on the same host first, with where each is, and what is something found
+    # already (Films and Sonarr) last, with a check.
     offered = page.locator(".menu button")
-    expect(offered).to_have_count(2)
+    expect(offered).to_have_count(4)
+    expect(offered.locator(".menu-tick")).to_have_count(2)
     expect(offered.first).to_contain_text("Movies")
     expect(offered.first).to_contain_text("nas.test:7879 · ping nas.test")
-    expect(offered.last).to_contain_text("router.lan")
+    expect(offered.nth(1)).to_contain_text("router.lan")
     page.fill(".menu-find", "router.lan")
     expect(offered.filter(visible=True)).to_have_count(1)
     page.fill(".menu-find", "")

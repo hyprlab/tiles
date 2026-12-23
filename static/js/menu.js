@@ -29,7 +29,8 @@ const words = ({ label, detail }) => (detail
   ? h("span", { class: "menu-words" }, h("span", {}, label), lines(detail))
   : label);
 
-// entries: [{ label, detail, icon, run, danger, disabled }], null for a rule between.
+// entries: [{ label, detail, icon, run, danger, disabled, ticked }], null for a rule
+// between. ticked: with a green check at its end, whose meaning its detail says.
 // With sub instead of run, a submenu: sub() gives its { entries, find }, or null to
 // show none after all. With check beside run, check() may have something to ask first:
 // it resolves to a page for that, { title, note, entries }, or null to go on and run.
@@ -37,7 +38,7 @@ const row = (entry) => h("button", {
   type: "button", role: "menuitem", class: entry.danger && "is-danger", disabled: entry.disabled,
   "aria-haspopup": entry.sub ? "menu" : null,
   onclick: (e) => choose(entry, e.currentTarget),
-}, entry.icon && svg(entry.icon), words(entry), entry.sub && svg("chevron-right", "menu-into"));
+}, entry.icon && svg(entry.icon), words(entry), entry.ticked && svg("check", "menu-tick"), entry.sub && svg("chevron-right", "menu-into"));
 
 // The list scrolls inside the menu, so the triangle on its edge isn't cut off.
 // title: a submenu's, on the button that goes back. note: what it says over its list.

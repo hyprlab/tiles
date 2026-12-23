@@ -13,7 +13,7 @@ import { hide, peeks } from "./found-peek.js";
 import { entriesFor } from "./match.js";
 import { openMenu } from "./menu.js";
 import { besidePanel, slidePanel } from "./panel.js";
-import { groups, onLinked, placedKeys, placeFound } from "./place.js";
+import { groups, onLinked, placedItems, placeFound } from "./place.js";
 import { openSettings } from "./settings.js";
 import { claim, side } from "./sides.js";
 import { app, onChange, undo } from "./store.js";
@@ -114,7 +114,7 @@ function byWhere(found) {
 
 // Of the kind chosen above it (found-kinds.js).
 function drawBin() {
-  const placed = placedKeys();
+  const placed = placedItems();
   const left = data.unplaced.filter((found) => !asking.has(found.key) && !placed.has(found.key));
   const shown = left.filter((found) => !isHidden(found) && inView(found));
   const hidden = left.filter(isHidden).filter(inView);
