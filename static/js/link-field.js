@@ -4,7 +4,7 @@
  * Settings > Notifications: each move waits there to be agreed to), whether
  * Notifications tells you about it (always, while it follows it: the switch is on
  * and can't be changed until Follow is off), a way to say it is something else, and
- * one to say it isn't that at all; for one that is nothing found, a way to say what it is, and, with a site
+ * one to remove the match, asked about first; for one that is nothing found, a way to say what it is, and, with a site
  * monitor, whether Notifications tells you when that stops answering. A service
  * not saved yet can be said to be something found too, which fills in what it
  * left empty; the server is told, with both switches, once it is saved (place.js). */
@@ -14,7 +14,7 @@ import { editDraft, neverSaved } from "./drafts.js";
 import { entryOf, factsOf, model, tell } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu, pickFound } from "./match.js";
-import { matching } from "./match-address.js";
+import { askRemoval, matching } from "./match-address.js";
 import { chooseFor, matchOf, matchTo } from "./place.js";
 import { app, changed, onChange, selected } from "./store.js";
 
@@ -83,7 +83,6 @@ function drawLinked(linked) {
   const { found, state, keep, notify } = linked;
   drawFacts(found, state);
   drawFollow(keep, notify !== false);
-  setText($("#found-unlink"), `It isn't ${found.name}`);
 }
 
 // Off for every entry while Update matched services automatically is off.
@@ -129,18 +128,20 @@ $("#found-notify").addEventListener("change", (e) => {
   if (added) chooseFor(added, { notify: e.target.checked });
   else if (shown) tell("/api/dynamic/notify", { entry: shown.key, notify: e.target.checked });
 });
-$("#found-unlink").addEventListener("click", () => {
-  if (added) {
-    matchTo(added, null);
-    draw();
-  } else if (shown) tell("/api/dynamic/unlink", { entry: shown.key });
+$("#found-unlink").addEventListener("click", (e) => {
+  const id = added;
+  if (id) askRemoval(e.currentTarget, id, matchOf(id).found, () => { matchTo(id, null); draw(); });
+  else if (shown) {
+    const { key, found } = shown;
+    askRemoval(e.currentTarget, app.selected, found, () => tell("/api/dynamic/unlink", { entry: key }));
+  }
 });
 onChange((why) => { if (["select", "edit", "found", "load", "saved", "history"].includes(why)) draw(); });
 $("#found-quiet").addEventListener("change", (e) => alone && tell("/api/dynamic/notify", { entry: alone.key, notify: e.target.checked }));
 // Leaving a field may say what is wrong over the button, which moves it: not between
 // the press and the click, which would then miss it.
+for (const button of [$("#found-match"), $("#found-rematch"), $("#found-unlink")]) button.addEventListener("mousedown", (e) => e.preventDefault());
 for (const button of [$("#found-match"), $("#found-rematch")]) {
-  button.addEventListener("mousedown", (e) => e.preventDefault());
   button.addEventListener("click", () => {
     button.focus();
     if (added) pickFound(button, added, choiceFor(added));

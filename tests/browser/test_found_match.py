@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import PHONE, saved, tile, until
-from .lab import NAS, SERVICES, beside_the_panel, found, leave_address, running
+from .lab import NAS, SERVICES, beside_the_panel, found, leave_address, remove_match, running
 
 
 def entry_of(lab, name):
@@ -106,7 +106,7 @@ def test_one_that_was_ignored_is_matched_and_no_longer_ignored(site, lab):
     assert entry_of(lab, "Router")["found"]["container"] == "garage"
     # Said not to be it after all, it is offered with the rest.
     tile(page, "Router").click()
-    page.click("#found-unlink")
+    remove_match(page)
     page.click("#found-open")
     expect(page.locator("#bin-found .app-chip-name")).to_have_text(["Garage"])
 

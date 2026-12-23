@@ -41,11 +41,13 @@ const row = (entry) => h("button", {
 }, entry.icon && svg(entry.icon), words(entry), entry.ticked && svg("check", "menu-tick"), entry.sub && svg("chevron-right", "menu-into"));
 
 // The list scrolls inside the menu, so the triangle on its edge isn't cut off.
-// title: a submenu's, on the button that goes back. note: what it says over its list.
-function makePage({ entries, find, title, note }) {
+// title: a submenu's, on the button that goes back. heading: that of a menu that asks
+// something at once. note: what it says over its list.
+function makePage({ entries, find, title, heading, note }) {
   const list = h("div", { class: "menu-list" }, entries.map((entry) => (entry === null ? h("hr") : row(entry))));
   return h("div", { class: "menu-page" },
     title && h("button", { type: "button", class: "menu-back", "aria-label": `Back from ${title}`, onclick: goBack }, svg("back"), title),
+    heading && h("div", { class: "menu-heading" }, heading),
     find && h("div", { class: "menu-finder" }, finder(list, find)),
     note && h("div", { class: "menu-note", id: "menu-note" }, note), list);
 }
@@ -157,11 +159,12 @@ function goBack() {
 // at: the button it belongs to, or { x, y }. find: a placeholder, for a field
 // that narrows the list. beside: what it is about, an element or its box, for it
 // to open to the left of that rather than under the button, where there is room.
-export function openMenu(at, entries, { align = "end", find = "", beside = null } = {}) {
+// heading, note: as a page has them (makePage).
+export function openMenu(at, entries, { align = "end", find = "", beside = null, heading = "", note = null } = {}) {
   const again = open && open.anchor === at;
   closeMenu();
   if (again) return;
-  const page = makePage({ entries, find });
+  const page = makePage({ entries, find, heading, note });
   const el = h("div", { class: "menu", role: "menu" }, h("div", { class: "menu-view" }, page));
   const anchor = at instanceof Element ? at : null;
   // Inside a window that is open, or it would be drawn under it.

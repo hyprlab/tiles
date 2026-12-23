@@ -8,6 +8,7 @@
 import { api } from "./api.js";
 import { h } from "./dom.js";
 import { calledOf, whereIs } from "./found.js";
+import { openMenu } from "./menu.js";
 import { app, changed } from "./store.js";
 import { dropUndo } from "./toast.js";
 
@@ -83,6 +84,17 @@ export function matching(id, found, run, { fill = () => null, before = null, own
   }
 
   return { check, run: () => run({}, made) };
+}
+
+// Asked before the item with this id is matched to nothing: found is what it is now, run
+// does it.
+export function askRemoval(anchor, id, found, run) {
+  const at = app.docs.services.find(id);
+  if (!at) return;
+  openMenu(anchor, [{ label: "Remove match", run }, null, { label: "Cancel", run: () => {} }], {
+    align: "start", heading: "Remove the match?",
+    note: matchListing(at, null, found, null),
+  });
 }
 
 export function updateAddress(id, change) {

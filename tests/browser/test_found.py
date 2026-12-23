@@ -7,7 +7,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import saved, tile, until
-from .lab import NAS, leave_address, running, settings
+from .lab import NAS, leave_address, remove_match, running, settings
 
 
 def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):
@@ -167,7 +167,7 @@ def test_a_new_service_can_be_said_not_to_be_what_it_was_matched_to(site, lab):
     page.locator("#found-none").get_by_role("button", name="Match to…").click()
     page.locator(".menu button", has_text="Garage").click()
     expect(page.locator("#f-name")).to_have_value("Garage")
-    page.click("#found-unlink")
+    remove_match(page)
     expect(page.locator("#found-link")).to_be_hidden()
     expect(page.locator("#found-none")).to_be_visible()
     page.click("#draft-save")

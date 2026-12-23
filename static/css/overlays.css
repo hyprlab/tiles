@@ -110,6 +110,7 @@
 /* A submenu's name, and the way back: the arrow at the edge, the name in the middle. */
 .menu .menu-tick { flex: none; margin-left: auto; color: var(--fine); }
 .menu .menu-back { position: relative; justify-content: center; width: calc(100% - 12px); margin: 6px 6px 0; font-weight: 650; color: var(--ink); }
+.menu-heading { padding: 14px 16px 0; font-weight: 650; text-align: center; color: var(--ink); }
 .menu-back .i { position: absolute; left: 10px; }
 .menu button:disabled { opacity: .4; pointer-events: none; }
 .menu .is-danger, .menu .is-danger .i { color: var(--danger); }

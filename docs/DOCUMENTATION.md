@@ -416,7 +416,7 @@ choose **Match to a service**. Every service is listed: those that are nothing f
 yet, the most like it first, then those already matched, with a green check and what
 they are matched to. The one you pick is that container or device from then
 on, instead of what it was, as with [Match to a service](#notifications) in Notifications. No entry is added to
-`services.yaml`, and **It isn't…** in that service's panel takes it back. If the
+`services.yaml`, and **Remove match** in that service's panel takes it back. If the
 service has [another address](#when-the-address-is-another), Tiles asks whether to
 update it.
 
@@ -429,18 +429,19 @@ everything known about it.
 In the panel beside the page, an entry that is a container or device says what
 it is, the IP address and port it answers at (a container's machine with the port
 it publishes), and how it is doing, with **Follow it when it moves** (see [Keeping an
-entry up to date](#keeping-an-entry-up-to-date)), **Notifications**, and a way to
-say it isn't that. With Notifications off, [Notifications](#notifications) says
+entry up to date](#keeping-an-entry-up-to-date)), and
+**Notifications**. With Notifications off, [Notifications](#notifications) says
 nothing about that container or device, and what waits about it is taken away. It
 stays on while Follow it when it moves is on, since Tiles tells you each time it
 changes the entry; turning it off then offers to turn off both. **Change match…**
-says it is something else. An entry that is nothing found has
+matches it to something else, and **Remove match** to nothing; both ask first. A match
+that was removed isn't made again by itself, only by you. An entry that is nothing found has
 **Match to…** there instead, once a machine is connected.
 
 A service you are adding has **Match to…** too, before it is saved. Picking
 something found fills in the name, address and icon you left empty, and shows
 Follow it when it moves and Notifications to set beforehand. They take effect
-when you save it; until then, **It isn't…** takes the match back.
+when you save it; until then, **Remove match** takes the match back.
 
 ### Which entry is which
 

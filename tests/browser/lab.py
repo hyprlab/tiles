@@ -133,6 +133,12 @@ def leave_address(page):
     page.get_by_role("menuitem", name="Match and leave the address").click()
 
 
+def remove_match(page):
+    """In the panel, agreed to."""
+    page.click("#found-unlink")
+    page.get_by_role("menuitem", name="Remove match").click()
+
+
 def settings(page, pane="machines"):
     """Settings > Machines, or another pane. Beside a dashboard the sidebar is a drawer."""
     if page.locator("#menu-open").is_visible():

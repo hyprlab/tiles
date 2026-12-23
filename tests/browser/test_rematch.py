@@ -6,7 +6,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import saved, tile, until
-from .lab import found
+from .lab import found, remove_match
 
 
 def containers(lab):
@@ -160,3 +160,26 @@ def test_a_change_at_the_same_address_is_asked_about_too(site, lab):
     expect(page.get_by_role("menuitem")).to_have_text(["Change the match", "Cancel"])
     page.get_by_role("menuitem", name="Change the match").click()
     expect(page.get_by_role("status")).to_contain_text("Films is matched to plex instead of garage")
+
+
+def test_removing_a_match_is_asked_about_first(site, lab):
+    lab.connect()
+    page = site.open("/?view=services")
+    tile(page, "Films").click()
+    for call_off in (
+        lambda: page.get_by_role("menuitem", name="Cancel").click(),
+        lambda: page.keyboard.press("Escape"),
+    ):
+        page.get_by_role("button", name="Remove match").click()
+        expect(page.locator(".menu-heading")).to_have_text("Remove the match?")
+        expect(page.locator(".menu-note p")).to_have_count(0)
+        expect(page.locator(".menu-changes dt")).to_have_text(["Films, in Media"])
+        expect(page.locator(".menu-changes dd")).to_have_text(["plex, on nasNot matched"])
+        call_off()
+        expect(page.locator(".menu")).to_have_count(0)
+        assert containers(lab)["Films"] == "plex"
+    remove_match(page)
+    expect(page.locator("#found-none")).to_be_visible()
+    # Its address and name are still alike, and it isn't matched again by itself.
+    lab.scan()
+    assert containers(lab)["Films"] is None
