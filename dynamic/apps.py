@@ -134,6 +134,8 @@ def from_container(machine: dict, container: dict, key: str, seen: dict | None =
         "names": [catalog.slug(entry["name"]) if entry else "", *slugs],
         "background": _in_the_background(labels, entry, href),
         "port": port[0]["private"] if port else (entry or {}).get("port"),
+        # The port of its page on the machine, as it is published.
+        "published": port[0]["public"] if port else None,
         "ports": [each["public"] for each in container["ports"] if not each["local"]],
         "hint": labels.get("tiles.section") or labels.get("homepage.group", ""),
     }

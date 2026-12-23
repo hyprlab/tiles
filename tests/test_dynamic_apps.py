@@ -39,6 +39,9 @@ def test_a_known_app_gets_its_name_its_port_and_its_kind():
     assert found["slugs"][0] == "plex" and found["background"] is False
     aliased = app_of("pm", "portainer/portainer-ce:latest", [(8000, 8000), (9443, 9443)])
     assert (aliased["name"], aliased["href"]) == ("Portainer", "https://10.0.0.5:9443")
+    # The port of its page on the machine, which may not be the one inside.
+    assert app_of("sonarr", "linuxserver/sonarr", [(18989, 8989)])["published"] == 18989
+    assert app_of("db", "postgres:16")["published"] is None
 
 
 def test_an_unknown_app_goes_by_its_own_name():

@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- The edit panel says the IP address and port a matched container or device answers at,
+  under its host or network. Peek on the dashboard says it too.
+
 ## [2.17.0] - 2026-12-22
 
 ### Added

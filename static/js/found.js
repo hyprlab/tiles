@@ -21,14 +21,40 @@ export const open = { tank: () => {} };
 // The machine a container is on, by its name; the one Tiles is on is this machine.
 export const machineOf = (found) => (found.machine === "local" ? "this machine" : found.where);
 
+export const IP = /^\d{1,3}(\.\d{1,3}){3}$/;
+
+// The port of an address at this host: its own, or the one its scheme implies.
+function portAt(href, host) {
+  try {
+    const url = new URL(href);
+    if (url.hostname !== host) return "";
+    return url.port || (url.protocol === "https:" ? "443" : "80");
+  } catch { return ""; }
+}
+
+// The IP address it answers at: a device's own, or that of the machine a container is on.
+export function ipOf(found) {
+  const machine = model.machines.find((each) => each.id === found.machine);
+  return found.ip || (machine && IP.test(machine.address) ? machine.address : "");
+}
+
+// With the port of its page when it has one: the one a container publishes.
+function ipAndPort(found) {
+  const ip = ipOf(found);
+  const port = ip && (found.published || portAt(found.href, ip));
+  return port ? ["IP and port", `${ip}:${port}`] : ["IP", ip];
+}
+
 // What something found is and where, a line each, as the panel and Peek say it:
-// Container and Host, or Device and Network. [[label, value], [label, value]].
+// Container, Host and IP, or Device, Network and IP. [[label, value], ...], the
+// last value empty when no IP address is known.
 export function factsOf(found) {
   const device = found.source === "device";
   const host = found.machine === "local" ? "This machine" : found.where;
   return [
     [device ? "Device" : "Container", found.container || found.name],
     [device ? "Network" : "Host", device ? found.network || "Your network" : host],
+    ipAndPort(found),
   ];
 }
 

@@ -218,6 +218,6 @@ def test_the_panel_matches_an_entry_that_is_nothing_found(site, lab):
     garage.click()
     leave_address(page)
     facts = page.locator("#found-link .found-facts")
-    expect(facts.locator("dt")).to_have_text(["Container", "Host", "Status"])
+    expect(facts.locator("dt:visible")).to_have_text(["Container", "Host", "Status"])
     expect(facts.locator("dd").nth(1)).to_have_text("nas")
     expect(page.locator("#found-none")).to_be_hidden()

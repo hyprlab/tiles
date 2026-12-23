@@ -1,5 +1,5 @@
 /* In the panel, for an entry of services.yaml that is a container or a device
- * found on the network: what it is, how it is doing, whether it follows it when
+ * found on the network: what it is, where it answers, how it is doing, whether it follows it when
  * it moves (never while Update matched services automatically is off, in
  * Settings > Notifications: each move waits there to be agreed to), whether
  * Notifications tells you about it (always, while it follows it: the switch is on
@@ -30,11 +30,14 @@ const unmatched = (row) => (row && !row.found && model.machines.length ? row : n
 
 // What it is, where it is, and how it is doing, a line each.
 function drawFacts(found, state) {
-  const [[kind, name], [whereKind, where]] = factsOf(found);
+  const [[kind, name], [whereKind, where], [ipKind, ip]] = factsOf(found);
   setText($("#found-kind"), kind);
   setText($("#found-name"), name);
   setText($("#found-where-kind"), whereKind);
   setText($("#found-where"), where);
+  setText($("#found-ip-kind"), ipKind);
+  setText($("#found-ip"), ip);
+  $("#found-ip").hidden = $("#found-ip-kind").hidden = !ip;
   setText($("#found-state"), state.text || "Not known yet");
   $("#found-dot").dataset.up = state.up === null || state.up === undefined ? "" : String(state.up);
 }

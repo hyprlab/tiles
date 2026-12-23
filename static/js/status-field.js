@@ -7,13 +7,12 @@
  * you, Ping with an IP address when one is known and the site monitor with the
  * service's address. Resting on any of them says what it is. */
 import { $ } from "./dom.js";
-import { entryOf, machineOf, model, tell } from "./found.js";
+import { entryOf, IP, ipOf as foundIp, machineOf, tell } from "./found.js";
 import { setField } from "./inspector.js";
 import { hostOf } from "./kinds.js";
 import { peeks } from "./peek.js";
 import { selected } from "./store.js";
 
-const IP = /^\d{1,3}(\.\d{1,3}){3}$/;
 const rowOf = ({ item, group }) => entryOf(group.name, item.name);
 
 // Its address's own IP address, or that of the device or machine Tiles found it on.
@@ -21,10 +20,7 @@ function ipOf(at) {
   const host = hostOf(at.item.config.href);
   if (IP.test(host)) return host;
   const found = (rowOf(at) || {}).found;
-  if (!found) return "";
-  if (found.ip) return found.ip;
-  const machine = model.machines.find((each) => each.id === found.machine);
-  return machine && IP.test(machine.address) ? machine.address : "";
+  return found ? foundIp(found) : "";
 }
 
 const CHECKS = {

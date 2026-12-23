@@ -78,13 +78,22 @@ def test_the_panel_says_what_an_entry_is(site, lab):
     page = site.open("/?view=services")
     page.locator("[data-iid]", has_text="Films").click()
     box = page.locator("#found-link")
-    # What it is, where, and how it is doing, a line each.
-    expect(box.locator(".found-facts dt")).to_have_text(["Container", "Host", "Status"])
-    expect(box.locator(".found-facts dd")).to_have_text(["plex", "nas", "Running"])
+    # What it is, where, and how it is doing, a line each. nas.test is no IP address.
+    expect(box.locator(".found-facts dt:visible")).to_have_text(["Container", "Host", "Status"])
+    expect(box.locator(".found-facts dd:visible")).to_have_text(["plex", "nas", "Running"])
     box.get_by_role("switch", name="Follow it when it moves").check()
     until(page, lambda: lab.setup()["entries"][0]["keep"])
     page.locator("[data-iid]", has_text="Router").click()
     expect(box).to_be_hidden()
+
+
+def test_the_panel_says_the_ip_address_and_port_it_answers_at(site, lab):
+    lab.post("/machines", {"url": "nas.test", "token": "t" * 48, "address": "10.0.0.5"})
+    page = site.open("/?view=services")
+    page.locator("[data-iid]", has_text="Sonarr").click()
+    facts = page.locator("#found-link .found-facts")
+    expect(facts.locator("dt")).to_have_text(["Container", "Host", "IP and port", "Status"])
+    expect(facts.locator("dd").nth(2)).to_have_text("10.0.0.5:8989")
 
 
 def test_nothing_follows_until_matched_services_are_updated_automatically(site, lab):
@@ -125,7 +134,7 @@ def test_a_new_service_is_matched_to_something_found_before_it_is_saved(site, la
     expect(page.locator("#f-name")).to_have_value("Garage")
     expect(page.locator("#f-href")).to_have_value("http://nas.test:5000")
     box = page.locator("#found-link")
-    expect(box.locator(".found-facts dd")).to_have_text(["garage", "nas", "Running"])
+    expect(box.locator(".found-facts dd:visible")).to_have_text(["garage", "nas", "Running"])
     follow = box.get_by_role("switch", name="Follow it when it moves")
     notify = box.get_by_role("switch", name="Notifications")
     expect(follow).to_be_checked()

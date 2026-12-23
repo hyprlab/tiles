@@ -299,7 +299,7 @@ link that names a view still opens that view.
 - **Peek:** rest the pointer on a service or bookmark, or move to it with the
   keyboard, and a card beside it shows its address, then the container or device
   Tiles matched it to, a line each: **Container** and **Host**, or **Device** and
-  **Network**, and **Status**. Then each check with its answer, in the order of the
+  **Network**, then **IP and port** when an IP address is known, and **Status**. Then each check with its answer, in the order of the
   chips: `siteMonitor`, `container` and `ping`. The card opens to the right, or to
   the left by the edge of the window, and under or over it on a phone. It stays
   while the pointer is on it, and its **Refresh status** button checks that service
@@ -423,7 +423,8 @@ want, takes it out of the list and keeps it out of Notifications; it waits under
 everything known about it.
 
 In the panel beside the page, an entry that is a container or device says what
-it is and how it is doing, with **Follow it when it moves** (see [Keeping an
+it is, the IP address and port it answers at (a container's machine with the port
+it publishes), and how it is doing, with **Follow it when it moves** (see [Keeping an
 entry up to date](#keeping-an-entry-up-to-date)), **Notifications**, and a way to
 say it isn't that. With Notifications off, [Notifications](#notifications) says
 nothing about that container or device, and what waits about it is taken away. It
