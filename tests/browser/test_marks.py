@@ -142,7 +142,7 @@ def test_move_and_delete_from_the_bar(page):
     page.click("#marks-delete")
     assert names(page)[1][1] == ["Printer", "Sonarr"]
     expect(page.locator(".toast")).to_contain_text("Deleted 2 services")
-    page.click(".toast-action")
+    page.click(".toast button")
     assert names(page)[1][1] == ["Router", "Printer", "Plex", "Sonarr"]
 
 

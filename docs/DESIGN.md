@@ -74,6 +74,7 @@ kit rule is in the `kit` cascade layer, so a rule of Tiles' always wins. The
 markup of the sidebar, the settings window (the kit's `settings_window`
 macro), dialogs (`.modal`), toasts and the sign-in and setup pages is the
 kit's; Tiles' own scripts drive them, so the kit's scripts are unused here.
+Only a toast's action differs: it is a button (`.btn`), where the kit has a link.
 The kit draws every `svg` as a line icon, so `base.css` hands the icons from
 Iconify back to their own fills.
 

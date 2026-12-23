@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Changed
+- The action in a message, such as **Undo**, looks like a button. The one that opens
+  Notifications says **View**.
+
 ## [2.21.1] - 2026-12-23
 
 ### Security

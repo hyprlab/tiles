@@ -68,6 +68,20 @@ def test_anything_can_be_dismissed_without_changing_the_file(site, lab):
     expect(page.locator("#bin-found")).to_contain_text("Radarr")
 
 
+def test_a_message_about_new_ones_has_a_button_to_view_them(site, lab):
+    lab.connect()
+    page = site.open("/?view=dashboard")
+    lab.has("nas.test", [*NAS, running("radarr", "lscr.io/linuxserver/radarr", 7878)])
+    lab.scan()
+    page.click("#dash-recheck")
+    expect(page.locator(".toast")).to_contain_text("1 notification waiting for you")
+    view = page.locator(".toast").get_by_role("button", name="View", exact=True)
+    expect(view).to_have_class(re.compile(r"\bbtn\b"))
+    view.click()
+    expect(page.locator("#tank")).to_be_visible()
+    expect(page.locator(".toast")).to_have_count(0)
+
+
 def test_what_was_seen_to_can_be_cleared(site, lab):
     lab.connect()
     page = site.open("/?view=services")

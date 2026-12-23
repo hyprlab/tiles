@@ -13,7 +13,8 @@ export function dismissToast() {
 // toast("Deleted Plex", { action: "Undo", run: undo }) · toast(message, { error: true })
 export function toast(message, { action, run, error = false } = {}) {
   dismissToast();
-  const button = action && h("button", { type: "button", class: "toast-action", onclick: () => { dismissToast(); run(); } }, action);
+  const look = `btn btn--xs${error ? "" : " btn--primary"}`;   // no accent on the red of an error
+  const button = action && h("button", { type: "button", class: look, onclick: () => { dismissToast(); run(); } }, action);
   current = h("div", { class: `toast${error ? " toast--error" : ""}`, role: error ? "alert" : "status" },
     h("span", {}, message), button);
   // An open window paints over everything outside it, messages included.

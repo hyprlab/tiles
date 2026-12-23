@@ -140,5 +140,6 @@
 .menu.menu--beside { width: 340px; max-width: calc(100vw - 16px); }
 
 /* ————— Messages ————— */
-/* The kit's toast (static/ui/css/dialogs.css): under the bar, its action after the words. */
-.toast-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* The kit's toast (static/ui/css/dialogs.css): under the bar, its action a button after the words. */
+.toast:has(.btn) { display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 18px; }
+.toast .btn { flex: none; border-radius: 99px; }

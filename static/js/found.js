@@ -99,7 +99,7 @@ export function setModel(found) {
   heard = true;
   drawBar();
   changed("found");
-  if (more && !$("#tank").classList.contains("is-open")) toast(waitingWords(found.waiting), { action: "See", run: () => open.tank() });
+  if (more && !$("#tank").classList.contains("is-open")) toast(waitingWords(found.waiting), { action: "View", run: () => open.tank() });
   return found;
 }
 
