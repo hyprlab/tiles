@@ -115,9 +115,9 @@ function chose(id, found, change, made) {
   changed("history");   // the fields show it
 }
 
-const choiceFor = (id) => (found) => matching(id, found,
+const choiceFor = (id) => (found, owner) => matching(id, found,
   (change, made) => chose(id, found, change, made),
-  () => api("/api/dynamic/place", { body: { key: found.key, again: true } }));
+  { fill: () => api("/api/dynamic/place", { body: { key: found.key, again: true } }), before: (matchOf(id) || {}).found, owner });
 
 $("#found-keep").addEventListener("change", (e) => {
   if (!shown && !added) return;

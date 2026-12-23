@@ -11,8 +11,10 @@ of these sections.
 
 ### Added
 - **Match to…** lists everything found, with a green check on what is matched already and the
-  service it is matched to. Picking one of those moves the match to this service. **Match to a
-  service**, the other way round, lists every service the same way.
+  service it is matched to. Picking one of those moves the match to this service. **Match to
+  a service**, the other way round, lists every service the same way.
+- Changing a match is asked about first, with what each service is matched to now and would
+  be. If the address would change too, it is the same question.
 - **Change match…** in the edit panel, on a service that is matched already.
 
 ### Changed

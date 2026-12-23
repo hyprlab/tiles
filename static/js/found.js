@@ -51,14 +51,16 @@ function ipAndPort(found) {
   return [at.includes(":") ? "IP and port" : "IP", at];
 }
 
+// What it is called where it runs: a container by its own name.
+export const calledOf = (found) => found.container || found.name;
+
 // What a toast says once an entry is matched to something found: the container with
 // its IP address and port, "Immich is matched to ix-immich-server-1 (10.0.1.4:30041)",
 // or the device with its IP address, "Haswell is matched to Haswell (10.0.1.4)".
 export function matchedWords(name, found) {
   const device = found.source === "device";
   const at = device ? ipOf(found) : ipAndPortOf(found);
-  const what = device ? found.name : found.container || found.name;
-  return `${name} is matched to ${what}` + (at ? ` (${at})` : "");
+  return `${name} is matched to ${calledOf(found)}` + (at ? ` (${at})` : "");
 }
 
 // What something found is and where, a line each, as the panel and Peek say it:
@@ -68,7 +70,7 @@ export function factsOf(found) {
   const device = found.source === "device";
   const host = found.machine === "local" ? "This machine" : found.where;
   return [
-    [device ? "Device" : "Container", found.container || found.name],
+    [device ? "Device" : "Container", calledOf(found)],
     [device ? "Network" : "Host", device ? found.network || "Your network" : host],
     ipAndPort(found),
   ];

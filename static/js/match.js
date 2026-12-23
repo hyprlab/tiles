@@ -6,7 +6,7 @@
  * another is asked about first, in the same menu (match-address.js). */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
-import { matchedWords, model, whereIs } from "./found.js";
+import { calledOf, matchedWords, model, whereIs } from "./found.js";
 import { matching, updateAddress } from "./match-address.js";
 import { openMenu } from "./menu.js";
 import { itemFor, placedItems, release } from "./place.js";
@@ -26,7 +26,7 @@ function detail(found) {
 }
 
 // What a toast says of it: what it is now, what it was, and what that was taken from.
-const moved = (name, found, before, owner) => matchedWords(name, found) + (before ? ` instead of ${before.container || before.name}` : "")
+const moved = (name, found, before, owner) => matchedWords(name, found) + (before ? ` instead of ${calledOf(before)}` : "")
   + (owner ? `. ${owner} is no longer matched to it.` : "");
 
 async function match(row, id, found, change, owner) {
@@ -89,7 +89,7 @@ const ruled = (...lists) => lists.filter((list) => list.length).flatMap((list, n
 
 // row: the entry, as the server lists it (found.js, entryOf); id: its item in the page.
 export const matchMenu = (anchor, row, id) => pickFound(anchor, id,
-  (found, owner) => matching(id, found, (change) => match(row, id, found, change, owner)));
+  (found, owner) => matching(id, found, (change) => match(row, id, found, change, owner), { before: row.found, owner }));
 
 // ————— The other way round: which entry something found is —————
 
@@ -173,8 +173,8 @@ export function entriesFor(found, after) {
   });
   rows.sort((a, b) => b.alike - a.alike || a.entry.name.localeCompare(b.entry.name));
   const choice = ({ entry, id, config }) => ({
-    label: entry.name, detail: [entry.group, factsOfEntry(config), entry.found && `Matched to ${entry.found.container || entry.found.name}, ${whereIs(entry.found)}`],
-    ticked: !!entry.found, ...matching(id, found, (change) => tie(entry, id, found, change, after)),
+    label: entry.name, detail: [entry.group, factsOfEntry(config), entry.found && `Matched to ${calledOf(entry.found)}, ${whereIs(entry.found)}`],
+    ticked: !!entry.found, ...matching(id, found, (change) => tie(entry, id, found, change, after), { before: entry.found }),
   });
   const some = (test) => rows.filter(test).map(choice);
   const entries = ruled(some((row) => !row.entry.found && row.alike), some((row) => !row.entry.found && !row.alike), some((row) => row.entry.found));

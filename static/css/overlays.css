@@ -129,6 +129,7 @@
 .menu-note { padding: 4px 16px 12px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
 .menu-note p { margin: 0; text-wrap: pretty; }
 .menu-changes { display: grid; gap: 2px; margin: 12px 0 0; }
+.menu-changes + p { margin-top: 12px; }
 .menu-changes dt { font-size: 12px; font-weight: 600; }
 .menu-changes dd { display: grid; gap: 2px; margin: 0 0 8px; overflow-wrap: anywhere; }
 .menu-changes dd:last-child { margin-bottom: 0; }

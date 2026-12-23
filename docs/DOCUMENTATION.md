@@ -454,7 +454,8 @@ addresses, so either can be moved in the file. When an entry isn't paired by its
 to…** lists everything found, each with what tells it from another of the same name (a device's IP and MAC address, a container's image and address), narrowed as you type; the one
 you pick is that entry, kept up to date from then on. What is matched already has a green
 check and the entry it is matched to: picking it moves the match, and that entry is left
-unmatched. **Change match…** opens the same list for an entry that is matched; its choices
+unmatched. A match that changes is asked about first, with what each entry is matched to
+now and would be, and **Cancel** leaves everything as it was. **Change match…** opens the same list for an entry that is matched; its choices
 for Follow it when it moves and Notifications stay as they were. Which entry is which is kept in `DATA_DIR`, not in
 `services.yaml`.
 
@@ -475,7 +476,8 @@ it left empty. Then choose:
   arrow at the top goes back to the list, to pick another.
 
 The name of the machine or device instead of its IP address, and another port the same
-container publishes, count as the same address. An address with a Homepage variable in
+container publishes, count as the same address. When the match itself changes, from
+something else or from another service, both are asked at once. An address with a Homepage variable in
 it, such as `{{HOMEPAGE_VAR_NAS}}`, isn't compared.
 
 ### Keeping an entry up to date
