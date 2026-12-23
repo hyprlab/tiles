@@ -214,6 +214,7 @@ def site(server, browser):
         "heading": True,
         "down": True,
         "peek": True,
+        "siteUp": True,
         "clock": True,
         "resources": True,
         "search": "",

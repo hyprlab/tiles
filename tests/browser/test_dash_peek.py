@@ -1,6 +1,8 @@
 """Peek, the card by a link on the dashboard: everything asked of it, with a
 triangle to the link; and a chip for each check, saying which it is."""
 
+import re
+
 from playwright.sync_api import expect
 
 from .conftest import PHONE
@@ -116,6 +118,22 @@ def test_peek_is_turned_off_in_settings(site):
     # Without it, each chip says in its tooltip which check it is.
     chip = page.locator(".dash-tile", has_text="Plex").locator(".dash-chip")
     expect(chip).to_have_attribute("title", "Ping: No answer")
+
+
+def test_site_up_is_turned_off_in_settings_but_site_down_stays(site):
+    page = opened(site, "dashboard")
+    page.click("#menu-open")
+    page.click(".sidebar [data-settings]")
+    page.click("#settings-tab-dashboard")
+    switch = page.locator("#dash-set-siteUp")
+    expect(switch).to_be_checked()
+    switch.uncheck()
+    page.keyboard.press("Escape")
+    printer = page.locator(".dash-tile", has_text="Printer")
+    expect(printer.locator(".dash-chip")).to_have_count(0)
+    expect(printer).to_have_class(re.compile(r"\bis-up\b"))
+    chips = page.locator(".dash-tile", has_text="Switch").locator(".dash-chip")
+    expect(chips).to_have_text(["Site down", "2 ms"])
 
 
 def test_each_check_has_a_chip_of_its_own(site):

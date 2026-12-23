@@ -196,13 +196,16 @@ const chipOf = (answer) => h("span", {
   title: config.peek ? null : `${CHECKS[answer.kind] || answer.kind}: ${answer.text}`,
 }, wordFor(answer));
 
+// Site up is left out when Settings says so; Site down always shows.
+const shown = (answer) => config.siteUp !== false || answer.kind !== "site" || answer.up !== true;
+
 // A chip for each answer; the link is down if any of them is.
 function drawState(tile) {
   const answers = answersFor(tile).filter((a) => a.text);
   tile.down = answers.some((a) => a.up === false);
   tile.el.classList.toggle("is-down", tile.down);
   tile.el.classList.toggle("is-up", !tile.down && answers.some((a) => a.up === true));
-  setChildren($(".dash-state", tile.el), answers.map(chipOf));
+  setChildren($(".dash-state", tile.el), answers.filter(shown).map(chipOf));
 }
 
 // How many are checked and which are down, for the figure at the top.

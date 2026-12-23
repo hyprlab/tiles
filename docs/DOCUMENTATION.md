@@ -291,7 +291,9 @@ link that names a view still opens that view.
   Each is green or red by its own answer: a container says **Running** or
   **Container down**, a ping how fast or **Down**, or for a device that doesn't
   answer it, **Online** or **Down** by whether Tiles sees it,
-  and a site monitor **Site up** or **Site down**. With Peek turned off, resting the
+  and a site monitor **Site up** or **Site down**. Settings > Dashboard > Service
+  status turns **Site up** off, leaving a site monitor's chip only for when the site
+  is down. With Peek turned off, resting the
   pointer on a chip says which check it is and what it answered. A service with any check down
   counts as down.
 - **What is down:** the count is at the top. Press it to see only those, and again
