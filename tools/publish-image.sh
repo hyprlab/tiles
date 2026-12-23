@@ -56,7 +56,14 @@ docker buildx build --builder "$BUILDER" --platform linux/amd64 \
 amd64=$(digest_of "$work/amd64.json")
 
 echo "==> linux/arm64, built on GitHub"
-run=${ARM_RUN:-$(gh run list --workflow "$WORKFLOW" --commit "$commit" --event push --limit 1 --json databaseId -q '.[0].databaseId')}
+run=${ARM_RUN:-}
+# GitHub lists the run some seconds after the tag's push, and a cached amd64
+# build is done sooner than that.
+for _ in $(seq 12); do
+    [ -z "$run" ] || break
+    run=$(gh run list --workflow "$WORKFLOW" --commit "$commit" --event push --limit 1 --json databaseId -q '.[0].databaseId')
+    [ -n "$run" ] || sleep 5
+done
 [ -n "$run" ] || { echo "No $WORKFLOW run for $TAG: was the tag pushed? (gh workflow run $WORKFLOW --ref $TAG)" >&2; exit 1; }
 echo "    $(gh run view "$run" --json url -q .url)"
 while [ "$(gh run view "$run" --json status -q .status)" != completed ]; do sleep 20; done
