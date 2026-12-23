@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.21.3] - 2026-12-23
+
 ### Fixed
 - Tiles and another app at the same address on a different port no longer sign each other
   out. You sign in to Tiles once more after this update.
