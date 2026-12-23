@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.21.0] - 2026-12-23
+
 ### Added
 - Settings > Dashboard > **Service status** can hide **Site up**, so a site monitor's chip
   shows only when the site is down.
