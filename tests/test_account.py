@@ -21,13 +21,13 @@ def admin(app):
         db.session.commit()
 
 
-def browser(app, login, password):
+def browser(app, login, password, **more):
     """Another browser, after trying to sign in: (its client, the answer)."""
     other = app.app.test_client()
     other.get("/login")
     with other.session_transaction() as session:
         token = session["_csrf"]
-    return other, other.post("/login", data={"_csrf": token, "username": login, "password": password})
+    return other, other.post("/login", data={"_csrf": token, "username": login, "password": password, **more})
 
 
 def sign_in(app, login, password):
@@ -134,6 +134,18 @@ def test_changing_the_password_ends_every_other_session(app, client, admin):
     assert elsewhere.get("/").status_code == 302
     assert sign_in(app, "admin", PASSWORD).status_code == 401
     assert sign_in(app, "admin", "password2").status_code == 302
+
+
+@pytest.mark.parametrize("asked", [True, False])
+def test_a_new_password_keeps_the_browser_as_remembered_as_it_was(app, admin, asked):
+    here = browser(app, "admin", PASSWORD, **({"remember": "on"} if asked else {}))[0]
+    with here.session_transaction() as session:
+        headers = {"X-CSRF": session["_csrf"]}
+    body = {"current": PASSWORD, "new": "password2", "confirm": "password2"}
+    assert here.post("/api/account/password", json=body, headers=headers).status_code == 200
+    # Closing the browser drops the session cookie and leaves the remembered one.
+    here.delete_cookie(app.app.config["SESSION_COOKIE_NAME"])
+    assert here.get("/").status_code == (200 if asked else 302)
 
 
 def test_a_session_from_before_the_stamp_signs_in_again(app, client, admin):

@@ -8,6 +8,7 @@ import requests
 from playwright.sync_api import expect
 
 from .conftest import ACCOUNT, PHONE, SERVICES, answer_icons, start_server
+from .signin import cookies_of
 
 
 @pytest.fixture
@@ -69,7 +70,7 @@ def test_changing_the_password(browser, tmp_path):
     context = browser.new_context()
     try:
         answer_icons(context)
-        context.add_cookies([{"name": "session", "value": http.cookies.get("session"), "url": url}])
+        context.add_cookies(cookies_of(http, url))
         page = context.new_page()
         page.goto(url)
         page.wait_for_selector(".tile")

@@ -9,6 +9,7 @@ import re
 from flask import Blueprint, jsonify, request, session
 from flask_login import current_user, login_user
 
+import cookies
 from models import User, db
 
 bp = Blueprint("account", __name__)
@@ -92,7 +93,7 @@ def change_password():
     # Every other session of the account ends with the old password (see
     # User.get_id); this one carries on under the new one.
     csrf = session.get("_csrf")
-    login_user(user, remember=bool(request.cookies.get("remember_token")))
+    login_user(user, remember=cookies.remembered())
     if csrf:
         session["_csrf"] = csrf
     return jsonify(ok=True)

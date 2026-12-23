@@ -17,7 +17,7 @@ import pytest
 import requests
 import yaml
 
-from . import stalls
+from . import signin, stalls
 
 playwright_api = pytest.importorskip("playwright.sync_api")
 
@@ -140,7 +140,7 @@ def server(tmp_path_factory):
     yield {
         "url": url,
         "config": config,
-        "session": http.cookies.get("session"),
+        "cookies": signin.cookies_of(http, url),
         "http": http,
         "pid": process.pid,
         "stacks": config.parent / "stacks.txt",
@@ -175,7 +175,7 @@ class Site:
         self.server = server
         self.url = server["url"]
         self.config = server["config"]
-        self.session = server["session"]
+        self.cookies = server["cookies"]
         self.browser = browser
         self.errors = []
         self.write("services", SERVICES)
@@ -193,7 +193,7 @@ class Site:
     def open(self, path="/", viewport=DESKTOP, **options):
         options = {"viewport": viewport, "reduced_motion": "reduce", **options}
         context = self.browser.new_context(**options)
-        context.add_cookies([{"name": "session", "value": self.session, "url": self.url}])
+        context.add_cookies(self.cookies)
         answer_icons(context)
         page = context.new_page()
         page.set_default_timeout(5000)

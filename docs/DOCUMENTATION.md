@@ -152,6 +152,10 @@ Your `services.yaml`, backups and uploaded icons are untouched.
 
 - The session cookie is `HttpOnly` and `SameSite=Lax`, signed with
   `SECRET_KEY`, so sign-ins survive restarts.
+- Browsers share cookies between the ports of one address, so the sign-in
+  cookies are named after `SECRET_KEY` (`tiles_session_` and a short hash).
+  Other apps at `192.168.1.10:<port>`, or a second Tiles, don't sign this one
+  out.
 - **Keep me signed in** issues a long-lived remember cookie; without it the
   session ends with the browser.
 - Writes (`POST`, `PUT`, `PATCH`, `DELETE`) carry a per-session CSRF token: a

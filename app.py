@@ -24,6 +24,7 @@ from werkzeug.utils import secure_filename
 import account
 import app_settings
 import auth
+import cookies
 import dashboard_style
 import discovery
 import file_choice
@@ -192,11 +193,8 @@ app.config.update(
     # Cloudflare Turnstile — leave unset to disable the challenge (e.g. LAN use).
     TURNSTILE_SITE_KEY=os.environ.get("TURNSTILE_SITE_KEY", ""),
     TURNSTILE_SECRET_KEY=os.environ.get("TURNSTILE_SECRET_KEY", ""),
-    SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax",
-    REMEMBER_COOKIE_HTTPONLY=True,
-    REMEMBER_COOKIE_SAMESITE="Lax",
 )
+app.config.update(cookies.settings(app.config["SECRET_KEY"]))
 
 db.init_app(app)
 
