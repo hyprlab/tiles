@@ -15,6 +15,8 @@ as the wizard itself.
 packaging script at the repo root.)
 """
 
+import threading
+
 from flask import (
     Blueprint,
     current_app,
@@ -33,6 +35,8 @@ bp = Blueprint("setup", __name__)
 
 # Once we've seen a user, skip the DB check on every request (per process).
 _completed = {"done": False}
+# Held while the admin is created, so only one request can finish the setup.
+_creating = threading.Lock()
 
 
 def needs_setup() -> bool:
@@ -79,9 +83,15 @@ def submit():
         name=clean_name(data.get("name")),
     )
     admin.set_password(password)
-    db.session.add(admin)
-    db.session.commit()
+    # The check at the top is stale by now: other requests ran while this one
+    # sent its body, which a client can delay for as long as it likes.
+    with _creating:
+        db.session.rollback()  # look again, not at what that check saw
+        if not needs_setup():
+            return jsonify(error="This instance is already set up."), 409
+        db.session.add(admin)
+        db.session.commit()
+        _completed["done"] = True
 
-    _completed["done"] = True
     login_user(admin, remember=True)
     return jsonify(ok=True)

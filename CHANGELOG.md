@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Security
+- The setup wizard creates only one admin account. Requests sent to a new instance while its
+  owner was finishing the wizard could each create another admin, which stayed after the setup.
+
 ## [2.21.0] - 2026-12-23
 
 ### Added
