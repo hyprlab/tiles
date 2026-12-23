@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.19.0] - 2026-12-22
+
 ### Added
 - **Match to…** lists everything found, with a green check on what is matched already and the
   service it is matched to. Picking one of those moves the match to this service. **Match to
