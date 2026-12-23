@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.20.0] - 2026-12-22
+
 ### Changed
 - **It isn't…** in the edit panel is now **Remove match**, and asks before it removes it.
 
