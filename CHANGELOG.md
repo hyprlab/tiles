@@ -13,6 +13,10 @@ of these sections.
 - The edit panel says the IP address and port a matched container or device answers at,
   under its host or network. Peek on the dashboard says it too.
 
+### Changed
+- Matching a service by hand says what it is matched to: the container with its IP address
+  and port, or the device with its IP address.
+
 ## [2.17.0] - 2026-12-22
 
 ### Added

@@ -7,7 +7,7 @@ import re
 from playwright.sync_api import expect
 
 from .conftest import saved, tile, until
-from .lab import NAS, running, settings
+from .lab import NAS, leave_address, running, settings
 
 
 def test_something_new_waits_in_the_bin_and_is_added_from_there(site, lab):
@@ -94,6 +94,12 @@ def test_the_panel_says_the_ip_address_and_port_it_answers_at(site, lab):
     facts = page.locator("#found-link .found-facts")
     expect(facts.locator("dt")).to_have_text(["Container", "Host", "IP and port", "Status"])
     expect(facts.locator("dd").nth(2)).to_have_text("10.0.0.5:8989")
+    # Matching one by hand says the same.
+    tile(page, "Router").click()
+    page.click("#found-match")
+    page.get_by_role("menuitem", name="Garage, on nas").click()
+    leave_address(page)
+    expect(page.get_by_role("status")).to_contain_text("Router is matched to garage (10.0.0.5:5000)")
 
 
 def test_nothing_follows_until_matched_services_are_updated_automatically(site, lab):

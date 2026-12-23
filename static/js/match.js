@@ -6,7 +6,7 @@
  * another is asked about first, in the same menu (match-address.js). */
 import { api } from "./api.js";
 import { loadSetup } from "./found-data.js";
-import { model, whereIs } from "./found.js";
+import { matchedWords, model, whereIs } from "./found.js";
 import { matching, updateAddress } from "./match-address.js";
 import { openMenu } from "./menu.js";
 import { itemFor, placedKeys } from "./place.js";
@@ -30,7 +30,7 @@ async function match(row, id, found, change) {
     await api("/api/dynamic/placed", { body: { entry: row.key, key: found.key } });
     await loadSetup();
     updateAddress(id, change);
-    toast(`${row.name} is ${found.name}, ${whereIs(found)}`);
+    toast(matchedWords(row.name, found));
   } catch (err) {
     toastError(err);
   }
@@ -122,7 +122,7 @@ async function tie(entry, id, found, change, after) {
   }
   await after();
   updateAddress(id, change);
-  toast(`${entry.name} is ${found.name} now`);
+  toast(matchedWords(entry.name, found));
 }
 
 // found: something that no entry is, as the server lists it. What a menu of the

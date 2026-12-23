@@ -39,10 +39,26 @@ export function ipOf(found) {
 }
 
 // With the port of its page when it has one: the one a container publishes.
-function ipAndPort(found) {
+// "10.0.0.5:8989", "10.0.0.5", or "" when no IP address is known.
+export function ipAndPortOf(found) {
   const ip = ipOf(found);
   const port = ip && (found.published || portAt(found.href, ip));
-  return port ? ["IP and port", `${ip}:${port}`] : ["IP", ip];
+  return port ? `${ip}:${port}` : ip;
+}
+
+function ipAndPort(found) {
+  const at = ipAndPortOf(found);
+  return [at.includes(":") ? "IP and port" : "IP", at];
+}
+
+// What a toast says once an entry is matched to something found: the container with
+// its IP address and port, "Immich is matched to ix-immich-server-1 (10.0.1.4:30041)",
+// or the device with its IP address, "Haswell is matched to Haswell (10.0.1.4)".
+export function matchedWords(name, found) {
+  const device = found.source === "device";
+  const at = device ? ipOf(found) : ipAndPortOf(found);
+  const what = device ? found.name : found.container || found.name;
+  return `${name} is matched to ${what}` + (at ? ` (${at})` : "");
 }
 
 // What something found is and where, a line each, as the panel and Peek say it:

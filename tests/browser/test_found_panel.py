@@ -168,6 +168,20 @@ def test_it_lists_one_kind_at_a_time(site, lab):
     expect(show.locator("option")).to_have_text(["Containers", "Network Infrastructure", "End points", "All"])
 
 
+def test_matching_a_device_says_its_ip_address(site, lab):
+    from tests.test_dynamic_devices import FOUND
+
+    lab.finds("nas.test", FOUND)
+    lab.connect(discover=True)
+    page = site.open("/?view=services")
+    tile(page, "Router").click()
+    page.click("#found-match")
+    page.keyboard.type("pfSense")
+    page.get_by_role("menuitem", name=re.compile("^pfSense")).click()
+    leave_address(page)
+    expect(page.get_by_role("status")).to_have_text("Router is matched to pfSense (10.0.0.1)")
+
+
 def test_looking_again_finds_what_is_new_on_the_network_at_once(site, lab):
     from tests.test_dynamic_devices import FOUND
 

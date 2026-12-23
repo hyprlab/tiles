@@ -33,7 +33,7 @@ def test_one_is_matched_to_a_service_from_a_right_click(site, lab):
     page.keyboard.type("5001")
     page.keyboard.press("Enter")
     leave_address(page)
-    expect(page.get_by_role("status")).to_contain_text("Car log is Garage now")
+    expect(page.get_by_role("status")).to_contain_text("Car log is matched to garage")
     expect(page.locator("#bin-found .app-chip")).to_have_count(0)
     expect(page.locator("#found-panel")).to_be_visible()
     assert entry_of(lab, "Car log")["found"]["container"] == "garage"
@@ -135,7 +135,7 @@ def test_one_at_another_address_is_updated_when_agreed_to(site, lab):
     over, under = update.bounding_box(), leave.bounding_box()
     assert under["y"] - over["y"] - over["height"] == 4
     page.get_by_role("menuitem", name="Match and update the address").click()
-    expect(page.get_by_role("status")).to_contain_text("Car log is Garage now")
+    expect(page.get_by_role("status")).to_contain_text("Car log is matched to garage")
     # Written by itself, to the one picked of two by that name, and taken back with Undo.
     until(page, lambda: "http://nas.test:5000/log" in site.text())
     assert "http://first.test" in site.text() and "old.test" not in site.text()
@@ -154,7 +154,7 @@ def test_one_at_the_same_address_is_matched_without_a_question(site, lab):
     page.locator("#bin-found .app-chip", has_text="Sonarr").click()
     page.get_by_role("menuitem", name="Match to a service").click()
     page.get_by_role("menuitem", name="Sonarr").click()
-    expect(page.get_by_role("status")).to_contain_text("Sonarr is Sonarr now")
+    expect(page.get_by_role("status")).to_contain_text("Sonarr is matched to sonarr")
     expect(page.locator(".menu")).to_have_count(0)
 
 
