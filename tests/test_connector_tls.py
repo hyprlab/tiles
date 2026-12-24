@@ -60,6 +60,12 @@ def test_the_certificate_is_the_same_every_time_for_one_token():
     assert tls.fingerprint(TOKEN) == first != tls.fingerprint("u" * 48)
 
 
+def test_every_version_makes_the_same_certificate():
+    """Tiles and its connectors are updated one at a time. Another certificate from
+    a new release of cryptography, by a single byte, would part them."""
+    assert tls.fingerprint(TOKEN) == "5de94595175851ef997dfa45d020c695f44a21009f9e9f5df6514cea647c911a"
+
+
 def test_tiles_talks_only_to_the_connector_with_its_token(tmp_path):
     where = serve(tmp_path, secure=True)
     found = machines.scan(machine(f"https://{where}"), None)

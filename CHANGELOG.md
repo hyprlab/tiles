@@ -9,6 +9,10 @@ of these sections.
 
 ## Unreleased
 
+### Security
+- Updated the cryptography, requests and Flask packages in the image to versions without
+  known vulnerabilities. Connectors from earlier versions keep working with this one.
+
 ## [2.22.0] - 2026-12-23
 
 ### Added
