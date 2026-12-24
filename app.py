@@ -250,6 +250,10 @@ PUBLIC_ENDPOINTS = {
 }
 
 
+app.before_request(cookies.carry_over)
+app.after_request(cookies.drop_old)
+
+
 @app.before_request
 def steer_to_setup():
     """A fresh install (zero users) goes to the wizard, nowhere else."""

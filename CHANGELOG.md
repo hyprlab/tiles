@@ -15,6 +15,9 @@ of these sections.
   a restart.
 - Searching every icon finds your uploads too, listed first.
 
+### Fixed
+- Updating from 2.21.2 or older no longer signs you out.
+
 ## [2.21.3] - 2026-12-23
 
 ### Fixed
