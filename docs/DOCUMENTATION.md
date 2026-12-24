@@ -720,7 +720,8 @@ services:
 ```
 
 The icon chooser takes PNG and SVG files, from its **Upload** button or dropped
-anywhere on the results, and keeps them under **Your uploads**. Homepage only
+anywhere on the results, and keeps them under **Your uploads**. A search of
+**Everywhere** lists them first. Homepage only
 reads `public/icons` at startup, so a new upload needs a Homepage restart. A tile
 at the foot of the sidebar offers one for as long as there are icons waiting for
 it, and goes away once Homepage has restarted, from here or any other way. You

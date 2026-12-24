@@ -13,6 +13,7 @@ of these sections.
 - A service added from **Found services** or Notifications keeps the icon shown there when it
   is the app's own favicon. Tiles copies it to your uploaded icons, and Homepage shows it after
   a restart.
+- Searching every icon finds your uploads too, listed first.
 
 ## [2.21.3] - 2026-12-23
 

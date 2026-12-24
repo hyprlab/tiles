@@ -51,7 +51,7 @@ async function run() {
   if (!$(".result:not(.is-waiting)", results)) wait();
   setText($("#chooser-status"), "Searching");
   try {
-    // "Everywhere" answers twice: logos at once, then the rest.
+    // "Everywhere" answers twice: uploads and logos at once, then the rest.
     for await (const found of search(source, query)) {
       if (mine !== turn) return;
       draw(found, query);

@@ -4,7 +4,7 @@ import { homepageName } from "./icon-model.js";
 import { listUploads } from "./uploads.js";
 
 export const SOURCES = {
-  all: { placeholder: "Search every icon", title: "Search every icon", text: "App logos, Material, Font Awesome and 200,000 more from Iconify." },
+  all: { placeholder: "Search every icon", title: "Search every icon", text: "Your uploads, app logos, Material, Font Awesome and 200,000 more from Iconify." },
   dashboard: { placeholder: "Search app logos", browse: true, fixed: "App logos keep their own colors." },
   mdi: { placeholder: "Search Material", title: "Search Material Design Icons", text: "7,000 plain symbols, in any color you like." },
   fa: { placeholder: "Search Font Awesome", fixed: "Homepage can't color these.", title: "Search Font Awesome", text: "The free solid, regular and brand sets." },
@@ -35,6 +35,11 @@ async function appLogos(query, limit) {
   };
 }
 
+async function uploads(query) {
+  const files = (await listUploads()).filter((file) => has(query)(file.name));
+  return files.map((file) => ({ value: file.ref, label: file.name, upload: file.name, from: "Your upload" }));
+}
+
 async function iconify(query, prefix, limit = 120) {
   const params = new URLSearchParams({ query, limit, ...(prefix && { prefix }) });
   const { icons = [] } = await api(`/api/iconify/search?${params}`);
@@ -47,15 +52,15 @@ async function iconify(query, prefix, limit = 120) {
 // Yields { icons, done, note } as the answers come in.
 export async function* search(source, query) {
   if (source === "uploads") {
-    const files = (await listUploads()).filter((file) => has(query)(file.name));
-    yield { done: true, icons: files.map((file) => ({ value: file.ref, label: file.name, upload: file.name })) };
+    yield { done: true, icons: await uploads(query) };
   } else if (source === "dashboard") {
     const { icons, total } = await appLogos(query, LOGOS);
     yield { done: true, icons, note: total > icons.length ? `${icons.length} of ${total.toLocaleString()}. Type to narrow them down.` : "" };
   } else if (source === "all") {
     const rest = iconify(query);
-    rest.catch(() => {});   // reported below, once the logos are up
-    const { icons } = await appLogos(query, 24).catch(() => ({ icons: [] }));
+    rest.catch(() => {});   // reported below, once these are up
+    const [mine, logos] = await Promise.all([uploads(query).catch(() => []), appLogos(query, 24).catch(() => ({ icons: [] }))]);
+    const icons = [...mine, ...logos.icons];
     yield { done: false, icons };
     yield { done: true, icons: [...icons, ...(await rest)] };
   } else if (source === "fa") {
