@@ -26,6 +26,9 @@ from .stalls import STACKS  # noqa: E402
 
 LAB = Path(os.environ["HOMEPAGE_CONFIG_DIR"]).parent / "machines"
 LOGOS = ["plex.svg", "sonarr.svg"]
+FAVICON = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="#c50"/></svg>'
+)
 
 # Its threads, written down when a page is slow to load (stalls.py).
 faulthandler.register(STACKS, open(os.environ["STACKS_FILE"], "a"), all_threads=True)  # noqa: SIM115 - kept open
@@ -53,6 +56,11 @@ def _around(machine, docker):
     return {"gateway": "10.0.0.1", "devices": json.loads(told.read_text())}
 
 
+def _look(machine, docker, ident, port):
+    """Only the container called attic shows an icon of its own."""
+    return {"web": None, "icon": ("svg", FAVICON) if ident.startswith("attic") else None}
+
+
 def _later() -> float:
     try:
         return float((LAB / "clock").read_text())
@@ -63,7 +71,7 @@ def _later() -> float:
 machines.scan = _survey
 machines.discover = _around
 machines.pulse = lambda machine, targets: {}  # between looks, the devices say nothing
-machines.look = lambda machine, docker, ident, port: {"web": None, "icon": None}
+machines.look = _look
 links.on_this_network = lambda href: False
 dynamic.clock = lambda: time.time() + _later()
 dynamic.icons.tree = lambda: ({"svg": LOGOS}, False)

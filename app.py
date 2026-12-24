@@ -39,6 +39,7 @@ from files_api import FileApi
 from former_name import kept
 from homepage_restart import HomepageRestart
 from icon_cache import IconCache, RateLimited
+from icon_uploads import LISTED, IconUploads, as_picture
 from icons import icon, icon_sprite
 from models import User, db, upgrade
 from static_urls import import_map, static_url
@@ -341,6 +342,7 @@ dashboard = Dashboard(services_path, settings)
 app.register_blueprint(dashboard.blueprint())
 homepage_restart = HomepageRestart(docker, homepage_container, settings, ICONS_DIR)
 app.register_blueprint(homepage_restart.blueprint())
+icon_uploads = IconUploads(ICONS_DIR, homepage_restart.added)
 app.register_blueprint(dashboard_style.blueprint(dashboard.folder, DATA_DIR))
 app.register_blueprint(services_api.blueprint("/api/config", "/api"))
 app.register_blueprint(bookmarks_api.blueprint("/api/bookmarks", "/api/bookmarks"))
@@ -358,7 +360,7 @@ def both_files():
     return found
 
 
-dynamic = Dynamic(DATA_DIR, docker, both_files, icons_cache.dashboard_tree, get_store)
+dynamic = Dynamic(DATA_DIR, docker, both_files, icons_cache.dashboard_tree, get_store, icon_uploads)
 app.register_blueprint(dynamic_api.blueprint(dynamic))
 dynamic.start()
 
@@ -558,7 +560,7 @@ def _list_icons():
     items = []
     for name in os.listdir(ICONS_DIR):
         ext = os.path.splitext(name)[1].lower()
-        if ext not in ALLOWED_ICON_EXT:
+        if ext not in LISTED:
             continue
         full = os.path.join(ICONS_DIR, name)
         if not os.path.isfile(full):
@@ -567,16 +569,6 @@ def _list_icons():
         items.append({"name": name, "ref": "/icons/%s" % name, "size": st.st_size, "mtime": st.st_mtime})
     items.sort(key=lambda x: x["mtime"], reverse=True)
     return items
-
-
-def _unique_icon_name(name):
-    base, ext = os.path.splitext(name)
-    candidate = name
-    i = 1
-    while os.path.exists(os.path.join(ICONS_DIR, candidate)):
-        candidate = "%s-%d%s" % (base, i, ext)
-        i += 1
-    return candidate
 
 
 @app.route("/api/icons", methods=["GET"])
@@ -599,7 +591,7 @@ def upload_icon():
         base = "icon"
         cleaned = base + ext
 
-    name = _unique_icon_name(cleaned)
+    name = icon_uploads.free_name(cleaned)
     f.save(os.path.join(ICONS_DIR, name))
     homepage_restart.added(name)
     return jsonify({"ok": True, "name": name, "ref": "/icons/%s" % name})
@@ -622,7 +614,7 @@ def serve_icon(name):
     safe = secure_filename(os.path.basename(name))
     if not safe or not os.path.isfile(os.path.join(ICONS_DIR, safe)):
         abort(404)
-    return send_from_directory(ICONS_DIR, safe)
+    return as_picture(send_from_directory(ICONS_DIR, safe))
 
 
 @app.route("/api/download", methods=["GET"])

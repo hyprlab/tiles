@@ -1,5 +1,6 @@
 """An icon for each app: from the library of logos when it has one by the app's
-name, else the one the app shows for itself (look.py), kept here."""
+name, else the one the app shows for itself (look.py), kept here, and copied to where
+services.yaml can name it once an entry is made from the app."""
 
 import hashlib
 import os
@@ -7,16 +8,19 @@ import time
 
 from flask import abort, send_from_directory
 
+from dynamic import catalog
 from dynamic.look import ICON_MAX, kind_of
+from icon_uploads import as_picture
 
 LIBRARY_FOR = 3600.0
 MIME = {"svg": "image/svg+xml", "ico": "image/x-icon", "jpg": "image/jpeg"}
 
 
 class AppIcons:
-    def __init__(self, folder: str, tree):
+    def __init__(self, folder: str, tree, uploads):
         self.folder = folder
         self.tree = tree  # a function: the library's files, by kind
+        self.uploads = uploads  # the folder Homepage serves (icon_uploads.py)
         self._library = (0.0, set())
 
     def _names(self) -> set[str]:
@@ -47,6 +51,19 @@ class AppIcons:
             fh.write(data)
         return f"/api/dynamic/icon/{name}"
 
+    def for_file(self, name: str, address: str) -> str:
+        """The icon kept at this address, as services.yaml can name it: a copy in the
+        folder Homepage serves, called what the app is. "" without one."""
+        if not address:
+            return ""
+        kept = os.path.join(self.folder, os.path.basename(address))
+        try:
+            with open(kept, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            return ""
+        return self.uploads.keep((catalog.slug(name) or "icon") + os.path.splitext(kept)[1], data)
+
     def forget(self, address: str):
         try:
             os.remove(os.path.join(self.folder, os.path.basename(address)))
@@ -60,7 +77,4 @@ class AppIcons:
         resp = send_from_directory(
             self.folder, os.path.basename(name), mimetype=MIME.get(kind, f"image/{kind}"), max_age=31536000
         )
-        # It came from an app, not from here: as a picture and nothing more.
-        resp.headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
-        resp.headers["X-Content-Type-Options"] = "nosniff"
-        return resp
+        return as_picture(resp)

@@ -52,12 +52,12 @@ log = logging.getLogger(__name__)
 
 
 class Dynamic:
-    def __init__(self, data_dir: str, docker, read_files, tree, store, clock=time.time):
+    def __init__(self, data_dir: str, docker, read_files, tree, store, uploads, clock=time.time):
         self.kept = Settings(data_dir, "dynamic.json")
         self.docker = docker
         self.read_files = read_files  # a function: {"services": groups, "bookmarks": groups}
         self.writer = Writer(store)  # services.yaml, for what changes it from here
-        self.icons = AppIcons(os.path.join(data_dir, "dynamic-icons"), tree)
+        self.icons = AppIcons(os.path.join(data_dir, "dynamic-icons"), tree, uploads)
         self.clock = clock
         self.lock = threading.RLock()  # over what is kept
         self.turn = threading.Lock()  # one round at a time

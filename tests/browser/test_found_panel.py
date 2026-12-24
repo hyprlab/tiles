@@ -85,6 +85,20 @@ def test_something_found_is_dragged_into_a_section_where_it_is_let_go(site, lab)
     expect(page.locator("#bin-found .app-chip")).to_have_count(0)
 
 
+def test_the_icon_an_app_shows_for_itself_comes_with_it(site, lab):
+    lab.has("nas.test", [*NAS, running("attic", "acme/attic", 5001)])
+    lab.connect()
+    page = found(site)
+    attic = page.locator("#bin-found .app-chip", has_text="Attic")
+    expect(attic.locator("img")).to_have_attribute("src", re.compile("^/api/dynamic/icon/"))
+    carry(page, attic, tile(page, "Sonarr"))
+    expect(tile(page, "Attic").locator("img")).to_have_attribute("src", "/icons/attic.svg")
+    # Homepage has it once it has started again.
+    expect(page.locator("#waiting")).to_contain_text("1 new icon")
+    saved(page)
+    assert "icon: /icons/attic.svg" in site.text()
+
+
 def test_one_let_go_over_a_section_in_the_sidebar_goes_at_its_end(site, lab):
     lab.connect()
     page = found(site, "services")

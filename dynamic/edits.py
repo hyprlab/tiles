@@ -56,15 +56,20 @@ def _found(dyn, key: str) -> dict:
 
 def place(dyn, body: dict) -> dict:
     """An entry for something found, which the page puts in a group: what it is
-    called, where, its icon, and the key it will have in the file. Nothing is kept
-    until the page has written it (placed). again: it may be another entry's, whose
-    match this takes over. Raises ValueError."""
+    called, where, its icon, and the key it will have in the file. No link is kept
+    until the page has written it (placed), but an icon only the app itself has is
+    copied to where the file can name it, unless icon is false. again: it may be
+    another entry's, whose match this takes over. Raises ValueError."""
     with dyn.lock:
         found = (_anything if body.get("again") else _found)(dyn, str(body.get("key") or ""))
         now = follow.now_of(found, dyn.icons.from_library)
         taken = sum(1 for row in dyn.paired().rows if row["entry"]["name"] == found["name"])
         entry = f"s:services:{found['name']}" + (f"#{taken + 1}" if taken else "")
-        said = {"href": found["href"], "icon": now["icon"], "description": found.get("description", "")}
+        icon = now["icon"]
+        if not icon and body.get("icon") is not False:
+            looked = dyn.get("looked", {}).get(found["key"], {})
+            icon = dyn.icons.for_file(found["name"], looked.get("icon", ""))
+        said = {"href": found["href"], "icon": icon, "description": found.get("description", "")}
         # A device by its address in numbers, for Homepage to say whether it answers.
         said["ping"] = now["ip"]
         config = {key: value for key, value in said.items() if value}

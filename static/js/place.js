@@ -5,6 +5,7 @@
  * told which entry it is, and keeps it up to date from then on as chosen. */
 import { api } from "./api.js";
 import { newId } from "./doc.js";
+import { lookForWaiting } from "./restart.js";
 import { app, editFile, onChange } from "./store.js";
 
 // item id -> { key, keep, notify, found }: to be told once saved. found: what it
@@ -25,10 +26,18 @@ export function itemOf(where) {
 
 const link = (key, found = null) => ({ key, keep: true, notify: true, found });
 
+// What an entry made from it would be: { name, config }. An icon only the app itself
+// has is copied to Homepage's icons, which it shows after a restart.
+export async function madeFrom(key, choice = {}) {
+  const made = await api("/api/dynamic/place", { body: { key, ...choice } });
+  if ((made.config.icon || "").startsWith("/icons/")) lookForWaiting();
+  return made;
+}
+
 // Resolves to the new item, in the group with this id: at `at` among its items,
 // else at its end, so at its foot on the dashboard.
 export async function placeFound(key, gid, at) {
-  const made = await api("/api/dynamic/place", { body: { key } });
+  const made = await madeFrom(key);
   const item = { id: newId(), name: made.name, config: made.config };
   editFile("services", () => {
     const { items } = app.docs.services.group(gid);

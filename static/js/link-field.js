@@ -15,7 +15,7 @@ import { entryOf, factsOf, model, tell } from "./found.js";
 import { isPlain } from "./kinds.js";
 import { matchMenu, pickFound } from "./match.js";
 import { askRemoval, matching } from "./match-address.js";
-import { chooseFor, matchOf, matchTo } from "./place.js";
+import { chooseFor, madeFrom, matchOf, matchTo } from "./place.js";
 import { app, changed, onChange, selected } from "./store.js";
 
 const box = $("#found-link");
@@ -116,7 +116,7 @@ function chose(id, found, change, made) {
 
 const choiceFor = (id) => (found, owner) => matching(id, found,
   (change, made) => chose(id, found, change, made),
-  { fill: () => api("/api/dynamic/place", { body: { key: found.key, again: true } }), before: (matchOf(id) || {}).found, owner });
+  { fill: () => madeFrom(found.key, { again: true, icon: !app.docs.services.find(id).item.config.icon }), before: (matchOf(id) || {}).found, owner });
 
 $("#found-keep").addEventListener("change", (e) => {
   if (!shown && !added) return;

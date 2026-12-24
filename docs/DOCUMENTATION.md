@@ -571,8 +571,10 @@ whose certificate an authority vouches for.
   Traefik or Caddy label, else the machine's address and the published port that
   shows a page.
 - **Its icon:** the label `tiles.icon` or `homepage.icon`, else the logo by its name
-  in Dashboard Icons. In Found services, an app with neither shows the icon its own page
-  names; an entry made from it has no icon until you choose one.
+  in Dashboard Icons, else the icon its own page names. Adding an app to a section with
+  the last of these copies that icon to your [uploads](#custom-icon-uploads), so
+  `services.yaml` can name it; Homepage shows it after a restart. It stays there if you
+  undo the addition, and is used again if you add the app again.
 - **Whether it is hidden:** apps with no page, and those that only serve the others
   (databases, proxies, build tools), wait under **Hidden**. The label `tiles.hide`
   says otherwise, either way.
