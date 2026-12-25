@@ -1,5 +1,6 @@
 /* Settings > Machines: the machines that are asked what they run, and the
  * connector that adds another. */
+import { copyFrom } from "./clipboard.js";
 import { $, $$, h, plural, randomHex, setChildren, setText, svg } from "./dom.js";
 import { data, onData, send } from "./found-data.js";
 import { toast } from "./toast.js";
@@ -148,24 +149,6 @@ async function addLocal(e) {
   busy(e.target, "Add this machine", false);
 }
 
-// A page on a plain http:// address isn't given the clipboard. There the older
-// way still copies: what is selected, as if Ctrl+C had been pressed.
-function copySelected(el) {
-  const selection = getSelection();
-  selection.selectAllChildren(el);
-  let done = false;
-  try { done = document.execCommand("copy"); } catch { /* the browser won't */ }
-  if (done) selection.removeAllRanges();
-  return done;
-}
-
-async function copy() {
-  const shown = $("#connector-command");
-  const asked = navigator.clipboard && await navigator.clipboard.writeText(shown.textContent).then(() => true, () => false);
-  if (asked || copySelected(shown)) toast("Copied");
-  else toast("This browser won't copy it. It is selected: press Ctrl+C.", { error: true });
-}
-
 onData(draw);
 $("#machine-add").addEventListener("click", () => showForm(true));
 $("#connector-connect").addEventListener("click", connect);
@@ -174,4 +157,4 @@ $("#machine-local-add").addEventListener("click", addLocal);
 [address, port].forEach((field) => field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); connect(); } }));
 port.addEventListener("input", drawCommand);
 $$('input[name="connector-how"]').forEach((radio) => radio.addEventListener("change", drawCommand));
-$("#connector-copy").addEventListener("click", copy);
+$("#connector-copy").addEventListener("click", () => copyFrom($("#connector-command")));

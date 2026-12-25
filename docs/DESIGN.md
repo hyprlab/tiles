@@ -133,13 +133,14 @@ showing; a module changes it there and redraws when `onChange` tells it to.
 | `found`, `tank`, `place`, `link-field`, `match`, `match-address` | What was found on the machines and the network: each entry with what it is, for `dashboard` to show, the bin, putting something found in a group, what the panel says of an entry, saying by hand what one is, and asking whether to update its address then |
 | `found-panel`, `found-data`, `found-kinds`, `found-chips`, `found-peek` | Found services beside the board: what it is showing, the kind it lists, its chips and the card shown by one |
 | `found-settings`, `machines` | Settings > Machines: the machines asked, the connector for another, and when to ask |
+| `punchdown` | Settings > Punchdown: the connection link, and what the other app may do |
 | `panel`, `sides`, `grip` | Sliding either panel in and out, the panels on the right taking turns, and dragging one wider |
 | `inspector`, `icon-field` | The panel |
 | `chooser`, `icon-sources`, `uploads`, `icon-model`, `icon-render` | Icons |
 | `topbar`, `save`, `yaml-panel`, `review`, `diff` | Finding, saving, the file as YAML to type in, and comparing a backup with it |
 | `restart` | Restarting Homepage, and the tile that says when to |
 | `settings`, `homepage`, `backups`, `updates`, `finder`, `opening`, `account` | The settings window; `account` is the profile and the password |
-| `api`, `dom`, `toast`, `menu`, `menu-slide`, `peek`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `menu-slide` goes to a submenu and back in the same popout, `peek` is the card shown beside what the pointer rests on, and `arrow` the triangle from a menu or card to what it belongs to |
+| `api`, `dom`, `clipboard`, `toast`, `menu`, `menu-slide`, `peek`, `arrow`, `windows`, `keyboard`, `preferences` | Shared parts; `menu-slide` goes to a submenu and back in the same popout, `peek` is the card shown beside what the pointer rests on, and `arrow` the triangle from a menu or card to what it belongs to |
 
 Elements are made with `h()` from `dom.js`, never from strings, so what a person
 typed is always text. Every call to the server goes through `api()`.

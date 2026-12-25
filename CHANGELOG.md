@@ -9,6 +9,11 @@ of these sections.
 
 ## Unreleased
 
+### Added
+- A connection to Punchdown, which documents your hardware and software: it matches or imports
+  your services and keeps names, addresses, descriptions and icons the same in both. Make the
+  link in **Settings > Punchdown**, where you also choose whether it may change services here.
+
 ## [2.22.1] - 2026-12-23
 
 ### Security

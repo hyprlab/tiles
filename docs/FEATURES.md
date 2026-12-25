@@ -75,6 +75,9 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
   goes missing or whose site monitor stops answering, waits there for you. Nothing
   is removed without asking. Each can also go to another app (Discord, Slack,
   Gotify, ntfy or a webhook) or by email through your own mail server.
+- **Kept in step with [Punchdown](https://github.com/hyprlab/punchdown):** connect
+  the two with one link, and a service's name, address, icon or description changed
+  in one is changed in the other.
 
 [How it works, and the connector](DOCUMENTATION.md#your-machines-and-network).
 

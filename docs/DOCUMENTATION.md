@@ -704,6 +704,41 @@ the next time.
   didn't arrive. The password is kept in `DATA_DIR` with the other choices and is
   never sent back to the page.
 
+## Punchdown
+
+[Punchdown](https://github.com/hyprlab/punchdown) documents hardware and software. Connected to
+Tiles, it matches its records to your services, or makes records of them, and keeps both up to
+date when one changes.
+
+1. In **Settings > Punchdown**, press **Make a connection link** and copy it. It is shown once:
+   Tiles keeps only a hash of the token in it. A new link ends the one before it.
+2. In Punchdown, paste it in **Settings > Tiles**. The rest is set there.
+
+Punchdown asks Tiles for changes, so only Punchdown has to reach Tiles. If the address in the link
+isn't one it can reach, correct it before you connect.
+
+It is told each service's name, group, address, description and icon, and of the container or
+device it is: its name, image, IP address and MAC address, and its machine's name and address. It
+is never told a widget's settings, or anything in `bookmarks.yaml`.
+
+With **Let Punchdown change services here** on, it can change a service's name, address,
+description, icon and IP address, and take one out. A new IP address is written wherever the
+service has the old one: `href`, `ping`, `siteMonitor` and its widgets' `url`. Each change is
+backed up like any other, and refused if the service was changed in Tiles in the meantime. A
+service in a group inside another group is read and never changed.
+
+Someone who has the link can do the same, so keep it private. Over `http://` it can be read on the
+network: use an `https://` address in the link if Tiles is behind a proxy that has one.
+
+| Request | Does |
+| --- | --- |
+| `POST /api/connect/v1/hello` | Says which version this is and whether it may change services |
+| `GET /api/connect/v1/services` | Every service. With the `ETag` of the last answer, a 304 when nothing changed |
+| `POST /api/connect/v1/services/<id>` | Changes one: `{"changes": {...}, "was": {...}}` |
+| `DELETE /api/connect/v1/services/<id>` | Takes one out |
+
+Each request carries the token from the link: `Authorization: Bearer tiles_...`.
+
 ## Custom icon uploads
 
 Homepage serves local icons from `/app/public/icons`, referenced as

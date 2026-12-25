@@ -32,8 +32,11 @@ import opening
 import setup_wizard
 import updates
 from backup_purge import keep_purging
+from connect import api as connect_api
+from connect.access import Access
 from dashboard import Dashboard
 from dynamic import api as dynamic_api
+from dynamic import discover
 from dynamic.service import Dynamic
 from files_api import FileApi
 from former_name import kept
@@ -247,6 +250,7 @@ PUBLIC_ENDPOINTS = {
     "setup.detect",
     "static",
     "health",
+    *connect_api.FOR_PROGRAMS,
 }
 
 
@@ -288,6 +292,8 @@ def csrf_token() -> str:
 def check_csrf():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return None
+    if request.endpoint in connect_api.FOR_PROGRAMS:
+        return None  # no session to protect: each asks for its token
     sent = request.headers.get("X-CSRF") or request.form.get("_csrf")
     if not sent or sent != session.get("_csrf"):
         return {"error": "Invalid or missing CSRF token."}, 400
@@ -366,6 +372,9 @@ def both_files():
 
 dynamic = Dynamic(DATA_DIR, docker, both_files, icons_cache.dashboard_tree, get_store, icon_uploads)
 app.register_blueprint(dynamic_api.blueprint(dynamic))
+app.register_blueprint(
+    connect_api.blueprint(dynamic, Access(DATA_DIR, discover.own_ip), APP_VERSION),
+)
 dynamic.start()
 
 

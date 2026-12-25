@@ -7,13 +7,14 @@ import { drawDashboardSettings } from "./dashboard-settings.js";
 import { drawFoundSettings } from "./found-settings.js";
 import { $, $$, markTab, railKeys, setText } from "./dom.js";
 import { drawHomepage } from "./homepage.js";
+import { drawPunchdown } from "./punchdown.js";
 import "./updates.js";
 import { setSidebar } from "./views.js";
 
 const dialog = $("#settings-modal");
 const rail = $(".settings-nav-tabs", dialog);
 const narrow = window.matchMedia("(max-width: 700px)");
-const DRAW = { account: drawAccount, homepage: drawHomepage, dashboard: drawDashboardSettings, machines: drawFoundSettings, notifications: drawFoundSettings, backups: drawBackups };
+const DRAW = { account: drawAccount, homepage: drawHomepage, dashboard: drawDashboardSettings, machines: drawFoundSettings, notifications: drawFoundSettings, backups: drawBackups, punchdown: drawPunchdown };
 let last = "homepage";
 
 function showPane(id) {

@@ -1,0 +1,14 @@
+<div class="setting">
+  <p class="text">Punchdown documents your hardware and software. Connected, a change in one updates the other.</p>
+  <div class="rows" id="punchdown-row" hidden></div>
+  <div class="connector-command" id="punchdown-link-shown" hidden>
+    <pre class="snippet" id="punchdown-link" tabindex="0"></pre>
+    <button type="button" class="iconbtn iconbtn--sm" id="punchdown-copy" aria-label="Copy" title="Copy">{{ icon("copy") }}</button>
+  </div>
+  <p class="hint" id="punchdown-next" hidden>Paste it in Punchdown under Settings &gt; Tiles. It is shown only once.</p>
+  <button type="button" class="btn machine-add" id="punchdown-make">{{ icon("link") }}<span>Make a connection link</span></button>
+</div>
+<div class="setting" id="punchdown-more" hidden>
+  <label class="switch setting-head"><input type="checkbox" role="switch" id="punchdown-may-change"><span>Let
+    Punchdown change services here</span></label>
+</div>
