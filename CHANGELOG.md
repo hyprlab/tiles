@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.23.0] - 2026-12-26
+
 ### Added
 - A connection to Punchdown, which documents your hardware and software: it matches or imports
   your services and keeps names, addresses, descriptions and icons the same in both. Make the
