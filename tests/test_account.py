@@ -163,3 +163,9 @@ def test_an_older_database_gains_the_email_column(app, admin):
         assert "email" not in {c["name"] for c in inspect(db.engine).get_columns("users")}
         upgrade()
         assert "email" in {c["name"] for c in inspect(db.engine).get_columns("users")}
+
+
+def test_sign_out_asks_first(client):
+    html = client.get("/").get_data(as_text=True)
+    assert 'popovertarget="sign-out-ask"' in html and "Sign out of Tiles?" in html
+    assert "ui/js/popover.js" in html  # what places the question over the account card

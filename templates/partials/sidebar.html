@@ -1,3 +1,4 @@
+{% from "ui/sidebar.html" import sign_out with context %}
 <aside class="sidebar" id="sidebar" aria-label="Sections">
   <div class="sidebar-head">
     <div class="brand">
@@ -42,9 +43,7 @@
       {{ icon("moon", "when-light") }}{{ icon("sun", "when-dark") }}
     </button>
     <button class="iconbtn" data-settings aria-label="Settings" title="Settings">{{ icon("settings") }}</button>
-    <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
-      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-      <button class="iconbtn" aria-label="Sign out" title="Sign out">{{ icon("sign-out") }}</button>
-    </form>
+    {{ sign_out(url_for('auth.logout')) }}
   </div>
 </aside>
+<script type="module" src="{{ static_url('ui/js/popover.js') }}"></script>
