@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.23.1] - 2026-12-29
+
 ### Changed
 - Sign out asks first, just above your name in the sidebar.
 
