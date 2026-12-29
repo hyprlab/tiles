@@ -89,7 +89,8 @@ The kit's tokens are in `static/ui/css/tokens.css`. Tiles' own are in
 | `--plate-pale`, `--plate-dark` | Behind a logo that would vanish on the usual plate |
 | `--fine`, `--added`, `--removed` | What is up or matched already, and the lines a diff adds and takes away |
 | `--r-lg`, `--r-md`, `--r-sm` | Corners: windows (the kit's `--radius`), tiles and menus, controls |
-| `--inspector-w`, `--gutter`, `--ease` | The panel's width, a rail's edge to its rows, and the curve things glide on |
+| `--inspector-w`, `--inspector-base` | How wide the panels on the right are, as dragged by their left edge (`grip.js`), and as narrow as they go |
+| `--gutter`, `--ease` | A rail's edge to its rows, and the curve things glide on |
 
 `data-tone` gives the dashboard the other theme (below), so the same file
 sets the kit's colors again for `[data-tone]`, kept level with the kit's.

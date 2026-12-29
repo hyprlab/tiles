@@ -13,7 +13,8 @@
   --r-lg: var(--radius);        /* windows and cards */
   --r-md: 11px;                 /* tiles, menus */
   --r-sm: 8px;                  /* controls */
-  --inspector-w: 372px;
+  --inspector-base: 372px;      /* a panel on the right, as narrow as it goes */
+  --inspector-w: var(--inspector-base);   /* and as wide as it was dragged (grip.js) */
   --gutter: 12px;               /* from a rail's edge to its rows */
   --ease: cubic-bezier(.2, .8, .3, 1);
 }

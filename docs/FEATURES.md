@@ -89,7 +89,8 @@ main thing missing ([what is and isn't shown](DOCUMENTATION.md#homepages-files))
 
 - **Laid out like your dashboard:** each section a column, in the order Homepage
   shows it. Or as a list, in light or dark, on a computer or a phone.
-- **Edit in place:** click a service and change it in a panel beside the list.
+- **Edit in place:** click a service and change it in a panel beside the list. Drag the
+  panel's edge to make it wider; it stays that wide.
   Widgets, `server`, `container` and any other keys are kept, and edited as YAML.
 - **Service status chips, filled in:** Container state, Ping and Site monitor are
   switches in the panel, each on or off by itself and explained on hover.

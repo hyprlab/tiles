@@ -60,7 +60,7 @@ def test_it_takes_turns_with_the_other_panels(page):
 
 def test_its_edge_is_dragged_to_make_it_wider_and_that_is_kept(page):
     page.click("#show-yaml")
-    panel, grip = page.locator("#yaml-panel"), page.locator("#yaml-grip")
+    panel, grip = page.locator("#yaml-panel"), page.locator("#yaml-panel .side-grip")
     expect(panel).to_be_visible()
     start = panel.bounding_box()["width"]
     edge = grip.bounding_box()

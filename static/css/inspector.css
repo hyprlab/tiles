@@ -4,7 +4,7 @@
 
 /* Outside the window until it is opened (panel.js); glide.js moves it. */
 .inspector {
-  grid-area: 1 / -2; z-index: 35; width: var(--inspector-w); margin-right: calc(var(--inspector-w) * -1);
+  position: relative; grid-area: 1 / -2; z-index: 35; width: var(--inspector-w); margin-right: calc(var(--inspector-w) * -1);
   background: var(--surface); border-left: 1px solid var(--line); visibility: hidden;
 }
 .inspector.is-open { margin-right: 0; }
@@ -83,16 +83,18 @@
 .yaml-error { flex: none; margin: 8px 18px 0; }
 .yaml-error:empty { display: none; }
 .yaml-panel .inspector-foot { margin-top: 12px; }
-/* Its left edge, dragged to make it wider (grip.js). */
+/* A file wants more room than a form, so it has a width of its own. */
 @media (min-width: 701px) {
   .yaml-panel { --panel-w: var(--side-w, var(--inspector-w)); }
 }
+
+/* ————— The left edge of every panel, dragged to make it wider (grip.js) ————— */
 .side-grip { position: absolute; inset: 0 auto 0 -4px; z-index: 2; width: 8px; cursor: col-resize; touch-action: none; }
 .side-grip::after { content: ""; position: absolute; inset: 0 3px; background: transparent; transition: background .15s; }
 .side-grip:hover::after, .side-grip:focus-visible::after, html.is-widening .side-grip::after { background: var(--accent); }
 .side-grip:focus-visible { outline: none; }
 html.is-widening, html.is-widening * { cursor: col-resize !important; user-select: none; }
-@media (max-width: 700px) { .side-grip { display: none; } }
+@media (max-width: 760px) { .side-grip { display: none; } }
 
 /* Service status: a switch for each check, its field under it once on (status-field.js). */
 .status-field { display: grid; gap: 10px; justify-items: start; }

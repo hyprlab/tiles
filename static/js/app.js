@@ -13,6 +13,7 @@ import "./live.js";
 import "./styler.js";
 import "./tank.js";
 import "./found-panel.js";
+import "./grip.js";
 import "./link-field.js";
 import { $, h, recall } from "./dom.js";
 import { findFile } from "./homepage.js";

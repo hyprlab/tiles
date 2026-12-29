@@ -1,27 +1,17 @@
-/* The left edge of a panel on the right, dragged to make the panel wider: as
- * wide as the panel a service is edited in at least, and never so wide the page
- * beside it has no room. Kept in this browser. Arrow keys move it too, and a
- * double click puts it back. */
-import { $, keep, recall } from "./dom.js";
+/* The left edge of a panel on the right, dragged to make the panel wider: never
+ * so narrow a form doesn't fit, nor so wide the page beside it has no room. Kept
+ * in this browser: one width for all the panels, and one for the YAML, which
+ * wants more. Arrow keys move it too, and a double click puts it back. */
+import { $, $$, keep, recall } from "./dom.js";
 
 const STEP = 24;          // px an arrow key moves it
 const PAGE_LEFT = 360;    // px the page keeps beside it
 
-const narrowest = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--inspector-w")) || 372;
+const narrowest = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--inspector-base")) || 372;
 const widest = () => Math.max(narrowest(), innerWidth - $("#main").getBoundingClientRect().left - PAGE_LEFT);
 
-// panel: what widens; grip: its edge; key: where its width is kept.
-export function widens(panel, grip, key) {
-  const set = (width, save = false) => {
-    const fits = Math.round(Math.min(Math.max(width, narrowest()), widest()));
-    panel.style.setProperty("--side-w", `${fits}px`);
-    grip.setAttribute("aria-valuenow", String(fits));
-    if (save) keep(key, String(fits));
-  };
+function drags(grip, panel, set) {
   const now = () => panel.getBoundingClientRect().width;
-  const kept = Number(recall(key));
-  if (kept) set(kept);
-
   grip.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     grip.setPointerCapture(e.pointerId);
@@ -44,6 +34,25 @@ export function widens(panel, grip, key) {
     set(now() + step, true);
   });
   grip.addEventListener("dblclick", () => set(narrowest(), true));
-  // A smaller window still leaves the page its room.
-  addEventListener("resize", () => { if (Number(recall(key))) set(Number(recall(key))); });
 }
+
+// The panels as wide as each other: root has their width, as `property`; key is
+// where it is kept.
+function widens(panels, root, property, key) {
+  const grips = panels.map((panel) => $(".side-grip", panel));
+  const set = (width, save = false) => {
+    const fits = Math.round(Math.min(Math.max(width, narrowest()), widest()));
+    root.style.setProperty(property, `${fits}px`);
+    grips.forEach((grip) => grip.setAttribute("aria-valuenow", String(fits)));
+    if (save) keep(key, String(fits));
+  };
+  // A smaller window still leaves the page its room.
+  const fit = () => { if (Number(recall(key))) set(Number(recall(key))); };
+  fit();
+  addEventListener("resize", fit);
+  grips.forEach((grip, i) => drags(grip, panels[i], set));
+}
+
+const yaml = $("#yaml-panel");
+widens($$(".inspector, .side-panel").filter((panel) => panel !== yaml), document.documentElement, "--inspector-w", "hg-panel-width");
+widens([yaml], yaml, "--side-w", "hg-yaml-width");
