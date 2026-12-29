@@ -82,6 +82,9 @@ def test_only_another_place_is_another_way_in(dash):
         cell(dash, name).hover()
         dash.wait_for_timeout(200)
         expect(halves(dash, name).first).to_be_hidden()
+        # A preview that had time to open would lie over the next one.
+        dash.mouse.move(0, 0)
+        expect(dash.locator("#dash-peek")).to_be_hidden()
     # The same name twice says what tells them apart.
     cell(dash, "Secure").hover()
     expect(halves(dash, "Secure")).to_have_text(["http://nas.lan", "https://nas.lan"])
