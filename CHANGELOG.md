@@ -9,6 +9,8 @@ of these sections.
 
 ## Unreleased
 
+## [2.24.0] - 2026-12-29
+
 ### Changed
 - Every panel on the right can be dragged wider by its left edge, as the YAML panel could. They share
   one width, which is remembered.
